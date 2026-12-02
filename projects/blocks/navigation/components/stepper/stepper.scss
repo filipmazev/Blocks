@@ -96,6 +96,8 @@
 
 :host([data-variant='progress']) .step-selection {
     --bx-glass-radius: var(--bx-stepper-card-radius, #{radius(md)});
+
+    @include continuous-corners(geometry(smoothing-surface, true));
 }
 
 .step-list {
@@ -447,6 +449,8 @@ button.step-body {
         --bx-glass-rim-opacity: 1;
         --bx-glass-rim-visibility: calc(0.25 + clamp(0, var(--step-activation, 0), 1) * 0.4);
         --bx-glass-opacity: var(--bx-glass-material-opacity);
+
+        @include continuous-corners(geometry(smoothing-surface, true));
     }
 
     @media (hover: hover) {

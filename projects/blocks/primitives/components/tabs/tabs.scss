@@ -29,6 +29,8 @@
     padding: var(--bx-tabs-header-padding, #{spacing(1)});
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-default);
     border-radius: var(--bx-glass-radius);
+
+    @include continuous-corners(geometry(smoothing-control, true));
 }
 
 .bx-tab-viewport {
@@ -76,6 +78,8 @@
     transform-origin: center;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius);
+
+    @include continuous-corners(geometry(smoothing-control, true));
 }
 
 :host(.bx-tabs-draggable) .bx-tab-trigger:not(:disabled) {
@@ -111,6 +115,8 @@
     font-size: 0.875rem;
     white-space: nowrap;
     cursor: pointer;
+
+    @include continuous-corners(geometry(smoothing-control, true));
 
     &:hover:not(:disabled, .is-selected) {
         --bx-glass-opaque-surface: var(--bx-bg-element-hover);

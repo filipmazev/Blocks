@@ -48,6 +48,10 @@ have a uniform width; the old `--bx-alert-accent-width` is no longer used. The s
 emissive mechanisms as toasts, without entrance, exit or progress animations. Optional `data-bx-light-scope` on an owning container limits neighboring
 illumination to that scene.
 
+Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner-shape: superellipse()` follows the same `border-radius` and is applied only
+where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;
+capsules, circles and markers keep their silhouette.
+
 ## Behavior and accessibility
 
 Static content is silent by default. Use polite for changing status and assertive for urgent errors; the live text excludes the action slot. Supply descriptive

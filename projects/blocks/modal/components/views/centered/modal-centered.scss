@@ -30,6 +30,8 @@
     max-block-size: 95dvh;
     border-radius: radius(lg);
 
+    @include continuous-corners(geometry(smoothing-surface, true));
+
     /* IMPORTANT: Zoom the frame and its dimming cutout together without propagating animated values through filtered descendants. */
     &::before {
         content: '';
@@ -40,6 +42,7 @@
         inline-size: 100%;
         block-size: 100%;
         border-radius: inherit;
+        corner-shape: inherit;
         transform: translate(-50%, -50%);
         box-shadow: 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
         pointer-events: none;
@@ -62,6 +65,9 @@
 .centered-modal-default-style {
     border-radius: radius(lg);
     box-shadow: shadow(modal);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
+
     color: var(--bx-modal-text, var(--bx-text-primary));
     backdrop-filter: blur(12px);
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) transparent;

@@ -8,6 +8,7 @@ export const TOKEN_CATALOG_CATEGORIES: readonly IBxSelectOption<TokenCatalogCate
   { value: 'pairs', label: 'Color pairs' },
   { value: 'spacing', label: 'Spacing' },
   { value: 'radii', label: 'Corner radii' },
+  { value: 'geometry', label: 'Geometry and shape' },
   { value: 'shadows', label: 'Shadows' },
   { value: 'borders', label: 'Border geometry' },
   { value: 'layers', label: 'Stacking layers' },

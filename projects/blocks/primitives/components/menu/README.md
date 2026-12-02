@@ -55,6 +55,13 @@ material. These variables apply consistently to the dropdown family.
 that padding and `--bx-border-width` from the outer radius, clamped at zero. `--bx-menu-item-radius` explicitly overrides row corners. The shared hover/focus
 surface copies all four computed row corners, including native route links in breadcrumb overflow menus.
 
+Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner-shape: superellipse()` follows the same `border-radius` and is applied only
+where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;
+capsules, circles and markers keep their silhouette.
+
+Rows use the restrained `smoothing-item` argument and derive their radius from the owning container, so a customized `--bx-menu-radius` or `--bx-menu-padding`
+keeps inner corners concentric without an explicit `--bx-menu-inner-radius`.
+
 ## Behavior and accessibility
 
 Keep menu labels action-oriented. The container provides one shared surface for its items. Avoid nested interactive controls inside one item.

@@ -1428,6 +1428,71 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss']
   },
   {
+    name: '--bx-button-content-block-size',
+    reference: 'var(--bx-button-content-block-size)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1.5em'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-icon-size',
+    reference: 'var(--bx-button-icon-size)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-icon-lg, 1.5rem)', 'var(--bx-geometry-icon-md, 1.25rem)'],
+    fallbacks: ['1.25rem'],
+    selectors: [':host', ':host.bx-btn-extended-fab'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-min-block-size',
+    reference: 'var(--bx-button-min-block-size)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-control-md, 2.5rem)'],
+    fallbacks: ['2.5rem'],
+    selectors: [':host'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-optical-correction',
+    reference: 'var(--bx-button-optical-correction)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['clamp(0px, var(--bx-button-icon-size, 1.25rem) * var(--bx-geometry-optical-coefficient, 0.15), var(--bx-geometry-optical-max, 3px))'],
+    fallbacks: [],
+    selectors: [':host'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-padding-inline',
+    reference: 'var(--bx-button-padding-inline)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-space-4, 1rem)', 'var(--bx-space-6, 1.5rem)'],
+    fallbacks: [],
+    selectors: [':host', ':host.bx-btn-extended-fab'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
     name: '--bx-button-press-shadow',
     reference: 'var(--bx-button-press-shadow)',
     category: 'components',
@@ -1438,6 +1503,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['none'],
     fallbacks: ['inset 0 2px 4px var(--bx-border-default)'],
     selectors: [':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined))'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-radius',
+    reference: 'var(--bx-button-radius)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-button-capsule-radius, var(--bx-rounded-pill, 9999px))', 'var(--bx-rounded-pill, 9999px)'],
+    fallbacks: ['0.5rem', 'var(--bx-rounded-md, 0.5rem)'],
+    selectors: [':host(.bx-btn-capsule)', ':host.bx-btn-extended-fab', ':host.bx-btn-fab', ':host.bx-btn-icon', ':host.bx-btn-mini-fab'],
     sources: ['projects/blocks/forms/components/button/button.scss']
   },
   {
@@ -5808,6 +5886,73 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/container/container.scss', 'projects/blocks/primitives/components/page-container/page-container.scss']
   },
   {
+    name: '--bx-corner-smoothing',
+    reference: 'var(--bx-corner-smoothing)',
+    category: 'components',
+    group: 'Component \u00B7 corner',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1.15', '1.35', '1.8'],
+    selectors: [],
+    sources: [
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/stepper/stepper.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/alert/alert.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
+      'projects/blocks/primitives/components/card/card.scss',
+      'projects/blocks/primitives/components/collapsible/collapsible.scss',
+      'projects/blocks/primitives/components/menu-item/menu-item.scss',
+      'projects/blocks/primitives/components/menu/menu.scss',
+      'projects/blocks/primitives/components/popover/popover.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss',
+      'projects/blocks/toastr/components/views/simple-toast/simple-toast.scss'
+    ]
+  },
+  {
+    name: '--bx-curvature-inset',
+    reference: 'var(--bx-curvature-inset)',
+    category: 'components',
+    group: 'Component \u00B7 curvature',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [
+      '0',
+      'calc(3.5rem / 2 - 1px * sqrt(max(0, pow(3.5rem / 2 / 1px, 2) - pow(var(--bx-button-content-block-size, 1.5em) / 2 / 1px, 2))))',
+      'calc(var(--bx-button-radius, 0.5rem) - 1px * sqrt(max(0, pow(var(--bx-button-radius, 0.5rem) / 1px, 2) - pow(max(0px, var(--bx-button-content-block-size, 1.5em) / 2 - (var(--bx-button-min-block-size, 2.5rem) / 2 - var(--bx-button-radius, 0.5rem))) / 1px, 2))))'
+    ],
+    fallbacks: [],
+    selectors: [':host.bx-btn-extended-fab', ':host.bx-btn-filled', ':host.bx-btn-tonal'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-curvature-inset-clearance',
+    reference: 'var(--bx-curvature-inset-clearance)',
+    category: 'components',
+    group: 'Component \u00B7 curvature',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['max(0px, var(--bx-curvature-inset) + (var(--bx-space-1, 0.25rem)))', 'max(0px, var(--bx-curvature-inset) + (var(--bx-space-2, 0.5rem)))'],
+    fallbacks: ['0px'],
+    selectors: [':host.bx-btn-extended-fab', ':host.bx-btn-filled', ':host.bx-btn-tonal'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
     name: '--bx-disabled-opacity',
     reference: 'var(--bx-disabled-opacity)',
     category: 'components',
@@ -6281,6 +6426,162 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['var(--bx-bg-neutral)'],
     selectors: [],
     sources: ['projects/blocks/forms/components/file-upload/file-upload.scss']
+  },
+  {
+    name: '--bx-geometry-clearance',
+    reference: 'var(--bx-geometry-clearance)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['2px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-control-lg',
+    reference: 'var(--bx-geometry-control-lg)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['3rem'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-control-md',
+    reference: 'var(--bx-geometry-control-md)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['2.5rem'],
+    fallbacks: ['2.5rem'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-geometry-control-sm',
+    reference: 'var(--bx-geometry-control-sm)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['2rem'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-icon-lg',
+    reference: 'var(--bx-geometry-icon-lg)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.5rem'],
+    fallbacks: ['1.5rem'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-geometry-icon-md',
+    reference: 'var(--bx-geometry-icon-md)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.25rem'],
+    fallbacks: ['1.25rem'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-geometry-icon-sm',
+    reference: 'var(--bx-geometry-icon-sm)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1rem'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-optical-coefficient',
+    reference: 'var(--bx-geometry-optical-coefficient)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['0.15'],
+    fallbacks: ['0.15'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-geometry-optical-max',
+    reference: 'var(--bx-geometry-optical-max)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['3px'],
+    fallbacks: ['3px'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-geometry-smoothing-control',
+    reference: 'var(--bx-geometry-smoothing-control)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.35'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-smoothing-item',
+    reference: 'var(--bx-geometry-smoothing-item)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.15'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-geometry-smoothing-surface',
+    reference: 'var(--bx-geometry-smoothing-surface)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.8'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
   },
   {
     name: '--bx-glass-accent',
@@ -7215,7 +7516,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'inherit',
       'var(--bx-alert-radius, var(--bx-rounded-lg, 0.75rem))',
       'var(--bx-autocomplete-radius, var(--bx-rounded-lg, 0.75rem))',
-      'var(--bx-button-capsule-radius, var(--bx-rounded-pill, 9999px))',
+      'var(--bx-button-radius, var(--bx-rounded-md, 0.5rem))',
       'var(--bx-card-radius, var(--bx-rounded-lg, 0.75rem))',
       'var(--bx-chip-radius, var(--bx-rounded-pill, 9999px))',
       'var(--bx-collapsible-radius, var(--bx-rounded-md, 0.5rem))',
@@ -7233,13 +7534,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-tabs-radius, var(--bx-rounded-md, 0.5rem))',
       'var(--bx-tag-radius, var(--bx-rounded-sm, 0.25rem))'
     ],
-    fallbacks: [
-      'var(--bx-rounded-lg, 0)',
-      'var(--bx-rounded-lg, 0.75rem)',
-      'var(--bx-rounded-md, 0.5rem)',
-      'var(--bx-rounded-pill, 9999px)',
-      'var(--bx-rounded-sm, 0.25rem)'
-    ],
+    fallbacks: ['0.75rem', 'var(--bx-rounded-lg, 0)', 'var(--bx-rounded-lg, 0.75rem)', 'var(--bx-rounded-sm, 0.25rem)'],
     selectors: [
       '.bx-alert',
       '.bx-autocomplete-panel',
@@ -7272,7 +7567,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.step-connector-fill',
       '.step-selection',
       ':host',
-      ':host(.bx-btn-capsule)',
       ':host(.bx-tabs-underline) .bx-tab-selection',
       ':host([data-variant=cards]) .step-body',
       ':host([data-variant=progress]) .step-selection',
@@ -7293,9 +7587,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
+      'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/chip/chip.scss',
       'projects/blocks/primitives/components/collapsible/collapsible.scss',
+      'projects/blocks/primitives/components/menu-item/menu-item.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss',
@@ -8083,7 +8379,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: ['max(0px, var(--bx-glass-radius) - (calc(var(--bx-menu-padding, var(--bx-space-1, 0.25rem)) + var(--bx-border-width, 1px))))'],
-    fallbacks: ['max(0px, var(--bx-rounded-lg, 0.75rem) - (calc(var(--bx-space-1, 0.25rem) + var(--bx-border-width, 1px))))'],
+    fallbacks: ['max(0px, var(--bx-menu-radius, var(--bx-glass-radius, 0.75rem)) - (calc(var(--bx-menu-padding, 0.25rem) + var(--bx-border-width, 1px))))'],
     selectors: ['.bx-menu-wrapper'],
     sources: [
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
@@ -8126,7 +8422,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-menu-inner-radius, max(0px, var(--bx-rounded-lg, 0.75rem) - (calc(var(--bx-space-1, 0.25rem) + var(--bx-border-width, 1px)))))'],
+    fallbacks: [
+      'var(--bx-menu-inner-radius, max(0px, var(--bx-menu-radius, var(--bx-glass-radius, 0.75rem)) - (calc(var(--bx-menu-padding, 0.25rem) + var(--bx-border-width, 1px)))))'
+    ],
     selectors: [],
     sources: ['projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss', 'projects/blocks/primitives/components/menu-item/menu-item.scss']
   },
@@ -8152,9 +8450,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-space-1, 0.25rem)'],
+    fallbacks: ['0.25rem', 'var(--bx-space-1, 0.25rem)'],
     selectors: [],
-    sources: ['projects/blocks/primitives/components/menu/menu.scss']
+    sources: [
+      'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
+      'projects/blocks/primitives/components/menu-item/menu-item.scss',
+      'projects/blocks/primitives/components/menu/menu.scss'
+    ]
   },
   {
     name: '--bx-menu-radius',
@@ -8165,9 +8467,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-glass-radius, var(--bx-rounded-lg, 0.75rem))', 'var(--bx-rounded-lg, 0.75rem)'],
+    fallbacks: ['var(--bx-glass-radius, 0.75rem)', 'var(--bx-glass-radius, var(--bx-rounded-lg, 0.75rem))', 'var(--bx-rounded-lg, 0.75rem)'],
     selectors: [],
-    sources: ['projects/blocks/primitives/components/menu/menu.scss']
+    sources: [
+      'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
+      'projects/blocks/primitives/components/menu-item/menu-item.scss',
+      'projects/blocks/primitives/components/menu/menu.scss'
+    ]
   },
   {
     name: '--bx-modal-backdrop-background',
@@ -10048,9 +10354,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
-      'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/card/card.scss',
-      'projects/blocks/primitives/components/menu-item/menu-item.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss'
     ]
@@ -10154,7 +10458,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
-      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',
@@ -11355,6 +11658,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/date-preset-list/date-preset-list.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
@@ -11379,7 +11683,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/chip/chip.scss',
       'projects/blocks/primitives/components/grid/grid.scss',
-      'projects/blocks/primitives/components/menu-item/menu-item.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss',
       'projects/blocks/primitives/components/stack/stack.scss',
@@ -11633,6 +11936,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',

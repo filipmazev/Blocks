@@ -13,6 +13,8 @@
     border: 0;
     overflow: hidden;
 
+    @include continuous-corners(geometry(smoothing-surface, true));
+
     p,
     h4,
     button,

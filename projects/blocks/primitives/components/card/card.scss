@@ -14,6 +14,9 @@
     min-inline-size: 0;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
+
     background: var(--bx-glass-surface);
     color: var(--bx-glass-text);
     box-shadow: var(--bx-glass-shadow);

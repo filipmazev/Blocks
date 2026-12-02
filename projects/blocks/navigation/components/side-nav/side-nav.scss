@@ -198,6 +198,8 @@ bx-navigation-level {
     background: transparent;
     color: var(--bx-text-secondary);
 
+    @include continuous-corners(geometry(smoothing-item, true));
+
     &.is-active {
         color: var(--bx-text-accent);
     }

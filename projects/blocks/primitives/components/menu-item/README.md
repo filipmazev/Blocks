@@ -138,6 +138,10 @@ resolution.
 Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass surfaces inherit the application configuration from `ThemingService`; adjusting
 translucency updates existing components and overlays. Content-only parts share their containing surface instead of adding another backdrop filter.
 
+A row's corner radius resolves from `--bx-menu-item-radius`, then the owning container's `--bx-menu-inner-radius`, then the concentric radius derived from
+`--bx-menu-radius` (or the inherited `--bx-glass-radius`) minus the menu padding and border width, clamped at zero. Rounded rows apply the restrained
+`smoothing-item` continuous-corner enhancement; `--bx-corner-smoothing` overrides it per row.
+
 ```ts
 import { inject } from '@angular/core';
 import { ThemingService } from '@filip.mazev/blocks/core';

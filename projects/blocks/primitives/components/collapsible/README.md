@@ -57,6 +57,10 @@ shared semantic defaults.
 The heading's hover background follows the surface radius minus the shared border width, clamped at zero. Expanded headings keep rounded top corners and square
 bottom corners, with no divider between the heading and content. Accordion items share this appearance.
 
+Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner-shape: superellipse()` follows the same `border-radius` and is applied only
+where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;
+capsules, circles and markers keep their silhouette.
+
 ## Behavior and accessibility
 
 Disabled triggers use the shared disabled foreground and opacity and block interaction. Readonly triggers remain focusable with their enabled appearance.

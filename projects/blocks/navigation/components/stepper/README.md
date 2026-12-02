@@ -334,6 +334,9 @@ continuous completion bar above its vertical step list.
 | `--bx-stepper-card-radius`          | Shared medium radius                                        |
 | `--bx-stepper-compact-active-width` | `8rem`; readable active label in compact horizontal layouts |
 
+Card surfaces and the progress selection use the shared continuous-corner enhancement, while segment bars and circular markers keep their pill and circle
+silhouettes. Set `--bx-corner-smoothing` on a card step to change its argument.
+
 Step bodies use `BxSurfaceDirective`, global materials and transparency fallbacks. Cards have a persistent neutral surface. Other variants keep transparent
 backgrounds, including selected and hovered steps. Hover feedback emphasizes the marker and underlines its label without moving content. Shared lighting
 attaches to the interactive button, with emitted light positioned at the visible marker for non-card variants and the card surface for cards. Labels and empty

@@ -1,0 +1,212 @@
+<bx-stack [gap]="5">
+    <bx-card title="Corner shape">
+        <bx-stack [gap]="4">
+            <p>
+                A corner keeps its semantic radius whether it is drawn as a circular arc or a continuous superellipse. Smoothing changes curvature only inside
+                that corner region.
+            </p>
+            <div class="shape-stage">
+                <div class="shape-sample" [style]="shapeStyle()" [class.is-diagnostic]="diagnostics()">
+                    <span class="shape-caption">corner-shape</span>
+                </div>
+                <div class="shape-sample is-matched" [style]="compensatedStyle()">
+                    <span class="shape-caption">depth-matched</span>
+                </div>
+            </div>
+            <div class="geometry-controls">
+                <label class="control">
+                    <span
+                        >Semantic radius <output>{{ radius() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="0" max="48" step="1" [value]="radius()" (input)="setRadius($event)" />
+                </label>
+                <label class="control">
+                    <span
+                        >Corner smoothing <output>{{ smoothing().toFixed(2) }}</output></span
+                    >
+                    <input type="range" bxSlider min="1" max="2" step="0.05" [value]="smoothing()" (input)="setSmoothing($event)" />
+                </label>
+            </div>
+            <dl>
+                <div>
+                    <dt>Superellipse exponent</dt>
+                    <dd>{{ exponent().toFixed(3) }}</dd>
+                </div>
+                <div>
+                    <dt>Diagonal-depth compensation</dt>
+                    <dd>{{ compensation().toFixed(3) }}×</dd>
+                </div>
+                <div>
+                    <dt>Circular / smoothed depth</dt>
+                    <dd>{{ circleDepth().toFixed(2) }} px / {{ smoothedDepth().toFixed(2) }} px</dd>
+                </div>
+                <div>
+                    <dt>Rendered radius at matched depth</dt>
+                    <dd>{{ (radius() * compensation()).toFixed(2) }} px</dd>
+                </div>
+            </dl>
+        </bx-stack>
+    </bx-card>
+
+    <bx-card title="Concentric nesting">
+        <bx-stack [gap]="4">
+            <p>
+                Related surfaces share a concentric relationship: the inner radius is the outer radius reduced by the real border-box distance between them.
+                Copying the outer radius leaves the visible gap uneven at the corners.
+            </p>
+            <div class="concentric-stage">
+                <div class="concentric-outer" [style.border-radius.px]="radius()" [style.padding.px]="inset()">
+                    <div class="concentric-inner" [style.border-radius.px]="innerRadius()">
+                        <span>Concentric · {{ innerRadius() }} px</span>
+                    </div>
+                </div>
+                <div class="concentric-outer" [style.border-radius.px]="radius()" [style.padding.px]="inset()">
+                    <div class="concentric-inner" [style.border-radius.px]="equalRadius()">
+                        <span>Equal radius · {{ equalRadius() }} px</span>
+                    </div>
+                </div>
+            </div>
+            <div class="geometry-controls">
+                <label class="control">
+                    <span
+                        >Outer radius <output>{{ radius() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="0" max="48" step="1" [value]="radius()" (input)="setRadius($event)" />
+                </label>
+                <label class="control">
+                    <span
+                        >Border-box inset <output>{{ inset() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="0" max="24" step="1" [value]="inset()" (input)="setInset($event)" />
+                </label>
+            </div>
+            <p>
+                <code>concentric-radius({{ radius() }}px, {{ inset() }}px)</code> resolves to <strong>{{ innerRadius() }} px</strong>; the clamp returns zero
+                once the inset reaches the radius.
+            </p>
+        </bx-stack>
+    </bx-card>
+
+    <bx-card title="Optical alignment">
+        <bx-stack [gap]="4">
+            <p>
+                Equal padding is geometric, not optical. An icon's visible edge sits inside its box, so a standalone action reduces only the icon side by a
+                bounded share of the icon size. Shared columns such as menus and tables keep their token padding.
+            </p>
+            <div class="optical-stage">
+                <div class="optical-sample" [class.is-diagnostic]="diagnostics()">
+                    <bx-icon name="check" [size]="iconSize()" />
+                    <span>Save changes</span>
+                </div>
+                <div class="optical-sample is-optical" [class.is-diagnostic]="diagnostics()" [style.--bx-optical-icon-padding.px]="iconPadding()">
+                    <bx-icon name="check" [size]="iconSize()" />
+                    <span>Save changes</span>
+                </div>
+            </div>
+            <div class="geometry-controls">
+                <label class="control">
+                    <span
+                        >Icon size <output>{{ iconSize() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="12" max="32" step="1" [value]="iconSize()" (input)="setIconSize($event)" />
+                </label>
+                <label class="control">
+                    <span
+                        >Correction coefficient <output>{{ coefficient().toFixed(2) }}</output></span
+                    >
+                    <input type="range" bxSlider min="0" max="30" step="1" [value]="coefficient() * 100" (input)="setCoefficient($event)" />
+                </label>
+            </div>
+            <dl>
+                <div>
+                    <dt>Icon-side padding</dt>
+                    <dd>{{ iconPadding().toFixed(2) }} px</dd>
+                </div>
+                <div>
+                    <dt>Text-side padding</dt>
+                    <dd>16 px</dd>
+                </div>
+                <div>
+                    <dt>Correction (clamped at 3 px)</dt>
+                    <dd>{{ iconCorrection().toFixed(2) }} px</dd>
+                </div>
+            </dl>
+            <bx-stack direction="horizontal" [wrap]="true" [gap]="2">
+                <bx-button variant="tonal" [attr.aria-pressed]="optical()" (click)="toggleOptical()">Optical padding</bx-button>
+                <bx-button variant="tonal" [attr.aria-pressed]="diagnostics()" (click)="toggleDiagnostics()">Diagnostics</bx-button>
+            </bx-stack>
+        </bx-stack>
+    </bx-card>
+
+    <bx-card title="Capsule clearance">
+        <bx-stack [gap]="4">
+            <p>
+                Content near a pill's ends must clear the curved boundary. The geometric minimum is the curvature inset at the content envelope's own height,
+                not half the container.
+            </p>
+            <div class="capsule-stage">
+                <div class="capsule-sample" [style]="capsuleStyle()">
+                    <span class="capsule-content" [style.block-size.px]="contentHeight()"></span>
+                </div>
+            </div>
+            <div class="geometry-controls">
+                <label class="control">
+                    <span
+                        >Container height <output>{{ containerHeight() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="24" max="72" step="2" [value]="containerHeight()" (input)="setContainerHeight($event)" />
+                </label>
+                <label class="control">
+                    <span
+                        >Content height <output>{{ contentHeight() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="4" max="40" step="1" [value]="contentHeight()" (input)="setContentHeight($event)" />
+                </label>
+                <label class="control">
+                    <span
+                        >Additional clearance <output>{{ clearance() }} px</output></span
+                    >
+                    <input type="range" bxSlider min="0" max="16" step="1" [value]="clearance()" (input)="setClearance($event)" />
+                </label>
+            </div>
+            <dl>
+                <div>
+                    <dt>Curvature inset</dt>
+                    <dd>{{ curvatureInset().toFixed(2) }} px</dd>
+                </div>
+                <div>
+                    <dt>Minimum inline inset</dt>
+                    <dd>{{ capsuleInset().toFixed(2) }} px</dd>
+                </div>
+            </dl>
+        </bx-stack>
+    </bx-card>
+
+    <bx-card title="Geometry reference">
+        <dl>
+            <div>
+                <dt><code>--bx-geometry-control-md</code></dt>
+                <dd>2.5rem</dd>
+            </div>
+            <div>
+                <dt><code>--bx-geometry-icon-md</code></dt>
+                <dd>1.25rem</dd>
+            </div>
+            <div>
+                <dt><code>--bx-geometry-optical-coefficient</code></dt>
+                <dd>0.15</dd>
+            </div>
+            <div>
+                <dt><code>--bx-geometry-optical-max</code></dt>
+                <dd>3px</dd>
+            </div>
+            <div>
+                <dt><code>--bx-corner-smoothing</code></dt>
+                <dd>per surface, defaults to the shared smoothing tokens</dd>
+            </div>
+        </dl>
+    </bx-card>
+
+    <bx-alert
+        message="Continuous corners and CSS curvature math are progressive enhancements. Unsupported browsers keep the exact border-radius fallback, and a superellipse is never applied to capsules, circles or switch thumbs." />
+</bx-stack>

@@ -36,6 +36,7 @@
     pointer-events: none;
     overflow: hidden;
     border-radius: inherit;
+    corner-shape: inherit;
     box-sizing: border-box;
     background: transparent;
     opacity: var(--bx-glass-decoration-opacity, 1);
@@ -69,6 +70,7 @@
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
+    corner-shape: inherit;
     opacity: 0.03;
     background: radial-gradient(ellipse at 25% 0%, white, transparent 68%);
 }
@@ -79,6 +81,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
 }
 
@@ -205,6 +208,7 @@
     inset: 0;
     z-index: 1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     padding: 1px;
     box-sizing: border-box;
@@ -240,6 +244,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
 }
 
@@ -646,6 +651,13 @@
     }
 }
 /* stylelint-disable-next-line scss/at-function-pattern -- The underscore keeps this Sass helper private. */
+/* IMPORTANT: Geometry is a design-system concern shared by every component. Keep semantic radius, rendered radius, shape type,
+   corner smoothing and content clearance separate; never substitute one for another.
+   `geometry()` reads a `--bx-geometry-*` token; `concentric-radius()` clamps an inner radius at zero; `corner-depth()`,
+   `smoothing-exponent()`, `radius-compensation()` and `compensated-radius()` describe superellipse corner depth; `curvature-inset()`
+   and `capsule-inset()` return the inset that keeps content clear of a curved boundary; `optical-correction()` and `optical-padding()`
+   return the bounded icon-side padding; `curvature-clearance()` and `continuous-corners()` emit the live custom properties and the
+   progressive `corner-shape` enhancement. Public contracts are documented in the geometry guide. */
 /* IMPORTANT: Spring overshoot must not enlarge the menu or listbox scrollable area. */
 .bx-selection-layer {
     position: absolute;

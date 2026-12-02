@@ -22,6 +22,20 @@ $radiuses: (
     3xl: 1.875rem,
     pill: 9999px
 ) !default;
+$geometry: (
+    control-sm: 2rem,
+    control-md: 2.5rem,
+    control-lg: 3rem,
+    icon-sm: 1rem,
+    icon-md: 1.25rem,
+    icon-lg: 1.5rem,
+    clearance: 2px,
+    optical-coefficient: 0.15,
+    optical-max: 3px,
+    smoothing-item: 1.15,
+    smoothing-control: 1.35,
+    smoothing-surface: 1.8
+) !default;
 $shadows: (
     control: 0 2px 4px rgb(0 0 0 / 8%),
     surface: 0 2px 6px rgb(0 0 0 / 8%),

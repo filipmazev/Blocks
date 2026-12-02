@@ -197,7 +197,9 @@ All modal layouts share the declarative SidePanel's translucent surface material
 modal-specific overrides, falling back to `--bx-panel-bg` / `--bx-panel-text` and then `--bx-bg-surface` / `--bx-text-primary`. Root dialogs use the shared
 panel readability backing: 45 opacity points above the global material, with a 52% minimum and about 90.6% opacity at the 50% slider default.
 `--bx-panel-material-opacity` overrides this floor; nesting can require a stronger backing. Left/right modal panels have four square corners; centered dialogs
-and bottom sheets retain their shapes.
+and bottom sheets retain their shapes. Centered frames and bottom sheets use the shared `continuous-corners()` enhancement on top of their `radius(lg)` / `3xl`
+corners, including the dimming cutout, which follows the painted contour. Set `--bx-corner-smoothing` on a frame to change its argument; square panels are
+unaffected because smoothing never applies to a zero radius.
 
 The first dialog paints dimming outside its surface, while the shared backdrop retains blur and pointer dismissal. This prevents the root surface from blending
 with its own black scrim. Its centered animation keeps the dimming cutout aligned with the zooming frame; the oversized dimming shadow continues to cover the

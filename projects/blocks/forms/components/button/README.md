@@ -78,6 +78,33 @@ Filled actions use an opaque palette fill and a foreground matched to each inter
 translucency. Text buttons have no background, border, shadow or backdrop blur; hover underlines the label and keyboard focus retains a visible outline. Tonal
 and outlined buttons keep their glass backing.
 
+### Geometry and optical padding
+
+Filled and tonal actions share `--bx-geometry-control-md` as their minimum block size, so height no longer depends on the ambient line height. Multiline and
+translated labels still grow past that minimum.
+
+A standalone action with one leading or trailing icon reduces only that side's padding by a bounded share of the icon size, keeping the text side on token
+padding. Menus, tables, form fields, and navigation keep their shared alignment columns and do not take the correction.
+
+```text
+opticalCorrection = clamp(0px, iconSize × 0.15, 3px)
+iconSidePadding   = max(curvatureClearance, padding − opticalCorrection)
+```
+
+| CSS variable                     | Default / behavior                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `--bx-button-radius`             | Rounded rectangle defaults to `radius(md)`; icon, floating and capsule shapes use `pill`      |
+| `--bx-button-padding-inline`     | Inline padding for the text side; `spacing(4)`, `spacing(6)` for the extended floating action |
+| `--bx-button-min-block-size`     | `var(--bx-geometry-control-md)`; minimum block size of filled and tonal actions               |
+| `--bx-button-content-block-size` | `1.5em`; the content envelope used to resolve curvature clearance                             |
+| `--bx-button-icon-size`          | `var(--bx-geometry-icon-md)`; drives the optical correction                                   |
+| `--bx-button-optical-correction` | Resolved clamp() correction; set it to `0px` to keep symmetric padding                        |
+| `--bx-corner-smoothing`          | `var(--bx-geometry-smoothing-control)`; superellipse argument for rounded rectangles          |
+| `--bx-curvature-inset`           | Resolved geometric clearance from the surface boundary                                        |
+
+Capsules, circles, and floating actions keep their circular silhouette. Continuous corners are a progressive enhancement over the same `border-radius`; see
+[Core geometry](../../../core/README.md#geometry-and-shape).
+
 ```ts
 import { inject } from '@angular/core';
 import { ThemingService } from '@filip.mazev/blocks/core';

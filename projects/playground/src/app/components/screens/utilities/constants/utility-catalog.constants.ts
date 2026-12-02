@@ -65,6 +65,15 @@ export const UTILITY_EXAMPLES: readonly IUtilityExample[] = [
     loadComponent: () => import('@playground/components/screens/utilities/components/overlay-positioning/overlay-positioning').then((m) => m.OverlayPositioning)
   },
   {
+    id: 'geometry',
+    title: 'Geometry and optical alignment',
+    description: 'Compare continuous corners, concentric radii, capsule clearance, and icon-aware padding with live calculations.',
+    symbol: 'concentric-radius(), continuous-corners(), optical-correction()',
+    icon: 'squircle',
+    readme: 'projects/playground/src/app/components/screens/utilities/components/geometry/README.md',
+    loadComponent: () => import('@playground/components/screens/utilities/components/geometry/geometry').then((m) => m.Geometry)
+  },
+  {
     id: 'date-time',
     title: 'Date and time conversions',
     description: 'Convert civil dates, zoned date-times, .NET/ISO values and Unix timestamps, and parse natural-language input deterministically.',

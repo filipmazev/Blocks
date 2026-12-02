@@ -188,6 +188,9 @@ Use application-wide `sideNav` defaults in `defineNavigation`, then instance ove
 | `--bx-side-nav-backdrop`                                                      | Shared backdrop color with a neutral scrim fallback                         |
 | `--bx-side-nav-material-opacity`                                              | Global material + 45 opacity points; minimum 52%, default about 90.6%       |
 
+Section headings and disclosure rows use the restrained `smoothing-item` continuous-corner enhancement and follow `--bx-side-nav-item-radius`. The rail keeps
+its square panel edges, and every icon action keeps its circular silhouette.
+
 Route activity comes from Angular Router matching and updates after navigation, redirects, and browser history changes. Query parameters, matrix parameters, and
 fragments do not clear selection. Only the most specific matching item receives the selected tonal background and border. For example,
 `/components/side-nav/overview` selects Side navigation rather than also selecting `/components`. Its owning section uses accent text without a second selected

@@ -135,6 +135,10 @@
         --bx-rounded-#{$key}: #{$val};
     }
 
+    @each $key, $val in $geometry {
+        --bx-geometry-#{$key}: #{$val};
+    }
+
     @each $key, $val in $shadows {
         --bx-shadow-#{$key}: #{$val};
     }

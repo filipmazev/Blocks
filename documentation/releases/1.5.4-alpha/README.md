@@ -2,6 +2,46 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Geometry and optical alignment
+
+- Added a shared geometry foundation to `@filip.mazev/blocks/core`: the `$geometry` Sass map, the emitted `--bx-geometry-*` foundation variables, the generated
+  `GEOMETRY_VALUES` constant, and a `geometry` token-catalog category. Geometry is now a first-class design-system concern alongside spacing, radius, color and
+  elevation instead of a set of local calculations.
+- Added `concentric-radius()` for related surfaces; `nested-radius()` remains as its backwards-compatible alias and now clamps through the same function.
+  Exports include `corner-depth()`, `smoothing-exponent()`, `radius-compensation()`, `compensated-radius()`, `curvature-inset()`, `capsule-inset()`,
+  `optical-correction()` and `optical-padding()`.
+- Added the `curvature-clearance()` mixin, which resolves `--bx-curvature-inset` and `--bx-curvature-inset-clearance` with CSS `sqrt()`/`pow()`, so the
+  clearance between content and a capsule or rounded-rectangle boundary follows live tokens, density and theme changes without runtime measurement. Browsers
+  without CSS math functions keep the zero inset and the component's ordinary padding.
+- Added the `continuous-corners()` mixin, which applies `corner-shape: superellipse()` behind `@supports` after the ordinary `border-radius` declaration.
+  `--bx-corner-smoothing` overrides the argument for one surface, and `--bx-geometry-smoothing-item`, `-control` and `-surface` hold the shared family defaults.
+  `optical-text-box()` is available for opted-in glyph-box trimming.
+- Cards, menus, popovers, alerts, collapsible surfaces, tab headers and their moving selection highlight, modal frames, toasts and outline form fields use
+  continuous corners. Capsules, circles, switch thumbs, avatars, slide-toggle thumbs and loading indicators keep their circular silhouette; smoothing never
+  applies to a zero radius.
+- Surfaces keep their semantic radius when smoothing is applied, so `border-radius` tokens keep their reach along each edge and are not multiplied.
+  Diagonal-depth matching is available as `compensated-radius()` for silhouettes that must read like a circular corner, and is deliberately not applied to
+  shipped surfaces to avoid double compensation against a semantic radius.
+- The shared surface renderer gives glass rims, decorations, ambient layers and modal dimming `corner-shape: inherit`, so lighting, borders, outlines and
+  shadows follow the painted contour instead of revealing a circular arc beneath a smoothed surface.
+- Filled and tonal buttons now share `--bx-geometry-control-md` as a minimum block size, so a button's height no longer depends on the ambient line height while
+  multiline and translated labels still grow. A standalone action with one leading or trailing icon reduces only that side's padding by a bounded share of the
+  icon size (`clamp(0px, iconSize × 0.15, 3px)`), keeping the label on token padding. Menus, tables, form fields and navigation keep their shared alignment
+  columns.
+- Button radius now flows through `--bx-button-radius`. Its rendered value is unchanged: rounded rectangles stay `radius(md)`, while icon, floating, extended
+  and capsule shapes stay pill. New local customization points are `--bx-button-padding-inline`, `--bx-button-min-block-size`, `--bx-button-content-block-size`,
+  `--bx-button-icon-size` and `--bx-button-optical-correction`; set the correction to `0px` to keep symmetric padding.
+- `InputField` action adornments now derive their nested radius from the field radius instead of the `lg` token, fixing a mismatch on outlined fields and on
+  configurations that override `--bx-field-radius`.
+
+### Migration notes
+
+- Override `--bx-button-radius` to change a button's corner radius. The component now derives `--bx-glass-radius` from it, so a `--bx-glass-radius` value
+  inherited from a wrapper no longer reaches the button surface.
+- `nested-radius()` keeps working. New code can use `concentric-radius()`, which documents the same border-box inset contract.
+- Continuous corners, CSS `sqrt()` and `superellipse()` are progressive enhancements. No application change is required; browsers without support render the
+  existing circular corners and token padding.
+
 ## Glass lighting
 
 - Colored buttons use a tone-matched hover fill. Tonal buttons cast stronger, longer-reaching reflections in their own hue while hovered or pressed, including

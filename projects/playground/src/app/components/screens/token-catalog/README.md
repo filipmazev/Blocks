@@ -1,12 +1,12 @@
 # Tokens page
 
-Browse and search Blocks colors, color companions, spacing, corner radii, shadows, stacking layers, effects, component properties, utility classes, and Sass
-breakpoints at `/tokens`. The page uses Blocks search, multiselect, select, button, accordion, and card components. Theme-only mode opens all result sections on
-entry; full-inventory mode opens only the first. Collapse all beside Categories closes every result section. Category titles and Blocks dividers separate the
-matching groups; their labels follow the category filter. With at least 48 displayed cards across expanded sections, cards mount in small batches near the
-viewport. Smaller displayed sets bypass viewport observation and stay mounted. Distant batches release their component instances while preserving their measured
-space, and focused batches stay mounted. Other groups mount their batch placeholders when opened. Dense cards keep shared themed styling with decorative surface
-effects disabled.
+Browse and search Blocks colors, color companions, spacing, corner radii, geometry and shape, shadows, stacking layers, effects, component properties, utility
+classes, and Sass breakpoints at `/tokens`. The page uses Blocks search, multiselect, select, button, accordion, and card components. Theme-only mode opens all
+result sections on entry; full-inventory mode opens only the first. Collapse all beside Categories closes every result section. Category titles and Blocks
+dividers separate the matching groups; their labels follow the category filter. With at least 48 displayed cards across expanded sections, cards mount in small
+batches near the viewport. Smaller displayed sets bypass viewport observation and stay mounted. Distant batches release their component instances while
+preserving their measured space, and focused batches stay mounted. Other groups mount their batch placeholders when opened. Dense cards keep shared themed
+styling with decorative surface effects disabled.
 
 The toolbar's [Theme Studio](../../shared/theme-studio/README.md) edits the curated theme controls and exports SCSS. Catalog swatches, displayed values,
 color-copy formats and value search update with preview edits and resets. Existing theme-only filtering and expansion preferences remain independent.
@@ -129,11 +129,12 @@ Advanced inventory; they remain discoverable for targeted customization and debu
 [token audit and migration guide](../../../../../../blocks/core/README.md#theme-token-audit-and-customization-contract) for layer ownership, live override
 examples and the `$static: true` Sass compatibility option.
 
-Spacing and radius scales follow their numeric/source scale order. Color tiles stay compact; other tiles have wider columns and more padding. Radius samples are
-large enough to distinguish the larger corners. Shadow samples use a light neutral preview canvas in both themes so the actual shadow remains visible.
-Responsive Sass snippets use the playground code wrapper. Palette shades and companions are grouped together by their registered theme, such as Carbon / Cobalt;
-primary/accent aliases use the short Primary / Accent heading, and remaining standalone palettes stay available separately. Trailing tags identify the current
-theme, palette sections, and companion sections without long title prefixes.
+Spacing and radius scales follow their numeric/source scale order. Geometry entries list the shared control sizes, icon sizes, optical coefficients, and corner
+smoothing arguments used by `continuous-corners()` and `optical-padding()`. Color tiles stay compact; other tiles have wider columns and more padding. Radius
+samples are large enough to distinguish the larger corners. Shadow samples use a light neutral preview canvas in both themes so the actual shadow remains
+visible. Responsive Sass snippets use the playground code wrapper. Palette shades and companions are grouped together by their registered theme, such as Carbon
+/ Cobalt; primary/accent aliases use the short Primary / Accent heading, and remaining standalone palettes stay available separately. Trailing tags identify the
+current theme, palette sections, and companion sections without long title prefixes.
 
 ## Behavior and accessibility
 

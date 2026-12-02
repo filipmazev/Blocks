@@ -1,0 +1,124 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'variables' as *;
+
+/* IMPORTANT: Geometry is a design-system concern shared by every component. Keep semantic radius, rendered radius, shape type,
+   corner smoothing and content clearance separate; never substitute one for another.
+   `geometry()` reads a `--bx-geometry-*` token; `concentric-radius()` clamps an inner radius at zero; `corner-depth()`,
+   `smoothing-exponent()`, `radius-compensation()` and `compensated-radius()` describe superellipse corner depth; `curvature-inset()`
+   and `capsule-inset()` return the inset that keeps content clear of a curved boundary; `optical-correction()` and `optical-padding()`
+   return the bounded icon-side padding; `curvature-clearance()` and `continuous-corners()` emit the live custom properties and the
+   progressive `corner-shape` enhancement. Public contracts are documented in the geometry guide. */
+
+@function geometry($key, $static: false) {
+    @if not map.has-key($geometry, $key) {
+        @error "Unknown geometry token '#{$key}'.";
+    }
+
+    @if $static {
+        @return map.get($geometry, $key);
+    }
+
+    @return var(--bx-geometry-#{$key}, #{map.get($geometry, $key)});
+}
+
+@function unitless-value($value) {
+    @return math.div($value, ($value * 0 + 1));
+}
+
+@function concentric-radius($outer, $inset) {
+    @return max(0px, calc(#{$outer} - (#{$inset})));
+}
+
+@function nested-radius($outer, $inset) {
+    @return concentric-radius($outer, $inset);
+}
+
+@function corner-depth($radius, $exponent) {
+    @return $radius * (1 - math.pow(2, math.div(-1, $exponent)));
+}
+
+@function smoothing-exponent($smoothing) {
+    @return math.pow(2, $smoothing);
+}
+
+@function radius-compensation($smoothing) {
+    $exponent: smoothing-exponent($smoothing);
+
+    @return math.div(1 - math.pow(2, -0.5), 1 - math.pow(2, math.div(-1, $exponent)));
+}
+
+@function compensated-radius($radius, $smoothing) {
+    @return calc(#{$radius} * #{radius-compensation($smoothing)});
+}
+
+@function curvature-inset($container, $content, $radius: auto) {
+    $half: math.div(unitless-value($content), 2);
+    $corner-radius: 0;
+    $distance: 0;
+
+    @if $radius == auto {
+        $corner-radius: math.div(unitless-value($container), 2);
+    } @else {
+        $corner-radius: unitless-value($radius);
+    }
+
+    $distance: max(0, $half - (math.div(unitless-value($container), 2) - $corner-radius));
+
+    @if $distance >= $corner-radius {
+        @return 0;
+    }
+
+    @return ($corner-radius - math.sqrt(max(0, $corner-radius * $corner-radius - $distance * $distance))) * 1px;
+}
+
+@function capsule-inset($container, $content, $clearance: 0px) {
+    @return max(0px, calc(#{capsule-curvature($container, $content)} + (#{$clearance})));
+}
+
+@function capsule-curvature($container, $content) {
+    @return calc(calc(#{$container} / 2) - 1px * sqrt(max(0, pow(calc(#{$container} / 2) / 1px, 2) - pow(calc(#{$content} / 2) / 1px, 2))));
+}
+
+@function optical-correction($icon, $coefficient: geometry(optical-coefficient), $maximum: geometry(optical-max)) {
+    @return clamp(0px, calc(#{$icon} * #{$coefficient}), #{$maximum});
+}
+
+@function optical-padding($padding, $icon, $minimum: 0px, $coefficient: geometry(optical-coefficient), $maximum: geometry(optical-max)) {
+    @return max(#{$minimum}, calc(#{$padding} - #{optical-correction($icon, $coefficient, $maximum)}));
+}
+
+@mixin curvature-clearance($container, $content, $radius: auto, $clearance: 0px, $property: --bx-curvature-inset) {
+    #{$property}: 0;
+
+    /* IMPORTANT: Resolve the geometric inset with CSS math so token and density changes need no re-measurement. */
+    @supports (width: calc(1px * sqrt(4))) {
+        @if $radius == auto {
+            #{$property}: #{capsule-curvature($container, $content)};
+        } @else {
+            #{$property}: calc(
+                #{$radius} -
+                    1px *
+                    sqrt(max(0, pow(#{$radius} / 1px, 2) - pow(max(0px, calc(#{$content} / 2 - (calc(#{$container} / 2) - #{$radius}))) / 1px, 2)))
+            );
+        }
+    }
+
+    #{$property}-clearance: max(0px, calc(var(#{$property}) + (#{$clearance})));
+}
+
+@mixin continuous-corners($smoothing: geometry(smoothing-surface, true), $radius: null, $compensate: false) {
+    @supports (corner-shape: superellipse(1.5)) {
+        corner-shape: superellipse(var(--bx-corner-smoothing, #{$smoothing}));
+
+        @if $compensate and $radius {
+            border-radius: compensated-radius($radius, $smoothing);
+        }
+    }
+}
+
+@mixin optical-text-box($edge: trim-both) {
+    @supports (text-box: trim-both cap alphabetic) {
+        text-box: #{$edge} cap alphabetic;
+    }
+}

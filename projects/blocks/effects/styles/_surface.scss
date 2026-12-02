@@ -37,6 +37,7 @@
     pointer-events: none;
     overflow: hidden;
     border-radius: inherit;
+    corner-shape: inherit;
     box-sizing: border-box;
     background: transparent;
     opacity: var(--bx-glass-decoration-opacity, 1);
@@ -71,6 +72,7 @@
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
+    corner-shape: inherit;
     opacity: 0.03;
     background: radial-gradient(ellipse at 25% 0%, white, transparent 68%);
 }
@@ -81,6 +83,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
 }
 
@@ -223,6 +226,7 @@
     inset: 0;
     z-index: 1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     padding: 1px;
     box-sizing: border-box;
@@ -260,6 +264,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
 }
 

@@ -7,7 +7,7 @@
 }
 
 :host([bxSwipeActions]) {
-    border-radius: var(--bx-menu-item-radius, var(--bx-menu-inner-radius, #{nested-radius(radius(lg), calc(#{spacing(1)} + var(--bx-border-width, 1px)))}));
+    border-radius: #{menu-item-radius()};
 }
 
 .bx-menu-item-btn {

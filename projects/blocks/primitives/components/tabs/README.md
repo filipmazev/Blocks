@@ -100,6 +100,9 @@ For pill headers, `--bx-tabs-radius` defaults to shared radius `md`, and `--bx-t
 and selection corners subtract the header padding, shared border width and the list's 1px inset from the header radius, clamped at zero. Set
 `--bx-tabs-item-radius` for an explicit override. Underline tabs retain their edge-corner treatment.
 
+The header, trigger rows and the traveling selection share the control-family `smoothing-control` continuous-corner enhancement, so the moving highlight keeps
+the same silhouette as its target. Set `--bx-corner-smoothing` on the header to change the argument for all three.
+
 Reduced transparency gives the header and selected tint opaque fills. Foreground tab triggers leave that selection visible; hover uses a separate neutral fill.
 The selected shape and underline remain visible independently of text color, and live preference changes preserve selection, scrolling, and dragging.
 

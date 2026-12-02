@@ -13,6 +13,12 @@
     box-sizing: border-box;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) transparent;
 
+    --bx-button-min-block-size: #{geometry(control-md)};
+    --bx-button-padding-inline: #{spacing(4)};
+    --bx-button-icon-size: #{geometry(icon-md)};
+    --bx-button-optical-correction: #{optical-correction(var(--bx-button-icon-size, #{geometry(icon-md, true)}))};
+    --bx-glass-radius: var(--bx-button-radius, #{radius(md)});
+
     &.bx-btn-animated {
         transition:
             color 0.1s ease-out,
@@ -119,15 +125,28 @@
 
     &.bx-btn-filled,
     &.bx-btn-tonal {
-        padding: spacing(2) spacing(4);
-        border-radius: radius(sm);
+        @include curvature-clearance(
+            var(--bx-button-min-block-size, #{geometry(control-md, true)}),
+            var(--bx-button-content-block-size, 1.5em),
+            var(--bx-button-radius, #{radius(md, true)}),
+            spacing(1)
+        );
+
+        padding-block: spacing(2);
+        padding-inline: var(--bx-button-padding-inline);
+        min-block-size: var(--bx-button-min-block-size);
+        border-radius: var(--bx-button-radius, #{radius(md)});
+
+        @include continuous-corners(geometry(smoothing-control, true));
     }
 
     &.bx-btn-icon,
     &.bx-btn-fab,
     &.bx-btn-mini-fab {
+        --bx-button-radius: #{radius(pill)};
+
         padding: 0;
-        border-radius: radius(pill);
+        border-radius: var(--bx-button-radius);
 
         .bx-btn-content-wrapper {
             gap: 0;
@@ -136,8 +155,8 @@
 
     &.bx-btn-icon,
     &.bx-btn-mini-fab {
-        width: 2.5rem;
-        height: 2.5rem;
+        width: #{geometry(control-md)};
+        height: #{geometry(control-md)};
     }
 
     &.bx-btn-fab {
@@ -146,9 +165,27 @@
     }
 
     &.bx-btn-extended-fab {
-        padding: 0 1.5rem;
-        height: 3.5rem;
-        border-radius: radius(pill);
+        @include curvature-clearance(3.5rem, var(--bx-button-content-block-size, 1.5em), auto, spacing(2));
+
+        --bx-button-radius: #{radius(pill)};
+        --bx-button-padding-inline: #{spacing(6)};
+        --bx-button-icon-size: #{geometry(icon-lg)};
+
+        padding-block: 0;
+        padding-inline: var(--bx-button-padding-inline);
+        min-block-size: 3.5rem;
+        border-radius: var(--bx-button-radius);
+    }
+
+    /* IMPORTANT: An icon's visible edge sits inside its box, so the icon side takes a bounded optical correction while the text side keeps token padding. */
+    &:is(.bx-btn-filled, .bx-btn-tonal, .bx-btn-extended-fab):not(.bx-btn-capsule) {
+        &.bx-btn-has-icon-start {
+            padding-inline-start: max(var(--bx-curvature-inset-clearance, 0px), calc(var(--bx-button-padding-inline) - var(--bx-button-optical-correction)));
+        }
+
+        &.bx-btn-has-icon-end {
+            padding-inline-end: max(var(--bx-curvature-inset-clearance, 0px), calc(var(--bx-button-padding-inline) - var(--bx-button-optical-correction)));
+        }
     }
 
     &.bx-btn-is-outlined {
@@ -200,7 +237,7 @@
 
 :host([data-bx-surface]),
 :host(:not([data-bx-surface])) {
-    border-radius: var(--bx-glass-radius, #{radius(md)});
+    border-radius: var(--bx-glass-radius);
 
     --bx-glass-surface: var(--bx-bg-neutral);
     --bx-glass-text: var(--btn-theme-tonal-text, var(--bx-text-primary));
@@ -224,16 +261,6 @@
 
     &.bx-btn-is-elevated {
         --bx-glass-shadow: #{shadow(md)};
-    }
-
-    &.bx-btn-icon,
-    &.bx-btn-fab,
-    &.bx-btn-mini-fab {
-        border-radius: var(--bx-glass-radius, #{radius(pill)});
-    }
-
-    &.bx-btn-extended-fab {
-        border-radius: var(--bx-glass-radius, #{radius(pill)});
     }
 
     &.bx-btn-color-danger {
@@ -390,7 +417,7 @@
 }
 
 :host(.bx-btn-capsule) {
-    --bx-glass-radius: var(--bx-button-capsule-radius, #{radius(pill)});
+    --bx-button-radius: var(--bx-button-capsule-radius, #{radius(pill)});
 
     inline-size: var(--bx-button-capsule-width, calc(#{spacing(10)} * 2.5));
     block-size: var(--bx-button-capsule-height, #{spacing(10)});
@@ -398,7 +425,7 @@
     min-block-size: var(--bx-button-capsule-min-height, #{spacing(8)});
     padding: 0;
     flex: none;
-    border-radius: var(--bx-glass-radius, #{radius(pill)});
+    border-radius: var(--bx-glass-radius);
 
     .bx-btn-content-wrapper {
         gap: 0;

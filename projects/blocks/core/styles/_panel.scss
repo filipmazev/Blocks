@@ -1,3 +1,4 @@
+@use 'geometry' as *;
 @use 'mixins' as *;
 
 @mixin panel-frame {
@@ -23,6 +24,8 @@
     color: $text;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge, var(--bx-border-default));
     box-shadow: shadow(modal);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
 }
 
 @mixin modal-surface($dimming: true) {
@@ -117,4 +120,6 @@
     // IMPORTANT: A floating panel must not inherit its trigger's material opacity floor; shared opaque and accessibility fallbacks remain authoritative.
     --bx-glass-min-opacity: var(--bx-dropdown-min-opacity, 0);
     --bx-glass-opacity: var(--bx-dropdown-opacity, min(1, var(--bx-glass-material-opacity, 0.5) + 0.18));
+
+    @include continuous-corners(geometry(smoothing-surface, true));
 }

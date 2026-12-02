@@ -72,6 +72,10 @@ Existing variables: `--bx-card-background`, `--bx-card-color`, `--bx-card-border
 
 Media's top corners follow the card radius minus the shared border width, clamped at zero, so custom borders and radii stay concentric.
 
+Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner-shape: superellipse()` follows the same `border-radius` and is applied only
+where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;
+capsules, circles and markers keep their silhouette.
+
 Interactive variables: `--bx-card-highlight` (defaults to `--bx-primary`), `--bx-card-selected-background` (element active), `--bx-card-selected-border` (custom
 card border or semantic brand border), `--bx-card-hover-background` (element hover), `--bx-card-pressed-background` (element active), `--bx-card-focus-color`
 (highlight), and `--bx-card-disabled-opacity` (0.6).

@@ -44,6 +44,7 @@ export function createTokenData({ values, variables, classes }) {
   for (const [family, map, segment] of [
     ['SPACING', 'SPACING_VALUES', 'space'],
     ['RADIUS', 'RADIUS_VALUES', 'rounded'],
+    ['GEOMETRY', 'GEOMETRY_VALUES', 'geometry'],
     ['SHADOW', 'SHADOW_VALUES', 'shadow'],
     ['BORDER', 'BORDER_VALUES', 'border'],
     ['Z_INDEX', 'Z_INDEX_VALUES', 'z']
@@ -56,6 +57,7 @@ export function createTokenData({ values, variables, classes }) {
     ...constants.PALETTE_CSS_VARIABLES,
     ...constants.SPACING_CSS_VARIABLES,
     ...constants.RADIUS_CSS_VARIABLES,
+    ...constants.GEOMETRY_CSS_VARIABLES,
     ...constants.SHADOW_CSS_VARIABLES,
     ...constants.BORDER_CSS_VARIABLES,
     ...constants.Z_INDEX_CSS_VARIABLES
@@ -145,6 +147,7 @@ function describeToken(key, constants) {
   for (const [segment, category, group, kind] of [
     ['space-', 'spacing', 'Spacing scale', 'spacing'],
     ['rounded-', 'radii', 'Corner radii', 'radius'],
+    ['geometry-', 'geometry', 'Geometry and shape', 'value'],
     ['shadow-', 'shadows', 'Elevation and shadows', 'shadow'],
     ['z-', 'layers', 'Stacking layers', 'number']
   ]) {

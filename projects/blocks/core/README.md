@@ -82,6 +82,39 @@ The playground's [Theme Studio](../../playground/src/app/components/shared/theme
 shared token contract, previews both modes across pages and overlays, and exports a complete named-base SCSS theme. Runtime appearance remains owned by
 `ThemingService`; high contrast and forced colors suspend Studio overrides.
 
+### Geometry and shape
+
+Shape is a shared foundation alongside spacing, radius, color, and elevation. `core/styles/helpers` exposes the geometry functions and mixins described in the
+[geometry guide](../../playground/src/app/components/screens/utilities/components/geometry/README.md), and `GEOMETRY_VALUES` mirrors the Sass `$geometry` map.
+
+```scss
+@use '@filip.mazev/blocks/core/styles/helpers' as *;
+
+.panel {
+    border-radius: var(--bx-card-radius, #{radius(lg)});
+    @include continuous-corners(geometry(smoothing-surface, true));
+}
+
+.panel__row {
+    /* Border width, padding and any gap between the two border boxes. */
+    border-radius: concentric-radius(var(--bx-card-radius, #{radius(lg)}), calc(var(--bx-border-width, 1px) + #{spacing(2)}));
+}
+```
+
+- `concentric-radius($outer, $inset)` returns the inner radius of a surface inset from a concentric outer surface, clamped at zero. `nested-radius()` remains as
+  its backwards-compatible alias.
+- `continuous-corners($smoothing)` adds `corner-shape: superellipse(...)` behind `@supports`, always after the ordinary `border-radius` fallback. Capsules,
+  circles, switch thumbs, avatars, and loading indicators keep their circular silhouette.
+- `curvature-clearance()` resolves the minimum inline inset that keeps content clear of a capsule or rounded-rectangle boundary, using CSS `sqrt()` so live
+  token and density changes need no measurement.
+- `optical-correction()` and `optical-padding()` derive the bounded icon-side padding used by standalone actions; alignment groups keep their shared padding.
+- `radius-compensation()` and `compensated-radius()` describe the diagonal-depth relationship between circular and superellipse corners. Blocks surfaces keep
+  token radii uncompensated, so a semantic radius never doubles as a rendered multiplier.
+
+Geometry variables are global foundation values, not theme colors: `--bx-geometry-control-*`, `--bx-geometry-icon-*`, `--bx-geometry-clearance`,
+`--bx-geometry-optical-*`, and `--bx-geometry-smoothing-*`. Components additionally expose `--bx-corner-smoothing` and `--bx-curvature-inset*` for local
+customization.
+
 ### `BxShortcutService`
 
 Shares shortcut definitions between menu hints and application-owned keyboard handlers. It resolves OS overrides, normalizes modifier aliases, formats platform

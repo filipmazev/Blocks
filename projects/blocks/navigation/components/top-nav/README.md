@@ -163,6 +163,9 @@ Only the most specific matching route gets selected styling. Query parameters, m
 routes. A horizontal ancestor may use accent text for context without acquiring the selected box. Section headings in the panel likewise use accent text. Page
 links and disclosures have independent hover and focus surfaces.
 
+The floating panel uses the shared continuous-corner enhancement on top of `--bx-top-nav-radius`; search and close actions stay circular. Set
+`--bx-corner-smoothing` on the panel to change its argument.
+
 ## Behavior and accessibility
 
 The bar measures its primary links and remaining space after brand/actions. It switches to the compact menu at the configured breakpoint or whenever content

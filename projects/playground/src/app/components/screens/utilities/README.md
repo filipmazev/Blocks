@@ -24,7 +24,7 @@ supporting types.
 
 ## Usage
 
-Search `/utilities` by utility or API name, then follow **Explore utility**. Direct URLs are supported, and the sidenav exposes the same seven pages.
+Search `/utilities` by utility or API name, then follow **Explore utility**. Direct URLs are supported, and the sidenav exposes the same eight pages.
 
 | Utility                  | Playground                       | Guide                                                     |
 | ------------------------ | -------------------------------- | --------------------------------------------------------- |
@@ -35,6 +35,7 @@ Search `/utilities` by utility or API name, then follow **Explore utility**. Dir
 | IndexedDB storage        | `/utilities/indexed-db`          | [IndexedDB guide](components/indexed-db/README.md)        |
 | Color-token helpers      | `/utilities/color-tokens`        | [Color-token guide](components/color-tokens/README.md)    |
 | Overlay positioning      | `/utilities/overlay-positioning` | [Overlay guide](components/overlay-positioning/README.md) |
+| Geometry and shape       | `/utilities/geometry`            | [Geometry guide](components/geometry/README.md)           |
 
 ## API
 
@@ -69,6 +70,7 @@ content viewports.
 | `IndexedDbService`, `IIndexedDbStore`            | Typed database open, promise-based requests/transactions, count/clear, and reload persistence                         |
 | Color-token helpers, `resolveThemeId()`          | Semantic/palette selection, CSS reference, complementary/inverted tokens, saved palette validation                    |
 | `BxOverlayPositionService`, origin/theme helpers | Preferred placement, viewport fallback, tracked origin, inherited theme, teardown                                     |
+| `concentric-radius()`, `continuous-corners()`    | Continuous versus circular corners, matched diagonal depth, concentric nesting, capsule clearance, optical padding    |
 
 The [token catalog](../token-catalog/README.md) at `/tokens` covers `CSS_TOKEN_CATALOG`, the curated `THEME_CSS_VARIABLES` theme contract, CSS reference types,
 utility classes, foundation scales, and all color companions. Focused color-helper examples live in the utilities section above.

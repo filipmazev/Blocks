@@ -208,7 +208,7 @@
 }
 
 .bx-input-wrapper[data-bx-surface] .bx-input-actions {
-    border-radius: nested-radius(radius(lg), var(--bx-border-width, 1px));
+    border-radius: concentric-radius(var(--bx-field-radius, #{radius(md)}), var(--bx-border-width, 1px));
 }
 
 .bx-input-wrapper[data-bx-surface].is-invalid {
@@ -249,6 +249,8 @@ textarea.bx-native-input {
 .bx-input-wrapper.is-outline {
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-strong);
     border-radius: var(--bx-field-radius, #{radius(md)});
+
+    @include continuous-corners(geometry(smoothing-control, true));
 }
 
 .bx-input-wrapper.is-outline.is-invalid {
@@ -256,5 +258,5 @@ textarea.bx-native-input {
 }
 
 .bx-input-wrapper.is-outline .bx-input-actions {
-    border-radius: nested-radius(var(--bx-field-radius, #{radius(md)}), var(--bx-border-width, 1px));
+    border-radius: concentric-radius(var(--bx-field-radius, #{radius(md)}), var(--bx-border-width, 1px));
 }

@@ -6,7 +6,7 @@
             }
         </span>
     </span>
-    <span class="bx-btn-label" [bxVisualPresence]="!loading() || hasProjectedIcon()" [bxVisualPresenceScale]="1"
+    <span #label class="bx-btn-label" [bxVisualPresence]="!loading() || hasProjectedIcon()" [bxVisualPresenceScale]="1"
         ><ng-content select="[bxIconStart]" /><ng-content /><ng-content select="[bxIconEnd]"
     /></span>
 </span>

@@ -167,17 +167,45 @@ reorganizing unrelated code.
 
 - Use Blocks semantic CSS variables and shared Sass helpers for color, spacing, radius, elevation, motion, and responsive behavior. Do not hardcode a palette or
   create a separate theme system.
-- For nested shapes that follow the same outer contour, derive each inner corner with `nested-radius(outer, inset)` from `core/styles/helpers`:
-  `inner radius = max(0px, outer radius - inset)`. The inset is the actual border-box distance, including parent border width, padding, and intervening gaps.
-  Use the same live tokens for geometry and radius; account for each axis/corner when insets differ, and preserve explicit consumer overrides. Apply this to
-  menu/option rows, selection backings, inset media, and other related surfaces. Independent controls and circular markers retain their own silhouette. Moving
-  highlights must match their target's computed corner radii. Verify custom radii, padding, border widths, and the zero-radius clamp in the Playground.
+- For nested shapes that follow the same outer contour, derive each inner corner with `concentric-radius(outer, inset)` (`nested-radius()` remains its
+  backwards-compatible alias) from `core/styles/helpers`: `inner radius = max(0px, outer radius - inset)`. The inset is the actual border-box distance,
+  including parent border width, padding, and intervening gaps. Use the same live tokens for geometry and radius; account for each axis/corner when insets
+  differ, and preserve explicit consumer overrides. Apply this to menu/option rows, selection backings, inset media, and other related surfaces. Independent
+  controls and circular markers retain their own silhouette. Moving highlights must match their target's computed corner radii. Verify custom radii, padding,
+  border widths, and the zero-radius clamp in the Playground.
 - Import Sass definitions through `core/styles/helpers`; include global styles only through the established global entry point, not repeatedly from component
   styles.
 - Follow `ThemingService` and the shared surface/effects APIs. Theme and appearance changes must update mounted components and their overlays.
 - Expose documented component CSS variables, configuration, and slots where consumers need customization. Defaults should fall back to shared semantic tokens.
 - Preserve content readability and focus visibility in light/dark themes, alternate palettes, opaque presentation, and accessibility modes. Decorative effects
   must not carry essential information.
+
+## Geometry, shape, and optical alignment
+
+- Geometry is a shared foundation in `core/styles/helpers`, not local arithmetic: `geometry($key)` reads `--bx-geometry-*`; the `$geometry` map in
+  `core/styles/_variables.scss` is the single source for control sizes, icon sizes, clearances, optical coefficients, and smoothing arguments. Emit any new
+  value through `_utilities.scss` and export it from `tools/tokens/catalog.scss` so the token generator, catalog, and `GEOMETRY_VALUES` stay in sync. Never
+  hardcode a control height, icon box, or optical coefficient in a component.
+- Keep these concepts separate: semantic radius, rendered radius, shape type, corner smoothing, curvature exponent, content inset, nested-surface inset, and
+  optical correction. Never use one as a substitute for another, and never multiply a semantic radius token without an explicit, documented reason.
+- Apply continuous corners only to rectangular surfaces, with `@include continuous-corners(geometry(smoothing-surface|smoothing-control|smoothing-item, true))`
+  after the ordinary `border-radius` declaration. Dense rows take the restrained argument; buttons, fields, and tabs take the control argument; cards, menus,
+  dialogs, panels, and toasts take the surface argument. Never smooth capsules, circles, switch thumbs, avatars, drag handles, or loading indicators, and never
+  smooth a zero radius. Consumers override one surface with `--bx-corner-smoothing`.
+- Blocks keeps the semantic radius when smoothing, so token reach along each edge is preserved. `compensated-radius()` and `radius-compensation()` exist for
+  silhouettes that must match a circular corner's diagonal depth; do not apply them to ordinary surfaces or to an already smoothed path.
+- Every layer that follows a surface contour (`border-radius: inherit` in the effects renderer, dimming frames, rims, decorations, ambient layers) also needs
+  `corner-shape: inherit`, because `corner-shape` is not inherited by default. Borders, outlines, and shadows must follow the painted contour.
+- For content near a curved boundary, derive the minimum inset with `curvature-clearance()` or `curvature-inset()` from the content envelope's own height. Use
+  CSS `sqrt()`/`pow()` for live tokens behind `@supports`, and keep the token padding as the fallback. Never add a `ResizeObserver` or synchronous layout read
+  to compute ordinary padding.
+- Apply optical inline padding only to standalone controls with one leading or trailing icon, using `optical-correction()`/`optical-padding()` and logical
+  properties. Alignment groups keep their shared padding so labels stay aligned: menus, menu items, navigation rows and levels, tables and action columns, form
+  fields and their adornments, segmented controls, and stepper segments. Loading and selection states must not change the corrected padding. Expose the resolved
+  correction as a `--bx-*` variable (for example `--bx-button-optical-correction`) so applications can disable it.
+- Vertical alignment comes from shared typography and icon sizing, not per-label transforms. `optical-text-box()` is available for opted-in glyph trimming with
+  a fallback; do not move icons or labels with arbitrary offsets.
+- Keep capsules and circles exact. Radius compensation, smoothing, and optical corrections must never deform a pill, a circular icon button, or a marker.
 
 ## Motion and lighting refinement
 

@@ -4,6 +4,7 @@ import {
   BREAKPOINTS,
   COLOR_TOKENS,
   CSS_TOKEN_CATALOG,
+  GEOMETRY_VALUES,
   getComplementaryToken,
   isPaletteToken,
   RADIUS_VALUES,
@@ -87,6 +88,7 @@ export function createCatalogEntries(): readonly ITokenCatalogEntry[] {
   const scales: Readonly<Record<string, readonly string[]>> = {
     spacing: Object.keys(SPACING_VALUES),
     radii: Object.keys(RADIUS_VALUES),
+    geometry: Object.keys(GEOMETRY_VALUES),
     shadows: Object.keys(SHADOW_VALUES),
     layers: Object.keys(Z_INDEX_VALUES)
   };

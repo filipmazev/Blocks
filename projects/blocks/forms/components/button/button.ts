@@ -7,6 +7,7 @@ import {
   Component,
   computed,
   contentChild,
+  contentChildren,
   DestroyRef,
   ElementRef,
   HostListener,
@@ -26,6 +27,7 @@ import { IconContentDirective, LoadingSpinner } from '@filip.mazev/blocks/primit
 
 import { ButtonIconDirective } from '@forms/directives/button-icon/button-icon.directive';
 import { buttonEmissionStrength } from '@forms/helpers/button-material.helpers';
+import { hasPrecedingLabelText } from '@forms/helpers/button-slot.helpers';
 import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types';
 
 @Component({
@@ -42,6 +44,8 @@ import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types
     '[class.bx-btn-is-elevated]': 'elevated()',
     '[class.bx-btn-animated]': 'isAnimated()',
     '[class.bx-btn-non-interactive]': '!interactive()',
+    '[class.bx-btn-has-icon-start]': 'hasLeadingIcon()',
+    '[class.bx-btn-has-icon-end]': 'hasTrailingIcon()',
     '[attr.disabled]': 'isDisabled() ? true : null',
     '[attr.aria-disabled]': 'isDisabled()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
@@ -51,12 +55,25 @@ import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types
 export class Button {
   private readonly bxA11yService = inject(BxA11yService);
 
+  private readonly visualSlots: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = computed(() => {
+    const merged = new Map<Element, ElementRef<HTMLElement | SVGElement>>();
+
+    for (const slot of [...this.projectedVisuals(), ...this.markedVisuals(), ...this.buttonIconVisuals()]) merged.set(slot.nativeElement, slot);
+
+    return [...merged.values()];
+  });
+
   private readonly projectedIcon: Signal<Icon | undefined> = contentChild(Icon);
   private readonly iconElement: Signal<ElementRef<HTMLElement> | undefined> = contentChild(Icon, { read: ElementRef<HTMLElement> });
   private readonly iconContent: Signal<IconContentDirective | undefined> = contentChild(IconContentDirective);
   private readonly customIcon: Signal<ButtonIconDirective | undefined> = contentChild(ButtonIconDirective);
 
   private readonly contentWrapper: Signal<ElementRef<HTMLElement>> = viewChild.required('contentWrapper');
+  private readonly label: Signal<ElementRef<HTMLElement>> = viewChild.required('label');
+
+  private readonly projectedVisuals: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = contentChildren(Icon, { read: ElementRef });
+  private readonly markedVisuals: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = contentChildren(IconContentDirective, { read: ElementRef });
+  private readonly buttonIconVisuals: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = contentChildren(ButtonIconDirective, { read: ElementRef });
 
   protected readonly hasProjectedIcon: Signal<boolean> = computed(() => !!this.iconContent() || !!this.customIcon() || !!this.projectedIcon());
 
@@ -65,6 +82,10 @@ export class Button {
   protected readonly spinnerLeft: WritableSignal<number | null> = signal(null);
 
   protected readonly retainSpinner: WritableSignal<boolean> = signal(false);
+  /** Whether a visual is projected before the label text; the leading side then takes the shared optical correction. */
+  protected readonly hasLeadingIcon: WritableSignal<boolean> = signal(false);
+  /** Whether a visual is projected after the label text; the trailing side then takes the shared optical correction. */
+  protected readonly hasTrailingIcon: WritableSignal<boolean> = signal(false);
 
   /** Whether decorative motion is enabled after applying shared reduced-motion preferences. */
   public readonly isAnimated: Signal<boolean> = computed(() => {
@@ -123,6 +144,7 @@ export class Button {
 
       this.projectedIcon()?.size();
       this.measureSpinner(icon);
+      this.syncVisualSlots();
 
       if (!icon || typeof ResizeObserver === 'undefined') return;
 
@@ -164,6 +186,17 @@ export class Button {
   }
 
   //#region Helpers
+
+  private syncVisualSlots(): void {
+    const label = this.label().nativeElement;
+    const slots = this.visualSlots().map((slot) => slot.nativeElement);
+    const leading = slots.some((element) => !hasPrecedingLabelText(label, element));
+    const trailing = slots.some((element) => hasPrecedingLabelText(label, element));
+
+    if (leading !== this.hasLeadingIcon()) this.hasLeadingIcon.set(leading);
+
+    if (trailing !== this.hasTrailingIcon()) this.hasTrailingIcon.set(trailing);
+  }
 
   private measureSpinner(icon: HTMLElement | SVGElement | undefined): void {
     const wrapper = this.contentWrapper().nativeElement;
