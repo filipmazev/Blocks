@@ -16,4 +16,8 @@ export interface ILightProjection {
   localX?: number;
   /** Vertical position inside the receiving surface as a `0–100` percentage, in its own rotated space. Optional. */
   localY?: number;
+  /** Horizontal highlight position on the rounded rim, in percent of the surface width. */
+  rimX?: number;
+  /** Vertical highlight position on the rounded rim, in percent of the surface height. */
+  rimY?: number;
 }

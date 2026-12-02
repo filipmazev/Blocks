@@ -6,6 +6,7 @@ import type { IVisualSource } from '@effects/runtime/interfaces/ivisual-source.i
 
 import { liveInterval, rasterSize, sampleInterval } from '@effects/runtime/constants/ambient.constants';
 import { inheritedAttribute } from '@effects/runtime/helpers/appearance-configuration.helpers';
+import { projectContour, readContour } from '@effects/runtime/helpers/contour.helpers';
 import { subscribeFrame } from '@effects/runtime/helpers/frame-scheduler.helpers';
 import { lightingVisibility } from '@effects/runtime/helpers/lighting-visibility.helpers';
 
@@ -442,7 +443,9 @@ export class AmbientSampler {
     if (!visibility.exposed(entry.element, visibleX, visibleY, bounds)) return [];
 
     const targetBoundaries = new Set([visibility.ambientBoundary(entry.element), visibility.ambientBoundary(entry.element, false)]);
-    const passiveTooltip = visibility.style(entry.element).pointerEvents === 'none' && !!entry.element.closest('bx-tooltip, [role="tooltip"]');
+    const receiverStyle = visibility.style(entry.element);
+    const radii = readContour(receiverStyle, bounds.width, bounds.height);
+    const passiveTooltip = receiverStyle.pointerEvents === 'none' && !!entry.element.closest('bx-tooltip, [role="tooltip"]');
 
     // Cull once per receiver, rather than walking every media element at every edge probe.
     rasterSources = rasterSources.filter((source) => {
@@ -465,6 +468,15 @@ export class AmbientSampler {
     const colorsByEdge = new Map<number, Map<Element, Set<string>>>();
 
     points.forEach((point, index) => {
+      if (point.side === 'inside') {
+        const edge = projectContour(point.x - bounds.left, point.y - bounds.top, bounds.width, bounds.height, radii);
+
+        if (!edge.inside) {
+          point.x = bounds.left + edge.x * 0.9 + bounds.width * 0.05;
+          point.y = bounds.top + edge.y * 0.9 + bounds.height * 0.05;
+        }
+      }
+
       if (point.x < 0 || point.y < 0 || point.x >= this.view.innerWidth || point.y >= this.view.innerHeight) return;
 
       const stack = visibility.elementsAt(point.x, point.y);
@@ -520,16 +532,22 @@ export class AmbientSampler {
           skipRoot: false
         });
       } else if (point.side === 'outside' || (receiverIndex < 0 && passiveTooltip)) {
-        source = this.findVisualSource(stack, entry, point.x, point.y, visibility, rasterSamples, rects, {
+        // Adjacent controls own their semantic tints. Actual content beneath a receiver is sampled above.
+        const scenery =
+          point.side === 'outside'
+            ? stack.filter((element) => !element.closest('[data-bx-surface-interactive="true"], .bx-btn, [data-bx-field-invalid="true"]'))
+            : stack;
+
+        source = this.findVisualSource(scenery, entry, point.x, point.y, visibility, rasterSamples, rects, {
           skipAncestors: true,
           skipRoot: true
         });
-        source ??= this.findRasterSource(rasterSources, entry, point.x, point.y, visibility, rasterSamples, rects, stack, -1, undefined, targetBoundaries);
-        source ??= this.findVisualSource(stack, entry, point.x, point.y, visibility, rasterSamples, rects, {
+        source ??= this.findRasterSource(rasterSources, entry, point.x, point.y, visibility, rasterSamples, rects, scenery, -1, undefined, targetBoundaries);
+        source ??= this.findVisualSource(scenery, entry, point.x, point.y, visibility, rasterSamples, rects, {
           skipAncestors: false,
           skipRoot: true
         });
-        source ??= this.findVisualSource(stack, entry, point.x, point.y, visibility, rasterSamples, rects, {
+        source ??= this.findVisualSource(scenery, entry, point.x, point.y, visibility, rasterSamples, rects, {
           skipAncestors: false,
           skipRoot: false
         });

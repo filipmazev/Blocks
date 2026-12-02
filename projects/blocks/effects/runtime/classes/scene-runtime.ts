@@ -1,4 +1,5 @@
 import type { IEntry } from '@effects/runtime/interfaces/ientry.interface';
+import type { IInteractionEmission } from '@effects/runtime/interfaces/iinteraction-emission.interface';
 import type { ILightContribution } from '@effects/runtime/interfaces/ilight-contribution.interface';
 import type { ILightProjection } from '@effects/runtime/interfaces/ilight-projection.interface';
 import type { ILighting } from '@effects/runtime/interfaces/ilighting.interface';
@@ -10,7 +11,13 @@ import type { IGlassLight, IGlassReflector, IGlassScene, IGlassSceneOptions } fr
 
 import { configurationEvent } from '@effects/runtime/constants/appearance-configuration.constants';
 import { lightBoundarySelector } from '@effects/runtime/constants/lighting-visibility.constants';
-import { disabledSelector } from '@effects/runtime/constants/scene.constants';
+import {
+  disabledSelector,
+  interactionLightIntensity,
+  interactionLightRadius,
+  receivedLightBudget,
+  relatedLightContainerSelector
+} from '@effects/runtime/constants/scene.constants';
 import { ACTIVE_SURFACE_STATE_SELECTOR } from '@effects/runtime/constants/surface-interaction.constants';
 import { SURFACE_RENDERED_STYLES } from '@effects/runtime/constants/surface-style.constants';
 import { finiteClamp } from '@effects/runtime/helpers/dom.helpers';
@@ -37,7 +44,7 @@ export class SceneRuntime {
   private hovered?: IEntry;
   private focused?: IEntry;
   private focusedTarget?: Element;
-  private emitting: Map<IEntry, string> = new Map<IEntry, string>();
+  private emitting: Map<IEntry, IInteractionEmission> = new Map<IEntry, IInteractionEmission>();
   private nextId: number = 0;
   private lightIds: WeakMap<HTMLElement, number> = new WeakMap<HTMLElement, number>();
   private queue: Set<IEntry> = new Set<IEntry>();
@@ -505,45 +512,89 @@ export class SceneRuntime {
   }
 
   private updateEmitter(): void {
-    const next = new Map<IEntry, string>();
+    const next = new Map<IEntry, IInteractionEmission>();
     const enabled = (entry: IEntry) =>
       entry.hooks.interactive() && !entry.element.closest(disabledSelector) && !entry.element.closest('label')?.control?.matches(disabledSelector);
+
+    const set = (entry: IEntry, color: string) => {
+      const pressed = entry === this.pressed;
+      const strength = entry.hooks.emissionStrength?.() ?? 1;
+      const mode = entry.hooks.emissionSpill?.() ?? 'neutral';
+      const related = this.selected.has(entry) && entry.element.parentElement?.closest(relatedLightContainerSelector);
+      const neutral = pressed ? 'press' : entry === this.hovered ? 'hover' : related ? 'container' : undefined;
+      const tint = neutral === 'hover' || neutral === 'press' ? (entry.hooks.emissionSpillTint?.() ?? (mode === 'tinted' ? 1 : 0)) : 0;
+      const tinted = pressed ? 'tintedPress' : entry === this.hovered ? 'tintedHover' : undefined;
+      const spill = mode === 'tinted' ? tinted : mode === 'color' ? mode : mode === 'neutral' ? neutral : undefined;
+
+      if (strength > 0) next.set(entry, { color, pressed, strength, tint: mode === 'neutral' || mode === 'tinted' ? tint : 0, spill });
+    };
 
     for (const entry of [...this.selected, this.hovered, this.pressed]) {
       const color = entry && enabled(entry) ? entry.hooks.emission?.() : undefined;
 
-      if (entry && color) next.set(entry, color);
+      if (entry && color) set(entry, color);
     }
 
     const focusColor = this.focused?.hooks.focusEmission?.() ?? (this.focusedTarget?.matches(':focus-visible') ? this.focused?.hooks.emission?.() : undefined);
 
-    if (this.focused && enabled(this.focused) && focusColor) next.set(this.focused, focusColor);
+    if (this.focused && enabled(this.focused) && focusColor) set(this.focused, focusColor);
 
     const previous = this.emitting;
-
-    if (previous.size === next.size && [...next].every(([entry, color]) => previous.get(entry) === color)) return;
-
-    for (const entry of previous.keys()) if (!next.has(entry)) entry.hooks.emit?.(false);
+    const changedSources = new Map<IEntry, number>();
 
     this.emitting = next;
 
-    for (const [entry, color] of next) entry.hooks.emit?.(true, color);
+    for (const [entry, before] of previous) {
+      if (next.has(entry)) continue;
 
-    const sources = [...new Set([...previous.keys(), ...next.keys()])];
+      entry.hooks.emit?.(false);
+
+      if (before.spill) changedSources.set(entry, interactionLightRadius[before.spill]);
+    }
+
+    for (const [entry, current] of next) {
+      const before = previous.get(entry);
+
+      if (!before || before.color !== current.color || before.pressed !== current.pressed || before.strength !== current.strength)
+        entry.hooks.emit?.(true, current.color, current.pressed);
+
+      if (
+        (before?.spill || current.spill) &&
+        (before?.spill !== current.spill ||
+          before?.strength !== current.strength ||
+          before?.tint !== current.tint ||
+          ((current.spill === 'color' || current.tint > 0) && before?.color !== current.color))
+      )
+        changedSources.set(
+          entry,
+          Math.max(before?.spill ? interactionLightRadius[before.spill] : 0, current.spill ? interactionLightRadius[current.spill] : 0)
+        );
+    }
+
+    if (!changedSources.size) return;
+
+    const affected = [...changedSources].map(([entry, radius]) => ({
+      bounds: (entry.hooks.emissionOrigin?.() ?? entry.element).getBoundingClientRect(),
+      key: `hover:${entry.id}`,
+      radius,
+      scope: this.scope(entry.element)
+    }));
 
     for (const entry of this.entries.values()) {
       if (!entry.visible) continue;
 
-      const affected = sources.some(
-        (source) =>
-          this.scope(source.element) === this.scope(entry.element) || this.scope(source.element) === this.scope(lightingOrigin(entry.element) as HTMLElement)
-      );
+      const scope = this.scope(entry.element);
+      const inheritedScope = this.scope(lightingOrigin(entry.element) as HTMLElement);
+      const bounds = entry.bounds;
 
-      if (affected) {
-        entry.bounds = undefined;
-        entry.lastLighting = undefined;
+      if (
+        affected.some(
+          (source) =>
+            entry.lastLighting?.contributions.some((light) => light.key === source.key) ||
+            ((source.scope === scope || source.scope === inheritedScope) && (!bounds || this.surfaceGap(bounds, source.bounds) < source.radius))
+        )
+      )
         this.queue.add(entry);
-      }
     }
 
     this.schedule();
@@ -684,24 +735,35 @@ export class SceneRuntime {
 
       const batch = Array.from(this.queue).slice(0, 24);
       const visibility = lightingVisibility(this.doc, this.view);
-      const emissions = [...this.emitting].map(([emitter, color]) => {
+      const activeLights = [...this.emitting].flatMap(([emitter, emission]) => {
+        const { color, spill, strength, tint } = emission;
+
+        if (!spill) return [];
+
         const origin = emitter.hooks.emissionOrigin?.() ?? emitter.element;
         const bounds = origin.getBoundingClientRect();
-        const exposed =
-          visibility.exposed(origin, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, bounds) && !emitter.element.closest(disabledSelector);
+        const container = spill === 'container' ? emitter.element.parentElement?.closest(relatedLightContainerSelector) : undefined;
 
-        return { emitter, origin, color: exposed ? (emitter.hooks.resolveEmission?.(color) ?? color) : color, exposed };
+        if ((spill === 'container' && !container) || emitter.element.closest(disabledSelector)) return [];
+
+        const sourceColor = spill === 'color' || tint > 0 ? (emitter.hooks.resolveEmission?.(color) ?? color) : 'white';
+        const light = {
+          key: `hover:${emitter.id}`,
+          bounds,
+          source: origin,
+          excludeSource: true,
+          x: bounds.x + bounds.width / 2,
+          y: bounds.y + bounds.height / 2,
+          z: 16,
+          color: tint > 0 ? `color-mix(in srgb, ${sourceColor} ${tint * 100}%, white)` : sourceColor,
+          intensity: interactionLightIntensity[spill] * strength * (1 + tint * 1.4),
+          radius: interactionLightRadius[spill],
+          spread: interactionLightRadius[spill],
+          checkPath: true
+        } satisfies IPointLight;
+
+        return [{ emitter, light, container }];
       });
-      const activeLights = emissions
-        .filter((source) => source.exposed)
-        .map(({ emitter, origin, color }) => ({
-          emitter,
-          light: this.lightPoint(
-            { element: origin, color, excludeSource: true, z: 24, intensity: 0.85 * (emitter.hooks.emissionStrength?.() ?? 1), radius: 120 },
-            `hover:${emitter.id}`,
-            true
-          )
-        }));
 
       const sceneData = new Map<ISceneEntry, { lights: IPointLight[]; reflections: IReflection[] }>();
 
@@ -717,7 +779,7 @@ export class SceneRuntime {
           return visible;
         })
         .map((entry) => {
-          entry.bounds ??= entry.element.getBoundingClientRect();
+          const bounds = (entry.bounds ??= entry.element.getBoundingClientRect());
 
           const origin = lightingOrigin(entry.element) as HTMLElement;
           const nearest = this.nearestScene(entry.element, origin);
@@ -743,14 +805,17 @@ export class SceneRuntime {
           });
           const lights = this.selectSceneLights(entry, candidates, visibility);
 
-          for (const { emitter, light } of activeLights) {
+          for (const { emitter, light, container } of activeLights) {
+            if (Math.hypot(this.surfaceGap(bounds, light.bounds), light.z) >= light.radius) continue;
+
             const target = visibility.boundary(emitter.element) === boundary ? entry.element : origin;
 
             if (
+              (!container || entry.element === container) &&
               this.scope(emitter.element) === this.scope(target) &&
               visibility.layer(emitter.element) === visibility.layer(target) &&
               !emitter.element.contains(entry.element) &&
-              (!entry.element.contains(emitter.element) || entry.element.matches('[role="menu"], [role="tablist"]'))
+              (!entry.element.contains(emitter.element) || entry.element.matches(relatedLightContainerSelector))
             )
               lights.push(light);
           }
@@ -772,8 +837,6 @@ export class SceneRuntime {
         });
 
       for (const entry of batch) this.queue.delete(entry);
-
-      for (const { emitter, color } of emissions) emitter.hooks.emit?.(true, color);
 
       for (const [entry, lighting] of projections) {
         if (this.sameLighting(entry.lastLighting, lighting)) continue;
@@ -819,20 +882,30 @@ export class SceneRuntime {
         light.key === other.key &&
         light.x === other.x &&
         light.y === other.y &&
+        light.rimX === other.rimX &&
+        light.rimY === other.rimY &&
         light.color === other.color &&
         light.strength === other.strength &&
         light.edgeStrength === other.edgeStrength &&
         light.ambient === other.ambient &&
-        light.spread === other.spread
+        light.spread === other.spread &&
+        light.radius === other.radius
       );
     });
   }
 
-  private lightPoint(light: IGlassLight, key: string, border = false): IPointLight {
+  private surfaceGap(first: DOMRect, second: DOMRect): number {
+    const x = Math.max(0, first.left - second.right, second.left - first.right);
+    const y = Math.max(0, first.top - second.bottom, second.top - first.bottom);
+
+    return Math.hypot(x, y);
+  }
+
+  private lightPoint(light: IGlassLight, key: string): IPointLight {
     const rect = light.element?.getBoundingClientRect();
     const radius = finiteClamp(light.radius, 1, 4000, 640);
 
-    if (light.element && !border) {
+    if (light.element) {
       if (!this.lightIds.has(light.element)) this.lightIds.set(light.element, this.nextId++);
 
       key = `scene:${this.lightIds.get(light.element)}`;
@@ -840,9 +913,8 @@ export class SceneRuntime {
 
     return {
       key,
-      bounds: rect && light.edge === 'bottom' ? new DOMRect(rect.left, rect.bottom, rect.width, 0) : border ? rect : undefined,
+      bounds: rect && light.edge === 'bottom' ? new DOMRect(rect.left, rect.bottom, rect.width, 0) : undefined,
       source: light.element,
-      spread: border ? radius : undefined,
       excludeSource: light.excludeSource,
       excludeElement: light.excludeElement,
       x: rect ? rect.left + rect.width * finiteClamp(light.offsetX, 0, 1, 0.5) : finiteClamp(light.x, -1e6, 1e6, this.view.innerWidth * 0.25),
@@ -893,12 +965,13 @@ export class SceneRuntime {
     const bounds = (entry.bounds ??= entry.element.getBoundingClientRect());
     const projection = projectLight(entry.element, bounds, light, visibility.style);
 
-    if (light.ambient) return this.rememberProjection(cacheKey, projection);
+    if (light.ambient || (projection.weight <= 0.001 && projection.edgeWeight <= 0.01)) return this.rememberProjection(cacheKey, projection);
 
     if (light.source) {
       const source = light.source.closest<HTMLElement>('[data-bx-surface]') ?? light.source;
+      const sourceBounds = light.checkPath && source === light.source && light.bounds ? light.bounds : source.getBoundingClientRect();
 
-      if (!visibility.exposed(source, projection.x, projection.y, source.getBoundingClientRect()))
+      if (!visibility.exposed(source, projection.x, projection.y, sourceBounds))
         return this.rememberProjection(cacheKey, { ...projection, weight: 0, edgeWeight: 0 });
     }
 
@@ -913,11 +986,19 @@ export class SceneRuntime {
       (visibility.pointExposed(target, projection.edgeX, projection.edgeY, bounds) ||
         visibility.pointExposed(target, insideX, insideY, bounds) ||
         this.edgeProbes(projection, bounds).some((point) => visibility.pointExposed(target, point.x, point.y, bounds)));
+    const gap = Math.hypot(projection.x - projection.edgeX, projection.y - projection.edgeY);
+    const crossesGap =
+      light.bounds &&
+      (light.bounds.right <= bounds.left || light.bounds.left >= bounds.right || light.bounds.bottom <= bounds.top || light.bounds.top >= bounds.bottom);
+    const transmission =
+      (edge || interior) && light.checkPath && light.source && crossesGap && gap >= 4
+        ? visibility.pathTransmission(light.source, target, (projection.x + projection.edgeX) / 2, (projection.y + projection.edgeY) / 2)
+        : 1;
 
     return this.rememberProjection(cacheKey, {
       ...projection,
-      weight: interior || edge ? projection.weight : 0,
-      edgeWeight: edge ? projection.edgeWeight : 0
+      weight: interior ? projection.weight * transmission : 0,
+      edgeWeight: edge ? projection.edgeWeight * transmission : 0
     });
   }
 
@@ -957,6 +1038,7 @@ export class SceneRuntime {
 
   private project(entry: IEntry, lights: IPointLight[], reflectors: IReflection[], visibility: ReturnType<typeof lightingVisibility>): ILighting {
     const b = (entry.bounds ??= entry.element.getBoundingClientRect());
+    const size = Math.max(b.width, b.height);
     const cx = b.left + b.width / 2,
       cy = b.top + b.height / 2;
 
@@ -971,8 +1053,8 @@ export class SceneRuntime {
       weightedY = 0,
       totalWeight = 0;
 
-    const rims: string[] = [];
     const contributions: ILightContribution[] = [];
+    const totals = { ambient: { edge: 0, face: 0 }, scene: { edge: 0, face: 0 } };
 
     for (const light of lights) {
       if ((light.excludeSource && light.source === entry.element) || light.excludeElement === entry.element) continue;
@@ -985,23 +1067,25 @@ export class SceneRuntime {
 
       if (edgeWeight <= 0.01 && weight <= 0.001) continue;
 
-      if (edgeWeight > 0.01)
-        rims.push(
-          `radial-gradient(${light.spread ? `circle ${light.spread}px` : 'ellipse farthest-side'} at ${localX.toFixed(2)}% ${localY.toFixed(2)}%, color-mix(in srgb, ${light.color} ${(edgeWeight * 100).toFixed(2)}%, transparent), transparent 75%)`
-        );
+      const edgeStrength = edgeWeight * 0.54;
+      const faceStrength = light.ambient ? edgeStrength * 0.34 : weight * 0.29;
+      const total = light.ambient ? totals.ambient : totals.scene;
 
-      if (edgeWeight > 0.01 || weight > 0.001)
-        contributions.push({
-          key: light.key,
-          x: localX,
-          y: localY,
-          color: light.color,
-          strength: light.ambient ? 0 : Math.min(0.08, light.intensity * 0.06),
-          edgeStrength: edgeWeight,
-          ambient: light.ambient,
-          spread: light.spread,
-          radius: light.radius
-        });
+      total.edge += edgeStrength;
+      total.face += faceStrength;
+      contributions.push({
+        key: light.key,
+        x: localX,
+        y: localY,
+        rimX: projection.rimX,
+        rimY: projection.rimY,
+        color: light.color,
+        strength: faceStrength,
+        edgeStrength,
+        ambient: light.ambient,
+        spread: light.spread === undefined || size > 48 ? light.spread : Math.min(light.spread, Math.max(12, size * 0.8)),
+        radius: light.radius
+      });
 
       if (!light.ambient) {
         weightedX += localX * weight;
@@ -1018,6 +1102,22 @@ export class SceneRuntime {
     if (totalWeight > 0.001) {
       x = weightedX / totalWeight;
       y = weightedY / totalWeight;
+    }
+
+    const rims: string[] = [];
+
+    for (const contribution of contributions) {
+      const kind = contribution.ambient ? 'ambient' : 'scene';
+      const total = totals[kind];
+      const budget = receivedLightBudget[kind];
+
+      contribution.edgeStrength *= Math.min(1, budget.edge / Math.max(budget.edge, total.edge));
+      contribution.strength *= Math.min(1, budget.face / Math.max(budget.face, total.face));
+
+      if (contribution.edgeStrength > 0)
+        rims.push(
+          `radial-gradient(${contribution.spread ? `circle ${contribution.spread}px` : 'ellipse farthest-side'} at ${(contribution.rimX ?? contribution.x).toFixed(2)}% ${(contribution.rimY ?? contribution.y).toFixed(2)}%, color-mix(in srgb, ${contribution.color} ${(contribution.edgeStrength * 100).toFixed(2)}%, transparent), transparent 75%)`
+        );
     }
 
     let reflectionStrength = 0,

@@ -31,6 +31,11 @@ async function translucency(page, value) {
   await page.waitForFunction((value) => Number(getComputedStyle(document.documentElement).getPropertyValue('--bx-translucency')) === value, value);
 }
 
+async function openExamples(page, component) {
+  await page.goto(origin + '/components/' + component);
+  await page.getByRole('tab', { name: 'Examples', exact: true }).click();
+}
+
 const alpha = (color) => {
   const match = color.match(/\/\s*([\d.]+)\s*\)$/) ?? (color.startsWith('rgba(') ? color.match(/,\s*([\d.]+)\s*\)$/) : null);
   return match ? Number(match[1]) : 1;
@@ -74,7 +79,7 @@ test('translucency updates every visible surface in the input frame with motion 
       assert.equal(surface.actual, surface.expected, JSON.stringify(surface));
     }
   for (const component of ['input-field', 'select', 'checkbox', 'radio', 'slide-toggle']) {
-    await page.goto(origin + '/components/' + component);
+    await openExamples(page, component);
     await page.locator('.demo-stage [data-bx-surface]').first().waitFor();
     const transitions = await page.locator('.demo-stage [data-bx-surface]').evaluateAll((elements) =>
       elements.map((element) => {
@@ -167,6 +172,100 @@ test('glass buttons respond across the scale with a readable refraction floor in
   }
 });
 
+test('validation reflects danger light onto nearby glass without changing its field state', async (t) => {
+  const page = await pageFor(t);
+  await page.goto(origin + '/components/signal-forms');
+
+  const form = page.locator('.signal-form-scene');
+  const email = form.getByRole('textbox', { name: 'Email' });
+  const notes = form.getByRole('textbox', { name: 'Project notes' });
+  const surface = form
+    .locator('bx-input-field')
+    .filter({ has: page.getByRole('textbox', { name: 'Project notes' }) })
+    .locator('.bx-field-control > [data-bx-surface]');
+  const rim = surface.locator(':scope > .bx-glass-rim [data-bx-light-source^="scene:"]');
+  const face = surface.locator(':scope > .bx-glass-decoration [data-bx-light-source^="scene:"]');
+  const material = () =>
+    surface.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.borderTopColor, style.color];
+    });
+  const resting = await material();
+
+  await email.fill('invalid');
+  await page.keyboard.press('Tab');
+  await notes.blur();
+  await rim.waitFor({ state: 'attached' });
+
+  assert.equal(await email.getAttribute('aria-invalid'), 'true');
+  assert.equal(await notes.getAttribute('aria-invalid'), 'false');
+  assert.deepEqual(await material(), resting);
+  const rimImage = await rim.evaluate((element) => element.style.backgroundImage);
+  const peak = Number(rimImage.match(/var\(--bx-text-danger\)\s+([\d.]+)%/)?.[1]);
+  assert.ok(peak >= 5 && peak < 16, rimImage);
+  assert.match(await face.evaluate((element) => element.style.backgroundImage), /--bx-text-danger/);
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  await surface.locator(':scope > .bx-glass-rim').waitFor({ state: 'hidden' });
+  assert.equal(await email.getAttribute('aria-invalid'), 'true');
+  await page.emulateMedia({ forcedColors: 'none' });
+
+  await email.fill('valid@example.com');
+  await email.blur();
+  await rim.waitFor({ state: 'detached' });
+  await face.waitFor({ state: 'detached' });
+  assert.equal(await email.getAttribute('aria-invalid'), 'false');
+});
+
+test('the Chrome article preview visibly bends a patterned backdrop', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') {
+    t.skip('Automatic SVG backdrop refraction uses the Chromium renderer.');
+    return;
+  }
+
+  const page = await pageFor(t);
+  const search = page.locator('.preview-search').first();
+  const pane = search.locator(':scope > .bx-refraction-pane');
+
+  await search.scrollIntoViewIfNeeded();
+  await pane.waitFor();
+  await page.locator('.article-hero').evaluate(async (image) => {
+    const stripes =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><defs><pattern id="a" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="15" height="30" fill="#ff684d"/><rect x="15" width="15" height="30" fill="#49bbff"/><path d="M0 4H30" stroke="white" stroke-width="2"/></pattern></defs><rect width="600" height="300" fill="url(#a)"/></svg>';
+    image.removeAttribute('srcset');
+    image.src = 'data:image/svg+xml,' + encodeURIComponent(stripes);
+    await image.decode();
+  });
+  await page.waitForFunction(() => document.querySelector('.preview-search .bx-glass-environment')?.style.backgroundImage);
+
+  assert.match(await pane.evaluate((layer) => getComputedStyle(layer).backdropFilter), /^blur\(.*url\(/);
+
+  const refracted = (await search.screenshot()).toString('base64');
+  await pane.evaluate((layer) => (layer.style.backdropFilter = layer.style.backdropFilter.replace(/url\([^)]+\)/, '')));
+  const blurred = (await search.screenshot()).toString('base64');
+
+  const difference = await page.evaluate(
+    async (images) => {
+      const pixels = async (data) => {
+        const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height).data;
+      };
+      const [lens, plain] = await Promise.all(images.map(pixels));
+      let total = 0;
+      for (let index = 0; index < lens.length; index += 4) {
+        total += Math.abs(lens[index] - plain[index]) + Math.abs(lens[index + 1] - plain[index + 1]) + Math.abs(lens[index + 2] - plain[index + 2]);
+      }
+      return total / (lens.length * 0.75);
+    },
+    [refracted, blurred]
+  );
+
+  assert.ok(difference > 2.5, `Mean RGB channel difference from blur alone was ${difference.toFixed(2)}`);
+});
+
 test('reduced transparency and high contrast keep glass buttons opaque', async (t) => {
   const page = await pageFor(t);
   await translucency(page, 0);
@@ -185,7 +284,7 @@ test('selected buttons retain a contour or underline without translucent lightin
   for (const mode of ['light', 'dark']) {
     const page = await pageFor(t, mode);
     await page.getByRole('switch', { name: 'Reduce transparency', exact: true }).locator('..').click();
-    await page.goto(origin + '/components/button');
+    await openExamples(page, 'button');
     await page.locator('.demo-stage .bx-btn-filled[data-bx-surface]').first().waitFor();
     for (const variant of ['filled', 'tonal', 'icon', 'text']) {
       const button = page.locator('.demo-stage .bx-btn-' + variant + ':not([disabled], [aria-disabled="true"])').first();
@@ -210,7 +309,7 @@ test('selected buttons retain a contour or underline without translucent lightin
 test('filled actions remain solid and text actions stay transparent at minimum translucency', async (t) => {
   const page = await pageFor(t);
   await translucency(page, 0);
-  await page.goto(origin + '/components/button');
+  await openExamples(page, 'button');
   await page.locator('.demo-stage .bx-btn-filled[data-bx-surface]').first().waitFor();
   for (const color of await backgrounds(page, '.demo-stage .bx-btn-filled, .demo-stage .bx-btn-fab')) assert.equal(alpha(color), 1, color);
   for (const color of await backgrounds(page, '.demo-stage .bx-btn-text')) assert.equal(alpha(color), 0, color);

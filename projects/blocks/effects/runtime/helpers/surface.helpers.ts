@@ -13,6 +13,7 @@ import type { ILightContribution, ILighting } from './scene.helpers';
 import { inheritedAttribute } from './appearance-configuration.helpers';
 import { finiteClamp, rememberAttributes, rememberStyles } from './dom.helpers';
 import { subscribeFrame } from './frame-scheduler.helpers';
+import { lightColorEnergy } from './light-color.helpers';
 import { hasRefractionGeometry, supportsRefraction } from './refraction.helpers';
 import { refreshGlassLighting, registerSurface } from './scene.helpers';
 import { isFieldSurface, isSurfaceInteractionBlocked } from './surface-interaction.helpers';
@@ -103,9 +104,11 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   rim.append(environment);
 
   let environmentImage = 'none';
+  let environmentFaceImage = 'none';
 
   const environmentLayers = new Map<number, string>();
   const environmentColors = new Map<number, string>();
+  const environmentFaceColors = new Map<number, string>();
 
   const ambient = doc.createElement('span');
 
@@ -134,6 +137,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   const interactive = () => (options.interactive ?? isActionSurface(element)) && !isSurfaceInteractionBlocked(element);
 
   let emitting = false;
+  let emittingPressed = false;
   let emittingColor: string | undefined;
   let emissionTarget: HTMLElement | undefined;
   let sourceColor: string | undefined;
@@ -171,7 +175,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       });
   };
 
-  const setLayer = (value: ILightContribution, source = false) => {
+  const setLayer = (value: ILightContribution) => {
     let layer = layers.get(value.key);
 
     const fresh = !layer;
@@ -190,18 +194,18 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     }
 
     const at = `${value.x.toFixed(2)}% ${value.y.toFixed(2)}%`;
+    const rimAt = `${(value.rimX ?? value.x).toFixed(2)}% ${(value.rimY ?? value.y).toFixed(2)}%`;
 
     const edgeColor = `color-mix(in srgb, ${value.color} ${(value.edgeStrength * 100).toFixed(2)}%, transparent)`;
 
-    const edgeShape = value.spread ? `circle ${value.spread}px` : 'ellipse farthest-side';
-
-    const bodySize = Math.max(48, value.spread ?? (value.radius ?? 160) * 0.45);
+    const local = value.key === 'emitter';
+    const edgeShape = local ? 'ellipse 42% 65%' : value.spread ? `circle ${value.spread}px` : 'ellipse farthest-side';
+    const bodySize = Math.max(28, Math.min(150, (value.spread ?? value.radius ?? 160) * 0.75));
+    const bodyShape = local ? 'ellipse 72% 115%' : `circle ${bodySize.toFixed(0)}px`;
     const bodyColor = `color-mix(in srgb, ${value.color} ${(value.strength * 100).toFixed(2)}%, transparent)`;
 
-    layer.edge.style.backgroundImage = source
-      ? `linear-gradient(${edgeColor}, ${edgeColor})`
-      : `radial-gradient(${edgeShape} at ${at}, ${edgeColor}, transparent 75%)`;
-    layer.glow.style.backgroundImage = `radial-gradient(circle ${bodySize.toFixed(0)}px at ${at}, ${bodyColor}, transparent)`;
+    layer.edge.style.backgroundImage = `radial-gradient(${edgeShape} at ${rimAt}, ${edgeColor}, transparent 75%)`;
+    layer.glow.style.backgroundImage = `radial-gradient(${bodyShape} at ${at}, ${bodyColor}, transparent)`;
 
     if (fresh || layer.leaving) fadeLayer(value.key, layer, true);
 
@@ -221,17 +225,38 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
         (element.closest('[data-bx-field-invalid="true"]') || element.matches('[aria-invalid="true"]') ? 'var(--bx-text-danger)' : 'var(--bx-primary)'));
 
   const emissionStrength = (): number => finiteClamp(options.emissionStrength, 0, 2, 1);
-  const paintEmission = (active: boolean, color: string | undefined, strength: number): void => {
-    if (active && color) setLayer({ key: 'emitter', color, x: 50, y: 50, strength: 0, edgeStrength: Math.min(1, 0.8 * strength) }, true);
-    else {
+  const resolveEmission = (color: string): string => {
+    // Reuse the rim as a color probe so currentColor and scoped theme variables resolve on the emitting surface.
+    if (sourceColor !== color) {
+      rim.style.color = color;
+      sourceColor = color;
+    }
+
+    return view.getComputedStyle(rim).color;
+  };
+
+  const paintEmission = (active: boolean, color: string | undefined, strength: number, pressed = false): void => {
+    const energy = active && color ? strength * lightColorEnergy(color) : 0;
+
+    if (color && energy > 0) {
+      setLayer({
+        key: 'emitter',
+        color,
+        x: 50,
+        y: 0,
+        strength: Math.min(0.072, (pressed ? 0.055 : 0.038) * energy),
+        edgeStrength: Math.min(0.32, (pressed ? 0.25 : 0.19) * energy)
+      });
+    } else {
       const layer = layers.get('emitter');
 
       if (layer && !layer.leaving) fadeLayer('emitter', layer, false);
     }
   };
 
-  const emit = (active: boolean, color = emissionColor()): void => {
+  const emit = (active: boolean, color = emissionColor(), pressed = false): void => {
     emitting = active;
+    emittingPressed = pressed;
     emittingColor = color;
 
     const origin = options.emissionOrigin ? element.querySelector<HTMLElement>(options.emissionOrigin) : null;
@@ -240,7 +265,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     if (emissionTarget && emissionTarget !== target) emissionPainters.get(emissionTarget)?.(false, undefined, 0);
 
     emissionTarget = target;
-    (emissionPainters.get(target) ?? paintEmission)(active, color, emissionStrength());
+    (emissionPainters.get(target) ?? paintEmission)(active, active && color ? resolveEmission(color) : color, emissionStrength(), pressed);
   };
 
   emissionPainters.set(element, paintEmission);
@@ -304,8 +329,10 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
         let edge = 'var(--bx-border-default, GrayText)';
 
         for (const source of sources) {
-          const distance = Math.hypot((x - source.x) / Math.max(1, source.x, 100 - source.x), (y - source.y) / Math.max(1, source.y, 100 - source.y));
-          const strength = finiteClamp(source.edgeStrength, 0, 0.85, 0) * 0.35 * Math.max(0, 1 - distance / 0.75);
+          const rimX = source.rimX ?? source.x;
+          const rimY = source.rimY ?? source.y;
+          const distance = Math.hypot((x - rimX) / Math.max(1, rimX, 100 - rimX), (y - rimY) / Math.max(1, rimY, 100 - rimY));
+          const strength = source.edgeStrength * 0.22 * Math.max(0, 1 - distance / 0.75);
 
           if (strength > 0.001) edge = `color-mix(in srgb, ${source.color} ${(strength * 100).toFixed(2)}%, ${edge})`;
         }
@@ -322,12 +349,18 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
 
     const activeEnvironment = new Set<number>();
 
+    const faces = new Map<number, ILightContribution>();
+
     for (const contribution of value.contributions) {
       if (!contribution.ambient) continue;
 
       const slot = Number(contribution.key.split(':').pop());
 
       if (!Number.isInteger(slot) || slot < 0 || slot >= 16) continue;
+
+      const side = slot < 8 ? Math.floor(slot / 2) : slot % 4;
+
+      if (contribution.strength > (faces.get(side)?.strength ?? 0)) faces.set(side, contribution);
 
       activeEnvironment.add(slot);
 
@@ -341,7 +374,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
 
       environmentLayers.set(
         slot,
-        `radial-gradient(circle ${contribution.spread}px at ${contribution.x.toFixed(2)}% ${contribution.y.toFixed(2)}%, var(${property}), transparent 75%)`
+        `radial-gradient(circle ${contribution.spread}px at ${(contribution.rimX ?? contribution.x).toFixed(2)}% ${(contribution.rimY ?? contribution.y).toFixed(2)}%, var(${property}), transparent 75%)`
       );
     }
 
@@ -359,9 +392,31 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       environment.style.backgroundImage = ambientImage;
     }
 
+    const faceLayers: string[] = [];
+
+    for (let side = 0; side < 4; side++) {
+      const face = faces.get(side);
+      const property = `--bx-glass-environment-color-${side}`;
+      const color = face ? `color-mix(in srgb, ${face.color} ${(face.strength * 100).toFixed(2)}%, transparent)` : 'transparent';
+
+      if (environmentFaceColors.get(side) !== color) {
+        environmentFaceColors.set(side, color);
+        ambient.style.setProperty(property, color);
+      }
+
+      if (face) faceLayers.push(`radial-gradient(ellipse 75% 100% at ${face.x.toFixed(2)}% ${face.y.toFixed(2)}%, var(${property}), transparent)`);
+    }
+
+    const faceImage = faceLayers.join(', ') || 'none';
+
+    if (faceImage !== environmentFaceImage) {
+      environmentFaceImage = faceImage;
+      ambient.style.backgroundImage = faceImage;
+    }
+
     // Finish only environmental transitions when an already-lit element returns.
     // During motion, typed colors retarget continuously from their rendered value.
-    if (value.immediate || reducedMotion) for (const animation of environment.getAnimations()) animation.finish();
+    if (value.immediate || reducedMotion) for (const layer of [environment, ambient]) for (const animation of layer.getAnimations()) animation.finish();
 
     const contributions = value.contributions.filter((contribution) => !contribution.ambient);
     const active = new Set(contributions.map((contribution) => contribution.key));
@@ -484,7 +539,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
         else layer.animations.forEach((animation) => animation.cancel());
       }
 
-    if (emitting) emit(true, emittingColor);
+    if (emitting) emit(true, emittingColor, emittingPressed);
   };
 
   function restoreProperty(property: string): void {
@@ -511,18 +566,10 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     interactive,
     emission: emissionColor,
     emissionOrigin: () => (options.emissionOrigin ? element.querySelector<HTMLElement>(options.emissionOrigin) : undefined) ?? element,
+    emissionSpill: () => options.emissionSpill ?? 'neutral',
+    emissionSpillTint: () => finiteClamp(options.emissionSpillTint, 0, 1, options.emissionSpill === 'tinted' ? 1 : 0),
     emissionStrength,
-    resolveEmission(color) {
-      // Reuse an existing decorative layer as a color probe. This resolves custom
-      // properties, currentColor and theme-dependent functions in the emitter's scope.
-      // Passing unresolved variables to another surface would use its tokens instead.
-      if (sourceColor !== color) {
-        rim.style.color = color;
-        sourceColor = color;
-      }
-
-      return view.getComputedStyle(rim).color;
-    },
+    resolveEmission,
     focusEmission: () => options.focusEmission ?? (isFieldSurface(element) ? emissionColor() : undefined),
     emit,
     press(pointerType) {

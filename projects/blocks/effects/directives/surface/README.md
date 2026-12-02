@@ -28,7 +28,8 @@ Add the directive to the consuming standalone component's imports.
 | `bxSurfaceGlassiness`      | Optional `auto`, `off`, or `on` refraction policy.                                                        |
 | `bxSurfaceQuality`         | Optional `auto`, `baseline`, or `enhanced` detail policy.                                                 |
 | `bxSurfaceInteractive`     | Optional override of automatic interaction feedback.                                                      |
-| `bxSurfaceEmission`        | Optional CSS color emitted toward nearby surfaces during interaction.                                     |
+| `bxSurfaceEmission`        | Optional CSS color for the surface's own interaction highlight.                                           |
+| `bxSurfaceEmissionSpill`   | Optional `neutral` (default), `none`, `tinted`, or `color` for nearby light.                              |
 | `bxSurfaceFocusEmission`   | Optional CSS color emitted while a contained control has focus.                                           |
 | `bxReducedTransparency`    | Optional opaque-material request; false cannot override application or OS reduced transparency.           |
 

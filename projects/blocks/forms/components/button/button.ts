@@ -102,6 +102,9 @@ export class Button {
       () => ({
         glassiness: this.glassiness(),
         emissionStrength: buttonEmissionStrength(this.variant(), this.outlined(), this.color()),
+        emissionSpill: this.variant() === 'tonal' && this.color() !== 'grayscale' ? 'tinted' : undefined,
+        emissionSpillTint:
+          this.color() === 'grayscale' ? 0 : this.variant() === 'tonal' ? 0.95 : ['danger', 'success', 'warn'].includes(this.color()) ? 0.18 : 0.88,
         interactive: this.variant() === 'text' || !this.interactive() || this.isDisabled() ? false : undefined,
         emission:
           this.variant() !== 'text' && this.interactive() && !this.isDisabled()

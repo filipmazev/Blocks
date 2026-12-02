@@ -284,5 +284,24 @@ export function lightingVisibility(doc: Document, view: Window) {
     return visible;
   };
 
-  return { boundary, layer, exposed, pointExposed, style, elementsAt, ambientBoundary, materialBoundary };
+  const pathTransmission = (source: HTMLElement, receiver: HTMLElement, x: number, y: number): number => {
+    for (const element of elementsAt(x, y)) {
+      if (source.contains(element) || element.contains(source) || receiver.contains(element) || element.contains(receiver)) continue;
+
+      const css = style(element);
+      const opacity = Number(css.opacity);
+
+      if (opacity === 0 || css.visibility !== 'visible') continue;
+
+      const color = css.backgroundColor;
+      const alpha = color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ?? (color.startsWith('rgba(') ? color.match(/,\s*([\d.]+)\s*\)$/) : null);
+      const coverage = alpha ? Number(alpha[1]) / (alpha[2] ? 100 : 1) : color && color !== 'transparent' ? 1 : 0;
+
+      if (coverage > 0) return 1 - Math.min(1, coverage * opacity);
+    }
+
+    return 1;
+  };
+
+  return { boundary, layer, exposed, pointExposed, pathTransmission, style, elementsAt, ambientBoundary, materialBoundary };
 }

@@ -10,6 +10,8 @@ export interface IPointLight {
   source?: HTMLElement;
   /** Whether this contribution represents sampled environmental light. Optional. */
   ambient?: boolean;
+  /** Whether to check for material crossing the path of a nearby interaction light. */
+  checkPath?: boolean;
   /** Spread of the illumination beyond its origin. Optional. */
   spread?: number;
   /** Whether the source element is excluded from its own illumination. Optional. */

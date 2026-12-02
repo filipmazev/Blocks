@@ -378,7 +378,7 @@ test('hover, focus and explicit sources coexist above bounded ambient layers', a
     const left = document.getElementById('left');
     left.setAttribute('role', 'button');
     left.tabIndex = 0;
-    handles.push(runtime.mountSurface(left, { emission: '#ff3300', focusEmission: '#ff3300' }));
+    handles.push(runtime.mountSurface(left, { emission: '#ff3300', focusEmission: '#ff3300', emissionSpill: 'color' }));
     handles.push(
       runtime.mountGlassScene(document.body, {
         lights: [{ x: 650, y: 250, z: 24, color: '#3355ff', radius: 400 }]
@@ -406,8 +406,109 @@ test('hover, focus and explicit sources coexist above bounded ambient layers', a
   await page.locator('#left').focus();
   await page.waitForTimeout(240);
   const after = await page.evaluate(() => ({ ...metrics }));
-  assert.ok(after.hits - before.hits <= 4, 'focus/hover reuses ambient samples with at most four semantic receiving-point visibility checks');
+  assert.ok(after.hits - before.hits <= 6, 'focus/hover reuses ambient samples with a bounded set of visibility checks');
   assert.ok(await page.locator('#receiver [data-bx-light-source^="hover:"]').count());
+});
+
+test('default interaction color stays local and neutral press reflections lose energy with distance and obstruction', async (t) => {
+  const page = await pageFor(t);
+  const source = page.locator('#left');
+  const spill = () => page.evaluate(() => lighting.contributions.find((light) => light.key.startsWith('hover:')));
+
+  await page.evaluate(() => {
+    const source = document.getElementById('left');
+    source.setAttribute('role', 'button');
+    source.tabIndex = 0;
+    receiver.style.left = '280px';
+    handles.push(runtime.mountSurface(source, { emission: '#00ff00', reducedMotion: true }));
+  });
+  await source.hover();
+  await waitForEmission(page, 'left', true);
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.key.startsWith('hover:')));
+
+  const hover = await spill();
+  assert.equal(hover.color, 'white');
+  assert.ok(hover.edgeStrength > 0.025 && hover.edgeStrength < 0.05);
+
+  await page.keyboard.press('Tab');
+  await source.focus();
+  await page.mouse.down();
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.key.startsWith('hover:') && light.spread === 72));
+
+  const near = await spill();
+  assert.equal(near.color, 'white');
+  assert.ok(near.edgeStrength > hover.edgeStrength && near.edgeStrength < 0.11);
+  assert.ok(near.strength > 0 && near.strength < near.edgeStrength);
+
+  await page.evaluate(() => {
+    const blocker = document.createElement('span');
+    blocker.id = 'press-light-blocker';
+    blocker.style.cssText = 'position:absolute;left:272px;top:230px;width:4px;height:80px;z-index:99;background:rgb(0 0 0 / 50%)';
+    document.body.append(blocker);
+  });
+  await page.waitForFunction(
+    (initial) => lighting.contributions.some((light) => light.key.startsWith('hover:') && Math.abs(light.edgeStrength - initial / 2) < 0.0001),
+    near.edgeStrength
+  );
+  await page.locator('#press-light-blocker').evaluate((blocker) => (blocker.style.background = 'black'));
+  await page.waitForFunction(() => lighting.contributions.every((light) => !light.key.startsWith('hover:')));
+  await page.evaluate(() => {
+    document.getElementById('press-light-blocker').remove();
+    receiver.style.left = '300px';
+  });
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.key.startsWith('hover:')));
+
+  const far = await spill();
+  assert.ok(far.edgeStrength < near.edgeStrength && far.strength < near.strength);
+
+  await page.mouse.move(900, 600);
+  await page.mouse.up();
+  await page.waitForFunction(() => lighting.contributions.every((light) => !light.key.startsWith('hover:')));
+});
+
+test('simultaneous authored lights share a bounded receiving budget', async (t) => {
+  const page = await pageFor(t);
+
+  await page.evaluate(() => {
+    const lights = ['red', 'green', 'blue', 'yellow', 'cyan'].map((color, index) => ({ x: 290, y: 242 + index, z: 24, intensity: 4, radius: 300, color }));
+    handles.push(runtime.mountGlassScene(document.body, { lights }));
+  });
+  await page.waitForFunction(() => lighting.contributions.filter((light) => !light.ambient).length === 4);
+
+  const sceneLights = await page.evaluate(() => lighting.contributions.filter((light) => !light.ambient));
+  assert.ok(sceneLights.reduce((total, light) => total + light.edgeStrength, 0) <= 0.240001);
+  assert.ok(sceneLights.reduce((total, light) => total + light.strength, 0) <= 0.060001);
+});
+
+test('a diagonal light follows the visible round contour and responds to source brightness', async (t) => {
+  const page = await pageFor(t);
+  await page.evaluate(() => {
+    receiver.style.cssText = 'position:absolute;left:300px;top:180px;width:36px;height:36px;border-radius:50%';
+    const position = { x: 280, y: 160, z: 16, radius: 140 };
+    const lights = [
+      { ...position, color: '#404040' },
+      { ...position, color: '#ffffff' }
+    ];
+    handles.push(runtime.mountGlassScene(document.body, { lights }));
+  });
+  await page.waitForFunction(() => lighting.contributions.filter((light) => !light.ambient).length === 2);
+
+  const [dim, bright] = await page.evaluate(() => ['#404040', '#ffffff'].map((color) => lighting.contributions.find((light) => light.color === color)));
+  assert.ok(Math.abs(bright.rimX - 14.64) < 0.1 && Math.abs(bright.rimY - 14.64) < 0.1, JSON.stringify(bright));
+  assert.ok(bright.edgeStrength > dim.edgeStrength * 3);
+  assert.ok(bright.strength > dim.strength * 3);
+});
+
+test('the diffuse fallback picks up colors from both sides of the same surface', async (t) => {
+  const page = await pageFor(t, false, true);
+  const faces = await page.locator('#receiver > .bx-glass-decoration > .bx-glass-ambient').evaluate((element) => ({
+    right: element.style.getPropertyValue('--bx-glass-environment-color-1'),
+    left: element.style.getPropertyValue('--bx-glass-environment-color-3'),
+    paint: element.style.backgroundImage
+  }));
+  assert.match(faces.right, /rgb\(0, 0, 255\)/);
+  assert.match(faces.left, /rgb\(255, 0, 0\)/);
+  assert.match(faces.paint, /var\(--bx-glass-environment-color-1\).*var\(--bx-glass-environment-color-3\)/);
 });
 
 async function checkedControlsFor(t) {
@@ -448,7 +549,7 @@ test('checked native radios and switches keep emitting after release and blur, a
   await page.waitForTimeout(250);
   assert.equal(await page.locator('#radio-a-label input').isChecked(), false);
   assert.equal(await page.locator('#radio-b-label input').isChecked(), true);
-  assert.ok(await page.locator('#receiver [data-bx-light-source^="hover:"]').count());
+  assert.equal(await page.locator('#receiver [data-bx-light-source^="hover:"]').count(), 0);
 });
 
 test('form-style checked class updates and native disabled state update persistent emission', async (t) => {
@@ -667,7 +768,7 @@ test('emission can be disabled independently of press feedback and explicitly re
     handles.push(sourceSurface);
   });
   await page.locator('#left').hover();
-  await page.evaluate(() => sourceSurface.update({ emission: '#ff3300' }));
+  await page.evaluate(() => sourceSurface.update({ emission: '#ff3300', emissionSpill: 'color' }));
   await page.waitForFunction(() => receiver.querySelector('[data-bx-light-source^="hover:"]'));
   await page.evaluate(() => sourceSurface.update({ emission: false }));
   await page.waitForFunction(() => !document.querySelector('[data-bx-light-source="emitter"], [data-bx-light-source^="hover:"]'));
@@ -680,7 +781,8 @@ test('emission can be disabled independently of press feedback and explicitly re
   await page.waitForTimeout(250);
   assert.equal(await page.locator('[data-bx-light-source="emitter"], [data-bx-light-source^="hover:"]').count(), 0);
   await page.evaluate(() => sourceSurface.update({ emission: false, focusEmission: '#ff3300' }));
-  await page.waitForFunction(() => receiver.querySelector('[data-bx-light-source^="hover:"]'));
+  await waitForEmission(page, 'left', true);
+  assert.equal(await page.locator('#receiver [data-bx-light-source^="hover:"]').count(), 0);
   await page.evaluate(() => sourceSurface.update({ emission: false }));
   await page.waitForFunction(() => !document.querySelector('[data-bx-light-source="emitter"], [data-bx-light-source^="hover:"]'));
 });
@@ -704,8 +806,8 @@ test('inherited overlays receive external light while internal emitters remain i
     const target = pane.querySelector('#overlay-receiver');
     target.style.cssText = 'position:absolute;left:15px;top:70px;width:100px;height:90px';
     handles.push({ destroy: runtime.inheritGlassLighting(pane, trigger) });
-    handles.push(runtime.mountSurface(trigger, { emission: '#33ff00' }));
-    handles.push(runtime.mountSurface(source, { emission: '#ff3300' }));
+    handles.push(runtime.mountSurface(trigger, { emission: '#33ff00', emissionSpill: 'color' }));
+    handles.push(runtime.mountSurface(source, { emission: '#ff3300', emissionSpill: 'color' }));
     handles.push({ destroy: runtime.observeGlassLighting(target, (value) => (window.overlayLighting = value)) });
   });
   await page.locator('#overlay-source').hover();
@@ -724,7 +826,7 @@ test('inherited overlays receive external light while internal emitters remain i
     const source = nested.querySelector('button');
     source.style.cssText = 'width:120px;height:40px';
     handles.push({ destroy: runtime.inheritGlassLighting(nested, pane.querySelector('button')) });
-    handles.push(runtime.mountSurface(source, { emission: '#0044ff' }));
+    handles.push(runtime.mountSurface(source, { emission: '#0044ff', emissionSpill: 'color' }));
   });
   await page.locator('#nested-overlay-source').hover();
   await page.waitForTimeout(250);

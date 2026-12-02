@@ -3931,6 +3931,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'bxSurfaceEmissionSpill',
+          binding: 'bxSurfaceEmissionSpill',
+          kind: 'input',
+          type: 'GlassLightSpill | undefined',
+          description:
+            'Defaults to neutral reflections. Use `tinted` for colored hover and press, `none` for local feedback, or `color` for colored spill while emitting.',
+          defaultExpression: 'undefined',
+          options: ['none', 'neutral', 'tinted', 'color'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'bxSurfaceEmissionOrigin',
           binding: 'bxSurfaceEmissionOrigin',
           kind: 'input',
@@ -3991,7 +4005,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<div class="surface-scene">\n    <div class="surface-art" aria-hidden="true">\n        <bx-icon name="orbit" size="100" />\n        <bx-icon name="sparkles" size="56" />\n    </div>\n    <bx-alert\n        class="surface-light"\n        title="Live light source"\n        message="This alert illuminates the neighboring material."\n        [emissive]="true"\n        [emissionIntensity]="0.8" />\n    <section\n        class="surface-sample"\n        bxSurface\n        [bxSurfaceInteractive]="args().bxSurfaceInteractive"\n        [bxSurfaceTranslucency]="args().bxSurfaceTranslucency"\n        [bxSurfaceGlassiness]="args().bxSurfaceGlassiness"\n        [bxSurfaceLocalRefraction]="args().bxSurfaceLocalRefraction"\n        [bxSurfaceQuality]="args().bxSurfaceQuality"\n        [bxSurfaceEmission]="args().bxSurfaceEmission"\n        [bxSurfaceEmissionOrigin]="args().bxSurfaceEmissionOrigin"\n        [bxSurfaceEmissionStrength]="args().bxSurfaceEmissionStrength"\n        [bxSurfaceFocusEmission]="args().bxSurfaceFocusEmission"\n        [bxReducedTransparency]="args().bxReducedTransparency">\n        <h3>\n            {{ args().content }}\n        </h3>\n        <p>Move over this surface to inspect light, opacity and refraction.</p>\n        <button type="button" bx-button variant="tonal">Inspect material</button>\n    </section>\n</div>\n',
+        '<div class="surface-scene">\n    <div class="surface-art" aria-hidden="true">\n        <bx-icon name="orbit" size="100" />\n        <bx-icon name="sparkles" size="56" />\n    </div>\n    <bx-alert\n        class="surface-light"\n        title="Live light source"\n        message="This alert illuminates the neighboring material."\n        [emissive]="true"\n        [emissionIntensity]="0.8" />\n    <section\n        class="surface-sample"\n        bxSurface\n        [bxSurfaceInteractive]="args().bxSurfaceInteractive"\n        [bxSurfaceTranslucency]="args().bxSurfaceTranslucency"\n        [bxSurfaceGlassiness]="args().bxSurfaceGlassiness"\n        [bxSurfaceLocalRefraction]="args().bxSurfaceLocalRefraction"\n        [bxSurfaceQuality]="args().bxSurfaceQuality"\n        [bxSurfaceEmission]="args().bxSurfaceEmission"\n        [bxSurfaceEmissionSpill]="args().bxSurfaceEmissionSpill"\n        [bxSurfaceEmissionOrigin]="args().bxSurfaceEmissionOrigin"\n        [bxSurfaceEmissionStrength]="args().bxSurfaceEmissionStrength"\n        [bxSurfaceFocusEmission]="args().bxSurfaceFocusEmission"\n        [bxReducedTransparency]="args().bxReducedTransparency">\n        <h3>\n            {{ args().content }}\n        </h3>\n        <p>Move over this surface to inspect light, opacity and refraction.</p>\n        <button type="button" bx-button variant="tonal">Inspect material</button>\n    </section>\n</div>\n',
       styles:
         "@use 'core/styles/helpers' as *;\n\n.surface-scene {\n    position: relative;\n    display: grid;\n    gap: spacing(4);\n    padding: spacing(6);\n    isolation: isolate;\n    box-sizing: border-box;\n    background: repeating-linear-gradient(\n        35deg,\n        var(--bx-bg-surface-alt) 0 2rem,\n        var(--bx-border-default) 2rem calc(2rem + 2px),\n        var(--bx-bg-element) calc(2rem + 2px) 4rem\n    );\n}\n\n.surface-art {\n    position: absolute;\n    inset: 0;\n    display: flex;\n    align-items: center;\n    justify-content: space-around;\n    color: var(--bx-text-accent);\n    pointer-events: none;\n}\n\n.surface-light {\n    position: relative;\n}\n\n.surface-sample {\n    display: grid;\n    gap: spacing(4);\n    min-inline-size: 0;\n    padding: spacing(6);\n    border: 1px solid var(--bx-border-default);\n    border-radius: radius(lg);\n    overflow-wrap: anywhere;\n}\n\n.surface-sample h3,\n.surface-sample p {\n    margin: 0;\n}\n\n.surface-sample button {\n    justify-self: start;\n    max-inline-size: 100%;\n    white-space: normal;\n}\n",
       componentType: 'BxSurfaceDirective',
@@ -4065,7 +4079,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'TagColor | undefined',
           description: 'Semantic color role applied to the component presentation. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          options: ['info', 'primary', 'accent', 'success', 'danger', 'warn', 'neutral'],
+          options: ['info', 'primary', 'accent', 'neutral', 'success', 'danger', 'warn'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -37987,7 +38001,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Native input type used by the text field. Defaults to `'text'`.",
           defaultExpression: "'text'",
           defaultValue: 'text',
-          options: ['number', 'search', 'text', 'password', 'email', 'date', 'time', 'datetime-local', 'tel', 'url', 'color'],
+          options: ['number', 'search', 'text', 'color', 'password', 'email', 'date', 'time', 'datetime-local', 'tel', 'url'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -55755,7 +55769,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Native input type used by the text field. Defaults to `'text'`.",
           defaultExpression: "'text'",
           defaultValue: 'text',
-          options: ['number', 'search', 'text', 'password', 'email', 'date', 'time', 'datetime-local', 'tel', 'url', 'color'],
+          options: ['number', 'search', 'text', 'color', 'password', 'email', 'date', 'time', 'datetime-local', 'tel', 'url'],
           editor: 'select',
           required: false,
           nullable: false,

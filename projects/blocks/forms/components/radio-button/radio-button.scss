@@ -134,12 +134,10 @@
 .bx-inline-wrapper:not(.is-disabled) .bx-radio-circle[data-bx-surface]:not(.is-invalid) {
     @include choice-well;
 
+    border-color: var(--bx-glass-edge);
+
     &.is-checked {
         --bx-glass-surface: var(--bx-accent-subtle);
-
-        border-top-color: var(--bx-accent);
-        border-inline-color: var(--bx-border-accent);
-        border-bottom-color: var(--bx-border-accent);
 
         .bx-radio-inner {
             @include choice-accent-face;

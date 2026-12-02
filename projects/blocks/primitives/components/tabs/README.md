@@ -88,10 +88,10 @@ run only for the selected panel. Panel-local state is recreated when revisiting 
 ## Appearance
 
 Tabs use Blocks semantic colors, spacing, radius, focus and surface effects. The shared glass header remains transmissive, while the selected tab has a
-translucent tint and emits a restrained amount of its highlight color into nearby surfaces. The default highlight follows the primary palette role. Use
-`color="accent"` for the second tone, such as supporting Code Examples navigation. The initial render uses the same glass styling before the runtime mounts, and
-transitions apply to later interactions. Appearance settings and reduced motion follow `ThemingService` and `BxA11yService`, like other primitives. Forced
-colors use a visible selected outline.
+translucent tint and can cast a faint neutral reflection onto its tablist. The default local highlight follows the primary palette role. Use `color="accent"`
+for the second tone, such as supporting Code Examples navigation. The initial render uses the same glass styling before the runtime mounts, and transitions
+apply to later interactions. Appearance settings and reduced motion follow `ThemingService` and `BxA11yService`, like other primitives. Forced colors use a
+visible selected outline.
 
 Tabs resolve their own minimum material opacity inside panels and dialogs. Inactive triggers stay transparent so a containing surface cannot cover the moving
 selection with its opacity floor. Header, selection and label stacking keep their existing clipping and motion behavior.

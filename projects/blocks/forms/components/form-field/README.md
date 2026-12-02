@@ -28,6 +28,9 @@ optional `bx-error`.
 Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass surfaces inherit the application configuration from `ThemingService`; adjusting
 translucency updates existing components and overlays. Content-only parts share their containing surface instead of adding another backdrop filter.
 
+When a glass field shows an error, nearby glass in the same form picks up a soft danger reflection. The field's own contour and message identify the error. The
+reflection clears with the error and is suppressed in high contrast.
+
 `--bx-field-padding-bottom` overrides the field wrapper’s bottom padding (default: `0`). Set it on a group of controls when additional row spacing is needed.
 
 ```ts

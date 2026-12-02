@@ -1,3 +1,4 @@
+import type { GlassLightSpill } from '@effects/runtime/types/light-spill.types';
 import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
 import type { GlassQuality } from '@effects/runtime/types/runtime.types';
 /**
@@ -24,6 +25,14 @@ export interface ISurfaceOptions {
    * press feedback and received lighting. An explicit `focusEmission` can still enable focus-only emission. Omission uses the theme accent/error color.
    */
   emission?: string | false;
+  /**
+   * Choose how this source illuminates nearby glass. The default `neutral` allows faint reflections on hover, stronger reflections during a press, and a
+   * soft reflection onto a containing menu or tablist for an active child. `tinted` casts a stronger, colored reflection on hover and press.
+   * `none` confines feedback to this surface. `color` shares the configured hue while the surface is active.
+   */
+  emissionSpill?: GlassLightSpill;
+  /** Source-color share of hover and press reflections, from 0 to 1. Defaults to one for `tinted` and zero for `neutral`. */
+  emissionSpillTint?: number;
   /** Optional descendant CSS selector defining the visible light source bounds. Omission or no match uses the entire surface. */
   emissionOrigin?: string;
   /** Local emission multiplier, clamped to 0–2; defaults to 1. Reception and press feedback are independent. */

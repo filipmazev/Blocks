@@ -48,9 +48,9 @@ is selected. A previously requested `'off'` remains off and continues to prevent
 
 Per-surface `emissionOrigin` optionally names a descendant selector for the visible light source. `emissionStrength` is a local 0–2 multiplier, defaulting to
 the historical strength of 1. It affects the emitted rim and neighboring illumination while leaving environmental reception and pressure feedback unchanged.
-These local settings are not application-wide appearance configuration. Existing callers need no migration. Registered descendant origins also paint the emitted
-rim through their existing surface controller; unregistered origins supply bounds and retain host rim painting. `refreshGlassLighting(element, true)` urgently
-resamples and snaps environmental colors for committed semantic changes; the omitted second argument preserves smooth lighting updates.
+Registered descendant origins paint their local highlights through the existing surface controller. Unregistered origins supply bounds while the host paints its
+own highlight. `refreshGlassLighting(element, true)` urgently resamples and snaps environmental colors for committed semantic changes; the omitted second
+argument preserves smooth lighting updates.
 
 The renderer defines no brand palette or spacing system. It uses the existing Blocks semantic tokens and preserves each component's border radius, size and
 layout. Load the glass CSS once after your theme CSS, and set border radius on your native element when using the package outside Blocks.
@@ -60,10 +60,10 @@ until geometry changes; border-only changes update layer insets. Theme controls 
 [curated token contract](../../core/README.md#theme-token-audit-and-customization-contract); optical and animation properties remain advanced runtime state.
 
 `mountSurface(element)` includes a default token-based border. Buttons, links, native field surfaces and actionable ARIA roles automatically illuminate their
-border and nearby surfaces on interaction or an active ARIA state. Decorative containers receive nearby light without their own hover effect, even when they
-contain a single input such as a slider. Only wrappers within `bx-form-field` infer interactivity from their input; other custom wrappers can opt in with
-`interactive: true`. The default color is the theme accent, or the error color inside an invalid Blocks form field. Override `emission`/`focusEmission` for a
-different semantic color; `interactive` explicitly overrides automatic control/action detection.
+own material on interaction or an active ARIA state. Decorative containers receive nearby light without their own hover effect, even when they contain a single
+input such as a slider. Only wrappers within `bx-form-field` infer interactivity from their input; other custom wrappers can opt in with `interactive: true`.
+The default color is the theme accent, or the error color inside an invalid Blocks form field. Override `emission`/`focusEmission` for a different semantic
+color; `interactive` explicitly overrides automatic control/action detection.
 
 | Setting               | Values                         | Inherited CSS property                                                        |
 | --------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -165,11 +165,11 @@ glass plane. Light distance, height and falloff affect the position and strength
 refreshes invalidate the scene; call `refresh()` after application-driven transforms or layout changes. For frequent updates that only move lights,
 `reuseGeometry: true` in the scene options retains receiver measurements until those invalidations. Ordinary scene updates continue to remeasure receivers.
 
-Every mounted glass surface also gets subtle, localized edge colors from the visible layers around its perimeter. Different sources keep their own colors;
-ambient gradients crossfade beneath hover, focus, validation and explicit scene lights. The runtime samples nearby computed backgrounds and local pixels from
-visible images, video and canvas, including `pointer-events: none` backdrops. Hit-test order and stacking layers distinguish foreground from background; depth
-and distance reduce the contribution. CSS gradients are approximated from their color stops. If the browser blocks pixel access to cross-origin or tainted
-media, the runtime falls back to the element's computed CSS colors. Asset loads, layout/scroll changes, and visual class/style changes refresh the samples; call
+Mounted glass surfaces get subtle, localized edge colors and a diffuse face reflection from the visible layers around their perimeter. Ambient gradients blend
+beneath local interaction and explicit scene lights. The runtime samples nearby computed backgrounds and local pixels from visible images, video and canvas,
+including `pointer-events: none` backdrops. Hit-test order and stacking layers distinguish foreground from background; depth and distance reduce the
+contribution. CSS gradients are approximated from their color stops. If the browser blocks pixel access to cross-origin or tainted media, the runtime falls back
+to the element's computed CSS colors. Asset loads, layout/scroll changes, and visual class/style changes refresh the samples; call
 `refreshGlassLighting(element)` after application-driven changes to a custom surface's surroundings.
 
 Containing surfaces shield their nested receivers from raw environmental colors outside that material. The outer surface receives the backdrop lighting and the
@@ -223,9 +223,9 @@ applies static pressure feedback immediately and removes it on release.
 - Static images and failed readbacks are cached until their assets change. Only media used by visible receivers is polled: live canvas/video checks begin at 500
   ms and back off to 2 seconds while unchanged. Color-only changes reuse source bindings and geometry without hit testing; coverage or layout changes rediscover
   the layers. Unchanged samples do not repaint. Image/video samples respect object fit and position.
-- Each surface uses two shared ambient edge layers for a 180 ms crossfade, instead of a DOM layer and animation per sample. Semantic lighting retains its
-  independent contributions and immediate interaction updates. Hidden documents, reduced-motion receivers and unused media stop live polling; removing the last
-  receiver tears down sampling. Static scenes schedule no polling or animation frames.
+- Each surface uses a shared ambient rim and face layer with a short color transition. Interaction lighting updates independently. Hidden documents,
+  reduced-motion receivers and unused media stop live polling; removing the last receiver tears down sampling. Static scenes schedule no polling or animation
+  frames.
 - Nested surfaces retain their tint and reflection but skip additional backdrop filters.
 - `baseline` uses one backdrop pass and a dynamic highlight. Supported `enhanced` rendering adds a narrow specular edge and colored reflection overlay; active
   refraction adds SVG backdrop passes for refraction and rim reflection. `auto` chooses baseline for coarse pointers, data saving or low reported CPU
@@ -241,33 +241,37 @@ See `../examples/index.html` for a native DOM demo. Serve the repository over HT
 `npm run build:blocks` at the workspace root; this builds all Blocks entry points and generates the native example’s design tokens from Blocks. Browser
 regressions live in `tools/browser`.
 
-### Semantic lighting
+### Interaction and semantic lighting
 
-`BxGlassLightingService` in the Angular adapter combines sources within a form or toast stack. Validation text illuminates nearby controls and removes its
-source when the error clears. Toast light is anchored to the rendered progress bar’s right edge, pauses with the toast, and illuminates adjacent notifications.
-Its own glow uses that same measured edge; it has no independent progress animation. `excludeSource` or `excludeElement` lets a source render its own glow
-separately. `observeGlassLighting` and `refreshGlassLighting` support custom decorative receivers, including the opaque circular slider thumb beside its native
-range input.
+`BxGlassLightingService` in the Angular adapter registers authored scene lights, such as a toast's progress glow. The light stays anchored to the measured
+progress edge and pauses with the toast. Visible field errors register local danger lights with a 152 CSS-pixel falloff radius and share the scene's existing
+brightness cap. The owning field draws its error contour, message and shadow. `excludeSource` or `excludeElement` lets a registered light render its own glow
+separately. `observeGlassLighting` and `refreshGlassLighting` support decorative receivers such as a slider thumb.
 
-A surface can opt into semantic emission with `mountSurface(element, { emission: 'var(--bx-primary)' })`. Hover, press, or keyboard focus activates that element
-as a source; its visible border and declared color determine the facing edges and corners of nearby surfaces. Source colors are resolved in the emitting element
-before projection, so local custom properties and scoped themes retain their color on other receivers. Hover light has a 120 CSS-pixel falloff radius and stays
-within the nearest main, aside, nav, dialog or overlay. Add `data-bx-light-scope` to isolate a custom region. Modal panels, native dialogs, popovers,
-fixed/sticky panels, CDK overlays and toast stacks form separate lighting boundaries. Positioned stacking layers also constrain hover/focus light. Receiver hit
-testing excludes covered surfaces, including rounded corners. Fully transparent CDK dismissal backdrops intercept input without occluding lighting; visible menu
-panels and opaque backdrops still occlude. Opening or removing overlays invalidates prior highlights. Each source fades independently over 200 ms, including the
-emitter’s own colored border. Borders can combine several sources; retiring contributions fade out rather than jumping to a new source. Reduced motion applies
-changes immediately. Source coordinates project directly into each receiver without a second position spring, pointer tracking, DOM capture, or a permanent
-hover animation loop. Hover contributions use a bounded circular spread, so a large receiver does not stretch a small source across its entire border. Edge
-falloff uses the distance to the receiver's perimeter even when a source projects inside its bounds.
+`mountSurface(element, { emission: 'var(--bx-primary)' })` overrides the local highlight color. Hover and focus light the control itself. The default neutral
+reflection reaches up to 56 CSS pixels on hover and 72 during a press. Selected children can also cast a neutral reflection onto their containing menu or
+tablist. Use `emissionSpill: 'none'` to keep all interaction light local. Use `emissionSpill: 'color'` to let a deliberately colored source reach nearby glass
+on hover, focus and during active states within a 120 CSS-pixel range. Use `emissionSpill: 'tinted'` for a stronger, colored reflection limited to hover and
+press, with falloff ranges of 90 and 104 CSS pixels respectively. `emissionSpillTint` blends the source hue with white. It defaults to one for `tinted` and zero
+for `neutral`. Scoped CSS colors resolve on the emitting element before projection.
+
+The rim highlight follows the receiving surface's rounded contour. Bright samples contribute more light, and separate diffuse reflections let the face pick up
+colors from different directions. The engine caps combined contributions from registered and interaction lights and applies a separate ambient cap. The
+environmental sampler continues to pick up artwork and backdrop colors. Adjacent controls' semantic fills stay local. Reduced motion applies lighting changes
+immediately.
+
+Interaction light stays within its nearest main, aside, nav, dialog, overlay or `data-bx-light-scope` region. Fixed and sticky panels, overlays and positioned
+stacking layers constrain projection. Endpoint checks reject covered surfaces. A midpoint probe between nearby interaction surfaces can attenuate light through
+a visible translucent background or block it at an opaque one. Transparent CDK dismissal backdrops pass light through. These checks use the shared batch cache
+and browser hit testing.
 
 Use `mountSurface(element, { emission: false })` to disable automatic hover, press, active-state and keyboard-focus emission while keeping press deformation and
 received lighting. An explicit `focusEmission` still enables focus-only emission. Omission retains the existing theme accent/error default. Blocks menu rows use
 local hover/pressed fills and focus outlines without becoming light sources.
 
 `inheritGlassLighting(overlay, origin)` shares incoming lighting with an overlay while retaining its physical boundary for outgoing sources. Controls inside an
-overlay can illuminate nearby receivers in that overlay, but cannot cast light back into its trigger's page or parent overlay. This applies to dropdowns,
-context menus, popovers, selection panels and passive tooltips. Theme inheritance remains independent of this direction of lighting.
+overlay can reflect light onto nearby receivers in that overlay. This applies to dropdowns, context menus, popovers, selection panels and passive tooltips.
+Theme inheritance remains independent of this direction of lighting.
 
 Backdrop behavior follows the browser’s [backdrop-root rules](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter). Visual
 treatment follows [Apple’s material guidance](https://developer.apple.com/design/human-interface-guidelines/materials): restrained highlights and readable

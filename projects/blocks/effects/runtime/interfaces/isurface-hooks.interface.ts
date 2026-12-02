@@ -1,3 +1,5 @@
+import type { GlassLightSpill } from '@effects/runtime/types/light-spill.types';
+
 import type { ILighting } from './ilighting.interface';
 /**
  * Describes the surface hooks contract.
@@ -15,12 +17,16 @@ export interface ISurfaceHooks {
   emissionOrigin?(): HTMLElement;
   /** Returns the local emission multiplier; omission preserves the historical strength of 1. */
   emissionStrength?(): number;
+  /** Returns the source's policy for illuminating neighboring surfaces. */
+  emissionSpill?(): GlassLightSpill;
+  /** Returns how much source color to mix into neutral hover and press reflections. */
+  emissionSpillTint?(): number;
   /** Resolve source-local CSS colors before projecting them into another element's variable scope. */
   resolveEmission?(color: string): string;
   /** Returns an optional semantic color emitted while the surface is focused. */
   focusEmission?(): string | undefined;
-  /** Updates whether the surface emits light, optionally selecting its emission color. */
-  emit?(active: boolean, color?: string): void;
+  /** Updates the surface's own illumination using its current interaction and optional color. */
+  emit?(active: boolean, color?: string, pressed?: boolean): void;
   /**
    * Starts material pressure feedback without changing the hit target or committed state.
    * @param pointerType - Native pointer modality; omission denotes keyboard activation. Touch receives stronger feedback than precise pointers.

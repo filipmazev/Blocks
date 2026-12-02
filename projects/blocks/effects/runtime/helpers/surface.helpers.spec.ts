@@ -26,7 +26,7 @@ describe('surface emission origin', () => {
       const rim = marker.querySelector<HTMLElement>('.bx-glass-rim > [data-bx-light-source="emitter"]');
 
       expect(rim).not.toBeNull();
-      expect(rim?.style.backgroundImage).toContain('16%');
+      expect(rim?.style.backgroundImage).toContain('2.55%');
       expect(host.querySelector(':scope > .bx-glass-rim > [data-bx-light-source="emitter"]')).toBeNull();
       source.update({ ...options, emission: 'rgb(0, 0, 255)' });
       await frame();

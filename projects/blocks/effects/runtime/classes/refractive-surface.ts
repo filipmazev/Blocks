@@ -45,7 +45,8 @@ export class RefractiveSurface {
     this.filter = createRefractionFilter(this.defs, id);
     this.pane = layer(root, 'bx-refraction-layer bx-refraction-pane');
     host.prepend(root);
-    setBackdrop(this.pane, `url(#${id}) blur(var(--bx-refraction-blur, 0.5px)) saturate(var(--bx-refraction-saturation, 1.15))`);
+    // Soften the backdrop first so the final blur does not flatten the lens's curved boundary.
+    setBackdrop(this.pane, `blur(var(--bx-refraction-blur, 0.5px)) saturate(var(--bx-refraction-saturation, 1.15)) url(#${id})`);
     this.observer = new view.ResizeObserver(() => this.update());
     this.observer.observe(host);
     this.update();

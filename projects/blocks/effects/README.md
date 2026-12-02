@@ -50,6 +50,7 @@ opt in with `bxSurfaceInteractive`. Components can override the default border a
 | `bxSurfaceGlassiness`       | Off unless selected                                          | `auto`, `off`, or `on`; baseline and accessibility settings take precedence                 |
 | `bxSurfaceInteractive`      | Automatic control/action detection                           | Boolean; explicitly enables or disables interaction lighting and press deformation          |
 | `bxSurfaceEmission`         | Theme accent (error color in invalid fields)                 | CSS color override, or `false` to disable automatic emission while retaining press feedback |
+| `bxSurfaceEmissionSpill`    | `neutral`                                                    | `none`, `neutral`, `tinted`, or `color` for nearby interaction reflections                  |
 | `bxSurfaceEmissionOrigin`   | Entire surface                                               | Descendant CSS selector for the visible light source; no match falls back to the host       |
 | `bxSurfaceEmissionStrength` | `1`                                                          | Local 0–2 emission multiplier; leaves reception and pressure feedback unchanged             |
 | `bxSurfaceFocusEmission`    | Fields: surface emission color; actions: keyboard focus only | Explicitly illuminate for any focus using this color                                        |
@@ -68,7 +69,7 @@ source in the lighting runtime.
 ```
 
 Here `[surfaceEffects]="false"` lets the directive own the button's material without mounting a second surface. The `/components/surface` playground includes a
-Blocks checkbox that switches automatic emission on and off.
+Blocks checkbox that switches between the neutral default and colored spill.
 
 ## Glassiness and translucency
 
@@ -142,17 +143,17 @@ Use a single backing per physical surface. For example, a menu owns the backing 
 blurred card. Apply `bxTransition="fade"` on a dropdown to fade its menu without resizing its contents. The fade runs on the material itself, preserving the
 configured translucency and blur throughout the animation.
 
-Buttons, links, native field surfaces and elements with actionable ARIA roles automatically illuminate their border and nearby surfaces on hover, press, or
-keyboard focus. Editable field surfaces also illuminate for pointer focus; ordinary actions do not stay lit solely because a click left native focus on them.
-Checked, pressed, selected, and current states keep the light enabled. Expanded popup triggers also retain light, while plain layout-disclosure controls do not
-become selected just by expanding. Plain panels, sections and other decorative containers remain passive receivers, while their edges pick up subtle color from
-nearby foreground and background content. The runtime samples CSS backgrounds and local pixels from visible images, video and canvas, then uses paint order,
-depth and distance to shape the edge tint. Give a custom clickable element its appropriate role (such as `role="button"`), or explicitly enable
-`bxSurfaceInteractive` for a custom interaction. Use `bxSurfaceEmission` to override the semantic color. The source follows the surface geometry, or the
-descendant selected by `bxSurfaceEmissionOrigin`, rather than mouse coordinates. For example, `bxSurfaceEmissionOrigin=".status-dot"` confines the emitted light
-to a status marker while hover, selection and keyboard focus remain on the whole control. When that descendant also owns a registered surface, its existing
-renderer paints the emitted rim too. Source teardown or an origin change clears the delegated rim. Unregistered descendants continue to supply bounds while the
-host paints its own rim.
+Buttons, links, native field surfaces and elements with actionable ARIA roles illuminate their own material on hover, press, or keyboard focus. Hover and press
+can cast a faint neutral reflection onto adjacent glass. Editable fields also illuminate for pointer focus. Checked, pressed, selected, current and expanded
+popup states retain the local light. Plain disclosure controls use their ordinary interaction states.
+
+Panels, sections and other decorative containers can pick up subtle color from foreground and background content. The runtime samples CSS backgrounds and local
+pixels from visible images, video and canvas. Use `bxSurfaceInteractive` for custom interaction and `bxSurfaceEmission` to override the local semantic color.
+Set `bxSurfaceEmissionSpill="color"` for a deliberately colored light source, or `"none"` to confine interaction reflections to the source. The light follows
+the surface geometry, or the descendant selected by `bxSurfaceEmissionOrigin`, rather than mouse coordinates. For example,
+`bxSurfaceEmissionOrigin=".status-dot"` confines the emitted light to a status marker while hover, selection and keyboard focus remain on the whole control.
+When that descendant also owns a registered surface, its existing renderer paints the emitted rim too. Source teardown or an origin change clears the delegated
+rim. Unregistered descendants continue to supply bounds while the host paints its own rim.
 
 Presses use the shared pressure spring for a soft inset sheen. Blocks buttons keep labels and icons undistorted inside a fixed hit area; quick taps still
 receive visible material feedback. Pointer release/cancellation, keyboard release, focus loss, hidden documents, and teardown clear press state. Touch hover
@@ -184,9 +185,9 @@ use. The native runtime does not import Angular.
 
 Use `/appearance` to configure the entire application and `/components/surface` to inspect a custom surface.
 
-Inputs, searches, selects, checkboxes, radio buttons and switches inherit automatic interaction lighting. Invalid fields use the error color. Projected native
-controls wrapped in `bxSurface` inside `bx-form-field` receive the same field material, focus outline and invalid glow as packaged inputs. All emitters respect
-overlay boundaries and occlusion; light does not pass through a modal into the page or another dialog.
+Inputs, searches, selects, checkboxes, radio buttons and switches inherit automatic interaction lighting. Visible errors cast a soft, short-range danger
+reflection onto nearby glass in the same form. The invalid field keeps its own danger contour, error message and focus treatment. Projected native controls
+wrapped in `bxSurface` inside `bx-form-field` share the field material.
 
 ## Visual state transitions
 

@@ -60,13 +60,15 @@ Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass
 translucency updates existing components and overlays. Icon, tonal and outlined glass buttons follow the full translucency range without a minimum
 button-specific tint. Content-only parts share their containing surface instead of adding another backdrop filter.
 
-Interactive button variants illuminate their border and nearby glass on hover, press and keyboard focus. Text buttons do not emit light, but keep their
-underline hover and focus outline. The same light remains active for `aria-pressed="true"`, `aria-selected="true"`, a current `aria-current` value, or an
-expanded popup trigger (`aria-expanded="true"` with `aria-haspopup`). Plain expansion controls, such as a rail collapse action, do not acquire selected styling
-solely from `aria-expanded`. If an application used expansion as a toggle selection, use `aria-pressed` for that toggle instead. Primary and grayscale buttons
-use the primary palette role; accent buttons use the second tone; success, danger, info and warning buttons use their semantic color. Disabled and
-noninteractive buttons do not emit. Pointer focus alone does not keep an action illuminated after the pointer leaves; focus stays on the native control and
-keyboard focus remains visible. Touch does not latch hover illumination. No additional effects directive or lighting configuration is needed.
+Interactive button variants illuminate their own material on hover, press and keyboard focus. Colored buttons use a tone-matched hover fill and lend a little of
+their hue to faint reflections on adjacent glass. Tonal buttons carry their hue into the hover contour and nearby reflections. Filled success, danger and
+warning actions cast mostly neutral reflections. Text buttons use their underline hover and focus outline. The same local light remains active for
+`aria-pressed="true"`, `aria-selected="true"`, a current `aria-current` value, or an expanded popup trigger (`aria-expanded="true"` with `aria-haspopup`). Plain
+expansion controls, such as a rail collapse action, do not acquire selected styling solely from `aria-expanded`. If an application used expansion as a toggle
+selection, use `aria-pressed` for that toggle instead. Primary and grayscale buttons use the primary palette role; accent buttons use the second tone; success,
+danger, info and warning buttons use their semantic color. Disabled and noninteractive buttons do not emit. Pointer focus alone does not keep an action
+illuminated after the pointer leaves; focus stays on the native control and keyboard focus remains visible. Touch does not latch hover illumination. No
+additional effects directive or lighting configuration is needed.
 
 Selected actions also retain an inset contour independently of lighting or transparency. Selected text buttons underline their label. These cues track the same
 ARIA selection states and do not change the hit target or label dimensions.

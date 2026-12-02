@@ -266,9 +266,13 @@
 }
 
 @media (hover: hover) {
-    :host([data-bx-surface]):hover:not(.bx-btn-non-interactive, [aria-disabled='true']) {
+    :host(:hover:not(.bx-btn-text, .bx-btn-non-interactive, :disabled, [aria-disabled='true'])) {
         --bx-glass-surface: var(--bx-bg-neutral-hover);
         --bx-glass-edge: var(--bx-border-strong);
+
+        @supports (color: color-mix(in srgb, white, black)) {
+            --bx-glass-surface: color-mix(in srgb, var(--btn-theme-tonal-text) 24%, var(--bx-bg-neutral-hover));
+        }
     }
 }
 
@@ -288,7 +292,11 @@
 ) {
     --bx-glass-surface: var(--btn-selected-surface, var(--bx-bg-neutral-active));
     --bx-glass-edge: var(--bx-glass-text);
-    --bx-glass-shadow: inset 0 0 0 2px var(--bx-glass-text);
+    --bx-glass-shadow: inset 0 0 0 1px var(--bx-glass-edge);
+
+    @supports (color: color-mix(in srgb, white, black)) {
+        --bx-glass-edge: color-mix(in srgb, var(--bx-glass-text) 55%, var(--bx-border-default));
+    }
 
     @media (forced-colors: active) {
         outline: 2px solid Highlight;
@@ -301,13 +309,20 @@
     --btn-selected-surface: var(--btn-theme-tonal-bg);
 
     @media (hover: hover) {
-        &:hover:not(.bx-btn-non-interactive, [aria-disabled='true']) {
+        &:hover:not(.bx-btn-non-interactive, :disabled, [aria-disabled='true']) {
             --bx-glass-surface: var(--btn-theme-tonal-bg);
+            --bx-glass-edge: var(--btn-theme-border);
+
+            @supports (color: color-mix(in srgb, white, black)) {
+                --bx-glass-surface: color-mix(in srgb, var(--btn-theme-tonal-text) 24%, var(--btn-theme-tonal-bg));
+                --bx-glass-edge: color-mix(in srgb, var(--btn-theme-tonal-text) 28%, var(--btn-theme-border));
+            }
         }
     }
 
     &:active:not(.bx-btn-non-interactive, [aria-disabled='true']) {
         --bx-glass-surface: var(--btn-theme-tonal-bg);
+        --bx-glass-edge: var(--btn-theme-border);
     }
 }
 

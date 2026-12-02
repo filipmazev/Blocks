@@ -2,7 +2,7 @@ import type { InputSignal, Signal } from '@angular/core';
 
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, contentChild, ElementRef, inject, input } from '@angular/core';
 
-import { BX_I18N, BxA11yService, ResolvableText, resolveText, uuidv4 } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxA11yService, ResolvableText, resolveText, ThemingService, uuidv4 } from '@filip.mazev/blocks/core';
 import { BxGlassLightingService } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { LoadingSpinner, TooltipDirective } from '@filip.mazev/blocks/primitives';
@@ -23,8 +23,9 @@ import { SubscriptSizing } from '@forms/types/validation.types';
 export class FormField {
   private readonly i18n = inject(BX_I18N, { optional: true });
   private readonly bxA11yService = inject(BxA11yService);
-  private readonly nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly bxGlassLightingService = inject(BxGlassLightingService);
+  private readonly nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly themingService = inject(ThemingService);
 
   private readonly generatedId: string = `bx-field-${uuidv4()}`;
 
@@ -92,7 +93,7 @@ export class FormField {
   public readonly subscriptSizing: InputSignal<SubscriptSizing> = input<SubscriptSizing>('fixed');
 
   constructor() {
-    afterRenderEffect((onCleanup) => {
+    afterRenderEffect(() => {
       this.activeControl()?.setDescribedByIds?.([`${this.controlId()}-description`]);
 
       const control = this.nativeElement.querySelector<HTMLElement>('input,textarea,select,button[role="combobox"]');
@@ -105,24 +106,25 @@ export class FormField {
         control.setAttribute('aria-invalid', String(this.showErrors()));
         control.setAttribute('aria-required', String(!!this.isRequired()));
       }
+    });
 
-      if (!this.showErrors()) return;
+    afterRenderEffect((onCleanup) => {
+      if (!this.showErrors() || this.themingService.highContrast()) return;
 
-      const parent = this.nativeElement.parentElement;
-      const root = this.nativeElement.closest<HTMLElement>('form, fieldset') ?? parent;
-      const surface = this.nativeElement.querySelector<HTMLElement>('.bx-field-control > [data-bx-surface]');
+      const field = this.nativeElement.querySelector<HTMLElement>(':scope > .bx-field-wrapper > .bx-field-control');
+      const surface = field?.querySelector<HTMLElement>(':scope > [data-bx-surface], :scope > label [data-bx-surface]');
+      const root = this.nativeElement.closest<HTMLElement>('form, fieldset, [data-bx-light-scope]') ?? this.nativeElement.parentElement;
 
-      if (!root || !surface) return;
+      if (!surface || !root) return;
 
       const light = this.bxGlassLightingService.register(root, {
         element: surface,
         edge: 'bottom',
-        offsetX: 0.5,
-        offsetY: 1,
+        excludeSource: true,
         z: 32,
         color: 'var(--bx-text-danger)',
-        intensity: 0.9,
-        radius: 240
+        intensity: 0.49,
+        radius: 152
       });
 
       onCleanup(() => light.destroy());

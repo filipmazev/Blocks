@@ -266,7 +266,7 @@ export class DetailedRefractiveSurface {
       // otherwise it would rebuild on every frame of a width animation.
       reflSize = { w, h };
       rebuildReflection();
-      setBackdrop(pane, `url(#${refractId})${frost}`);
+      setBackdrop(pane, `${frost.trim()} url(#${refractId})`);
     };
 
     const onResize = () => {

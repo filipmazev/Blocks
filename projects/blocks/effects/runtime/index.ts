@@ -15,6 +15,7 @@ export type { ISelectionMotionOptions } from '@effects/runtime/interfaces/iselec
 export { MOTION_PRESETS } from '@effects/runtime/constants/motion.constants';
 export type { ISpringMotion } from '@effects/runtime/interfaces/ispring-motion.interface';
 export type { GlassinessMode } from '@effects/runtime/types/refraction.types';
+export type { GlassLightSpill } from '@effects/runtime/types/light-spill.types';
 export type { ISpringOptions, ISpringOptions as SpringOptions } from '@effects/runtime/classes/spring';
 export type {
   GlassQuality,

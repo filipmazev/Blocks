@@ -2,6 +2,25 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Glass lighting
+
+- Colored buttons use a tone-matched hover fill. Tonal buttons cast stronger, longer-reaching reflections in their own hue while hovered or pressed, including
+  success, danger and warning. Filled status actions cast mostly neutral reflections.
+- Hover, focus and selected controls keep their semantic light on their own material. Hover and press can reflect a faint neutral highlight onto nearby glass.
+  Visible validation errors cast a soft danger reflection onto nearby glass in the same form. The invalid field retains its own danger contour and message.
+  Adjacent controls no longer pick up one another's semantic fills as ambient light.
+- The shared CSS renderer follows the visible corner arcs and gives bright samples more weight. Separate diffuse reflections carry surrounding colors into the
+  face. Distance and obstruction attenuate nearby interaction light, and caps bound stacked contributions. Authored lights such as Orby's retain their colors.
+  Selected buttons retain a thinner inset contour.
+- Round radio controls use a continuous contour for hover and checked states so directional light can move across the rim smoothly.
+- SVG glass blurs the backdrop before bending it, preserving the visible lens shape in Chrome. The article preview uses slight backdrop magnification on its
+  search and navigation bars.
+- Custom surfaces that intentionally cast colored interaction light can set `bxSurfaceEmissionSpill="color"` or runtime `emissionSpill: 'color'`. Use `none` to
+  keep all interaction illumination on the emitting surface, or omit the option for neutral reflections.
+- Custom surfaces can opt into the tonal-button reflection with `bxSurfaceEmissionSpill="tinted"` or runtime `emissionSpill: 'tinted'`.
+
+## Components and utilities
+
 - Added [FileUpload](../../../projects/blocks/forms/components/file-upload/README.md) to `@filip.mazev/blocks/forms`. The inline drop zone supports single or
   multiple files, configurable file-type, size and count limits, manual or automatic start, translated actions and projected icons. Application-owned sessions
   report progress, failure, retry, and optional cancellation and pause/resume. Queued files support leftward swipe removal. Rows use translatable icon buttons
@@ -336,8 +355,8 @@ accessibility.
   outlines from becoming refraction artifacts.
 - The traveling stepper accent now measures layout geometry and snaps on container, orientation, and presentation changes: it stays centered on its marker
   inside a scaled dialog and no longer trails behind while the viewport resizes. Committed step changes keep their spring.
-- Segment tracks retain a continuous, brighter fill without extra inner geometry. Descendant emission origins paint their registered rim as well as illuminating
-  neighbors. Error contours take precedence over cached ambient tint; semantic changes request urgent marker-lighting refresh.
+- Segment tracks retain a continuous, brighter fill without extra inner geometry. Descendant emission origins paint their registered material. Error contours
+  take precedence over cached ambient tint, and semantic changes request urgent marker-lighting refresh.
 - Circular step indicators use the shared pressure spring for squash and recovery. A persistent selection surface travels between committed markers in both axes
   and stretches modestly along its velocity. Its fluid spring runs about 12% more slowly while retaining the original damping ratio, easing and bounded
   squash/stretch; rapid changes preserve velocity and retarget the same surface. Cards use an in-place border/rim response without travel across unconnected

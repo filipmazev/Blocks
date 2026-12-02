@@ -4,10 +4,14 @@
 export interface ILightContribution {
   /** Stable key used to match this contribution across updates. */
   key: string;
-  /** Horizontal coordinate in the owning coordinate system, in CSS pixels. */
+  /** Horizontal position of the face reflection as a percentage of the surface width. */
   x: number;
-  /** Vertical coordinate in the owning coordinate system, in CSS pixels. */
+  /** Vertical position of the face reflection as a percentage of the surface height. */
   y: number;
+  /** Horizontal position of the highlight on the rounded rim. Omission uses the face position. */
+  rimX?: number;
+  /** Vertical position of the highlight on the rounded rim. Omission uses the face position. */
+  rimY?: number;
   /** CSS color or supported semantic color token used for this item. */
   color: string;
   /** Strength of the light contribution. */

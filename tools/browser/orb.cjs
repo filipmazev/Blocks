@@ -173,13 +173,22 @@ test('gentle handling glows success and existing cards receive the same current 
   await page.mouse.move(p.x + 22, p.y + 10, { steps: 4 });
   await page.waitForTimeout(160);
   await page.mouse.up();
-  await page.waitForFunction(() => document.querySelector('.light-orb').dataset.mood === 'success');
-  await page.waitForTimeout(650);
+  await page.waitForFunction(() => {
+    const orb = document.querySelector('.light-orb');
+    if (orb.dataset.mood !== 'success') return false;
+    const channels = (color) =>
+      color
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number);
+    const expected = channels(getComputedStyle(document.querySelector('.orb-color-probes').children[1]).color);
+    return channels(getComputedStyle(orb).color).every((value, i) => Math.abs(value - expected[i]) < 4);
+  });
   const result = await page.evaluate(() => {
     const orb = document.querySelector('.light-orb');
     const color = getComputedStyle(orb).color;
     const expected = getComputedStyle(document.querySelector('.orb-color-probes').children[1]).color;
-    const lights = [...document.querySelectorAll('.feature-card .bx-glass-rim [data-bx-light-source]')]
+    const lights = [...document.querySelectorAll('.light-garden bx-card .bx-glass-rim [data-bx-light-source]')]
       .filter((el) => /^\d+:\d+$/.test(el.dataset.bxLightSource) && el.style.opacity === '1')
       .map((el) => el.style.backgroundImage.match(/rgb\([^)]+\)/)?.[0]);
     return { color, expected, lights };

@@ -586,18 +586,18 @@
                                                 <bx-icon name="layers" size="28" />
                                                 <h3>A custom Blocks surface</h3>
                                                 <p>Material, blur, tint, lighting and motion follow the same global configuration as the controls around it.</p>
-                                                <bx-checkbox label="Emit interaction light" [(checked)]="surfaceEmission" />
+                                                <bx-checkbox label="Let interaction light carry color" [(checked)]="surfaceEmission" />
                                                 <button
                                                     type="button"
                                                     bx-button
                                                     bxSurface
                                                     variant="tonal"
                                                     [surfaceEffects]="false"
-                                                    [bxSurfaceEmission]="surfaceEmission() ? undefined : false"
+                                                    [bxSurfaceEmissionSpill]="surfaceEmission() ? 'color' : 'neutral'"
                                                     (click)="activate('Custom surface action')">
                                                     Try an action
                                                 </button>
-                                                <p>Hover, keyboard focus and press retain local feedback. Enable emission to add the themed light source.</p>
+                                                <p>Hover and press cast a faint neutral reflection by default. Focus lights the button itself.</p>
                                             </section>
                                         </div>
                                     }
