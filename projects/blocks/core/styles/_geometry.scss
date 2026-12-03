@@ -53,23 +53,18 @@
 }
 
 @function curvature-inset($container, $content, $radius: auto) {
-    $half: math.div(unitless-value($content), 2);
-    $corner-radius: 0;
-    $distance: 0;
+    $unit: $container * 0 + 1;
+    $container-half: max(0, math.div($container, 2 * $unit));
+    $content-half: max(0, math.div($content, 2 * $unit));
+    $corner-radius: $container-half;
 
-    @if $radius == auto {
-        $corner-radius: math.div(unitless-value($container), 2);
-    } @else {
-        $corner-radius: unitless-value($radius);
+    @if $radius != auto {
+        $corner-radius: clamp(0, math.div($radius, $unit), $container-half);
     }
 
-    $distance: max(0, $half - (math.div(unitless-value($container), 2) - $corner-radius));
+    $distance: clamp(0, $content-half - ($container-half - $corner-radius), $corner-radius);
 
-    @if $distance >= $corner-radius {
-        @return 0;
-    }
-
-    @return ($corner-radius - math.sqrt(max(0, $corner-radius * $corner-radius - $distance * $distance))) * 1px;
+    @return ($corner-radius - math.sqrt(max(0, $corner-radius * $corner-radius - $distance * $distance))) * $unit;
 }
 
 @function capsule-inset($container, $content, $clearance: 0px) {
@@ -77,7 +72,11 @@
 }
 
 @function capsule-curvature($container, $content) {
-    @return calc(calc(#{$container} / 2) - 1px * sqrt(max(0, pow(calc(#{$container} / 2) / 1px, 2) - pow(calc(#{$content} / 2) / 1px, 2))));
+    @return circular-curvature(max(0px, calc(#{$container} / 2)), max(0px, calc(#{$content} / 2)));
+}
+
+@function circular-curvature($radius, $distance) {
+    @return calc(#{$radius} - 1px * sqrt(max(0, pow(#{$radius} / 1px, 2) - pow(#{$distance} / 1px, 2))));
 }
 
 @function optical-correction($icon, $coefficient: geometry(optical-coefficient), $maximum: geometry(optical-max)) {
@@ -89,18 +88,18 @@
 }
 
 @mixin curvature-clearance($container, $content, $radius: auto, $clearance: 0px, $property: --bx-curvature-inset) {
-    #{$property}: 0;
+    #{$property}: #{0px};
 
     /* IMPORTANT: Resolve the geometric inset with CSS math so token and density changes need no re-measurement. */
-    @supports (width: calc(1px * sqrt(4))) {
+    @supports (width: calc(1px * sqrt(pow(1em / 1px, 2)))) {
         @if $radius == auto {
             #{$property}: #{capsule-curvature($container, $content)};
         } @else {
-            #{$property}: calc(
-                #{$radius} -
-                    1px *
-                    sqrt(max(0, pow(#{$radius} / 1px, 2) - pow(max(0px, calc(#{$content} / 2 - (calc(#{$container} / 2) - #{$radius}))) / 1px, 2)))
-            );
+            $half: max(0px, calc(#{$container} / 2));
+            $corner: clamp(0px, #{$radius}, #{$half});
+            $distance: max(0px, calc(#{$content} / 2 - (#{$half} - #{$corner})));
+
+            #{$property}: #{circular-curvature($corner, $distance)};
         }
     }
 

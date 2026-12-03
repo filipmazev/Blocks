@@ -27,7 +27,7 @@ import { IconContentDirective, LoadingSpinner } from '@filip.mazev/blocks/primit
 
 import { ButtonIconDirective } from '@forms/directives/button-icon/button-icon.directive';
 import { buttonEmissionStrength } from '@forms/helpers/button-material.helpers';
-import { hasPrecedingLabelText } from '@forms/helpers/button-slot.helpers';
+import { getButtonIconSide } from '@forms/helpers/button-slot.helpers';
 import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types';
 
 @Component({
@@ -148,7 +148,10 @@ export class Button {
 
       if (!icon || typeof ResizeObserver === 'undefined') return;
 
-      const resizeObserver = new ResizeObserver(() => this.measureSpinner(icon));
+      const resizeObserver = new ResizeObserver(() => {
+        this.measureSpinner(icon);
+        this.syncVisualSlots();
+      });
 
       resizeObserver.observe(this.contentWrapper().nativeElement);
       resizeObserver.observe(icon);
@@ -188,14 +191,11 @@ export class Button {
   //#region Helpers
 
   private syncVisualSlots(): void {
-    const label = this.label().nativeElement;
-    const slots = this.visualSlots().map((slot) => slot.nativeElement);
-    const leading = slots.some((element) => !hasPrecedingLabelText(label, element));
-    const trailing = slots.some((element) => hasPrecedingLabelText(label, element));
+    const slots = this.visualSlots();
+    const iconSide = slots.length === 1 ? getButtonIconSide(this.label().nativeElement, slots[0].nativeElement) : null;
 
-    if (leading !== this.hasLeadingIcon()) this.hasLeadingIcon.set(leading);
-
-    if (trailing !== this.hasTrailingIcon()) this.hasTrailingIcon.set(trailing);
+    this.hasLeadingIcon.set(iconSide === 'start');
+    this.hasTrailingIcon.set(iconSide === 'end');
   }
 
   private measureSpinner(icon: HTMLElement | SVGElement | undefined): void {

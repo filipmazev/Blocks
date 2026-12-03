@@ -60,8 +60,8 @@ Import `IAutocompleteOption` from the forms public entry point.
 
 ## Appearance and customization
 
-Dropdown backing uses the classic blur and tint with 18 percentage points of extra opacity (about 63.6% at the default appearance). It does not use SVG
-refraction. `--bx-dropdown-opacity` overrides the backing; shared opaque and accessibility preferences remain authoritative.
+The dropdown uses shared curved-rim refraction. Browsers without SVG backdrop support retain frost, tint, and rim lighting. `--bx-dropdown-opacity` overrides
+the backing, and shared opaque and accessibility preferences remain authoritative.
 
 Dropdowns share the Blocks glass material. `--bx-dropdown-opacity` overrides the active material opacity; `--bx-dropdown-min-opacity` sets its minimum (default
 `0`). Omit both to follow the theme. Shared opaque appearance, reduced transparency and forced-color fallbacks remain authoritative.

@@ -43,14 +43,14 @@ order. Angular components can also provide `BX_OVERLAY_CONTEXT` with `{ useTopLa
 
 ## Appearance
 
-The standard `bx-menu` container is opaque and uses Blocks colors, spacing, radius and elevation without container blur or live lighting. Rows use local themed
-hover/pressed fills and keyboard focus outlines without casting light outside the panel. Press feedback follows application motion preferences. Custom emitting
-controls inside the overlay retain its physical lighting boundary even though the panel inherits incoming lighting from its trigger.
+The standard `bx-menu` container uses shared Blocks refraction or its frosted CSS material, depending on the browser and appearance settings. Rows use local
+themed hover and pressed fills and keyboard focus outlines. Press feedback follows application motion preferences. Custom emitting controls inside the overlay
+retain its physical lighting boundary even though the panel inherits incoming lighting from its trigger.
 
 The transparent dismissal backdrop blocks outside interaction without changing the surrounding surfaces' lighting. The visible menu still occludes the content
 under its panel; opaque backdrops retain their normal lighting behavior.
 
-`BxA11yService` controls reduced motion; enabling it skips the opening and closing fade.
+`BxA11yService` controls reduced motion. Enabling it skips the opening and closing transition.
 
 ## Behavior and accessibility
 
@@ -68,7 +68,8 @@ lock, which freezes page scrolling without releasing a surrounding dialog, drawe
 
 ## Playground
 
-Open `/components/context-menu` for a working example and its current value or action result.
+Open `/components/context-menu` and right-click anywhere inside the live preview to open the menu. Focus the preview and press Shift + F10 to try the keyboard
+path. The Examples tab also provides an Open actions button.
 
 ### Composed trigger origins
 

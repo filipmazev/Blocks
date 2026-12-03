@@ -195,7 +195,7 @@ export class PickerSurface {
     this.openedChange.emit(true);
 
     // Keep adjoining calendar fills and nested lenses on a stable pixel grid throughout the fade.
-    this.transition = this.ngZone.runOutsideAngular(() => createGlassTransition(origin, pane, { scale: 1 }));
+    this.transition = this.ngZone.runOutsideAngular(() => createGlassTransition(origin, pane));
     void this.ngZone.runOutsideAngular(() => this.transition?.enter());
 
     const outside = overlayRef.outsidePointerEvents().subscribe((event) => {

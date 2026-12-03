@@ -157,11 +157,6 @@
     --bx-glass-radius: #{radius(pill)};
 }
 
-.preview-search,
-.preview-navigation {
-    --bx-refraction-magnification: 1.04;
-}
-
 .preview-search {
     display: flex;
     align-items: center;

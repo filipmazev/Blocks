@@ -22,6 +22,7 @@ import {
 
 import type { ITabDrag } from '@primitives/interfaces/itab-drag.interface';
 import type { ITabGeometry } from '@primitives/interfaces/itab-geometry.interface';
+import type { ITabInkGeometry } from '@primitives/interfaces/itab-ink-geometry.interface';
 
 import { BX_I18N, BxA11yService, ResolvableText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
@@ -66,8 +67,10 @@ export class Tabs {
   private readonly tabList: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('tabList');
   private readonly tabViewport: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('tabViewport');
   private readonly selection: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('selection');
+  private readonly selectionLayer: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('selectionLayer');
 
   private readonly triggers: Signal<readonly ElementRef<HTMLButtonElement>[]> = viewChildren<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly inks: Signal<readonly ElementRef<HTMLElement>[]> = viewChildren<ElementRef<HTMLElement>>('ink');
 
   protected readonly hasRendered: WritableSignal<boolean> = signal(false);
   protected readonly selectionVisible: WritableSignal<boolean> = signal(false);
@@ -99,6 +102,8 @@ export class Tabs {
   private selectionReady: boolean = false;
   private restoreSelectionFocus: boolean = false;
   private drag: ITabDrag | null = null;
+  private inkGeometry: readonly ITabInkGeometry[] = [];
+  private revealedInk: readonly HTMLElement[] = [];
   private suppressClick: boolean = false;
   private stopDragScroll: (() => void) | undefined;
 
@@ -134,6 +139,7 @@ export class Tabs {
       const triggers = this.triggers();
 
       this.activeTab();
+      this.measureInk();
       this.bxA11yService.isReducedMotion();
       this.variant();
       this.dragSelection();
@@ -154,8 +160,12 @@ export class Tabs {
       const view = list?.ownerDocument.defaultView;
       const observer = view?.ResizeObserver
         ? new view.ResizeObserver(() => {
-            if (this.drag) this.finishDrag(true);
+            if (this.drag) {
+              if (this.geometryChanged()) this.finishDrag(true);
+              else return;
+            }
 
+            this.measureInk();
             this.positionSelection();
           })
         : undefined;
@@ -167,6 +177,7 @@ export class Tabs {
       if (viewport) observer?.observe(viewport);
 
       triggers.forEach((trigger) => observer?.observe(trigger.nativeElement));
+      this.inks().forEach(({ nativeElement }) => observer?.observe(nativeElement));
       onCleanup(() => observer?.disconnect());
     });
     this.destroyRef.onDestroy(() => {
@@ -237,6 +248,7 @@ export class Tabs {
     this.suppressClick = false;
 
     const bounds = origin.getBoundingClientRect();
+    const scale = bounds.width / candidate.width || 1;
     const doc = origin.ownerDocument;
     const touch = event.pointerType === 'touch';
     const cancel = (): void => this.finishDrag(true);
@@ -267,7 +279,6 @@ export class Tabs {
           if (this.drag?.pointerId !== event.pointerId) return;
 
           this.drag.armed = true;
-          this.moveSelection([candidate.left, candidate.top, candidate.width, candidate.height, 1]);
         }, TAB_DRAG.holdDelay)
       : undefined;
 
@@ -282,9 +293,10 @@ export class Tabs {
     this.drag = {
       pointerId: event.pointerId,
       origin,
+      touch,
       startX: event.clientX,
       startY: event.clientY,
-      grabOffset: event.clientX - bounds.left - bounds.width / 2,
+      grabOffset: (event.clientX - bounds.left) / scale - candidate.width / 2,
       committedValue: this.selectedValue(),
       moved: false,
       armed: !touch,
@@ -304,8 +316,7 @@ export class Tabs {
       }
     };
     origin.setPointerCapture(event.pointerId);
-
-    if (!touch) this.moveSelection([candidate.left, candidate.top, candidate.width, candidate.height, 1]);
+    this.positionSelection();
   }
 
   protected onPointerMove(event: PointerEvent): void {
@@ -318,7 +329,10 @@ export class Tabs {
     const distanceX = Math.abs(event.clientX - drag.startX);
     const distanceY = Math.abs(event.clientY - drag.startY);
 
-    if (!drag.moved && ((distanceY > distanceX && distanceY > TAB_DRAG.threshold) || (!drag.armed && Math.max(distanceX, distanceY) > TAB_DRAG.threshold))) {
+    if (
+      !drag.moved &&
+      ((!drag.armed && Math.max(distanceX, distanceY) > TAB_DRAG.threshold) || (drag.touch && distanceY > distanceX && distanceY > TAB_DRAG.threshold))
+    ) {
       this.finishDrag(true);
 
       return;
@@ -347,7 +361,6 @@ export class Tabs {
 
     if (!cancelled && !outside && drag.moved) {
       this.sampleDrag(event);
-      this.previewDrag();
       this.previewDrag(true);
     }
 
@@ -360,6 +373,18 @@ export class Tabs {
     event.preventDefault();
     event.stopPropagation();
     this.finishDrag(true);
+  }
+
+  protected onTabScroll(): void {
+    const viewport = this.tabViewport()?.nativeElement;
+    const list = this.tabList()?.nativeElement;
+    const layer = this.selectionLayer()?.nativeElement;
+
+    if (!viewport || !list || !layer) return;
+
+    const left = list.matches(':dir(rtl)') ? viewport.clientWidth - list.offsetWidth : 0;
+
+    layer.style.setProperty('--bx-tab-scroll-offset', `${left - viewport.scrollLeft}px`);
   }
 
   //#region Helpers
@@ -384,7 +409,10 @@ export class Tabs {
     const geometry = drag.geometry;
     const first = geometry[0];
     const last = geometry[geometry.length - 1];
-    const center = drag.lastX - list.getBoundingClientRect().left - drag.grabOffset;
+    const bounds = list.getBoundingClientRect();
+    const scale = bounds.width / list.offsetWidth || 1;
+    const pointer = (drag.lastX - bounds.left) / scale;
+    const center = pointer - drag.grabOffset;
     const x = Math.max(first.left + first.width / 2, Math.min(last.left + last.width / 2, center));
     const right = geometry.findIndex((item) => item.left + item.width / 2 >= x);
     const to = geometry[Math.max(0, right)];
@@ -393,21 +421,27 @@ export class Tabs {
     const fraction = Math.max(0, Math.min(1, (x - from.left - from.width / 2) / (span || 1)));
     const width = from.width + (to.width - from.width) * fraction;
     const height = from.height + (to.height - from.height) * fraction;
-    const limit = Math.max(from.width, to.width, span);
-    const sampledVelocity = drag.velocity.velocity(drag.lastTime);
+    const limit = Math.max(from.width, to.width, span) * 0.4;
+    const sampledVelocity = drag.velocity.velocity(drag.lastTime) / scale;
     const velocity =
       (x <= first.left + first.width / 2 && sampledVelocity < 0) || (x >= last.left + last.width / 2 && sampledVelocity > 0) ? 0 : sampledVelocity;
-    const destination = project ? projectMotion(x, velocity, limit) : x;
 
-    drag.candidate = geometry.reduce((nearest, item) =>
-      Math.abs(item.left + item.width / 2 - destination) < Math.abs(nearest.left + nearest.width / 2 - destination) ? item : nearest
-    );
+    if (project) {
+      const destination = projectMotion(x, velocity, limit);
+      const hovered = geometry.find((item) => pointer >= item.left && pointer <= item.left + item.width);
+      const endpoint = pointer <= first.left ? first : pointer >= last.left + last.width ? last : undefined;
 
-    if (!project) {
-      const widthVelocity = span ? ((to.width - from.width) * velocity) / span : 0;
-
-      this.moveSelection([x - width / 2, from.top + (to.top - from.top) * fraction, width, height, 1], [velocity - widthVelocity / 2, 0, widthVelocity, 0, 0]);
+      drag.candidate =
+        hovered ??
+        endpoint ??
+        geometry.reduce((nearest, item) =>
+          Math.abs(item.left + item.width / 2 - destination) < Math.abs(nearest.left + nearest.width / 2 - destination) ? item : nearest
+        );
     }
+
+    const widthVelocity = span ? ((to.width - from.width) * velocity) / span : 0;
+
+    this.moveSelection([x - width / 2, from.top + (to.top - from.top) * fraction, width, height, 1], [velocity - widthVelocity / 2, 0, widthVelocity, 0, 0]);
   }
 
   private updateDragScroll(): void {
@@ -478,7 +512,9 @@ export class Tabs {
   }
 
   private positionSelection(): void {
-    if (this.drag) return;
+    if (this.drag?.moved) return;
+
+    this.onTabScroll();
 
     const surface = this.selection()?.nativeElement;
     const active = this.activeTab();
@@ -488,6 +524,7 @@ export class Tabs {
 
     if (!trigger || !trigger.offsetWidth || !trigger.offsetHeight) {
       surface.style.visibility = 'hidden';
+      this.revealInk(0, 0, 0, 0);
       this.selectionMotion?.destroy();
       this.selectionMotion = undefined;
       this.selectionReady = false;
@@ -496,7 +533,7 @@ export class Tabs {
       return;
     }
 
-    this.moveSelection([trigger.offsetLeft, trigger.offsetTop, trigger.offsetWidth, trigger.offsetHeight, 0]);
+    this.moveSelection([trigger.offsetLeft, trigger.offsetTop, trigger.offsetWidth, trigger.offsetHeight, this.drag ? 1 : 0]);
     surface.style.visibility = 'visible';
     this.selectionReady = true;
     this.selectionVisible.set(true);
@@ -511,24 +548,71 @@ export class Tabs {
       target,
       ([x, y, width, height, pressure], [velocity]) => {
         const reduced = this.bxA11yService.isReducedMotion();
-        const stretch = reduced ? 0 : Math.min(0.065, Math.abs(velocity) / 18000);
-        const press = reduced ? 0 : Math.max(-0.15, Math.min(1.1, pressure));
+        const stretch = reduced || this.drag?.moved ? 0 : Math.min(0.035, Math.abs(velocity) / 24000);
+        const lift = reduced ? 0 : Math.max(0, Math.min(1, pressure));
+        const renderedWidth = Math.max(1, Math.round(width));
+        const renderedHeight = Math.max(1, Math.round(height));
+        const expansion = renderedHeight * lift * 0.48;
+        const scaleX = 1 + stretch + expansion / renderedWidth;
+        const scaleY = 1 - stretch / 3 + expansion / renderedHeight;
+        const widthScale = (width / renderedWidth) * scaleX;
+        const heightScale = (height / renderedHeight) * scaleY;
 
         paintMotionStyles(
           surface,
           {
-            transform: `translate3d(${x}px, ${y}px, 0) scale(${1 + stretch + press * 0.018}, ${1 - stretch / 3 - press * 0.045})`,
-            width: `${Math.max(1, width)}px`,
-            height: `${Math.max(1, height)}px`
+            transform: `translate3d(${x + (width - renderedWidth) / 2}px, ${y + (height - renderedHeight) / 2}px, 0) scale(${widthScale}, ${heightScale})`,
+            width: `${renderedWidth}px`,
+            height: `${renderedHeight}px`,
+            '--bx-tab-lens-pressure': String(lift)
           },
           true
         );
+        this.revealInk(x - (width * (scaleX - 1)) / 2, y - (height * (scaleY - 1)) / 2, width * scaleX, height * scaleY);
       },
-      MOTION_PRESETS.fluid
+      MOTION_PRESETS.smooth
     );
 
-    if (velocities && !this.bxA11yService.isReducedMotion()) this.selectionMotion.track(target, velocities);
+    if (velocities) this.selectionMotion.track(target, this.bxA11yService.isReducedMotion() ? undefined : velocities);
     else this.selectionMotion.retarget(target, this.bxA11yService.isReducedMotion() || !this.selectionReady);
+  }
+
+  private revealInk(left: number, top: number, width: number, height: number): void {
+    const revealed: HTMLElement[] = [];
+
+    for (const box of this.inkGeometry) {
+      if (width <= 0 || box.left >= left + width || box.left + box.width <= left) continue;
+
+      const right = box.left + box.width - left - width;
+      const bottom = box.top + box.height - top - height;
+
+      box.element.style.clipPath = `inset(${top - box.top}px ${right}px ${bottom}px ${left - box.left}px round var(--bx-tab-ink-radius))`;
+      revealed.push(box.element);
+    }
+
+    for (const ink of this.revealedInk) {
+      if (!revealed.includes(ink)) ink.style.removeProperty('clip-path');
+    }
+
+    this.revealedInk = revealed;
+  }
+
+  private measureInk(): void {
+    this.inkGeometry = this.inks().flatMap(({ nativeElement: element }) => {
+      const trigger = element.parentElement;
+
+      if (!trigger) return [];
+
+      return [
+        {
+          element,
+          left: trigger.offsetLeft + trigger.clientLeft + element.offsetLeft,
+          top: trigger.offsetTop + trigger.clientTop + element.offsetTop,
+          width: element.offsetWidth,
+          height: element.offsetHeight
+        }
+      ];
+    });
   }
 
   private finishDrag(cancelled: boolean): void {

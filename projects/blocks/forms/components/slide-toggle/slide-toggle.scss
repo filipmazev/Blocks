@@ -71,28 +71,22 @@
 
 .bx-slide-toggle-track {
     --bx-toggle-position: 0;
+    --bx-toggle-travel: 18px;
+    --bx-toggle-lift: clamp(0, max(var(--bx-toggle-grab, 0), var(--bx-toggle-motion, 0)), 1);
+    --bx-toggle-selected: 0;
+    --bx-toggle-tint: calc(var(--bx-toggle-preview, var(--bx-toggle-selected)) * 100%);
 
     position: relative;
     flex-shrink: 0;
     width: 42px;
     height: 24px;
-    background-color: var(--bx-border-strong);
+    touch-action: pan-y pinch-zoom;
     border-radius: radius(pill);
     transition: border-color 0.2s ease;
 
-    &.is-invalid {
-        background-color: var(--bx-bg-danger-subtle);
-        box-shadow: inset 0 0 0 2px var(--bx-border-danger);
-    }
-
     &.is-checked {
         --bx-toggle-position: 1;
-
-        background-color: var(--bx-accent);
-
-        &.is-invalid {
-            background-color: var(--bx-bg-danger);
-        }
+        --bx-toggle-selected: 1;
     }
 }
 
@@ -102,20 +96,46 @@
 }
 
 .bx-slide-toggle-thumb {
+    @include bx-transition('scale', 0.14s, ease-out);
+
+    --bx-glass-surface: color-mix(
+        in srgb,
+        var(--bx-toggle-thumb-surface, var(--bx-text-secondary)) calc((1 - var(--bx-toggle-lift)) * 100%),
+        color-mix(in srgb, var(--bx-accent) var(--bx-toggle-tint), white)
+    );
+    --bx-glass-opaque-surface: var(--bx-toggle-thumb-surface, var(--bx-text-secondary));
+    --bx-glass-edge: color-mix(
+        in srgb,
+        var(--bx-toggle-thumb-edge, color-mix(in srgb, var(--bx-text-primary) 18%, transparent)) calc((1 - var(--bx-toggle-lift)) * 100%),
+        transparent
+    );
+    --bx-glass-shadow: var(--bx-shadow-sm);
+    --bx-glass-min-opacity: 0;
+    --bx-glass-opacity: calc(1 - var(--bx-toggle-lift) * 0.9);
+    --bx-glass-rim-visibility: calc(var(--bx-toggle-lift) * 0.6);
+    --bx-lens-rim-width: 0.8px;
+    --bx-lens-rim-color: color-mix(in srgb, white 76%, color-mix(in srgb, var(--bx-accent) var(--bx-toggle-tint), var(--bx-bg-neutral)));
+    --bx-refraction-depth-scale: 0.82;
+    --bx-refraction-strength: var(--bx-toggle-refraction-strength, 0.58);
+    --bx-refraction-dispersion: var(--bx-toggle-refraction-dispersion, 0);
+    --bx-refraction-magnification: var(--bx-toggle-magnification, 1.18);
+    --bx-refraction-saturation: 1.35;
+    --bx-refraction-material-opacity: 0;
+    --bx-refraction-min-blur: 0px;
+    --bx-refraction-contrast: 1;
+    --bx-glass-blur: 0px;
+
     position: absolute;
-    top: calc(3px - var(--bx-border-width, 1px));
-    inset-inline-start: calc(3px - var(--bx-border-width, 1px));
+    top: 3px;
+    inset-inline-start: 3px;
     width: 18px;
     height: 18px;
     background: var(--bx-text-secondary);
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-bg-surface);
     box-sizing: border-box;
     border-radius: radius(pill);
-    transform: translateX(calc(var(--bx-toggle-position, 0) * 18px * var(--bx-toggle-direction, 1)))
-        scale(
-            calc(1 + var(--bx-toggle-stretch, 0) + var(--bx-glass-press, 0) * 0.018),
-            calc(1 - var(--bx-toggle-stretch, 0) / 3 - var(--bx-glass-press, 0) * 0.035)
-        );
+    translate: calc(var(--bx-toggle-position, 0) * var(--bx-toggle-travel) * var(--bx-toggle-direction, 1));
+    scale: calc(1 + var(--bx-toggle-lift) * 0.95);
     box-shadow: var(--bx-shadow-sm);
 }
 
@@ -123,53 +143,39 @@
     --bx-toggle-direction: -1;
 }
 
-.bx-slide-toggle-track[data-bx-reduced-motion='true'] .bx-slide-toggle-thumb {
-    transform: translateX(calc(var(--bx-toggle-position, 0) * 18px * var(--bx-toggle-direction, 1)));
+.bx-slide-toggle-thumb[data-bx-reduced-motion='true'] {
+    scale: none;
+    transition: none;
 }
 
-.is-checked .bx-slide-toggle-thumb {
-    background: var(--bx-on-accent);
-    border-color: var(--bx-on-accent);
-}
-
-.bx-slide-toggle-track[data-bx-surface] {
+.bx-slide-toggle-rail {
     --bx-glass-shadow: none;
-    --bx-glass-surface: var(--bx-bg-neutral);
-    --bx-glass-edge: var(--bx-text-secondary);
-    --bx-glass-min-opacity: 0.65;
+    --bx-glass-surface: color-mix(in srgb, var(--bx-accent) var(--bx-toggle-tint), var(--bx-toggle-rail-neutral, var(--bx-bg-neutral)));
+    --bx-glass-edge: color-mix(in srgb, var(--bx-text-primary) 18%, transparent);
+    --bx-glass-min-opacity: calc(0.65 + var(--bx-toggle-preview, var(--bx-toggle-selected)) * 0.35);
 
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     box-sizing: border-box;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
 
     --bx-glass-text: var(--bx-text-primary);
 
-    &.is-checked {
-        --bx-glass-surface: var(--bx-accent);
-        --bx-glass-min-opacity: 1;
-        --bx-glass-edge: var(--bx-border-accent);
-        --bx-glass-text: var(--bx-text-accent);
-    }
-
-    &.is-invalid {
+    .bx-slide-toggle-track.is-invalid > & {
         --bx-glass-surface: var(--bx-bg-danger-subtle);
         --bx-glass-edge: var(--bx-border-danger);
         --bx-glass-text: var(--bx-text-danger);
     }
 }
 
-.bx-inline-wrapper:not(.is-disabled, .is-readonly):hover .bx-slide-toggle-track[data-bx-surface]:not(.is-invalid) {
-    --bx-glass-surface: var(--bx-bg-neutral-hover);
-    --bx-glass-edge: var(--bx-border-accent);
-
-    &.is-checked {
-        --bx-glass-surface: var(--bx-accent-hover);
-    }
+.bx-inline-wrapper:not(.is-disabled, .is-readonly):hover .bx-slide-toggle-track:not(.is-invalid) > .bx-slide-toggle-rail {
+    --bx-toggle-rail-neutral: var(--bx-bg-neutral-hover);
 }
 
-.bx-slide-toggle-track[data-bx-surface]:not(.is-invalid) {
+.bx-slide-toggle-track:not(.is-invalid) > .bx-slide-toggle-rail {
     --bx-glass-rim-visibility: 0.25;
-    --bx-toggle-thumb-surface: var(--bx-color-neutral-200);
-    --bx-toggle-thumb-edge: color-mix(in srgb, var(--bx-accent) 18%, var(--bx-border-strong));
 
     background-image: linear-gradient(
         180deg,
@@ -179,34 +185,41 @@
     ) !important;
     border-color: var(--bx-glass-edge);
 
-    .bx-slide-toggle-thumb {
-        background:
-            radial-gradient(circle at 35% 0%, color-mix(in srgb, var(--bx-color-neutral-50) 24%, transparent), transparent 65%), var(--bx-toggle-thumb-surface);
-        border-color: var(--bx-toggle-thumb-edge);
+    @include choice-flat-accessibility;
+}
 
-        @include choice-flat-accessibility;
-    }
-
-    &.is-checked {
-        --bx-toggle-thumb-surface: var(--bx-color-accent-100);
-        --bx-toggle-thumb-edge: var(--bx-color-accent-200);
-    }
+.bx-slide-toggle-track:not(.is-invalid) .bx-slide-toggle-thumb {
+    --bx-toggle-thumb-surface: var(--bx-color-neutral-200);
 
     @include choice-flat-accessibility;
 }
 
+.bx-slide-toggle-track > .bx-slide-toggle-thumb[data-bx-refraction='fallback'] {
+    --bx-glass-surface: var(--bx-color-neutral-200);
+    --bx-glass-edge: color-mix(in srgb, var(--bx-text-primary) 24%, transparent);
+    --bx-glass-opacity: calc(0.78 - var(--bx-toggle-lift) * 0.34);
+    --bx-glass-rim-visibility: calc(0.22 + var(--bx-toggle-lift) * 0.18);
+    --bx-lens-rim-color: white;
+    --bx-refraction-min-blur: 3px;
+    --bx-refraction-saturation: 1.05;
+
+    /* IMPORTANT: The local fallback must still sample its track inside a glass panel. */
+    backdrop-filter: var(--bx-refraction-backdrop);
+    border-color: var(--bx-glass-edge);
+}
+
 :host-context(.high-contrast) .bx-slide-toggle-track.is-checked .bx-slide-toggle-thumb,
 :host-context(.bx-high-contrast-scope) .bx-slide-toggle-track.is-checked .bx-slide-toggle-thumb {
-    background-color: var(--bx-on-accent);
+    --bx-glass-opaque-surface: var(--bx-on-accent);
 }
 
 @media (forced-colors: active) {
     .bx-slide-toggle-thumb {
-        background: ButtonText;
+        background: ButtonText !important;
     }
 
     .is-checked .bx-slide-toggle-thumb {
-        background: Highlight;
+        background: Highlight !important;
     }
 }
 

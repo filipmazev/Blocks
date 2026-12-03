@@ -1,6 +1,6 @@
 import type { RefractionMap, Slot } from '@effects/runtime/types/refraction-maps.types';
 
-import { REFRACTION_MAGNIFICATION_MAPS, REGION } from '@effects/runtime/constants/refraction.constants';
+import { MAX_REFRACTION_DISPERSION_SPREAD, REFRACTION_MAGNIFICATION_MAPS, REGION } from '@effects/runtime/constants/refraction.constants';
 import { SLOTS, TILT_MULTIPLY } from '@effects/runtime/constants/refraction-maps.constants';
 
 import { refractionScale, sliceRect, tiltGain } from './refraction-maps.helpers';
@@ -85,7 +85,9 @@ export const createRefractionFilter = (defs: SVGSVGElement, id: string) => {
 
   setAttr(refrDisp, 'in', 'magnified');
 
-  return { refrFilter, refrField, tiltTiles, tiltRamp, tiltAdd, refrDisp, magnifyFieldX, magnifyFieldY, magnifyX, magnifyY };
+  const dispersion: { current?: ReturnType<typeof createDispersion> } = {};
+
+  return { refrFilter, refrField, tiltTiles, tiltRamp, tiltAdd, refrDisp, magnifyFieldX, magnifyFieldY, magnifyX, magnifyY, dispersion };
 };
 
 /**
@@ -97,6 +99,7 @@ export const createRefractionFilter = (defs: SVGSVGElement, id: string) => {
  * @param height - Rendered surface height in CSS pixels.
  * @param strength - Optical displacement multiplier from zero to one; defaults to one.
  * @param magnification - Backdrop magnification around the surface center; defaults to one (unchanged size).
+ * @param dispersion - Optional relative separation of the red and blue samples at the rim. Defaults to zero.
  */
 export const layoutRefractionFilter = (
   filter: ReturnType<typeof createRefractionFilter>,
@@ -104,7 +107,8 @@ export const layoutRefractionFilter = (
   width: number,
   height: number,
   strength = 1,
-  magnification = 1
+  magnification = 1,
+  dispersion = 0
 ): void => {
   for (const field of [filter.magnifyFieldX, filter.magnifyFieldY]) {
     setAttr(field, 'width', width);
@@ -112,8 +116,9 @@ export const layoutRefractionFilter = (
   }
 
   const zoom = 1 - 1 / magnification;
+  const source = magnification > 1 ? 'magnified' : 'SourceGraphic';
 
-  setAttr(filter.refrDisp, 'in', magnification > 1 ? 'magnified' : 'SourceGraphic');
+  setAttr(filter.refrDisp, 'in', source);
   setAttr(filter.magnifyX, 'scale', width * zoom);
   setAttr(filter.magnifyY, 'scale', height * zoom);
   layField(filter.refrField, map.slice, width, height, 0, 0, true);
@@ -127,10 +132,59 @@ export const layoutRefractionFilter = (
   setAttr(filter.tiltRamp, 'height', height);
 
   const gain = tiltGain(map, width, height);
+  const scale = refractionScale(map, width, height) * strength;
 
   setAttr(filter.tiltAdd, 'k3', gain);
   setAttr(filter.tiltAdd, 'k4', -gain / 2);
-  setAttr(filter.refrDisp, 'scale', refractionScale(map, width, height) * strength);
+  setAttr(filter.refrDisp, 'scale', scale);
   setAttr(filter.refrFilter, 'width', width + REGION * 2);
   setAttr(filter.refrFilter, 'height', height + REGION * 2);
+  layoutDispersion(filter, source, scale, dispersion);
 };
+
+// Each channel follows the same field. Screen recombines the disjoint RGB channels over the sampled backdrop.
+function layoutDispersion(filter: ReturnType<typeof createRefractionFilter>, source: string, scale: number, dispersion: number): void {
+  const spread = Math.min(MAX_REFRACTION_DISPERSION_SPREAD, scale * dispersion);
+
+  if (spread <= 0) {
+    for (const primitive of filter.dispersion.current?.primitives ?? []) primitive.remove();
+
+    filter.dispersion.current = undefined;
+
+    return;
+  }
+
+  const { red, blue } = (filter.dispersion.current ??= createDispersion(filter.refrFilter));
+
+  setAttr(red, 'in', source);
+  setAttr(blue, 'in', source);
+  setAttr(red, 'scale', scale + spread);
+  setAttr(blue, 'scale', scale - spread);
+}
+
+function createDispersion(filter: SVGFilterElement) {
+  const red = el(filter, 'feDisplacementMap', { in2: 'rmap', xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent-red' });
+  const blue = el(filter, 'feDisplacementMap', { in2: 'rmap', xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent-blue' });
+  const redChannel = el(filter, 'feColorMatrix', {
+    in: 'bent-red',
+    type: 'matrix',
+    values: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+    result: 'red'
+  });
+  const greenChannel = el(filter, 'feColorMatrix', {
+    in: 'bent',
+    type: 'matrix',
+    values: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+    result: 'green'
+  });
+  const blueChannel = el(filter, 'feColorMatrix', {
+    in: 'bent-blue',
+    type: 'matrix',
+    values: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+    result: 'blue'
+  });
+  const redGreen = el(filter, 'feBlend', { in: 'red', in2: 'green', mode: 'screen', result: 'red-green' });
+  const rgb = el(filter, 'feBlend', { in: 'red-green', in2: 'blue', mode: 'screen' });
+
+  return { red, blue, primitives: [red, blue, redChannel, greenChannel, blueChannel, redGreen, rgb] };
+}

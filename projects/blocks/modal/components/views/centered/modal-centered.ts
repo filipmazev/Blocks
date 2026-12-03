@@ -43,6 +43,8 @@ export class ModalCentered<D = unknown, R = unknown> implements IModalView<D, R>
   public readonly headerTemplate: InputSignal<TemplateRef<void> | null> = input.required<TemplateRef<void> | null>();
   /** Custom modal footer template registered with the lifecycle host; null omits custom footer content. Required input. */
   public readonly footerTemplate: InputSignal<TemplateRef<void> | null> = input.required<TemplateRef<void> | null>();
+  /** Body template rendered in the active layout. Defaults to `null`, which renders projected content. */
+  public readonly bodyTemplate: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
   /** Resolved modal configuration supplied by the modal lifecycle host. Required input. */
   public readonly config: InputSignal<ModalConfig<D, R> | undefined> = input.required<ModalConfig<D, R> | undefined>();
   /** Modal DOM identifier supplied by the lifecycle host; null leaves the identifier unset. Required input. */

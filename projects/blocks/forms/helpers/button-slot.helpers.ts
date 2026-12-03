@@ -1,37 +1,48 @@
 /**
- * Whether a projected slot element declares a marker attribute.
+ * Determine which logical edge a single visual occupies beside the rendered label.
  *
- * HTML elements lowercase attribute names while SVG elements keep their authored casing, so a marker written as `bxIconStart` can
- * appear as `bxiconstart` in the DOM. Both spellings are accepted.
- * @param element - Projected leading or trailing slot element.
- * @param attribute - Marker attribute as written in the template, such as `bxIconStart`.
- * @returns Whether the element declares the marker in either casing.
+ * Text inside the visual, such as an SVG title or a badge, is part of that visual. A visual between two pieces of label text has no edge correction.
+ * @param label - Element containing the button's projected content.
+ * @param icon - Projected visual to classify.
+ * @returns The visual's logical side, or `null` when the visual has no label beside it or sits inside the label text.
  */
-export function hasSlotAttribute(element: Element, attribute: string): boolean {
-  return element.hasAttribute(attribute) || element.hasAttribute(attribute.toLowerCase());
-}
-
-/**
- * Whether any non-whitespace text precedes an element inside its label.
- *
- * Buttons accept marked slots (`bxIconStart`, `bxIconEnd`) and unmarked visuals such as a plain `bx-icon`. DOM order decides the side of an
- * unmarked visual, so a decorative visual placed after the label keeps the trailing padding.
- * @param label - Element containing the button label text and projected visuals.
- * @param element - Projected visual to classify.
- * @returns Whether text content appears before the visual.
- */
-export function hasPrecedingLabelText(label: Element, element: Element): boolean {
+export function getButtonIconSide(label: Element, icon: Element): 'start' | 'end' | null {
   const walker = label.ownerDocument.createTreeWalker(label, NodeFilter.SHOW_TEXT);
 
+  let hasTextBefore = false;
+  let hasTextAfter = false;
   let node: Node | null = walker.nextNode();
 
   while (node) {
-    const precedes = element.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING;
+    if (!icon.contains(node) && node.textContent?.trim() && isRenderedText(node, label)) {
+      if (icon.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) hasTextBefore = true;
+      else hasTextAfter = true;
 
-    if (precedes && node.textContent?.trim()) return true;
+      if (hasTextBefore && hasTextAfter) return null;
+    }
 
     node = walker.nextNode();
   }
 
-  return false;
+  if (hasTextBefore) return 'end';
+
+  return hasTextAfter ? 'start' : null;
+}
+
+/**
+ * Check whether projected text participates in layout, including responsive labels suppressed with CSS.
+ * @param node - Text node in the projected label.
+ * @param label - Boundary for the ancestor check.
+ * @returns Whether the projected text participates in layout inside the label.
+ */
+function isRenderedText(node: Node, label: Element): boolean {
+  let ancestor = node.parentElement;
+
+  while (ancestor && ancestor !== label) {
+    if (getComputedStyle(ancestor).display === 'none') return false;
+
+    ancestor = ancestor.parentElement;
+  }
+
+  return true;
 }

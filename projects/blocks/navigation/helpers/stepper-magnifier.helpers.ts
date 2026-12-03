@@ -3,7 +3,7 @@ import type { IStepperMagnifier } from '@navigation/interfaces/istepper-magnifie
 import { uuidv4 } from '@filip.mazev/blocks/core';
 
 /**
- * Magnify live marker vectors and connectors while limiting raster refraction to the lens rim.
+ * Magnify live marker symbols and bend them through the outer rim of the selection surface.
  * @param source - Rendered step list; native controls remain the sole interaction and accessibility targets.
  * @param lens - Persistent circular selection surface, positioned by the owning component's spring.
  * @returns A decorative controller whose updates reuse cached geometry and whose teardown restores the source.
@@ -21,11 +21,16 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   const originalMask = source.style.getPropertyValue('mask-image');
   const originalMaskPriority = source.style.getPropertyPriority('mask-image');
   const ownedIds = new Map<SVGSVGElement, string>();
+  const nativeMarkers: DOMRect[] = [];
+  const markerBounds: DOMRect[] = [];
+  const traveling = source.matches('.step-list');
   const container = doc.createElement('div');
   const rimClip = doc.createElement('div');
   const centerClip = doc.createElement('div');
   const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const rimSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const backingSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const backings = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
   const vectors = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
   const rimVectors = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
   const node = <K extends keyof SVGElementTagNameMap>(parent: SVGElement, name: K, attrs: Readonly<Record<string, string>>): SVGElementTagNameMap[K] => {
@@ -41,44 +46,61 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   container.classList.add('step-vector-lens');
   container.setAttribute('aria-hidden', 'true');
 
-  for (const element of [container, rimClip, centerClip, svg, rimSvg]) {
+  for (const element of [container, rimClip, centerClip, svg, rimSvg, backingSvg]) {
     Object.assign(element.style, {
       position: 'absolute',
       inset: '0',
       width: '100%',
       height: '100%',
       borderRadius: 'inherit',
+      cornerShape: 'inherit',
       overflow: 'hidden',
       pointerEvents: 'none'
     });
   }
 
   container.style.zIndex = '2';
-  centerClip.style.clipPath = 'ellipse(24% 24% at 50% 50%)';
-  rimClip.style.maskImage = 'radial-gradient(ellipse 24% 24% at 50% 50%, transparent calc(100% - 0.5px), black 100%)';
+  centerClip.style.clipPath = 'ellipse(27% 27% at 50% 50%)';
+  rimClip.style.maskImage = 'radial-gradient(ellipse 27% 27% at 50% 50%, transparent calc(100% - 0.5px), black 100%)';
 
-  for (const element of [svg, rimSvg]) element.setAttribute('focusable', 'false');
+  for (const element of [svg, rimSvg, backingSvg]) element.setAttribute('focusable', 'false');
 
+  backingSvg.classList.add('step-lens-backings');
+  backingSvg.append(backings);
   svg.append(vectors);
   rimSvg.append(rimVectors);
-  centerClip.append(svg);
   rimClip.append(rimSvg);
-  container.append(rimClip, centerClip);
+  centerClip.append(svg);
+  container.append(backingSvg, rimClip, centerClip);
   lens.append(container);
 
   let geometry: readonly number[] | null = null;
   let sourceX = 0;
   let sourceY = 0;
-  let magnification = 1.3;
+  let magnification = 1;
   let destroyed = false;
-  let hasSpinner = false;
 
   const paint = (): void => {
     if (destroyed || !geometry) return;
 
     const [x, y, width, height, scaleX, scaleY] = geometry;
-    const enabled = lens.dataset['bxRefraction'] === 'true' && !hasSpinner;
+    const coversNativeMarker = nativeMarkers.some((marker) => marker.left < x + width && marker.right > x && marker.top < y + height && marker.bottom > y);
+    const refraction = lens.dataset['bxRefraction'];
+    const enabled = refraction === 'true' && !coversNativeMarker;
 
+    if (refraction && (!traveling || !enabled)) {
+      const coverage = markerBounds.reduce((most, marker) => {
+        const dx = marker.x + marker.width / 2 - x - width / 2;
+        const dy = marker.y + marker.height / 2 - y - height / 2;
+        const distance = Math.hypot(dx / ((width + marker.width) / 2), dy / ((height + marker.height) / 2));
+
+        return Math.max(most, 1 - distance);
+      }, 0);
+
+      lens.style.setProperty('--bx-stepper-lens-coverage', String(coverage));
+    }
+
+    lens.toggleAttribute('data-bx-stepper-native-marker', traveling && coversNativeMarker);
     container.style.display = enabled ? 'block' : 'none';
 
     if (!enabled) {
@@ -97,11 +119,14 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
 
     if (filter) rimClip.style.filter = fragmentUrl(filter);
 
-    for (const element of [svg, rimSvg]) element.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    for (const element of [svg, rimSvg, backingSvg]) element.setAttribute('viewBox', `0 0 ${width} ${height}`);
 
-    for (const group of [vectors, rimVectors]) {
-      group.setAttribute('transform', `translate(${width / 2} ${height / 2}) scale(${magnification}) translate(${-x - width / 2} ${-y - height / 2})`);
-    }
+    // The filter magnifies the rim pass. The central artwork uses the same zoom without the edge displacement.
+    const zoom = `translate(${width / 2} ${height / 2}) scale(${magnification}) translate(${-x - width / 2} ${-y - height / 2})`;
+
+    backings.setAttribute('transform', zoom);
+    rimVectors.setAttribute('transform', `translate(${-x} ${-y})`);
+    vectors.setAttribute('transform', zoom);
 
     source.style.setProperty('--bx-stepper-optic-x', `${x + width / 2 - sourceX}px`);
     source.style.setProperty('--bx-stepper-optic-y', `${y + height / 2 - sourceY}px`);
@@ -116,14 +141,16 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
     const layoutWidth = parseFloat(view.getComputedStyle(track).width);
     const scale = origin.width > 0 && layoutWidth > 0 ? origin.width / layoutWidth : 1;
     const listBounds = source.getBoundingClientRect();
-    const configured = parseFloat(view.getComputedStyle(lens).getPropertyValue('--bx-stepper-magnification'));
+    const configured = parseFloat(view.getComputedStyle(lens).getPropertyValue('--bx-refraction-magnification'));
 
-    magnification = Number.isFinite(configured) ? Math.max(1, Math.min(2, configured)) : 1.3;
+    magnification = Number.isFinite(configured) ? Math.max(1, Math.min(2, configured)) : 1;
     sourceX = (listBounds.x - origin.x) / scale;
     sourceY = (listBounds.y - origin.y) / scale;
-    // Keep CSS-driven loading indicators live instead of replacing them with static vectors.
-    hasSpinner = !!source.querySelector('bx-loading-spinner');
+    nativeMarkers.length = 0;
+    markerBounds.length = 0;
+    backings.replaceChildren();
     vectors.replaceChildren();
+    rimVectors.replaceChildren();
 
     const elements = [...source.querySelectorAll<HTMLElement>('.step-connector, .step-connector-fill, .marker-content')];
 
@@ -143,9 +170,44 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
         continue;
       }
 
-      const visuals = Array.from(element.querySelectorAll<SVGSVGElement | HTMLElement>('svg, .marker-symbol:not(bx-icon)'));
+      const visuals = Array.from(element.querySelectorAll<SVGSVGElement | HTMLElement>('svg, .marker-symbol:not(bx-icon)')).filter(
+        (visual) => visual.getClientRects().length > 0
+      );
+      const marker = element.parentElement;
+      const boundsOfMarker = marker?.getBoundingClientRect() ?? bounds;
+      const markerBox = new view.DOMRect(
+        (boundsOfMarker.x - origin.x) / scale,
+        (boundsOfMarker.y - origin.y) / scale,
+        boundsOfMarker.width / scale,
+        boundsOfMarker.height / scale
+      );
 
-      if (!visuals.length) visuals.push(element);
+      markerBounds.push(markerBox);
+
+      // Magnify live spinners, CSS status marks, and custom HTML artwork directly through the backdrop.
+      if (!visuals.length || element.querySelector('bx-loading-spinner')) {
+        nativeMarkers.push(new view.DOMRect(x, y, width, height));
+
+        continue;
+      }
+
+      const error = !!marker?.closest('.is-error');
+      const disabled = !!marker?.closest('.is-unavailable');
+      const markerStyle = marker && view.getComputedStyle(marker);
+      const ink = traveling && !disabled ? markerStyle?.getPropertyValue('--step-lens-ink').trim() : undefined;
+
+      if (traveling && markerStyle && !disabled) {
+        node(backings, 'rect', {
+          x: String(markerBox.x),
+          y: String(markerBox.y),
+          width: String(markerBox.width),
+          height: String(markerBox.height),
+          rx: String(parseFloat(markerStyle.borderTopLeftRadius)),
+          fill: error ? markerStyle.backgroundColor : markerStyle.getPropertyValue('--step-lens-backing').trim(),
+          stroke: error ? markerStyle.borderColor : 'none',
+          'stroke-width': error ? String(parseFloat(markerStyle.borderTopWidth)) : '0'
+        });
+      }
 
       for (const visual of visuals) {
         const visualBounds = visual.getBoundingClientRect();
@@ -182,7 +244,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
             opacity: String(opacity)
           });
 
-          use.style.color = visualStyle.color;
+          use.style.color = ink || visualStyle.color;
         } else {
           const text = node(vectors, 'text', {
             x: String((visualBounds.x + visualBounds.width / 2 - origin.x) / scale),
@@ -195,12 +257,12 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
           text.textContent = visual.textContent?.trim() ?? '';
           text.style.font = visualStyle.font;
           text.style.fontSize = `${Number.parseFloat(visualStyle.fontSize) * visualScale}px`;
-          text.style.fill = visualStyle.color;
+          text.style.fill = ink || visualStyle.color;
         }
       }
     }
 
-    rimVectors.replaceChildren(...Array.from(vectors.children, (element) => element.cloneNode(true)));
+    rimVectors.append(...Array.from(vectors.children, (visual) => visual.cloneNode(true)));
     paint();
   };
 
@@ -241,6 +303,8 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
       content.disconnect();
       appearance.disconnect();
       container.remove();
+      lens.style.removeProperty('--bx-stepper-lens-coverage');
+      lens.removeAttribute('data-bx-stepper-native-marker');
 
       if (originalMask) source.style.setProperty('mask-image', originalMask, originalMaskPriority);
       else source.style.removeProperty('mask-image');

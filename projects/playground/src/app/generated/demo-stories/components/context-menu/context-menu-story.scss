@@ -1,0 +1,32 @@
+@use 'core/styles/helpers' as *;
+
+.context-menu-target {
+    display: grid;
+    flex: 1 0 auto;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: calc(#{spacing(10)} * 2);
+    padding: spacing(4);
+    text-align: center;
+    overflow-wrap: anywhere;
+    -webkit-touch-callout: none;
+    user-select: none;
+
+    &:focus-visible {
+        outline: none;
+
+        .context-menu-prompt {
+            outline: 2px solid var(--bx-border-brand);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.context-menu-prompt {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: spacing(8);
+    border: var(--bx-border-width, 1px) dashed var(--bx-border-default);
+    border-radius: radius(lg);
+}

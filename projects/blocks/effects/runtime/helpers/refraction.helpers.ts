@@ -1,7 +1,7 @@
 import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
 import type { RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
-import { REFRACTION_CACHE } from '@effects/runtime/constants/refraction.constants';
+import { DEFAULT_REFRACTION_DISPERSION, MAX_REFRACTION_DISPERSION, REFRACTION_CACHE } from '@effects/runtime/constants/refraction.constants';
 
 import { finiteClamp } from './dom.helpers';
 import { buildRefraction } from './refraction-maps.helpers';
@@ -99,10 +99,21 @@ export const readRefractionMagnification = (style: CSSStyleDeclaration): number 
   finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-magnification')), 1, 2, 1);
 
 /**
+ * Resolve the relative RGB separation of a surface's rim, with zero disabling the additional filter passes.
+ * @param style - Computed surface style containing the optional `--bx-refraction-dispersion` value.
+ * @returns A multiplier from zero to 0.4. Omitted or malformed values default to 0.26.
+ */
+export const readRefractionDispersion = (style: CSSStyleDeclaration): number =>
+  finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-dispersion')), 0, MAX_REFRACTION_DISPERSION, DEFAULT_REFRACTION_DISPERSION);
+
+/**
  * Resolve optical depth independently of the surface silhouette.
- * @param style - Computed style with an optional unitless `--bx-refraction-depth-scale`, defaulting to one.
+ * @param style - Computed style with an optional unitless `--bx-refraction-depth-scale` and a `--bx-refraction-min-depth` in pixels.
  * @param radius - Physical corner radius in CSS pixels; the multiplier is clamped between 0.25 and four.
  * @returns Optical radius in CSS pixels, subsequently fitted independently to half of each surface dimension.
  */
 export const readRefractionDepth = (style: CSSStyleDeclaration, radius: number): number =>
-  radius * finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-depth-scale')), 0.25, 4, 1);
+  Math.max(
+    finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-min-depth')), 0, 64, 0),
+    radius * finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-depth-scale')), 0.25, 4, 1)
+  );

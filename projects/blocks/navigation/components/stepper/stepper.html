@@ -52,6 +52,7 @@
                     bxSurfaceQuality="auto"
                     aria-hidden="true"
                     [class.is-lens]="hasTravelingLens()"
+                    [class.bx-glass-lens]="hasTravelingLens()"
                     [bxSurfaceGlassiness]="hasTravelingLens() ? (glassiness() ?? 'auto') : 'off'"
                     [bxSurfaceLocalRefraction]="hasTravelingLens()"
                     [bxSurfaceInteractive]="false"
@@ -139,10 +140,10 @@
                 <span class="marker-symbol">{{ index + 1 }}</span>
             }
         </span>
-        @if (row.step.id === selectedStep()?.id && (variant() === 'cards' || variant() === 'progress')) {
+        @if (row.status !== 'error' && row.step.id === selectedStep()?.id && (variant() === 'cards' || variant() === 'progress')) {
             <span
                 bxSurface
-                class="marker-lens"
+                class="marker-lens bx-glass-lens"
                 aria-hidden="true"
                 bxSurfaceLocalRefraction
                 bxSurfaceQuality="auto"

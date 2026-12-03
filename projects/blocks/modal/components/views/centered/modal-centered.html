@@ -32,7 +32,7 @@
                                 </div>
                             }
                             <div class="centered-modal-main-content-container">
-                                <ng-container [ngTemplateOutlet]="contentTemplate"> </ng-container>
+                                <ng-container [ngTemplateOutlet]="bodyTemplate() ?? contentTemplate"></ng-container>
                             </div>
                         </div>
 
@@ -50,15 +50,14 @@
     <bx-modal-bottom-sheet
         [headerTemplate]="headerTemplate()"
         [footerTemplate]="footerTemplate()"
+        [bodyTemplate]="bodyTemplate() ?? contentTemplate"
         [config]="config()"
         [id]="id()"
         [isOpen]="isOpen()"
         [isAnimated]="isAnimated()"
         [hasBanner]="hasBanner()"
         [animationDuration]="animationDuration()"
-        (close)="close.emit('cancel')">
-        <ng-container [ngTemplateOutlet]="contentTemplate"> </ng-container>
-    </bx-modal-bottom-sheet>
+        (close)="close.emit('cancel')" />
 }
 
 <ng-template #contentTemplate>

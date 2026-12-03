@@ -66,6 +66,101 @@ async function pageFor(t, canvas = false, mount = false) {
 }
 const ambient = (page) => page.evaluate(() => lighting.contributions.filter((light) => light.ambient));
 
+test('a curved rim bends and separates colors from a neutral backdrop while the center stays flat', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t, false, true);
+  await page.evaluate(() => {
+    document.querySelectorAll('.source').forEach((element) => element.remove());
+
+    const pattern = document.createElement('div');
+
+    pattern.style.cssText = 'position:fixed; inset:0; background:repeating-linear-gradient(#fff 0 12px, #000 12px 24px);';
+    document.body.prepend(pattern);
+    receiver.style.cssText = '--bx-glass-surface: transparent; --bx-glass-blur: 0.5px; --bx-glass-rim-visibility: 0; --bx-glass-decoration-opacity: 0;';
+    handles[0].update({ glassiness: 'on' });
+  });
+
+  const clip = { x: 455, y: 180, width: 10, height: 90 };
+  const sample = async (strength) => {
+    await page.evaluate((value) => {
+      receiver.style.setProperty('--bx-refraction-strength', String(value));
+      handles[0].update({ glassiness: 'on' });
+    }, strength);
+
+    const png = await page.screenshot({ clip });
+
+    return page.evaluate(
+      async ({ data, width, height }) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+
+        return [...context.getImageData(Math.floor(width / 2), 0, 1, height).data];
+      },
+      { data: png.toString('base64'), width: clip.width, height: clip.height }
+    );
+  };
+
+  const flat = await sample(0);
+  const bent = await sample(1);
+  const difference = bent.map((value, index) => Math.abs(value - flat[index]));
+  const rimDifference = Math.max(...difference.slice(4, 56));
+  const faceDifference = Math.max(...difference.slice(152, 176));
+  const channelSeparation = (pixels, begin, end) => {
+    const separation = [];
+
+    for (let i = begin * 4; i < end * 4; i += 4) separation.push(Math.abs(pixels[i] - pixels[i + 2]));
+
+    return Math.max(...separation);
+  };
+
+  assert.ok(await page.locator('#receiver feDisplacementMap[result="bent-red"]').count());
+  assert.ok(rimDifference > 30, `the page stripes bend at the rim (rendered difference ${rimDifference})`);
+  assert.ok(faceDifference < 6, `the interior retains the page pattern (rendered difference ${faceDifference})`);
+  assert.ok(channelSeparation(bent, 1, 14) >= 50, 'default dispersion produces visibly separated colors at the rim');
+  assert.ok(channelSeparation(bent, 24, 90) <= 5, 'the flat center remains neutral');
+
+  await page.evaluate(() => receiver.style.setProperty('--bx-refraction-dispersion', '0'));
+
+  const neutral = await sample(1);
+
+  assert.equal(await page.locator('#receiver feDisplacementMap[result="bent-red"]').count(), 0);
+  assert.ok(channelSeparation(neutral, 1, 14) <= 5, 'zero dispersion leaves the displaced rim neutral');
+});
+
+test('the optical fallback keeps frost and source-driven rim light while honoring live transparency preferences', async (t) => {
+  const page = await pageFor(t, false, true);
+  const result = await page.evaluate(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'Optical fallback fixture' });
+    handles[0].update({ glassiness: 'auto' });
+
+    const fallback = {
+      mode: receiver.dataset.bxRefraction,
+      filter: getComputedStyle(receiver).getPropertyValue('backdrop-filter') || getComputedStyle(receiver).getPropertyValue('-webkit-backdrop-filter'),
+      fixedRim: getComputedStyle(receiver.querySelector('.bx-glass-rim')).backgroundImage,
+      litRim: getComputedStyle(receiver.querySelector('.bx-glass-environment')).backgroundImage
+    };
+
+    handles[0].update({ glassiness: 'auto', reducedTransparency: true });
+
+    return { ...fallback, opaque: receiver.dataset.bxReducedTransparency, modeAfter: receiver.dataset.bxRefraction };
+  });
+
+  assert.equal(result.mode, 'fallback');
+  assert.match(result.filter, /^blur\(.*saturate\(.*contrast\(/);
+  assert.equal(result.fixedRim, 'none');
+  assert.match(result.litRim, /radial-gradient\(/);
+  assert.equal(result.opaque, 'true');
+  assert.equal(result.modeAfter, undefined);
+});
+
 test('opaque materials resolve locally and accessibility takes precedence over surface opt-outs', async (t) => {
   const page = await pageFor(t, false, true);
   const result = await page.evaluate(() => {

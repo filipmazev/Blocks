@@ -26,7 +26,8 @@ padding. They use more horizontal space while retaining centered margins on ultr
 their defaults, and these overrides are reset at the page content boundary so nested previews keep their own container sizes and gutters.
 
 The workbench fills the remaining page height, with a minimum usable panel height on short screens. Its segmented tabs pair Lucide icons with semantic theme
-colors: green Code, blue Actions, and distinct accents for Playground, Examples and Documentation.
+colors: green Code, blue Actions, and distinct accents for Playground, Examples and Documentation. Code/Actions and inspector tab headers reserve side clearance
+for the lifted lens. Their panels still use the full available width.
 
 Code and Actions sit below the preview. The code file menu selects HTML, TypeScript and supporting files; Copy copies the selected file's current contents. A
 shared horizontal resize handle adjusts the preview and results heights. Switching Code/Actions retains the chosen allocation instead of resizing the preview.

@@ -14,6 +14,7 @@
         [class.is-keyboard-focused]="keyboardFocused()"
         [class.label-before]="labelPosition() === 'before'">
         <input
+            #nativeInput
             type="checkbox"
             class="bx-visually-hidden"
             role="switch"
@@ -32,15 +33,35 @@
             (click)="onReadonlyClick($event)"
             (change)="onToggle($event)"
             (blur)="onBlur()" />
+        <!-- Suppress the pointer-generated label activation after dragging. The native checkbox owns focus and keyboard activation. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <div
             #track
             class="bx-slide-toggle-track"
-            bxSurface
-            [bxSurfaceEmission]="showError() ? 'var(--bx-text-danger)' : 'var(--bx-accent)'"
-            [bxSurfaceEmissionStrength]="displayedChecked() ? 1.1 : 0.35"
             [class.is-checked]="displayedChecked()"
-            [class.is-invalid]="showError()">
-            <div class="bx-slide-toggle-thumb"></div>
+            [class.is-invalid]="showError()"
+            (pointerdown)="onTrackPointerDown($event)"
+            (pointermove)="onTrackPointerMove($event)"
+            (pointerup)="onTrackPointerEnd($event, false)"
+            (pointercancel)="onTrackPointerEnd($event, true)"
+            (lostpointercapture)="onTrackPointerEnd($event, true)"
+            (click)="onTrackClick($event)">
+            <span
+                bxSurface
+                class="bx-slide-toggle-rail"
+                aria-hidden="true"
+                [bxSurfaceInteractive]="!disabled() && !isReadonly()"
+                [bxSurfaceEmission]="showError() ? 'var(--bx-text-danger)' : 'var(--bx-accent)'"
+                [bxSurfaceEmissionStrength]="displayedChecked() ? 1.1 : 0.35"></span>
+            <div
+                #thumb
+                bxSurface
+                bxSurfaceLocalRefraction
+                class="bx-slide-toggle-thumb bx-glass-lens"
+                aria-hidden="true"
+                [bxSurfaceGlassiness]="showError() || disabled() || isReadonly() ? 'off' : 'auto'"
+                [bxSurfaceInteractive]="false"
+                [bxSurfaceEmission]="false"></div>
         </div>
         <span class="bx-inline-label"
             ><ng-content />{{ resolvedLabel() }}

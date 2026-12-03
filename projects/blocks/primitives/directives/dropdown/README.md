@@ -43,16 +43,16 @@ use synchronous measured CDK positioning, including when the trigger is inside a
 
 ## Appearance
 
-The standard `bx-menu` container is opaque and uses Blocks colors, spacing, radius and elevation without container blur or live lighting. Rows use local themed
-hover/pressed fills and focus outlines without casting light onto the page. Press feedback and trigger effects follow application appearance settings.
+The standard `bx-menu` container uses shared Blocks refraction or its frosted CSS material, depending on the browser and appearance settings. Rows use local
+themed hover and pressed fills and focus outlines. Press feedback and trigger effects follow application appearance settings.
 
-`BxA11yService` controls reduced motion; enabling it skips the opening and closing fade.
+`BxA11yService` controls reduced motion. Enabling it skips the opening and closing transition.
 
 ## Behavior and accessibility
 
-Use a real button trigger. The fade interaction supports trigger arrow keys, menu arrows, Home, End and Escape; focus returns on dismissal. Reduced motion skips
-the fade. Content keeps its full dimensions and the overlay retains a solid backing throughout its lifetime. While presented, the dropdown holds its own
-`ScrollLockService` lock, so page scrolling is frozen while it is presented and released as soon as it closes, without releasing another overlay's lock.
+Use a real button trigger. The menu supports trigger arrow keys, menu arrows, Home, End and Escape. Focus returns on dismissal. The overlay keeps its full
+layout dimensions and animates the scale of its material. While presented, the dropdown holds its own `ScrollLockService` lock, so page scrolling is frozen
+while it is presented and released as soon as it closes, without releasing another overlay's lock.
 
 ## Playground
 

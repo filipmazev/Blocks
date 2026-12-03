@@ -85,6 +85,15 @@
     display: none;
 }
 
+.preview-scroll.is-context-menu {
+    align-items: stretch;
+    padding: 0;
+
+    .preview-content:not(:empty) {
+        display: grid;
+    }
+}
+
 .preview-scroll > bx-skeleton {
     inline-size: 100%;
 }
@@ -113,7 +122,6 @@
 .inspector-tabs {
     flex: 1 1 0;
     min-block-size: 0;
-    overflow: hidden;
 
     --bx-tabs-panel-overflow: auto;
     --bx-tabs-panel-gap: #{spacing(3)};
@@ -167,7 +175,6 @@ h2[bxSidePanelHeader] {
 
 .results > bx-tabs {
     block-size: 100%;
-    overflow: hidden;
 
     --bx-tabs-panel-overflow: hidden;
     --bx-tabs-panel-gap: #{spacing(3)};

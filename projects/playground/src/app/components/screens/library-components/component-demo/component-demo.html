@@ -497,7 +497,7 @@
                                                         [danger]="true"
                                                         (action)="activate('Delete requested'); dropdown.close()" /></bx-menu></ng-template
                                             ><output>Transition: {{ dropdown.state() }}</output>
-                                            <p>Open, close, or reopen while the menu fades. Its contents keep their full size throughout.</p>
+                                            <p>Open, close, or reopen the menu while its glass surface is moving.</p>
                                         </div>
                                     }
                                     @case ('context-menu') {
@@ -513,7 +513,7 @@
                                                         icon="archive"
                                                         (action)="activate('Selection archived')" /></bx-menu
                                             ></ng-template>
-                                            <p>Menu rows keep their hover and focus feedback inside the opaque panel.</p>
+                                            <p>Menu rows keep their hover and keyboard focus feedback as the panel opens and closes.</p>
                                         </div>
                                     }
                                     @case ('breadcrumbs') {
@@ -530,7 +530,7 @@
                                                     size="32"
                                                     color="text-warn" /><bx-icon name="heart" size="40" color="text-danger" />
                                             </div>
-                                            <a routerLink="/icon-catalog">Browse the searchable icon catalog</a>
+                                            <a routerLink="/icons">Browse the searchable icon catalog</a>
                                         </div>
                                     }
                                     @case ('modal-banner') {

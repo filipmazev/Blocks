@@ -15,7 +15,7 @@ import { IconContentDirective } from '@filip.mazev/blocks/primitives';
   imports: [Button, Icon, IconContentDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './button-story.html',
-  styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
+  styleUrls: ['../../../../components/shared/demo-workbench/demo-preview.scss', './button-story.scss']
 })
 export class ButtonStory {
   public readonly args: InputSignal<

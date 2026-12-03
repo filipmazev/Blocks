@@ -97,14 +97,15 @@ Glassiness is an opt-in enhancement. Ordinary components keep the existing mater
 ```
 
 `themingService.setAppearance({ glassiness: 'auto' })` sets the browser policy for selected elements; it never enables every surface. Automatic works on
-supported browsers and preserves the existing look elsewhere. `off` is an application-wide switch. `on` allows testing SVG backdrop support on another browser
-and bypasses automatic device hints; it cannot add missing rendering support. Enhanced returns to Automatic when Glassiness is Off, and the playground disables
-that option until glassiness is enabled. Baseline, opaque intent fills, nested-surface guards and accessibility preferences still win. Asymmetric or elliptical
-corners keep their existing material.
+Chromium browsers and uses frosted, tinted material with rim lighting elsewhere. `off` is an application-wide switch. `on` bypasses automatic device hints and
+allows testing SVG backdrop support on another browser. Enhanced returns to Automatic when Glassiness is Off, and the Playground disables that option until
+glassiness is enabled. Baseline, opaque intent fills, nested-surface guards and accessibility preferences still win. Asymmetric or elliptical corners use the
+CSS material.
 
-Automatic rendering uses one SVG backdrop pass per selected element, with the existing Blocks lighting. Enhanced adds the reference's reflection and bevel
-layers. A surface can request `bxSurfaceQuality="enhanced"`; the global baseline/device policy still applies. The overview's three feature cards and the toast
-wrappers opt into Enhanced. Toasts are bounded by the existing maximum of four open notifications; applications can choose `glassQuality: 'auto'` or
+Automatic rendering uses a cached displacement field with a flat face and curved rim. The rim bends the live backdrop inward using the material's refractive
+index, with optional bounded color separation. Enhanced also reflects surrounding pixels. Both qualities use the shared lighting engine for rim highlights from
+nearby content, authored lights, and interaction. The global baseline and device policy still apply to `bxSurfaceQuality="enhanced"`. The overview's three
+feature cards and the toast wrappers opt into Enhanced. Toasts default to four open notifications. Applications can choose `glassQuality: 'auto'` or
 `glassiness: 'off'` in toast settings. Hidden receivers suspend filter work, maps are shared by effective geometry, reflections reach at most 64 CSS pixels
 beyond a surface, and reflection invalidation is rate limited.
 
@@ -117,10 +118,11 @@ foregrounds. Component opacity constraints can request a stronger backing. Reduc
 Customize `--bx-refraction-min-opacity` (0.72), `--bx-refraction-min-blur` (0.5px), or `--bx-refraction-blur` for application-specific materials. Custom
 backgrounds and foreground colors should preserve readability. Ambient edge lighting continues to sample the scene without changing text or icon colors.
 
-Additional surface variables are `--bx-refraction-blur`, `--bx-refraction-saturation` (1.15), `--bx-refraction-reflection-opacity` (1), and the full renderer's
-edge exposure variables. Existing `--bx-glass-blur`, `--bx-glass-surface`, `--bx-glass-opacity` and radius tokens still apply. CSS supplies the live backdrop;
-TypeScript assembles cached grayscale PNG displacement maps in SVG. The Nordify MIT notice is retained. Standard and WebKit declarations are supplied, with
-standard CSS for other engines.
+Additional surface variables include `--bx-refraction-blur`, `--bx-refraction-saturation` (1.15), `--bx-refraction-contrast` (0.94),
+`--bx-refraction-dispersion` (0–0.4, defaults to 0.26) and `--bx-refraction-reflection-opacity` (1). Dispersion makes high-contrast backdrop edges split into
+color at the curved rim. Set it to zero to use a single displacement pass. Existing `--bx-glass-blur`, `--bx-glass-surface`, `--bx-glass-opacity` and radius
+tokens still apply. CSS supplies the live backdrop; TypeScript assembles cached grayscale PNG displacement maps in SVG. The Nordify MIT notice is retained.
+Standard and WebKit declarations are supplied, with standard CSS for other engines.
 
 Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`).
 Strength adjusts edge displacement; magnification enlarges the actual backdrop around the surface center, affecting only content covered by the lens. The

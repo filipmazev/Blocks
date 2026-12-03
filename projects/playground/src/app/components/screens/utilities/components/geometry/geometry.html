@@ -16,13 +16,13 @@
             <div class="geometry-controls">
                 <label class="control">
                     <span
-                        >Semantic radius <output>{{ radius() }} px</output></span
+                        >Semantic radius <span class="control-value" aria-hidden="true">{{ radius() }} px</span></span
                     >
                     <input type="range" bxSlider min="0" max="48" step="1" [value]="radius()" (input)="setRadius($event)" />
                 </label>
                 <label class="control">
                     <span
-                        >Corner smoothing <output>{{ smoothing().toFixed(2) }}</output></span
+                        >Corner smoothing <span class="control-value" aria-hidden="true">{{ smoothing().toFixed(2) }}</span></span
                     >
                     <input type="range" bxSlider min="1" max="2" step="0.05" [value]="smoothing()" (input)="setSmoothing($event)" />
                 </label>
@@ -54,13 +54,17 @@
                 Related surfaces share a concentric relationship: the inner radius is the outer radius reduced by the real border-box distance between them.
                 Copying the outer radius leaves the visible gap uneven at the corners.
             </p>
-            <div class="concentric-stage">
-                <div class="concentric-outer" [style.border-radius.px]="radius()" [style.padding.px]="inset()">
-                    <div class="concentric-inner" [style.border-radius.px]="innerRadius()">
+            <div
+                class="concentric-stage"
+                [style.--bx-demo-radius.px]="radius()"
+                [style.--bx-demo-inset.px]="inset()"
+                [style.--bx-demo-border.px]="borderWidth()">
+                <div class="concentric-outer">
+                    <div class="concentric-inner is-concentric">
                         <span>Concentric · {{ innerRadius() }} px</span>
                     </div>
                 </div>
-                <div class="concentric-outer" [style.border-radius.px]="radius()" [style.padding.px]="inset()">
+                <div class="concentric-outer">
                     <div class="concentric-inner" [style.border-radius.px]="equalRadius()">
                         <span>Equal radius · {{ equalRadius() }} px</span>
                     </div>
@@ -69,20 +73,26 @@
             <div class="geometry-controls">
                 <label class="control">
                     <span
-                        >Outer radius <output>{{ radius() }} px</output></span
+                        >Outer radius <span class="control-value" aria-hidden="true">{{ radius() }} px</span></span
                     >
                     <input type="range" bxSlider min="0" max="48" step="1" [value]="radius()" (input)="setRadius($event)" />
                 </label>
                 <label class="control">
                     <span
-                        >Border-box inset <output>{{ inset() }} px</output></span
+                        >Padding <span class="control-value" aria-hidden="true">{{ inset() }} px</span></span
                     >
                     <input type="range" bxSlider min="0" max="24" step="1" [value]="inset()" (input)="setInset($event)" />
                 </label>
+                <label class="control">
+                    <span
+                        >Border width <span class="control-value" aria-hidden="true">{{ borderWidth() }} px</span></span
+                    >
+                    <input type="range" bxSlider min="0" max="8" step="1" [value]="borderWidth()" (input)="setBorderWidth($event)" />
+                </label>
             </div>
             <p>
-                <code>concentric-radius({{ radius() }}px, {{ inset() }}px)</code> resolves to <strong>{{ innerRadius() }} px</strong>; the clamp returns zero
-                once the inset reaches the radius.
+                Padding and border add up to a {{ totalInset() }} px inset. <code>concentric-radius({{ radius() }}px, {{ totalInset() }}px)</code> resolves to
+                <strong>{{ innerRadius() }} px</strong>. The clamp returns zero once the inset reaches the radius.
             </p>
         </bx-stack>
     </bx-card>
@@ -106,15 +116,23 @@
             <div class="geometry-controls">
                 <label class="control">
                     <span
-                        >Icon size <output>{{ iconSize() }} px</output></span
+                        >Icon size <span class="control-value" aria-hidden="true">{{ iconSize() }} px</span></span
                     >
                     <input type="range" bxSlider min="12" max="32" step="1" [value]="iconSize()" (input)="setIconSize($event)" />
                 </label>
                 <label class="control">
                     <span
-                        >Correction coefficient <output>{{ coefficient().toFixed(2) }}</output></span
+                        >Correction coefficient <span class="control-value" aria-hidden="true">{{ coefficient().toFixed(2) }}</span></span
                     >
-                    <input type="range" bxSlider min="0" max="30" step="1" [value]="coefficient() * 100" (input)="setCoefficient($event)" />
+                    <input
+                        type="range"
+                        bxSlider
+                        min="0"
+                        max="30"
+                        step="1"
+                        [value]="coefficient() * 100"
+                        [attr.aria-valuetext]="coefficient().toFixed(2)"
+                        (input)="setCoefficient($event)" />
                 </label>
             </div>
             <dl>
@@ -152,19 +170,19 @@
             <div class="geometry-controls">
                 <label class="control">
                     <span
-                        >Container height <output>{{ containerHeight() }} px</output></span
+                        >Container height <span class="control-value" aria-hidden="true">{{ containerHeight() }} px</span></span
                     >
                     <input type="range" bxSlider min="24" max="72" step="2" [value]="containerHeight()" (input)="setContainerHeight($event)" />
                 </label>
                 <label class="control">
                     <span
-                        >Content height <output>{{ contentHeight() }} px</output></span
+                        >Content height <span class="control-value" aria-hidden="true">{{ contentHeight() }} px</span></span
                     >
                     <input type="range" bxSlider min="4" max="40" step="1" [value]="contentHeight()" (input)="setContentHeight($event)" />
                 </label>
                 <label class="control">
                     <span
-                        >Additional clearance <output>{{ clearance() }} px</output></span
+                        >Additional clearance <span class="control-value" aria-hidden="true">{{ clearance() }} px</span></span
                     >
                     <input type="range" bxSlider min="0" max="16" step="1" [value]="clearance()" (input)="setClearance($event)" />
                 </label>

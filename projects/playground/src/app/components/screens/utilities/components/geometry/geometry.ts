@@ -17,6 +17,7 @@ export class Geometry {
   protected readonly radius: WritableSignal<number> = signal(24);
   protected readonly smoothing: WritableSignal<number> = signal(1.6);
   protected readonly inset: WritableSignal<number> = signal(8);
+  protected readonly borderWidth: WritableSignal<number> = signal(1);
   protected readonly contentHeight: WritableSignal<number> = signal(20);
   protected readonly containerHeight: WritableSignal<number> = signal(40);
   protected readonly clearance: WritableSignal<number> = signal(8);
@@ -35,7 +36,8 @@ export class Geometry {
   /** Depth the current smoothed corner removes from its bounding square. */
   protected readonly smoothedDepth: Signal<number> = computed(() => this.radius() * (1 - 2 ** (-1 / this.exponent())));
   /** Concentric inner radius: the outer radius clamped at zero after the inset distance. */
-  protected readonly innerRadius: Signal<number> = computed(() => Math.max(0, this.radius() - this.inset()));
+  protected readonly innerRadius: Signal<number> = computed(() => Math.max(0, this.radius() - this.totalInset()));
+  protected readonly totalInset: Signal<number> = computed(() => this.inset() + this.borderWidth());
   /** Inner radius that ignores the inset, demonstrating a non-concentric pair. */
   protected readonly equalRadius: Signal<number> = computed(() => this.radius());
   /** Curvature inset that keeps a centered content envelope clear of a capsule boundary. */
@@ -82,6 +84,10 @@ export class Geometry {
 
   protected setInset(event: Event): void {
     this.inset.set(Number((event.target as HTMLInputElement).value));
+  }
+
+  protected setBorderWidth(event: Event): void {
+    this.borderWidth.set(Number((event.target as HTMLInputElement).value));
   }
 
   protected setContentHeight(event: Event): void {

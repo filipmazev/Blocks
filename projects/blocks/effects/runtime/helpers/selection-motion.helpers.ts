@@ -94,7 +94,8 @@ export function mountSelectionMotion(root: HTMLElement, initial: ISelectionMotio
       'border-top-left-radius': style.borderTopLeftRadius,
       'border-top-right-radius': style.borderTopRightRadius,
       'border-bottom-right-radius': style.borderBottomRightRadius,
-      'border-bottom-left-radius': style.borderBottomLeftRadius
+      'border-bottom-left-radius': style.borderBottomLeftRadius,
+      'corner-shape': style.getPropertyValue('corner-shape')
     });
 
     // Keep the clipped layer over the viewport without contributing to its scrollable extent.

@@ -17380,7 +17380,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'firstTextColor',
           kind: 'input',
           type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
-          description: 'Optional foreground color override for this tab. Optional; omission leaves the value undefined.',
+          description: "Optional color revealed on the tab's label and icons by the selection lens. Omit to use its semantic color.",
           defaultExpression: 'undefined',
           options: [
             'primary-50',
@@ -17764,7 +17764,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'firstHighlightColor',
           kind: 'input',
           type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
-          description: 'Optional semantic or CSS color used for selection highlighting. Optional; omission leaves the value undefined.',
+          description: "Optional color token for focus, emitted light, and the reveal when no text color is supplied. Omit to use the tab's semantic color.",
           defaultExpression: 'undefined',
           options: [
             'primary-50',
@@ -23435,7 +23435,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'secondTextColor',
           kind: 'input',
           type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
-          description: 'Optional foreground color override for this tab. Optional; omission leaves the value undefined.',
+          description: "Optional color revealed on the tab's label and icons by the selection lens. Omit to use its semantic color.",
           defaultExpression: 'undefined',
           options: [
             'primary-50',
@@ -23819,7 +23819,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'secondHighlightColor',
           kind: 'input',
           type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
-          description: 'Optional semantic or CSS color used for selection highlighting. Optional; omission leaves the value undefined.',
+          description: "Optional color token for focus, emitted light, and the reveal when no text color is supplied. Omit to use the tab's semantic color.",
           defaultExpression: 'undefined',
           options: [
             'primary-50',
@@ -35359,11 +35359,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       args: { content: 'Context menu', bxContextMenuLongPress: true },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<div tabindex="0" [bxContextMenu]="menu" [bxContextMenuLongPress]="args().bxContextMenuLongPress">\n    Right-click, touch and hold, or press the context-menu key here.\n</div>\n<ng-template #menu>\n    <bx-menu>\n        <bx-menu-item label="Copy" (action)="onAction(\'copy\', $event)" />\n    </bx-menu>\n</ng-template>\n',
+        '<div class="context-menu-target" tabindex="0" [bxContextMenu]="menu" [bxContextMenuLongPress]="args().bxContextMenuLongPress">\n    <span class="context-menu-prompt">Right-click, touch and hold, or focus here and press Shift + F10.</span>\n</div>\n<ng-template #menu>\n    <bx-menu>\n        <bx-menu-item label="Copy selection" icon="copy" (action)="onAction(\'copy\', $event)" />\n        <bx-menu-item label="Archive selection" icon="archive" (action)="onAction(\'archive\', $event)" />\n    </bx-menu>\n</ng-template>\n',
+      styles:
+        "@use 'core/styles/helpers' as *;\n\n.context-menu-target {\n    display: grid;\n    flex: 1 0 auto;\n    place-items: center;\n    box-sizing: border-box;\n    inline-size: 100%;\n    min-block-size: calc(#{spacing(10)} * 2);\n    padding: spacing(4);\n    text-align: center;\n    overflow-wrap: anywhere;\n    -webkit-touch-callout: none;\n    user-select: none;\n\n    &:focus-visible {\n        outline: none;\n\n        .context-menu-prompt {\n            outline: 2px solid var(--bx-border-brand);\n            outline-offset: 2px;\n        }\n    }\n}\n\n.context-menu-prompt {\n    box-sizing: border-box;\n    max-inline-size: 100%;\n    padding: spacing(8);\n    border: var(--bx-border-width, 1px) dashed var(--bx-border-default);\n    border-radius: radius(lg);\n}\n",
       componentType: 'ContextMenuDirective',
       hasActions: true,
       source:
-        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { ContextMenuDirective, Menu, MenuItem } from '@filip.mazev/blocks/primitives';\n@Component({\n  selector: 'app-example',\n  imports: [ContextMenuDirective, Menu, MenuItem],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html'\n})\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
+        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { ContextMenuDirective, Menu, MenuItem } from '@filip.mazev/blocks/primitives';\n@Component({\n  selector: 'app-example',\n  imports: [ContextMenuDirective, Menu, MenuItem],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html',\n  styleUrl: './example.scss'\n})\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
     },
     load: () => import('@playground/generated/demo-stories/components/context-menu/context-menu-story').then((module) => module.ContextMenuStory)
   },
@@ -36795,11 +36797,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<button\n    type="button"\n    bx-button\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [attr.aria-label]="args().content"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\' && args().shape !== \'capsule\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
+        '<button\n    type="button"\n    bx-button\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [class.labelled-capsule]="args().shape === \'capsule\' && args().variant !== \'icon\' && !!args().content"\n    [attr.aria-label]="args().content"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
+      styles:
+        "@use 'core/styles/helpers' as *;\n\n.labelled-capsule {\n    --bx-button-capsule-width: fit-content;\n    --bx-button-capsule-height: auto;\n    --bx-button-capsule-min-height: #{geometry(control-md)};\n\n    padding: spacing(2) spacing(4);\n}\n",
       componentType: 'Button',
       hasActions: true,
       source:
-        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { Button } from '@filip.mazev/blocks/forms';\nimport { Icon } from '@filip.mazev/blocks/icons';\nimport { IconContentDirective } from '@filip.mazev/blocks/primitives';\n@Component({\n  selector: 'app-example',\n  imports: [Button, Icon, IconContentDirective],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html'\n})\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
+        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { Button } from '@filip.mazev/blocks/forms';\nimport { Icon } from '@filip.mazev/blocks/icons';\nimport { IconContentDirective } from '@filip.mazev/blocks/primitives';\n@Component({\n  selector: 'app-example',\n  imports: [Button, Icon, IconContentDirective],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html',\n  styleUrl: './example.scss'\n})\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
     },
     load: () => import('@playground/generated/demo-stories/components/button/button-story').then((module) => module.ButtonStory)
   },

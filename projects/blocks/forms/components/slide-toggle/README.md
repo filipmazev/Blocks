@@ -56,10 +56,15 @@ Use for immediate settings, with a label describing the enabled state. The nativ
 
 ### Motion and material response
 
-The thumb retargets the shared elastic spring when the displayed checked state changes, including programmatic and deferred form updates. Velocity stretch and
-the engine's pressure response are bounded inside a stationary switch track. RTL uses the logical starting edge. The checked surface emits more strongly than
-the neutral track without increasing reception. Initial render snaps; live reduced motion snaps to the current state and removes deformation. Disabled and
-readonly behavior remains owned by the form control. Inspect `/components/slide-toggle` and `/appearance`.
+The thumb retargets the shared elastic spring when the displayed checked state changes, including programmatic and deferred form updates. Pressing anywhere on
+the track enlarges the thumb into a circular lens that stays lifted until release. A horizontal drag moves the lens and blends the track and rim from neutral to
+accent. Crossing toward the opposite side favors that endpoint on release. A click settles sooner, while a drag retains the velocity from release. Release
+commits through the native checkbox, and cancellation restores the committed position. RTL uses the logical starting edge. Reduced motion preserves direct
+manipulation with the resting thumb size. Touch still supports vertical scrolling and pinch zoom. Set `--bx-toggle-magnification` (default `1.18`) to adjust the
+track enlargement. `--bx-toggle-refraction-strength` defaults to `0.58`, and `--bx-toggle-refraction-dispersion` defaults to `0`.
+
+Browsers that support backdrop blur use the same frosted thumb and soft neutral rim in either state when SVG refraction is unavailable. The thumb's position and
+the track's accent color show the checked state.
 
 ## Playground
 

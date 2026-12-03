@@ -123,13 +123,14 @@
     overflow: hidden;
     background:
         radial-gradient(circle at 35% 0%, rgb(255 255 255 / 45%), transparent 65%),
-        color-mix(in srgb, var(--bx-bg-surface) calc((1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.76) * 100%), transparent);
+        color-mix(in srgb, var(--bx-bg-surface) calc((1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.94) * 100%), transparent);
     border-color: color-mix(in srgb, var(--bx-text-primary) 35%, var(--bx-border-strong));
-    backdrop-filter: blur(var(--bx-slider-lens-blur, 1.5px));
+    backdrop-filter: blur(var(--bx-slider-lens-blur, 0.4px));
 
-    --bx-slider-lens-width: calc(var(--bx-slider-track-width) * var(--bx-slider-magnification, 1.5));
-    --bx-slider-lens-inset: calc(var(--bx-slider-thumb-size, #{spacing(6)}) / 2 * var(--bx-slider-magnification, 1.5));
-    --bx-slider-lens-travel: calc((var(--bx-slider-track-width) - var(--bx-slider-thumb-size, #{spacing(6)})) * var(--bx-slider-magnification, 1.5));
+    --bx-slider-lens-zoom: var(--bx-slider-magnification, 1.65);
+    --bx-slider-lens-width: calc(var(--bx-slider-track-width) * var(--bx-slider-lens-zoom));
+    --bx-slider-lens-inset: calc(var(--bx-slider-thumb-size, #{spacing(6)}) / 2 * var(--bx-slider-lens-zoom));
+    --bx-slider-lens-travel: calc((var(--bx-slider-track-width) - var(--bx-slider-thumb-size, #{spacing(6)})) * var(--bx-slider-lens-zoom));
     --bx-slider-lens-start-offset: calc(var(--bx-slider-lens-inset) + var(--bx-slider-lens-start, 0) * var(--bx-slider-lens-travel));
     --bx-slider-lens-end-offset: calc(var(--bx-slider-lens-inset) + var(--bx-slider-lens-end, var(--bx-slider-position, 0.5)) * var(--bx-slider-lens-travel));
 
@@ -170,12 +171,12 @@
             var(--bx-slider-lens-travel)
     );
     width: var(--bx-slider-lens-width);
-    height: calc(#{spacing(2)} * var(--bx-slider-magnification, 1.5));
+    height: calc(#{spacing(2)} * var(--bx-slider-lens-zoom));
     transform: translateY(-50%);
     border-radius: radius(pill);
     background: var(--bx-slider-lens-track-color, var(--bx-bg-neutral));
     opacity: clamp(0, var(--bx-slider-pressure, 0), 1);
-    filter: blur(var(--bx-slider-lens-blur, 1.5px));
+    filter: blur(var(--bx-slider-lens-blur, 0.4px));
 
     &::after {
         content: '';
@@ -257,6 +258,7 @@ input.bx-slider {
     }
 }
 
+/* stylelint-disable-next-line property-no-vendor-prefix */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .bx-slider-thumb {
         @include opaque-thumb;
@@ -322,50 +324,90 @@ input.bx-slider {
 }
 
 .bx-slider-optic {
-    --bx-refraction-strength: 0.35;
-    --bx-glass-surface: transparent;
+    --bx-refraction-strength: var(--bx-slider-refraction-strength, 0.22);
+    --bx-refraction-dispersion: var(--bx-slider-refraction-dispersion, 0);
+    --bx-refraction-depth-scale: 0.75;
+    --bx-refraction-magnification: var(--bx-slider-lens-zoom);
+    --bx-refraction-contrast: 1;
+    --bx-refraction-reflection-opacity: 0;
+    --bx-glass-surface: var(--bx-bg-surface);
     --bx-glass-opaque-surface: var(--bx-bg-surface);
     --bx-glass-text: var(--bx-text-primary);
     --bx-glass-edge: transparent;
     --bx-glass-min-opacity: 0;
     --bx-glass-opacity: 0;
-    --bx-refraction-min-opacity: 0;
-    --bx-refraction-min-blur: 0px;
+    --bx-refraction-min-opacity: calc(1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.94);
+    --bx-refraction-min-blur: var(--bx-slider-lens-blur, 0.4px);
     --bx-glass-blur: 0px;
     --bx-glass-shadow: none;
-    --bx-glass-rim-visibility: 0;
+    --bx-glass-rim-visibility: 1;
     --bx-glass-decoration-opacity: 0;
 
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     border: 0;
     overflow: visible;
     pointer-events: none;
     z-index: 2;
 
-    &:not([data-bx-refraction='true']),
-    &[hidden] {
+    &:not([data-bx-refraction='true']) {
         display: none;
+    }
+
+    &[data-bx-refraction='true'][hidden] {
+        display: block;
+        visibility: hidden;
+    }
+
+    > .bx-glass-rim {
+        background-color: color-mix(in srgb, var(--bx-text-primary) 23%, transparent);
+        background-image: radial-gradient(
+            farthest-corner at var(--bx-slider-light-x, 50%) var(--bx-slider-light-y, 0%),
+            color-mix(
+                in srgb,
+                color-mix(in srgb, white 75%, var(--bx-slider-light-color, white)) clamp(0%, calc(var(--bx-slider-light-strength, 0) * 145%), 48%),
+                transparent
+            ),
+            transparent 85%
+        );
     }
 }
 
 @media (forced-colors: none) {
-    /* IMPORTANT: Blink clips transformed rounded overflow at the padding edge when a border is present, flattening the held lens at its poles. */
-    .bx-slider-thumb:has(> .bx-slider-optic:not([hidden])) {
-        --bx-slider-thumb-border-width: 0px;
+    .bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction='fallback']:not([hidden])) {
+        background: color-mix(in srgb, var(--bx-bg-surface) calc((1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.78) * 100%), transparent);
+        border-color: color-mix(in srgb, var(--bx-text-primary) 26%, transparent);
+        backdrop-filter: blur(1.5px);
 
-        border-width: 0;
+        &::after {
+            background: radial-gradient(circle at var(--bx-slider-light-x, 35%) var(--bx-slider-light-y, 0%), white, transparent 70%);
+            opacity: clamp(0.1, var(--bx-slider-light-strength, 0.15), 0.28);
+        }
+
+        .bx-slider-lens {
+            overflow: hidden;
+
+            &::after {
+                border-radius: 0;
+            }
+        }
     }
 
+    /* IMPORTANT: Blink clips transformed rounded overflow at the padding edge when a border is present, flattening the held lens at its poles. */
     .bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction='true']:not([hidden])) {
-        border-color: transparent;
+        --bx-slider-thumb-border-width: 0px;
+        --bx-slider-lens-display: none;
+
+        border-width: 0;
+        background: transparent;
+        backdrop-filter: none;
         box-shadow: none;
         transition: none;
 
         &::after {
-            opacity: 0;
-            transition: none;
+            display: none;
         }
     }
 }

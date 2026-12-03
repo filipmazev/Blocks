@@ -1,7 +1,7 @@
 # Blocks effects runtime
 
-Framework independent glass surfaces, spatial lighting and overlay fades. Native DOM content keeps its layout, semantics and text rendering. This entry point
-imports no Angular code; it is bundled inside Blocks alongside the Angular adapter and application-wide theme controls.
+Framework independent glass surfaces, spatial lighting and overlay transitions. Native DOM content keeps its layout, semantics and text rendering. This entry
+point imports no Angular code; it is bundled inside Blocks alongside the Angular adapter and application-wide theme controls.
 
 ## Install and use
 
@@ -79,19 +79,19 @@ tint and 8.7px blur. Both endpoints stay unchanged, and maximum classic tint is 
 material, with a 52% readability minimum and about 90.6% opacity at the default. Reduced transparency provides opaque surfaces without losing the preference.
 
 Opt in per element with `mountSurface(element, { glassiness: 'auto' })`. Omitted surfaces keep their existing material.
-`configureAppearance(root, { glassiness: 'auto' })` is a browser policy for selected surfaces, not a global opt-in. Automatic uses one refraction pass on
-supported browsers; unsupported engines keep the previous look. `on` permits testing another engine, while `off` disables selected enhancements. Local
-`quality: 'enhanced'` adds the full reflection/bevel treatment, subject to application baseline and device policy.
+`configureAppearance(root, { glassiness: 'auto' })` is a browser policy for selected surfaces. Automatic uses a curved-rim displacement field on eligible
+Chromium browsers. Eligible surfaces on other browsers retain frost, tint, and rim lighting through CSS. `on` permits testing another engine, while `off`
+disables selected enhancements. Local `quality: 'enhanced'` adds reflections from the surrounding backdrop, subject to application baseline and device policy.
+Rim highlights follow the existing scene, authored light, and interaction contributions across renderer qualities.
 
 Nested surfaces suppress additional refraction passes by default. Small optical overlays may explicitly use `localRefraction: true` together with
 `glassiness: 'auto'` to sample content within their parent material. This is intended for local lenses such as TimeWheel selection bands, and preserves global
 quality, browser and accessibility guards. The lens owns no additional lighting system.
 
-Foreground colors stay theme-owned. Refraction retains at least 72% tint for readable theme foregrounds. Blur ranges from 0.5px at the clearest setting to about
-5.4px at the midpoint and 9.2px at maximum; low settings preserve sharper refraction while the tint supplies the backing. Component opacity constraints can
-request more backing. No text-contrast sampling, foreground switching, grouping or per-control contrast subscriptions are mounted. The existing shared sampler
-continues to supply decorative ambient edge lighting. See [appearance effects](../README.md#glassiness-and-translucency) for material variables and
-browser/accessibility fallbacks.
+Foreground colors stay theme-owned. The default refraction tint floor is 72%; the dropdown family and local lenses set their own floors. Blur ranges from 0.5px
+at the clearest setting to about 2.8px at the midpoint and 9.2px at maximum. The backdrop is softened, saturated, and slightly flattened in contrast before
+displacement, with `--bx-refraction-contrast` defaulting to `0.94`. The existing shared sampler continues to supply decorative ambient edge lighting. See
+[appearance effects](../README.md#glassiness-and-translucency) for material variables and browser/accessibility fallbacks.
 
 Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`).
 Strength adjusts edge displacement; magnification enlarges the actual backdrop around the surface center using cached coordinate fields, affecting only content
@@ -99,6 +99,8 @@ covered by the lens. The default magnification bypasses the additional sampling 
 shared optical renderer around the rim. These settings do not opt a surface into refraction or override global appearance/accessibility policy.
 `--bx-refraction-depth-scale` independently multiplies the optical region's depth relative to the corner radius (default `1`, clamped to `0.25`–`4`). The region
 cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette or reflection geometry.
+`--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to `0.26`. It separates the red and blue backdrop samples at the curved rim while keeping the flat
+center together. The color grows more visible over high-contrast edges. Zero uses a single displacement pass.
 
 Local color aliases preserve component intent:
 
@@ -190,11 +192,11 @@ reflects surroundings into the edge. Raster lighting samples use a shared 32-by-
 capture arbitrary DOM into a texture or implement ray tracing. Registered foreground/background objects remain available as explicit reflection proxies when a
 more deliberate scene is needed. Gradient-backed reflectors can supply an explicit representative color.
 
-## Overlay fades
+## Overlay transitions
 
-Overlays use the shared retargetable spring for opacity and a restrained material scale, keeping layout dimensions and collision-aware positioning unchanged.
-The first material surface animates its own opacity and scale; the positioning pane retains its transform. Controller-owned paint avoids invalidating unrelated
-lighting receivers. Reversal preserves current position and velocity, and the interrupted promise resolves to `cancelled`.
+Overlays use the shared retargetable spring for a restrained material scale, keeping layout dimensions and collision-aware positioning stable. Plain elements
+also fade. Glass surfaces keep their opacity throughout the transition so the browser can sample the live page backdrop. Reversal preserves current position and
+velocity, and the interrupted promise resolves to `cancelled`.
 
 The transition temporarily owns the skin's `opacity`, `scale`, and `transform-origin`, plus the target's `visibility`. Without a material skin it animates the
 target. Supply an already positioned target and destroy the controller with its overlay. Both endpoints must belong to the same document. `refresh()` updates
@@ -338,13 +340,12 @@ application override. Use a div container with unrestricted children. Set `--bx-
 hover/error surfaces. Focus rings and persistent selection/checkmarks remain owned by the rows. Menus, selects, multi-selects, and autocomplete demonstrate this
 at their existing Playground routes.
 
-`createGlassTransition` now uses the shared retargetable spring for opacity and restrained scale. `IGlassTransitionOptions.scale` is the closed scale, clamped
-from 0.9 to 1 and defaulting to 0.985. Use 1 for opacity-only motion. Opacity progresses monotonically even when the scale spring overshoots. A retained opacity
-compositing hint keeps nested backdrop filters stable through full opacity and settling; destruction restores the original hint. The controller preserves the
-overlay's positioning transform, follows the opening side, restores owned styles, cancels superseded promises, and snaps on live reduced motion. `refresh()`
-updates its scale origin after a positioning flip. Existing enter/exit/destroy contracts remain available. Native CSS `motion-easing()` presets from
-`core/styles/helpers` supply restrained curves where continuous physics is unnecessary, including large modal surfaces and toast stack collapse. These Sass
-curves add no CSS token scale or generator-owned token changes.
+`createGlassTransition` uses the shared retargetable spring for restrained scale. `IGlassTransitionOptions.scale` is the closed scale, clamped from 0.9 to 1 and
+defaulting to 0.985. Set it to 1 to remove scale. Plain elements still fade, with opacity progressing monotonically as the spring overshoots. Glass surfaces
+retain a live backdrop throughout. The controller preserves the overlay's positioning transform, follows the opening side, restores owned styles, cancels
+superseded promises, and snaps on live reduced motion. `refresh()` updates its scale origin after a positioning flip. Existing enter/exit/destroy contracts
+remain available. Native CSS `motion-easing()` presets from `core/styles/helpers` supply restrained curves where continuous physics is unnecessary, including
+large modal surfaces and toast stack collapse. These Sass curves add no CSS token scale or generator-owned token changes.
 
 ## Fluid interaction across Blocks
 

@@ -27,7 +27,7 @@
         gap: spacing(2);
     }
 
-    output {
+    .control-value {
         color: var(--bx-text-heading);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -65,7 +65,9 @@
 }
 
 .concentric-outer {
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-strong);
+    border: var(--bx-demo-border) solid var(--bx-border-strong);
+    border-radius: var(--bx-demo-radius);
+    padding: var(--bx-demo-inset);
     background: var(--bx-bg-surface-alt);
     box-sizing: border-box;
 }
@@ -80,6 +82,10 @@
     font-size: 0.75rem;
     text-align: center;
     overflow-wrap: anywhere;
+
+    &.is-concentric {
+        border-radius: concentric-radius(var(--bx-demo-radius), calc(var(--bx-demo-inset) + var(--bx-demo-border)));
+    }
 }
 
 .optical-sample {

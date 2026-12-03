@@ -17,20 +17,58 @@
     --bx-glass-shadow: none;
     --bx-glass-min-opacity: 0;
     --bx-glass-opacity: calc(0.1 + 0.25 * var(--bx-glass-material-strength, 0.1469));
-    --bx-glass-radius: var(--bx-tabs-radius, #{radius(md)});
-    --bx-tabs-inner-radius: #{nested-radius(var(--bx-glass-radius), calc(var(--bx-tabs-header-padding, #{spacing(1)}) + var(--bx-border-width, 1px) + 1px))};
+    --bx-glass-radius: var(--bx-tabs-radius, #{radius(lg)});
+    --bx-tabs-list-inset: 1px;
+    --bx-tabs-inner-radius: #{concentric-radius(
+            var(--bx-glass-radius),
+            calc(var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, #{spacing(1)})) + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset))
+        )} /
+        #{concentric-radius(
+            var(--bx-glass-radius),
+            calc(var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, #{spacing(1)})) + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset))
+        )};
 
     display: flex;
     align-self: flex-start;
     flex: none;
     box-sizing: border-box;
     width: fit-content;
-    max-width: 100%;
+    max-width: calc(100% - 2 * var(--bx-tabs-header-inset, #{spacing(2)}));
+    margin-inline: var(--bx-tabs-header-inset, #{spacing(2)});
+    margin-block: var(--bx-tabs-header-block-inset, #{spacing(2)});
     padding: var(--bx-tabs-header-padding, #{spacing(1)});
+    padding-block: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, #{spacing(1)}));
+    padding-inline: var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, #{spacing(1)}));
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-default);
     border-radius: var(--bx-glass-radius);
+    backdrop-filter: none;
 
-    @include continuous-corners(geometry(smoothing-control, true));
+    &:not([data-bx-reduced-transparency='true'])::before {
+        /* IMPORTANT: An ancestor backdrop filter would block the traveling lens from sampling the scene. */
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        corner-shape: inherit;
+        pointer-events: none;
+        backdrop-filter: blur(var(--bx-glass-blur, var(--bx-glass-material-blur, 10px))) saturate(1.15);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .bx-tab-header::before {
+        display: none;
+    }
+}
+
+.bx-tab-rail {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .bx-tab-viewport {
@@ -50,36 +88,53 @@
     gap: spacing(1);
     width: max-content;
     min-width: 100%;
-    padding: 1px;
+    padding: var(--bx-tabs-list-inset);
 }
 
 .bx-tab-selection-layer {
+    /* IMPORTANT: The clip margin extends the paint without adding the lens to the scrolling viewport's geometry. */
     position: absolute;
     inset: 0;
     overflow: clip;
+    overflow-clip-margin: spacing(3);
     pointer-events: none;
 }
 
 .bx-tab-selection {
-    --bx-glass-surface: color-mix(in srgb, var(--bx-tab-highlight, var(--bx-primary)) 35%, var(--bx-bg-surface));
-    --bx-glass-edge: color-mix(in srgb, var(--bx-tab-highlight, var(--bx-primary)) 35%, transparent);
+    --bx-glass-surface: var(--bx-text-primary);
+    --bx-glass-opaque-surface: var(--bx-bg-element-hover);
+    --bx-glass-edge: color-mix(in srgb, var(--bx-text-primary) 18%, transparent);
     --bx-glass-min-opacity: 0;
-    --bx-glass-opacity: 0.45;
+    --bx-glass-opacity: 0.055;
     --bx-glass-decoration-opacity: 0.5;
-    --bx-glass-rim-visibility: 0.65;
+    --bx-glass-rim-visibility: calc(0.72 + var(--bx-tab-lens-pressure, 0) * 0.28);
     --bx-glass-shadow: #{shadow(sm)};
     --bx-glass-radius: var(--bx-tabs-item-radius, var(--bx-tabs-inner-radius));
+    --bx-refraction-strength: var(--bx-tabs-refraction-strength, 0.26);
+    --bx-refraction-dispersion: var(--bx-tabs-refraction-dispersion, 0);
+    --bx-refraction-magnification: var(--bx-tabs-magnification, 1.055);
+    --bx-refraction-min-depth: 3.5px;
+    --bx-refraction-depth-scale: 0.34;
+    --bx-refraction-material-opacity: 0;
+    --bx-refraction-min-blur: 0px;
+    --bx-refraction-saturation: 1.08;
+    --bx-refraction-contrast: 1;
+    --bx-glass-blur: 0px;
 
     position: absolute;
     inset: 0 auto auto 0;
     box-sizing: border-box;
     visibility: hidden;
     pointer-events: none;
+    translate: var(--bx-tab-scroll-offset, 0);
     transform-origin: center;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius);
+}
 
-    @include continuous-corners(geometry(smoothing-control, true));
+.bx-tab-selection-layer:has(.bx-tab-selection[data-bx-refraction='true']) {
+    /* IMPORTANT: Keep the optical surface above the ink during both drag and settling so the filter has a continuous backdrop. */
+    z-index: 1;
 }
 
 :host(.bx-tabs-draggable) .bx-tab-trigger:not(:disabled) {
@@ -93,7 +148,7 @@
 .bx-tab-trigger {
     --bx-glass-surface: var(--bx-bg-surface);
     --bx-glass-opaque-surface: transparent;
-    --bx-glass-text: var(--bx-tab-text, var(--bx-text-secondary));
+    --bx-glass-text: var(--bx-text-primary);
     --bx-glass-edge: transparent;
     --bx-glass-radius: var(--bx-tabs-item-radius, var(--bx-tabs-inner-radius));
     --bx-glass-min-opacity: 0;
@@ -102,7 +157,7 @@
     --bx-glass-rim-visibility: 0;
     --bx-glass-shadow: none;
 
-    display: inline-flex;
+    display: inline-grid;
     position: relative;
     z-index: 1;
     align-items: center;
@@ -116,16 +171,9 @@
     white-space: nowrap;
     cursor: pointer;
 
-    @include continuous-corners(geometry(smoothing-control, true));
-
     &:hover:not(:disabled, .is-selected) {
         --bx-glass-opaque-surface: var(--bx-bg-element-hover);
-        --bx-glass-text: var(--bx-tab-text, var(--bx-text-primary));
         --bx-glass-opacity: 0.15;
-    }
-
-    &.is-selected {
-        --bx-glass-text: var(--bx-tab-selected-text, var(--bx-text-brand));
     }
 
     &:disabled {
@@ -139,6 +187,22 @@
     }
 }
 
+.bx-tab-label,
+.bx-tab-ink {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: inherit;
+    gap: inherit;
+}
+
+.bx-tab-ink {
+    --bx-tab-ink-radius: var(--bx-tabs-item-radius, var(--bx-tabs-inner-radius));
+
+    color: var(--bx-tab-selected-text, var(--bx-text-brand));
+    clip-path: inset(100%);
+    pointer-events: none;
+}
+
 .bx-tab-panels {
     flex: 1 1 auto;
     min-width: 0;
@@ -148,11 +212,12 @@
 }
 
 :host(:not(.bx-tabs-has-selection)) .bx-tab-trigger.is-selected {
-    --bx-glass-surface: color-mix(in srgb, var(--bx-tab-highlight, var(--bx-primary)) 35%, var(--bx-bg-surface));
-    --bx-glass-opaque-surface: var(--bx-glass-surface);
-    --bx-glass-edge: color-mix(in srgb, var(--bx-tab-highlight, var(--bx-primary)) 35%, transparent);
+    --bx-glass-text: var(--bx-tab-selected-text, var(--bx-text-brand));
+    --bx-glass-surface: var(--bx-text-primary);
+    --bx-glass-opaque-surface: var(--bx-bg-element-hover);
+    --bx-glass-edge: color-mix(in srgb, var(--bx-text-primary) 18%, transparent);
     --bx-glass-min-opacity: 0;
-    --bx-glass-opacity: 0.45;
+    --bx-glass-opacity: 0.055;
     --bx-glass-decoration-opacity: 0.5;
     --bx-glass-rim-visibility: 0.65;
     --bx-glass-shadow: #{shadow(sm)};
@@ -184,7 +249,6 @@
         border: 0;
         border-bottom: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-default);
         border-radius: var(--bx-tabs-edge-radius, inherit);
-        overflow: clip;
     }
 
     .bx-tab-list {
@@ -211,13 +275,21 @@
 
     .bx-tab-selection {
         --bx-glass-radius: 0;
-        --bx-glass-shadow: inset 0 -2px 0 var(--bx-tab-highlight, var(--bx-border-brand));
+        --bx-glass-shadow: inset 0 -2px 0 var(--bx-border-strong);
 
         border-radius: 0;
+    }
+
+    .bx-tab-ink {
+        --bx-tab-ink-radius: 0;
     }
 }
 
 @media (forced-colors: active) {
+    .bx-tab-ink {
+        display: none;
+    }
+
     .bx-tab-selection {
         display: none;
     }

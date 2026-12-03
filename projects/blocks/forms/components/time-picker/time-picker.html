@@ -98,7 +98,13 @@
         (dismiss)="cancel()" />
 
     <ng-template #panelTemplate>
-        <div bxSurface data-bx-surface="glass" class="bx-time-panel-content" [bxSurfaceInteractive]="false" [class.is-drawer]="isDrawer()">
+        <div
+            bxSurface
+            data-bx-surface="glass"
+            class="bx-time-panel-content"
+            [bxSurfaceGlassiness]="isDrawer() ? 'off' : 'auto'"
+            [bxSurfaceInteractive]="false"
+            [class.is-drawer]="isDrawer()">
             <div class="bx-time-panel-body">
                 <div class="bx-time-editor" [attr.aria-busy]="availabilityLoading()">
                     <div class="bx-time-editor-content" [attr.inert]="panelFeedback() ? '' : null" [attr.aria-hidden]="panelFeedback() ? true : null">

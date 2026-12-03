@@ -8,6 +8,8 @@ export interface ITabDrag {
   pointerId: number;
   /** Trigger where the gesture began. */
   origin: HTMLButtonElement;
+  /** Whether the pointer can start native touch scrolling. */
+  touch: boolean;
   /** Starting client x coordinate in CSS pixels. */
   startX: number;
   /** Starting client y coordinate in CSS pixels. */

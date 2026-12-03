@@ -46,8 +46,8 @@ Use `variant="underline"` for file tabs or a full-width navigation strip. The de
 | `Tab`                 | `value: string`                 | Unique selection value.                                                                                                 |
 | `Tab`                 | `disabled: boolean`             | Removes the tab from selection and keyboard navigation.                                                                 |
 | `Tab`                 | `color: TabColor`               | `primary` (default), `accent`, `success`, `danger`, `info`, `warn`, or `grayscale`.                                     |
-| `Tab`                 | `textColor: Color`              | Optional theme token for the header label and its icons.                                                                |
-| `Tab`                 | `highlightColor: Color`         | Overrides the selected tint, border, underline and emitted light. Defaults to the tab's color.                          |
+| `Tab`                 | `textColor: Color`              | Optional ink color revealed on the label and icons inside the selection lens.                                           |
+| `Tab`                 | `highlightColor: Color`         | Overrides focus and emitted light, and supplies the revealed color if `textColor` is absent.                            |
 | `Tab`                 | `contentColor: Color`           | Optional inherited text color for the panel's content.                                                                  |
 | `Tab`                 | `icon: IconName`                | Optional leading Blocks icon.                                                                                           |
 | `Tab`                 | `endIcon: IconName`             | Optional trailing Blocks icon.                                                                                          |
@@ -67,9 +67,8 @@ disabled group has no selected panel and a `null` model.
 ```
 
 Color overrides use the existing Blocks `Color` tokens, including semantic tokens such as `text-success` and palette tokens such as `purple-500`. Tokens follow
-the active theme. `textColor` styles the header in both selected and inactive states; `contentColor` supplies an inherited panel color without overriding
-projected components' own semantic styles. Icons are decorative and inherit the header's text color. Their leading/trailing placement follows the text
-direction.
+the active theme. `textColor` supplies the revealed label and icon color; `contentColor` supplies an inherited panel color without overriding projected
+components' own semantic styles. Icons are decorative and inherit the header's text color. Their leading/trailing placement follows the text direction.
 
 ## Content lifecycle
 
@@ -87,43 +86,46 @@ run only for the selected panel. Panel-local state is recreated when revisiting 
 
 ## Appearance
 
-Tabs use Blocks semantic colors, spacing, radius, focus and surface effects. The shared glass header remains transmissive, while the selected tab has a
-translucent tint and can cast a faint neutral reflection onto its tablist. The default local highlight follows the primary palette role. Use `color="accent"`
-for the second tone, such as supporting Code Examples navigation. The initial render uses the same glass styling before the runtime mounts, and transitions
-apply to later interactions. Appearance settings and reduced motion follow `ThemingService` and `BxA11yService`, like other primitives. Forced colors use a
-visible selected outline.
+Tabs use Blocks semantic colors, spacing, radius, focus and surface effects. Labels and icons use primary text outside the selection. A clear lens reveals each
+tab's semantic color over the part of its label and icons that it covers. Use `color="accent"` for an accent reveal, or specify `textColor`. Appearance settings
+and reduced motion follow `ThemingService` and `BxA11yService`. Forced colors use a visible selected outline.
+
+On supported browsers, the traveling selection gently magnifies its backdrop and bends it near a thin rim. The lens lifts past the header on press. Set
+`--bx-tabs-magnification` (default `1.055`), `--bx-tabs-refraction-strength` (default `0.26`), or `--bx-tabs-refraction-dispersion` (default `0`) to tune it.
 
 Tabs resolve their own minimum material opacity inside panels and dialogs. Inactive triggers stay transparent so a containing surface cannot cover the moving
-selection with its opacity floor. Header, selection and label stacking keep their existing clipping and motion behavior.
+selection with its opacity floor.
 
-For pill headers, `--bx-tabs-radius` defaults to shared radius `md`, and `--bx-tabs-header-padding` accepts one length (shared spacing `1` by default). Trigger
-and selection corners subtract the header padding, shared border width and the list's 1px inset from the header radius, clamped at zero. Set
-`--bx-tabs-item-radius` for an explicit override. Underline tabs retain their edge-corner treatment.
+Segmented headers default to the shared pill radius. Override it with `--bx-tabs-radius`. `--bx-tabs-header-padding` accepts one length (shared spacing `1` by
+default). Trigger and selection corners subtract the header padding, shared border width and the list's 1px inset from the header radius, clamped at zero. Set
+`--bx-tabs-header-padding-inline` and `--bx-tabs-header-padding-block` to configure the axes independently. Each accepts one length. Set `--bx-tabs-item-radius`
+for an explicit override. Underline tabs retain their edge-corner treatment.
 
-The header, trigger rows and the traveling selection share the control-family `smoothing-control` continuous-corner enhancement, so the moving highlight keeps
-the same silhouette as its target. Set `--bx-corner-smoothing` on the header to change the argument for all three.
-
-Reduced transparency gives the header and selected tint opaque fills. Foreground tab triggers leave that selection visible; hover uses a separate neutral fill.
-The selected shape and underline remain visible independently of text color, and live preference changes preserve selection, scrolling, and dragging.
+Reduced transparency gives the header and selection opaque neutral fills. Foreground tab triggers leave that selection visible; hover uses a separate neutral
+fill. The selected shape and underline remain visible independently of text color, and live preference changes preserve selection, scrolling, and dragging.
 
 `--bx-tabs-panel-gap` customizes the space below the headers. Panels follow the page's natural scroll flow by default. For a bounded viewer, set
 `--bx-tabs-panel-overflow: auto` together with `--bx-tabs-max-panel-height` or a constrained group height to keep headers visible while content scrolls. Let the
 panel own scrolling instead of also adding scroll containers to nested code blocks. Header labels scroll horizontally only when the actual tab row exceeds the
-available width; the animated surface is clipped in a separate decorative layer so stretching and overshoot cannot create a scrollbar. The glass decoration sits
-outside that scroll area.
+available width. The decorative layer has a bounded paint margin outside the scroller so stretching and overshoot can extend past the header without adding
+scrollbars.
+
+Tabs reserve shared spacing `2` around the header so the lens can expand inside clipped and scrollable layouts. Use `--bx-tabs-header-inset` and
+`--bx-tabs-header-block-inset` to adjust the inline and block clearance. The panel retains its full width. Use `--bx-tabs-panel-overflow` to contain panel
+content.
 
 ## Keyboard and accessibility
 
 Mouse and pen can press a header and drag immediately. Touch swipes retain native horizontal header scrolling and vertical page scrolling. Hold a tab for 200 ms
-before dragging to select instead; the material responds when the hold is ready. Pinch zoom and ordinary taps remain available. Set `[dragSelection]="false"` to
-disable selection dragging for every input without changing scrolling, clicks, or keyboard navigation.
+before dragging to select instead. Pinch zoom and ordinary taps remain available. Set `[dragSelection]="false"` to disable selection dragging for every input
+without changing scrolling, clicks, or keyboard navigation.
 
 During selection dragging, the surface tracks the actual gesture and interpolates its width between enabled headers. Panels, `selectedValue`, and ARIA selection
-remain committed until release. A release projects recent velocity toward the nearest enabled header, bounded to a local tab span; a short pause removes
-momentum for precise placement. A flick can therefore reach the next tab before the pointer reaches its midpoint. The release spring retains gesture velocity.
-Escape, pointer cancellation, lost capture, window blur, vertical scrolling, or release beyond the header's vertical tolerance restores the committed selection.
-External selection, changed geometry and removed/disabled targets cancel stale gestures. Holding near an overflowing header's edges scrolls continuously using
-the shared frame clock. Release, cancellation and scroll boundaries stop that work.
+remain committed until release. Releasing over an enabled header selects it, including near its edge. Between headers, the lens position and recent velocity
+choose the nearest enabled destination. Releases past the ends of the row favor the first or last enabled tab. Escape, pointer cancellation, lost capture,
+window blur, vertical scrolling, or release beyond the header's vertical tolerance restores the committed selection. External selection, changed geometry and
+removed/disabled targets cancel stale gestures. Holding near an overflowing header's edges scrolls continuously using the shared frame clock. Release,
+cancellation and scroll boundaries stop that work.
 
 Programmatic changes and clicks use the same retargetable spring. Rapid changes preserve position and velocity, and variable-width headers resize the surface
 continuously. There is no entrance movement. Live reduced motion snaps selection and removes pressure/stretch while retaining direct manipulation and selected

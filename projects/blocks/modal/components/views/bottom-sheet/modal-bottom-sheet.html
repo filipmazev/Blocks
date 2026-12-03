@@ -31,7 +31,7 @@
             }
 
             <div class="bottom-sheet-modal-main-content-container">
-                <ng-container [ngTemplateOutlet]="contentTemplate"></ng-container>
+                <ng-container [ngTemplateOutlet]="bodyTemplate() ?? contentTemplate"></ng-container>
             </div>
         </div>
     </div>

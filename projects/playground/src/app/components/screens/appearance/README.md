@@ -185,6 +185,9 @@ transparency** for opaque surfaces.
 disables selected glassiness; browser opt-in allows testing future support. Automatic uses one refraction pass on selected surfaces. Device budgets, baseline
 quality and accessibility preferences take precedence.
 
+The article uses the library's default refraction profile. Its photographs and scrolling text make the bend easier to see. Rim highlights follow the scene's
+light and interaction.
+
 Text, placeholders and icons keep their theme or component foreground colors while scrolling. Active refraction retains a default minimum of 72% tint for
 readability, increasing to about 80.8% tint at the slider midpoint and 89% at maximum. Blur starts at 0.5px, reaches about 2.8px at the midpoint and 9.2px at
 maximum, keeping low settings sharper. Active, selected and open-popup controls have a stronger 90% minimum backing, and existing component opacity constraints

@@ -22,7 +22,6 @@
     cursor: grab;
     touch-action: pan-x;
     perspective: 48rem;
-    mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
 
     &:focus-visible {
         outline: 2px solid var(--bx-border-accent);
@@ -42,13 +41,18 @@
 .bx-wheel-base {
     position: absolute;
     inset: 0;
-    mask-image: linear-gradient(
-        to bottom,
-        black var(--bx-wheel-center-offset),
-        transparent var(--bx-wheel-center-offset),
-        transparent calc(var(--bx-wheel-center-offset) + var(--bx-wheel-item-height)),
-        black calc(var(--bx-wheel-center-offset) + var(--bx-wheel-item-height))
-    );
+
+    /* IMPORTANT: Only the moving options need a mask. Masking the viewport would make it a backdrop root around the lens. */
+    mask-image:
+        linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%),
+        linear-gradient(
+            to bottom,
+            black var(--bx-wheel-center-offset),
+            transparent var(--bx-wheel-center-offset),
+            transparent calc(var(--bx-wheel-center-offset) + var(--bx-wheel-item-height)),
+            black calc(var(--bx-wheel-center-offset) + var(--bx-wheel-item-height))
+        );
+    mask-composite: intersect;
 }
 
 .bx-wheel-track {
@@ -75,7 +79,6 @@
     font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    opacity: 0.55;
 
     &.is-selected {
         color: var(--bx-text-primary);
@@ -91,20 +94,23 @@
 }
 
 .bx-wheel-band {
-    --bx-refraction-strength: 0.16;
-    --bx-refraction-depth-scale: var(--bx-wheel-refraction-depth-scale, 4);
-    --bx-glass-surface: var(--bx-wheel-band-background, transparent);
+    --bx-refraction-strength: var(--bx-wheel-refraction-strength, 0.46);
+    --bx-refraction-dispersion: var(--bx-wheel-refraction-dispersion, 0.22);
+    --bx-refraction-depth-scale: var(--bx-wheel-refraction-depth-scale, 1.5);
+    --bx-refraction-saturation: 1;
+    --bx-refraction-contrast: 1;
+    --bx-glass-surface: var(--bx-wheel-band-background, var(--bx-bg-element));
     --bx-glass-opaque-surface: var(--bx-bg-element);
     --bx-glass-text: var(--bx-text-primary);
     --bx-glass-edge: transparent;
-    --bx-glass-opacity: var(--bx-wheel-band-opacity, 0);
+    --bx-glass-opacity: var(--bx-wheel-band-opacity, 0.12);
     --bx-refraction-min-blur: 0.25px;
     --bx-glass-blur: 0px;
-    --bx-refraction-min-opacity: 0;
+    --bx-refraction-min-opacity: var(--bx-wheel-band-opacity, 0.12);
     --bx-glass-min-opacity: 0;
     --bx-glass-radius: #{radius(md)};
     --bx-glass-decoration-opacity: 1;
-    --bx-glass-rim-visibility: 0;
+    --bx-glass-rim-visibility: 0.55;
     --bx-glass-rim-opacity: 1;
     --bx-glass-shadow: none;
 

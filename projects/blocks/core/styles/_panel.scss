@@ -120,6 +120,13 @@
     // IMPORTANT: A floating panel must not inherit its trigger's material opacity floor; shared opaque and accessibility fallbacks remain authoritative.
     --bx-glass-min-opacity: var(--bx-dropdown-min-opacity, 0);
     --bx-glass-opacity: var(--bx-dropdown-opacity, min(1, var(--bx-glass-material-opacity, 0.5) + 0.18));
+    --bx-refraction-min-opacity: var(--bx-dropdown-refraction-opacity, 0.72);
+    --bx-refraction-strength: var(--bx-dropdown-refraction-strength, 0.9);
+    --bx-refraction-dispersion: var(--bx-dropdown-refraction-dispersion, 0.28);
 
     @include continuous-corners(geometry(smoothing-surface, true));
+
+    &[data-bx-refraction='fallback'] {
+        --bx-glass-min-opacity: max(var(--bx-dropdown-min-opacity, 0), var(--bx-refraction-min-opacity));
+    }
 }

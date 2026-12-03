@@ -9,7 +9,7 @@ import { refreshGlassLighting } from './scene.helpers';
 import { createSpringMotion, paintMotionStyles } from './spring-motion.helpers';
 
 /**
- * Materialize a positioned overlay with restrained scale and opacity, preserving its collision-aware position.
+ * Materialize a positioned overlay while preserving its collision-aware position and live backdrop.
  * @param origin - Opening element providing the transition interaction context.
  * @param target - Already positioned overlay element whose material is animated.
  * @param options - Optional motion preference, scale, and paint callback. Defaults to inherited preferences and a 0.985 entrance scale.
@@ -26,8 +26,11 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
   const restoreVisibility = rememberStyles(target, ['visibility']);
   const restoreSkin = rememberStyles(skin, ['opacity', 'scale', 'transform-origin']);
   const restoreCompositing = rememberStyles(skin, ['will-change']);
-  const compositing = view.getComputedStyle(skin).willChange;
-  const opacity = Number(view.getComputedStyle(skin).opacity);
+  const style = view.getComputedStyle(skin);
+  const compositing = style.willChange;
+  const opacity = Number(style.opacity);
+  const backdropFilter = style.getPropertyValue('backdrop-filter') || style.getPropertyValue('-webkit-backdrop-filter');
+  const preserveBackdrop = skin.hasAttribute('data-bx-surface') || (backdropFilter !== '' && backdropFilter !== 'none');
   const scale = finiteClamp(options.scale, 0.9, 1, 0.985);
   const preference = view.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -39,8 +42,8 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
   let renderedOpacity = 0;
   let resolvePending: ((result: MotionResult) => void) | undefined;
 
-  // Keep the backdrop root stable when the spring crosses full opacity or settles.
-  skin.style.willChange = compositing === 'auto' ? 'opacity' : `${compositing}, opacity`;
+  // Both opacity and will-change: opacity would make the skin a backdrop root.
+  if (!preserveBackdrop) skin.style.willChange = compositing === 'auto' ? 'opacity' : `${compositing}, opacity`;
 
   const reduced = (): boolean => {
     const inherited = inheritedAttribute(origin, 'data-bx-reduced-motion');
@@ -55,7 +58,7 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
 
       renderedOpacity = destination === 1 ? Math.max(renderedOpacity, progress) : Math.min(renderedOpacity, progress);
       paintMotionStyles(skin, {
-        opacity: String(renderedOpacity * opacity),
+        ...(preserveBackdrop ? {} : { opacity: String(renderedOpacity * opacity) }),
         scale: String(scale + (1 - scale) * position),
         'transform-origin': above ? 'center bottom' : 'center top'
       });

@@ -8,7 +8,7 @@ import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
   selector: 'bx-popover',
   imports: [BxSurfaceDirective],
   template:
-    '<div class="bx-popover-surface" bxSurface [bxSurfaceInteractive]="false" [bxReducedTransparency]="opaque()"><div class="bx-popover-content"><ng-content /></div></div>',
+    '<div class="bx-popover-surface" bxSurface bxSurfaceGlassiness="auto" [bxSurfaceInteractive]="false" [bxReducedTransparency]="opaque()"><div class="bx-popover-content"><ng-content /></div></div>',
   styleUrl: './popover.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

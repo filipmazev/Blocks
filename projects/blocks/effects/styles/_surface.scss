@@ -259,7 +259,7 @@
 }
 
 [data-bx-glass-renderer='enhanced'] > .bx-glass-decoration::before,
-[data-bx-glass-renderer='enhanced'] > .bx-glass-decoration::after {
+[data-bx-glass-renderer='enhanced']:not([data-bx-refraction]) > .bx-glass-decoration::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -278,7 +278,7 @@
 }
 
 @supports (mask-composite: exclude) {
-    [data-bx-glass-renderer='enhanced'] > .bx-glass-decoration::after {
+    [data-bx-glass-renderer='enhanced']:not([data-bx-refraction]) > .bx-glass-decoration::after {
         padding: 1px;
         background: radial-gradient(ellipse at 25% 0%, white, transparent 65%);
         opacity: calc(0.04 * var(--bx-glass-rim-opacity, 0.5));

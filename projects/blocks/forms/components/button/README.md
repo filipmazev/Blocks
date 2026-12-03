@@ -21,8 +21,9 @@ Add the standalone component or directive to your component's `imports`.
 `variant`: text, filled, tonal, icon, fab, mini-fab, extended-fab. `color`: primary, accent, success, danger, info, warn, grayscale. `outlined`, `elevated`,
 `disabled`, and `interactive` control presentation and availability.
 
-`shape` defaults to `default`. Use `shape="capsule"` with a filled semantic variant for a horizontal pill icon action; keep any visible caption outside the
-button and provide an accessible name. Capsule geometry preserves existing lighting, pressure, loading and disabled behavior.
+`shape` defaults to `default`. Use `shape="capsule"` with a filled semantic variant for a horizontal pill icon action. Give an icon-only action an accessible
+name. For a label inside the capsule, use `--bx-button-capsule-width: fit-content`, `--bx-button-capsule-height: auto` and give the button padding. The
+Playground uses these settings for its text-bearing capsule.
 
 ```html
 <button bx-button variant="filled" shape="capsule" color="danger" aria-label="Delete"><bx-icon name="trash-2" /></button>
@@ -83,24 +84,27 @@ and outlined buttons keep their glass backing.
 Filled and tonal actions share `--bx-geometry-control-md` as their minimum block size, so height no longer depends on the ambient line height. Multiline and
 translated labels still grow past that minimum.
 
-A standalone action with one leading or trailing icon reduces only that side's padding by a bounded share of the icon size, keeping the text side on token
-padding. Menus, tables, form fields, and navigation keep their shared alignment columns and do not take the correction.
+A filled, tonal or extended floating action with one leading or trailing icon reduces only that side's padding by a bounded share of the icon size. Both sides
+honor the curvature minimum. Text-only actions and actions with multiple projected visuals use symmetric padding. Icon-only circles and fixed capsules center
+the visual within their dimensions. Set `--bx-button-optical-correction: 0px` on buttons in an aligned column to keep their padding symmetric.
 
 ```text
 opticalCorrection = clamp(0px, iconSize × 0.15, 3px)
 iconSidePadding   = max(curvatureClearance, padding − opticalCorrection)
+textSidePadding   = max(curvatureClearance, padding)
 ```
 
-| CSS variable                     | Default / behavior                                                                            |
-| -------------------------------- | --------------------------------------------------------------------------------------------- |
-| `--bx-button-radius`             | Rounded rectangle defaults to `radius(md)`; icon, floating and capsule shapes use `pill`      |
-| `--bx-button-padding-inline`     | Inline padding for the text side; `spacing(4)`, `spacing(6)` for the extended floating action |
-| `--bx-button-min-block-size`     | `var(--bx-geometry-control-md)`; minimum block size of filled and tonal actions               |
-| `--bx-button-content-block-size` | `1.5em`; the content envelope used to resolve curvature clearance                             |
-| `--bx-button-icon-size`          | `var(--bx-geometry-icon-md)`; drives the optical correction                                   |
-| `--bx-button-optical-correction` | Resolved clamp() correction; set it to `0px` to keep symmetric padding                        |
-| `--bx-corner-smoothing`          | `var(--bx-geometry-smoothing-control)`; superellipse argument for rounded rectangles          |
-| `--bx-curvature-inset`           | Resolved geometric clearance from the surface boundary                                        |
+| CSS variable                     | Default / behavior                                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `--bx-button-radius`             | Rounded rectangle defaults to `radius(md)`; icon, floating and capsule shapes use `pill`                          |
+| `--bx-button-padding-inline`     | Inline padding for the text side; `spacing(4)`, `spacing(6)` for the extended floating action                     |
+| `--bx-button-min-block-size`     | `--bx-geometry-control-md` for filled and tonal actions, `--bx-geometry-control-xl` for extended floating actions |
+| `--bx-button-padding-block`      | `spacing(2)`; block padding of filled and tonal actions                                                           |
+| `--bx-button-content-block-size` | The larger of one line box and the button icon token. Override for a taller projected content envelope.           |
+| `--bx-button-icon-size`          | `var(--bx-geometry-icon-md)`; drives the optical correction                                                       |
+| `--bx-button-optical-correction` | Resolved clamp() correction; set it to `0px` to keep symmetric padding                                            |
+| `--bx-corner-smoothing`          | `var(--bx-geometry-smoothing-control)`; superellipse argument for rounded rectangles                              |
+| `--bx-curvature-inset`           | Resolved geometric clearance from the surface boundary                                                            |
 
 Capsules, circles, and floating actions keep their circular silhouette. Continuous corners are a progressive enhancement over the same `border-radius`; see
 [Core geometry](../../../core/README.md#geometry-and-shape).

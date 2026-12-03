@@ -104,13 +104,9 @@
 
 .toast-wrapper {
     position: relative;
-    pointer-events: auto;
-    opacity: 0;
+    visibility: hidden;
     min-height: 0;
     overflow: hidden;
-    transition:
-        opacity 0.4s ease-out,
-        transform 0.4s #{motion-easing(fluid)};
 
     &.default-wrapper {
         background-color: var(--bx-toast-bg, var(--bx-bg-surface));
@@ -134,12 +130,10 @@
     }
 
     &.show {
-        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
         transform: translateY(0) scale(1);
-    }
-
-    &.is-manipulating {
-        transition-property: opacity;
+        transition: transform 0.4s #{motion-easing(fluid)};
     }
 
     &.no-animate {
@@ -155,6 +149,27 @@
             width: 100%;
         }
     }
+}
+
+.toast-slot {
+    min-block-size: 0;
+}
+
+.toast-animator.collapsing .toast-slot {
+    /* IMPORTANT: Collapse the space around the toast so its optical map keeps the same material dimensions until disposal. */
+    overflow: clip;
+}
+
+.toast-animator.collapsing .toast-wrapper {
+    visibility: visible;
+
+    &:not(.is-manipulating) {
+        transition: transform 0.4s #{motion-easing(fluid)};
+    }
+}
+
+.toast-wrapper.show.is-manipulating {
+    transition: none;
 }
 
 .toast-close-button {
@@ -194,9 +209,14 @@
     --bx-glass-text: var(--bx-toast-text, var(--bx-text-primary));
     --bx-glass-shadow: #{shadow(toast)};
     --bx-glass-min-opacity: 0.8;
+    --bx-refraction-strength: var(--bx-toast-refraction-strength, 0.88);
+    --bx-refraction-dispersion: var(--bx-toast-refraction-dispersion, 0.3);
+    --bx-refraction-reflection-opacity: 0.35;
 
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-default);
     border-radius: radius(xl);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
 }
 
 .toast-close-button {
@@ -228,6 +248,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     z-index: -1;
     background: radial-gradient(ellipse at var(--bx-toast-light-x, 50%) 100%, color-mix(in srgb, var(--bx-toast-emission) 22%, transparent), transparent 65%);

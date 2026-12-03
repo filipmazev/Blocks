@@ -34,7 +34,7 @@ import { GEOMETRY_VALUES, RADIUS_VALUES } from '@filip.mazev/blocks/core';
 
     min-block-size: var(--bx-action-height, #{geometry(control-md, true)});
     padding-inline-start: optical-padding(#{spacing(4)}, var(--bx-action-icon-size, #{geometry(icon-md, true)}), var(--bx-curvature-inset-clearance));
-    padding-inline-end: spacing(4);
+    padding-inline-end: max(#{spacing(4)}, var(--bx-curvature-inset-clearance));
 
     @include continuous-corners(geometry(smoothing-control, true));
 }
@@ -52,7 +52,7 @@ import { GEOMETRY_VALUES, RADIUS_VALUES } from '@filip.mazev/blocks/core';
 | `smoothing-exponent($smoothing)`                        | Exponent described by a CSS `superellipse()` argument: `2^smoothing`                         |
 | `radius-compensation($smoothing)`                       | Radius multiplier that matches a circular corner's diagonal depth (`1` at `superellipse(1)`) |
 | `compensated-radius($radius, $smoothing)`               | Live `calc()` expression applying that multiplier                                            |
-| `curvature-inset($container, $content, $radius: auto)`  | Static curvature inset in pixels, for documented reference values and calibration            |
+| `curvature-inset($container, $content, $radius: auto)`  | Static curvature inset in the container's unit. Use compatible length units.                 |
 | `capsule-inset($container, $content, $clearance)`       | Live `calc()` minimum inline inset including an additional clearance                         |
 | `optical-correction($icon, $coefficient, $maximum)`     | `clamp()` correction for one icon side, never negative                                       |
 | `optical-padding($padding, $icon, $minimum, …)`         | Icon-side padding reduced by the correction and never below the geometric minimum            |
@@ -87,6 +87,7 @@ not apply it by default, so a radius token never doubles as a compensation facto
 | `--bx-geometry-control-sm`          | `2rem`    | Compact control block size                               |
 | `--bx-geometry-control-md`          | `2.5rem`  | Standard control block size                              |
 | `--bx-geometry-control-lg`          | `3rem`    | Prominent control block size                             |
+| `--bx-geometry-control-xl`          | `3.5rem`  | Floating action block size                               |
 | `--bx-geometry-icon-sm`             | `1rem`    | Compact visual size                                      |
 | `--bx-geometry-icon-md`             | `1.25rem` | Standard visual size                                     |
 | `--bx-geometry-icon-lg`             | `1.5rem`  | Prominent visual size                                    |
@@ -113,20 +114,20 @@ minimumInset    = curvatureInset + additionalClearance
 For a rounded rectangle, the vertical distance from the center is reduced by the straight section first:
 
 ```text
-cornerDistance  = max(0, contentHeight / 2 - (containerHeight / 2 - radius))
+cornerDistance  = clamp(0, contentHeight / 2 - (containerHeight / 2 - radius), radius)
 curvatureInset  = radius - sqrt(radius² - cornerDistance²)
 ```
 
 A 40 px capsule with 20 px content resolves to `2.68 px`; adding 8 px clearance gives `10.68 px`. `curvature-clearance()` resolves the same expression with CSS
-`sqrt()` and `pow()` so later token, density, or theme changes need no measurement. Browsers without CSS math functions keep the zero inset and the component's
-ordinary padding.
+`sqrt()`, `pow()` and typed division so later token, density, or theme changes need no measurement. Browsers without that combination use a zero geometric
+inset, and the component keeps its token padding and clearance floor.
 
 Optical inline padding is a bounded heuristic, not a geometric derivation:
 
 ```text
 opticalCorrection = clamp(0px, iconSize × 0.15, 3px)
 iconSidePadding   = max(geometricMinimum, basePadding - opticalCorrection)
-textSidePadding   = basePadding
+textSidePadding   = max(geometricMinimum, basePadding)
 ```
 
 The correction applies to a standalone control with one leading or trailing icon. Alignment groups such as menus, tables, form fields, and navigation columns

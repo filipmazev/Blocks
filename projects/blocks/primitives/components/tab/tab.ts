@@ -60,9 +60,9 @@ export class Tab {
   public readonly disabled: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   /** Semantic color role applied to the component presentation. Defaults to `'primary'`. */
   public readonly color: InputSignal<TabColor> = input<TabColor>(DEFAULT_TAB_COLOR);
-  /** Optional foreground color override for this tab. Optional; omission leaves the value undefined. */
+  /** Optional color revealed on the tab's label and icons by the selection lens. Omit to use its semantic color. */
   public readonly textColor: InputSignal<Color | undefined> = input<Color>();
-  /** Optional semantic or CSS color used for selection highlighting. Optional; omission leaves the value undefined. */
+  /** Optional color token for focus, emitted light, and the reveal when no text color is supplied. Omit to use the tab's semantic color. */
   public readonly highlightColor: InputSignal<Color | undefined> = input<Color>();
   /** Optional foreground color override applied to the tab content panel. Optional; omission leaves the value undefined. */
   public readonly contentColor: InputSignal<Color | undefined> = input<Color>();

@@ -123,6 +123,7 @@
     overflow: hidden;
     border-start-start-radius: nested-radius(var(--bx-glass-radius), var(--bx-border-width, 1px));
     border-start-end-radius: nested-radius(var(--bx-glass-radius), var(--bx-border-width, 1px));
+    corner-shape: inherit;
 
     &:empty {
         display: none;

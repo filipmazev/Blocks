@@ -20,14 +20,15 @@ WebKit/Blink and Firefox have separate native thumb and track rules. Provide an 
 `--bx-slider-thumb-size` sets the native and decorative thumb diameter together, defaulting to `spacing(6)` from the shared tokens. The decorative thumb's
 position follows the same travel distance as the native thumb.
 
-The held thumb uses the same clear local refraction as TimeWheel over its magnified rail, without an added tinted backing. The native thumb remains the only hit
-target; the lens adds no input listeners or value prediction. `glassiness` optionally overrides its default `auto` policy. Global Off, baseline and
-accessibility preferences still win. The resting thumb stays opaque.
+The held thumb refracts the actual rail with a pressure-driven semantic tint. The native thumb remains the only hit target and tracks the exact input value.
+`glassiness` optionally overrides its default `auto` policy. Global Off, baseline and accessibility preferences still win. The resting thumb stays opaque.
 
-The held glass thumb magnifies and blurs the rail beneath it. Its native border and shadow are removed while refraction is active and restored at rest. Set
-`--bx-slider-magnification` to adjust the enlargement from its default `1.5`, and `--bx-slider-lens-blur` to adjust the lens and backdrop blur from `1.5px`. It
-uses the current rail colors and value, including RTL, without reading screen pixels. Reduced transparency, increased contrast and unsupported backdrop
-filtering use an opaque thumb; forced colors retains the native thumb.
+The held glass thumb magnifies the rail beneath it with a light tint and slight blur. A subtle contour follows the theme, and its highlight follows the local
+glass lighting. Its resting border and shadow return on release. Set `--bx-slider-magnification` to adjust the enlargement from its default `1.65`, and
+`--bx-slider-lens-blur` to adjust blur from `0.4px`. It uses the current rail colors and value, including RTL. `--bx-slider-refraction-strength` (default
+`0.22`) and `--bx-slider-refraction-dispersion` (default `0`) tune the rim on Slider and RangeSlider. The held optic uses a single live transmission layer with
+a shallower bend for a smoother rail edge. With backdrop blur and no SVG refraction, a frosted CSS magnifier uses a neutral highlight and keeps the selected and
+unselected rail joined inside the thumb. Reduced transparency and increased contrast use an opaque thumb. Forced colors retains the native thumb.
 
 The held thumb scales past its resting silhouette. That overflow is clipped on the slider's own shell, so a slider inside a scrolling panel never grows a scroll
 container; `--bx-slider-overflow-clip-margin` extends the painted region beyond the shell from its default `0.75rem`, which also keeps the focus ring and any

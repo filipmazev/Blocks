@@ -436,7 +436,14 @@ export class Stepper {
 
       if (!view.ResizeObserver) return;
 
-      const observer = new view.ResizeObserver(measure);
+      let frame: number | undefined;
+
+      const observer = new view.ResizeObserver(() => {
+        frame ??= view.requestAnimationFrame(() => {
+          frame = undefined;
+          measure();
+        });
+      });
 
       observer.observe(list);
 
@@ -446,7 +453,11 @@ export class Stepper {
         if (marker.parentElement?.parentElement) observer.observe(marker.parentElement.parentElement);
       }
 
-      onCleanup(() => observer.disconnect());
+      onCleanup(() => {
+        observer.disconnect();
+
+        if (frame !== undefined) view.cancelAnimationFrame(frame);
+      });
     });
 
     afterRenderEffect(() => {

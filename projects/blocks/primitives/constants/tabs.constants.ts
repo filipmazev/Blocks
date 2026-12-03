@@ -21,7 +21,7 @@ export const TAB_COLOR_TOKENS: Readonly<Record<TabColor, Color>> = {
 export const TAB_DRAG = {
   threshold: 6,
   holdDelay: 200,
-  releaseSlop: 32,
+  releaseSlop: 44,
   edgeSize: 32,
   scrollSpeed: 480
 } as const;

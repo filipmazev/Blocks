@@ -11,6 +11,7 @@
     [interactive]="args().interactive"
     [surfaceEffects]="args().surfaceEffects"
     [glassiness]="args().glassiness"
+    [class.labelled-capsule]="args().shape === 'capsule' && args().variant !== 'icon' && !!args().content"
     [attr.aria-label]="args().content"
     (click)="onAction('click', $event)">
     @if (args().customStartIcon) {
@@ -18,7 +19,7 @@
     } @else if (args().icon; as icon) {
         <bx-icon [name]="icon" />
     }
-    @if (args().variant !== 'icon' && args().shape !== 'capsule') {
+    @if (args().variant !== 'icon') {
         {{ args().content }}
     }
     @if (args().customEndIcon) {

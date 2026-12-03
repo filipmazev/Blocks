@@ -53,6 +53,22 @@ describe('Stepper', () => {
     expect(root.querySelectorAll('.step-body button, .marker button').length).toBe(0);
   });
 
+  it('magnifies the backdrop and keeps the selected symbol visible beside a loading step', async () => {
+    fixture.componentRef.setInput('glassiness', 'on');
+    fixture.componentRef.setInput('steps', [steps[0], { ...steps[1], loading: true }, ...steps.slice(2)]);
+    await fixture.whenStable();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+    const root: HTMLElement = fixture.nativeElement;
+    const lens = root.querySelector<HTMLElement>('.step-selection.is-lens');
+    const vectors = lens?.querySelector<HTMLElement>('.step-vector-lens');
+    const backdropZoom = lens?.querySelector('[result="magnified-x"]')?.getAttribute('scale');
+
+    expect(Number(backdropZoom)).toBeGreaterThan(0);
+    expect(vectors?.style.display).toBe('block');
+    expect(vectors?.querySelector('text')?.textContent).toBe('1');
+  });
+
   it('keeps card selection feedback local without a traveling selection accent', async () => {
     fixture.componentRef.setInput('variant', 'cards');
     fixture.componentRef.setInput('mode', 'navigation');

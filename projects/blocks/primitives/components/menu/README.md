@@ -39,21 +39,23 @@ example. Both menu playground routes demonstrate a combination and a timed seque
 
 ## Appearance
 
-Dropdown backing uses the classic blur and tint with 18 percentage points of extra opacity (about 63.6% at the default appearance). It does not use SVG
-refraction. `--bx-dropdown-opacity` overrides the backing; shared opaque and accessibility preferences remain authoritative.
+Dropdown backing adds 18 percentage points of tint to the base surface. `--bx-dropdown-opacity` overrides the backing. On eligible browsers the curved rim bends
+the backdrop, and `--bx-dropdown-refraction-opacity` sets the base optical tint (default `0.72`). The same tint floor applies to the frosted fallback.
 
 Menus share the translucent Blocks surface used by date/time pickers, Select, MultiSelect, Autocomplete and Popover. Theme changes update mounted overlays. Rows
 retain their immediate semantic hover/pressed fills and visible keyboard focus. Reduced transparency, opaque appearance and forced colors retain their shared
 accessible fallbacks.
 
 `--bx-dropdown-opacity` overrides the shared material opacity; `--bx-dropdown-min-opacity` sets its minimum (default `0`). Omit both to follow the active Blocks
-material. These variables apply consistently to the dropdown family.
+material. Supported browsers add backdrop refraction. Use `--bx-dropdown-refraction-strength` (default `0.9`) and `--bx-dropdown-refraction-dispersion` (default
+`0.28`) to tune rim bending and color separation across the dropdown family.
 
 `BxA11yService` controls reduced motion. Forced colors preserve native contrast and focus states.
 
 `--bx-menu-radius` defaults to shared radius `lg`; `--bx-menu-padding` accepts one length and defaults to shared spacing `1`. Row corners automatically subtract
-that padding and `--bx-border-width` from the outer radius, clamped at zero. `--bx-menu-item-radius` explicitly overrides row corners. The shared hover/focus
-surface copies all four computed row corners, including native route links in breadcrumb overflow menus.
+that padding and `--bx-border-width` from the outer radius, clamped at zero. Use `--bx-menu-padding-inline` and `--bx-menu-padding-block` for different insets
+along the two axes. Each accepts one length. `--bx-menu-item-radius` explicitly overrides row corners. The shared hover/focus surface copies all four computed
+row radii and their corner shapes, including for native route links in breadcrumb overflow menus.
 
 Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner-shape: superellipse()` follows the same `border-radius` and is applied only
 where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;

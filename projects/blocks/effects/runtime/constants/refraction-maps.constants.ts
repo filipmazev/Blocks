@@ -38,31 +38,17 @@ export const CRC_TABLE = (() => {
   return t;
 })();
 
-/* --- Refraction ----------------------------------------------------------
+/** Refractive index of the material, shared by transmission and reflection. */
+export const IOR = 1.5;
 
-   The profile was measured from Apple's play button over a grid. Everything
-   is in units of the corner radius R; q is the distance from the arc centre
-   over R. P(q) is how far the glass samples INWARDS at that point.
+/** Fraction of the optical radius occupied by the raised rim. The remaining face is flat. */
+export const REFR_BAND = 0.56;
 
-     centre  1:1 up to q = 0.61, no magnification
-     bulge   a soft S-step to 0.49 R: the image folds, lines turn into loops
-     lip     the last few percent pull nearly the centre out to the rim,
-             softly capped so lines do not snap into stubs */
+/** Material thickness in optical-radius units. */
+export const REFR_DEPTH = 1.8;
 
-export const REFR_BAND = 0.39;
-
-export const REFR_DEPTH = 0.49;
-
-export const REFR_LIP_BAND = 0.3;
-
-export const REFR_LIP = 10;
-
-export const REFR_LIP_POW = 5;
-
-/** Stretches the whole profile; 1 is the measured width. */
-export const REFR_WIDTH = 1;
-
-export const REFR_REACH = 1.5;
+/** Maximum tilt of the rim normal, in radians. Keep the slope finite at the edge. */
+export const REFR_RIM_ANGLE = 1.4;
 
 /** Extra pull towards the long axis' centre, so straight pill edges bend
  *  visibly. Not measured: a circle has no straight edge. 0 turns it off. */
@@ -70,12 +56,8 @@ export const REFR_TILT = 0.2;
 
 export const REFR_HEAD = 1 + REFR_TILT;
 
-/** Depth of the folding band in R. The `.lg-fold` layer covers exactly it. */
-export const REFR_FOLD_DEPTH = REFR_BAND * REFR_WIDTH;
-
-export const REFR_PEAK = 1.4998432596219913;
-
-export const REFR_MAG_PEAK = 1.4998432596219913;
+/** Displacement at the rim, used to encode the vector field without clipping. */
+export const REFR_PEAK = REFR_DEPTH * Math.tan(REFR_RIM_ANGLE - Math.asin(Math.sin(REFR_RIM_ANGLE) / IOR));
 
 /** Multiplies two values encoded around 0.5: 0.5 + 2(a - 0.5)(b - 0.5). */
 export const TILT_MULTIPLY = { k1: 2, k2: -1, k3: -1, k4: 1 } as const;
@@ -92,8 +74,6 @@ export const UNPACK = '1 0 0 0 0  0 0 0 2 -1  0 0 0 0 0  0 0 0 0 1';
    NEXT TO the element. A backdrop-filter only sees its own border box, so the
    reflection layer overhangs the element by `pad` and a mask cuts it back to
    the shape. The overhang only feeds the filter, it never shows. */
-
-export const IOR = 1.5;
 
 export const R0 = ((1 - IOR) / (1 + IOR)) ** 2;
 
@@ -135,19 +115,3 @@ export const WEDGES = 24;
 export const CSTOPS = 28;
 
 export const RSTOPS = 48;
-
-/* --- Edge lighting --------------------------------------------------------
-
-   Two complementary conic gradients (glint + rim = 1 everywhere) that pick
-   which part of the edge is lit. Lighting follows the surface NORMAL, so the
-   angles are warped by the aspect ratio: on a wide pill the long edges take a
-   wider angular range. 0.4 is a compromise between following the shape (2)
-   and keeping all four transitions equally soft (0). */
-
-export const ARC_PEAK = 45;
-
-export const ARC_SHAPE = 0.4;
-
-export const ARC_STEP = 3;
-
-export const ARC_CACHE = new Map<string, { glint: string; rim: string }>();

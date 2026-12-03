@@ -143,9 +143,8 @@ The panel stays compact independently of its field's width. The field fills its 
 needed. `pickerIcon="chevron-down"` can replace the default calendar icon. Clicking the opening icon again closes the active panel. Popover positioning tracks
 the field through scrolling and calendar interactions.
 
-The panel uses classic blur and tint, without SVG refraction. Its default backing adds 18 percentage points to shared material opacity, about 63.6% at the
-default appearance. `--bx-dropdown-opacity` overrides it and `--bx-dropdown-min-opacity` sets an optional floor. Opaque and accessibility preferences take
-precedence. The [Calendar guide](../../../primitives/components/calendar/README.md) documents cell styling and templates; drawer variables apply in drawer mode.
+The floating panel uses the shared dropdown refraction. Browsers without SVG backdrop support retain frost, tint, and rim lighting. `--bx-dropdown-opacity`
+overrides the backing and `--bx-dropdown-min-opacity` sets an optional floor. Shared opaque and accessibility preferences still apply.
 
 Weekday headings default to narrow initials, with full accessible names; months default to short names. These formats respond to locale changes. Configurable
 text uses `ResolvableText` and optional `BX_I18N`, including labels, endpoint placeholders, shortcuts, errors, presets and accessible names.

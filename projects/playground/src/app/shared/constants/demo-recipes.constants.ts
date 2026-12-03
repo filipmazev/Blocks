@@ -2,8 +2,22 @@ import type { IDemoRecipe } from '@playground/interfaces/idemo-recipe.interface'
 
 export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   button: {
-    template:
-      '<button type="button" bx-button DEMO_BINDINGS [attr.aria-label]="args().content" (click)="onAction(\'click\', $event)">@if (args().customStartIcon) { <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" /> } @else if (args().icon; as icon) { <bx-icon [name]="icon" /> } @if (args().variant !== \'icon\' && args().shape !== \'capsule\') { {{ args().content }} } @if (args().customEndIcon) { <span bxIconEnd aria-hidden="true">Pro</span> }</button>',
+    template: `
+      <button type="button" bx-button DEMO_BINDINGS
+        [class.labelled-capsule]="args().shape === 'capsule' && args().variant !== 'icon' && !!args().content"
+        [attr.aria-label]="args().content" (click)="onAction('click', $event)">
+        @if (args().customStartIcon) { <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" /> }
+        @else if (args().icon; as icon) { <bx-icon [name]="icon" /> }
+        @if (args().variant !== 'icon') { {{ args().content }} }
+        @if (args().customEndIcon) { <span bxIconEnd aria-hidden="true">Pro</span> }
+      </button>`,
+    styles: `@use 'core/styles/helpers' as *;
+      .labelled-capsule {
+        --bx-button-capsule-width: fit-content;
+        --bx-button-capsule-height: auto;
+        --bx-button-capsule-min-height: #{geometry(control-md)};
+        padding: spacing(2) spacing(4);
+      }`,
     imports: { '@filip.mazev/blocks/icons': ['Icon'], '@filip.mazev/blocks/primitives': ['IconContentDirective'] },
     extras: {
       icon: { description: 'Optional projected Lucide icon.', editor: 'select', options: ['save', 'check', 'plus'] },
@@ -204,7 +218,38 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   },
   'context-menu': {
     template:
-      '<div [bxContextMenu]="menu" DEMO_BINDINGS tabindex="0">Right-click, touch and hold, or press the context-menu key here.</div><ng-template #menu><bx-menu><bx-menu-item label="Copy" (action)="onAction(\'copy\', $event)" /></bx-menu></ng-template>',
+      '<div class="context-menu-target" [bxContextMenu]="menu" DEMO_BINDINGS tabindex="0"><span class="context-menu-prompt">Right-click, touch and hold, or focus here and press Shift + F10.</span></div><ng-template #menu><bx-menu><bx-menu-item label="Copy selection" icon="copy" (action)="onAction(\'copy\', $event)" /><bx-menu-item label="Archive selection" icon="archive" (action)="onAction(\'archive\', $event)" /></bx-menu></ng-template>',
+    styles: `@use 'core/styles/helpers' as *;
+      .context-menu-target {
+        display: grid;
+        flex: 1 0 auto;
+        place-items: center;
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-block-size: calc(#{spacing(10)} * 2);
+        padding: spacing(4);
+        text-align: center;
+        overflow-wrap: anywhere;
+        -webkit-touch-callout: none;
+        user-select: none;
+
+        &:focus-visible {
+          outline: none;
+
+          .context-menu-prompt {
+            outline: 2px solid var(--bx-border-brand);
+            outline-offset: 2px;
+          }
+        }
+      }
+
+      .context-menu-prompt {
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        padding: spacing(8);
+        border: var(--bx-border-width, 1px) dashed var(--bx-border-default);
+        border-radius: radius(lg);
+      }`,
     imports: { '@filip.mazev/blocks/primitives': ['ContextMenuDirective', 'Menu', 'MenuItem'] },
     exclude: ['bxContextMenu']
   },

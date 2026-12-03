@@ -121,15 +121,11 @@ field remains editable while its popover is open. The dropdown anchors to the vi
 extra space above it. Drawer presentation uses the wheel or list editor without a duplicate time field. Constrain the host with `max-inline-size` when a
 narrower field is needed.
 
-The panel uses classic blur and tint without SVG refraction. Its default backing adds 18 percentage points to the shared material opacity, about 63.6% at the
-default appearance. `--bx-dropdown-opacity` overrides that backing and `--bx-dropdown-min-opacity` sets an optional floor. Opaque/accessibility preferences
-remain authoritative.
+The floating panel uses shared dropdown refraction where supported. The CSS fallback retains frost, tint, and rim lighting. `--bx-dropdown-opacity` customizes
+the backing and `--bx-dropdown-refraction-opacity` sets the optical tint floor. Opaque and accessibility preferences remain authoritative.
 
-Wheels use clear magnifying lenses over the moving numbers. Magnification defaults to `1.3` through `--bx-wheel-magnification`; a subtle neutral contour makes
-the selected band visible without an accent wash. Restrained edge refraction and a neutral rim keep larger AM/PM text readable. The opening transition retains a
-stable backdrop layer and monotonic opacity so the lens does not flash as its spring settles. `--bx-wheel-band-border`, `--bx-wheel-band-background` and
-`--bx-wheel-band-opacity` customize the band; background and opacity default to transparent/zero. The [TimeWheel guide](../time-wheel/README.md) describes
-standalone wheel customization.
+Wheels magnify the moving numbers by `1.3` by default. Numbers bend near the band edges and stay sharp through the center, including larger AM/PM labels. The
+panel animates its scale while its backdrop stays live. The [TimeWheel guide](../time-wheel/README.md) describes band color, opacity, and refraction controls.
 
 List rows share Select/MultiSelect typography, padding, selected/disabled styling, checkmarks, immediate hover feedback and `--bx-select-option-gap` (default
 shared spacing 1). There is no quick-select sidebar, repeated time title or reserved footer space.

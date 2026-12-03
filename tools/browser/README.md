@@ -5,6 +5,7 @@ test runner. It covers spatial colors, proximity, ambient/semantic layering, che
 coalescing, source removal, overlay boundaries, teardown, reduced motion, failed readbacks, image positioning and shadow-root media. Scrolling checks cover
 prompt resampling, interpolated image pixels, continuously changing canvases, short environmental color blends and retained lighting on viewport re-entry.
 Material shielding checks cover glass and solid containers, external CSS and passive canvas colors, retained local sources, reparenting and inherited portals.
+Optical checks compare rendered backdrop pixels at the rim and center, and verify frost, rim lighting, and preference changes on the CSS fallback.
 
 Use an existing Playwright installation (the repository does not add a browser dependency):
 
@@ -16,9 +17,9 @@ BLOCKS_PLAYWRIGHT_PATH=/absolute/path/to/playwright BLOCKS_BROWSER=webkit node -
 Chrome uses the installed `chrome` channel. WebKit uses Playwright's browser installation; set `PLAYWRIGHT_BROWSERS_PATH` if it lives outside the default cache.
 No playground server, package build, generated fixture or repository test-results directory is required.
 
-Menu regressions run against a running playground and cover opaque containers, lightweight native select options, selected option semantics, document and nested
-scrolling without pane style writes, above placement, content resizing, reopening, keyboard focus, the CDK fallback, context actions and native top-layer
-popovers:
+Menu regressions run against a running Playground and cover glass and opaque appearance, lightweight native select options, selected option semantics, document
+and nested scrolling without pane style writes, above placement, content resizing, reopening, keyboard focus, the CDK fallback, context actions and native
+top-layer popovers:
 
 ```sh
 BLOCKS_PLAYWRIGHT_PATH=/absolute/path/to/playwright node --test tools/browser/menus.cjs
@@ -77,8 +78,11 @@ without a browser. Run GPU-heavy browser suites sequentially when profiling the 
 Select positioning regressions explicitly target the Location control and use the Page size control to load all 24 fixture options before measuring. They select
 Skopje through the UI instead of relying on the demo's initial selection. Search assertions count option rows rather than pagination actions.
 
-Select closing checks sample animation frames through DOM detachment, covering Escape and switching to a second selector so a completed fade cannot flash back
-to full opacity before Angular removes its panel.
+Select closing checks sample animation frames through DOM detachment. They cover Escape and switching to a second selector while the panel scales with its
+backdrop filter intact.
+
+Toast motion checks sample visible entrance and exit frames, including a stable backdrop filter and a stack collapse around a constant-size toast surface. Use
+`BLOCKS_PLAYWRIGHT_PATH=/absolute/path/to/playwright node --test tools/browser/toasts.cjs` with the running Playground.
 
 Multi-select hover checks cover leaving the menu with zero, one, or several selections: the backing hides or restores immediately without sweeping across
 options. Selecting and deselecting a hovered row keeps the backing beneath that row. Keyboard navigation remains available after pointer exit.

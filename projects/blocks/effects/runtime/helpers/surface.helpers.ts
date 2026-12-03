@@ -477,19 +477,22 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     const policy = (inheritedAttribute(element, 'data-bx-glassiness-mode') as GlassinessMode | null) ?? 'auto';
     const optedIn = options.glassiness !== undefined && options.glassiness !== 'off';
     const refractionMode = policy === 'off' || options.glassiness === 'off' ? 'off' : policy === 'on' || options.glassiness === 'on' ? 'on' : 'auto';
-    const refractionEnabled =
+    const opticalMaterial =
       optedIn &&
-      (!economical || applicationQuality === 'enhanced' || refractionMode === 'on') &&
+      refractionMode !== 'off' &&
       supported &&
       quality !== 'baseline' &&
-      (enhanced || refractionMode === 'on') &&
-      supportsRefraction(view, refractionMode) &&
       !reducedTransparency &&
       !view.matchMedia('(prefers-contrast: more), (forced-colors: active)').matches &&
       !element.closest('.high-contrast, .bx-high-contrast-scope') &&
       (options.localRefraction === true || !element.parentElement?.closest('[data-bx-surface]')) &&
       !element.matches('.bx-btn-text') &&
-      parseFloat(style.getPropertyValue('--bx-glass-min-opacity')) !== 1 &&
+      parseFloat(style.getPropertyValue('--bx-glass-min-opacity')) !== 1;
+    const refractionEnabled =
+      opticalMaterial &&
+      (!economical || applicationQuality === 'enhanced' || refractionMode === 'on') &&
+      (enhanced || refractionMode === 'on') &&
+      supportsRefraction(view, refractionMode) &&
       hasRefractionGeometry(element, style);
 
     if (refractionEnabled) {
@@ -511,7 +514,9 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     } else {
       refraction?.destroy();
       refraction = undefined;
-      element.removeAttribute('data-bx-refraction');
+
+      if (opticalMaterial) element.setAttribute('data-bx-refraction', 'fallback');
+      else element.removeAttribute('data-bx-refraction');
     }
 
     for (const side of ['top', 'right', 'bottom', 'left']) {

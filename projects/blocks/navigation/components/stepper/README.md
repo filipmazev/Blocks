@@ -319,7 +319,7 @@ continuous completion bar above its vertical step list.
 | `--bx-stepper-marker-size`          | Size preset: 1.75 / 2 / 2.5rem                              |
 | `--bx-stepper-dot-size`             | Size preset: 1.25 / 1.5 / 1.75rem                           |
 | `--bx-stepper-lens-gap`             | Half of shared spacing 3 (6px) outside the selected marker  |
-| `--bx-stepper-magnification`        | `1.3`; vector enlargement beneath the circular lens         |
+| `--bx-stepper-magnification`        | `1.22`; enlargement of the backdrop and marker symbols      |
 | `--bx-stepper-lens-border`          | Primary foreground mixed at 18% opacity                     |
 | `--bx-stepper-marker-radius`        | Shared pill radius                                          |
 | `--bx-stepper-thickness`            | Size preset: 0.125 / 0.25 / 0.5rem                          |
@@ -342,11 +342,11 @@ backgrounds, including selected and hovered steps. Hover feedback emphasizes the
 attaches to the interactive button, with emitted light positioned at the visible marker for non-card variants and the card surface for cards. Labels and empty
 button space do not extend a marker's light source. Steps and dots share one circular glass lens that travels between committed markers and remains over the
 current marker at rest. Cards retain local marker lenses and in-place feedback. Global Off and accessibility policies take precedence over component overrides.
-When refraction is active, the backing markers are transparent and their icons use semantic foreground colors; solid fallbacks pair accent fills with their
-on-accent foreground. Theme and palette changes update mounted instances. Errors consistently use danger tokens for markers, feedback and emitted light. The
-lens has a subtle neutral contour; keyboard focus retains its separate visible outline. Horizontal labels are centered below markers, and vertical labels align
-with the marker center. Cards align their text stack to the top with a small marker offset, using the same icon-and-text arrangement as alerts and banners. No
-independent animation or lighting implementation is introduced.
+The traveling lens reveals each marker's tinted backing and colored icon or number where the glass overlaps it. Ordinary markers stay neutral outside the lens.
+Status errors retain their danger styling. Solid fallbacks pair accent fills with their on-accent foreground. Theme and palette changes update mounted
+instances. Errors consistently use danger tokens for markers, feedback and emitted light. Keyboard focus retains its separate visible outline. Horizontal labels
+are centered below markers, and vertical labels align with the marker center. Cards align their text stack to the top with a small marker offset, using the same
+icon-and-text arrangement as alerts and banners. No independent animation or lighting implementation is introduced.
 
 Custom labels use `<ng-template bxStepLabel let-step let-index="index" let-status="status">…</ng-template>` inside `bx-step`. Keep content non-interactive and
 preserve a meaningful plain `label`, which remains the button's accessible name. The custom label is decorative to avoid duplicated accessible names.
@@ -383,16 +383,16 @@ The step list scrolls inside a separate wrapper with space below its surfaces fo
 supporting text and keeps the active label. Hidden visual text remains in accessible naming/descriptions. CSS performs responsive layout without browser-only
 state during server rendering. Content wraps for long translations and constrained containers.
 
-The circular lens magnifies live icon vectors and connectors with native SVG rendering, keeping the center sharp without raster enlargement or added blur.
-`--bx-stepper-magnification` defaults to `1.3`. The outer rim uses the shared optical renderer on a separate layer to bend covered content at rest and during
-travel; the central vector rendering stays sharp. Decorative vectors are hidden from assistive technology; the original controls retain focus, semantics and hit
-targets. Icons keep their ordinary size until covered; there is no separate active-icon scale. Layout stays fixed. The lens extends 6px beyond the marker
-through `--bx-stepper-lens-gap`, retaining some icon refraction without crowding the optical rim. Its subtle neutral outline is configurable with
-`--bx-stepper-lens-border`.
+The circular lens magnifies the live backdrop, connectors, and marker icons. Native SVG keeps the center sharp and bends the outer icon strokes through the same
+refractive rim, with a smaller color split. Live spinners and custom HTML markers use the backdrop magnification. `--bx-stepper-magnification` defaults to
+`1.22`, leaving clearance around the icons. Decorative copies are hidden from assistive technology, and the original controls retain focus, semantics and hit
+targets. The lens extends 6px beyond the marker through `--bx-stepper-lens-gap`. Customize its outline with `--bx-stepper-lens-border` or tune its rim with
+`--bx-stepper-lens-refraction-strength` (default `0.22`) and `--bx-stepper-lens-refraction-dispersion` (default `0.035`). The lens uses zero blur.
+`--bx-stepper-lens-rim-width` scales the optical rim independently of the circle's size and defaults to `0.65`.
 
 While refraction is active, the backing markers omit decorative borders, rims and shadows so those details cannot be refracted into artifacts. Ordinary and
-accessibility fallback indicators retain their state contours. Refraction has no added accent wash and remains subject to `glassiness`, global baseline/Off,
-browser support and accessibility preferences. Segment indicators preserve their solid continuous fills.
+accessibility fallback indicators retain their state contours. Refraction remains subject to `glassiness`, global baseline/Off, browser support and
+accessibility preferences. Segment indicators preserve their solid continuous fills.
 
 ### Material and motion pilot
 

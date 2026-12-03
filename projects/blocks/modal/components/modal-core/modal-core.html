@@ -9,6 +9,7 @@
                 [layout]="effectiveLayout()"
                 [headerTemplate]="headerTemplate()"
                 [footerTemplate]="footerTemplate()"
+                [bodyTemplate]="contentTemplate"
                 [config]="config()"
                 [id]="id()"
                 [isOpen]="isOpen()"
@@ -17,14 +18,13 @@
                 [animationDuration]="animationDuration"
                 [hasDefaultContentWrapperClass]="hasDefaultContentWrapperClass()"
                 [hasBanner]="hasBanner()"
-                (close)="close($event, undefined, true)">
-                <ng-container [ngTemplateOutlet]="contentTemplate"></ng-container>
-            </bx-modal-side>
+                (close)="close($event, undefined, true)" />
         }
         @case (isCentered()) {
             <bx-modal-centered
                 [headerTemplate]="headerTemplate()"
                 [footerTemplate]="footerTemplate()"
+                [bodyTemplate]="contentTemplate"
                 [config]="config()"
                 [id]="id()"
                 [isOpen]="isOpen()"
@@ -34,9 +34,7 @@
                 [hasDefaultContentWrapperClass]="hasDefaultContentWrapperClass()"
                 [hasBanner]="hasBanner()"
                 (close)="close($event, undefined, true)"
-                (onBackdropClick)="onBackdropClick($event)">
-                <ng-container [ngTemplateOutlet]="contentTemplate"></ng-container>
-            </bx-modal-centered>
+                (onBackdropClick)="onBackdropClick($event)" />
         }
     }
 </ng-container>

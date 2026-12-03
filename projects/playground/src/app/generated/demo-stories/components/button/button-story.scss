@@ -1,0 +1,9 @@
+@use 'core/styles/helpers' as *;
+
+.labelled-capsule {
+    --bx-button-capsule-width: fit-content;
+    --bx-button-capsule-height: auto;
+    --bx-button-capsule-min-height: #{geometry(control-md)};
+
+    padding: spacing(2) spacing(4);
+}

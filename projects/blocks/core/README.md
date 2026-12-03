@@ -102,11 +102,14 @@ Shape is a shared foundation alongside spacing, radius, color, and elevation. `c
 ```
 
 - `concentric-radius($outer, $inset)` returns the inner radius of a surface inset from a concentric outer surface, clamped at zero. `nested-radius()` remains as
-  its backwards-compatible alias.
+  its backwards-compatible alias. Measure between the outer and inner border boxes, including the parent's border, padding and any gap. Apply the formula along
+  each axis for unequal insets. It gives the exact shared center for circular arcs with an equal inset and a shared corner center for the ellipse produced by
+  unequal insets. The physical gap between two smoothed curves can vary.
 - `continuous-corners($smoothing)` adds `corner-shape: superellipse(...)` behind `@supports`, always after the ordinary `border-radius` fallback. Capsules,
   circles, switch thumbs, avatars, and loading indicators keep their circular silhouette.
-- `curvature-clearance()` resolves the minimum inline inset that keeps content clear of a capsule or rounded-rectangle boundary, using CSS `sqrt()` so live
-  token and density changes need no measurement.
+- `curvature-clearance()` resolves the minimum horizontal inset for a centered content envelope in a circular corner. This is a conservative bound for convex
+  corners smoothed with a `superellipse()` argument of at least `1`. Its CSS math follows live tokens, and browsers without typed division retain the spacing
+  fallback.
 - `optical-correction()` and `optical-padding()` derive the bounded icon-side padding used by standalone actions; alignment groups keep their shared padding.
 - `radius-compensation()` and `compensated-radius()` describe the diagonal-depth relationship between circular and superellipse corners. Blocks surfaces keep
   token radii uncompensated, so a semantic radius never doubles as a rendered multiplier.

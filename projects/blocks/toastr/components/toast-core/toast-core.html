@@ -1,31 +1,34 @@
 <div #animatorWrapper class="toast-animator" [class.collapsing]="isCollapsing()" [class.is-bottom]="isBottom()">
-    <div
-        #toastSwipeTarget
-        bxSurface
-        class="toast-wrapper"
-        [bxSurfaceGlassiness]="config().hasDefaultBackground === false ? 'off' : (config().glassiness ?? 'auto')"
-        [bxSurfaceQuality]="config().glassQuality ?? 'enhanced'"
-        [ngClass]="wrapperClasses()"
-        [class.show]="isVisible()"
-        [class.no-animate]="!isAnimated()"
-        [class.is-manipulating]="!isSwipingFinished() && (gestureActive() || currentTranslateY() !== 0)"
-        [style.touch-action]="config().swipeToDismiss !== false ? 'pan-x pinch-zoom' : null"
-        [style.transform]="toastrTransform()"
-        [style.--bx-toast-bg]="simpleToastSurface()"
-        [style.--bx-toast-emission]="emissionColor()"
-        [class.has-emission]="!!emissionColor()">
-        @if (showCloseButton()) {
-            <button type="button" class="toast-close-button" [attr.aria-label]="resolvedCloseLabel()" (click)="closeToast()">
-                <bx-icon name="x" size="20" [color]="closeButtonColor()" />
-            </button>
-        }
+    <div class="toast-slot">
+        <div
+            #toastSwipeTarget
+            bxSurface
+            class="toast-wrapper"
+            [bxSurfaceGlassiness]="config().hasDefaultBackground === false ? 'off' : (config().glassiness ?? 'auto')"
+            [bxSurfaceQuality]="config().glassQuality ?? 'enhanced'"
+            [ngClass]="wrapperClasses()"
+            [class.show]="isVisible()"
+            [inert]="!isVisible()"
+            [class.no-animate]="!isAnimated()"
+            [class.is-manipulating]="!isSwipingFinished() && (gestureActive() || currentTranslateY() !== 0)"
+            [style.touch-action]="config().swipeToDismiss !== false ? 'pan-x pinch-zoom' : null"
+            [style.transform]="toastrTransform()"
+            [style.--bx-toast-bg]="simpleToastSurface()"
+            [style.--bx-toast-emission]="emissionColor()"
+            [class.has-emission]="!!emissionColor()">
+            @if (showCloseButton()) {
+                <button type="button" class="toast-close-button" [attr.aria-label]="resolvedCloseLabel()" (click)="closeToast()">
+                    <bx-icon name="x" size="20" [color]="closeButtonColor()" />
+                </button>
+            }
 
-        <ng-container #dynamicContainer></ng-container>
+            <ng-container #dynamicContainer></ng-container>
 
-        @if (config().durationInMs && showProgressBar() && progressBarCssVar() && progressBarBgCssVar()) {
-            <div class="toast-progress-container" [style.background]="progressBarBgCssVar()">
-                <div #progressBar class="toast-progress-bar" [style.background]="progressBarCssVar()"></div>
-            </div>
-        }
+            @if (config().durationInMs && showProgressBar() && progressBarCssVar() && progressBarBgCssVar()) {
+                <div class="toast-progress-container" [style.background]="progressBarBgCssVar()">
+                    <div #progressBar class="toast-progress-bar" [style.background]="progressBarCssVar()"></div>
+                </div>
+            }
+        </div>
     </div>
 </div>

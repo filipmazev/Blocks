@@ -1,7 +1,7 @@
 import type { Signal, WritableSignal } from '@angular/core';
 
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgClass } from '@angular/common';
 import {
   afterRenderEffect,
   AfterViewInit,
@@ -56,7 +56,7 @@ import * as animConst from '@modal/constants/modal-animation.constants';
 @Component({
   selector: 'bx-modal',
   hostDirectives: [CdkTrapFocus],
-  imports: [NgClass, NgTemplateOutlet, ModalCentered, ModalSide, ModalBackdrop],
+  imports: [NgClass, ModalCentered, ModalSide, ModalBackdrop],
   host: {
     role: 'dialog',
     'aria-modal': 'true',
@@ -385,13 +385,16 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     }
 
     const nextIsSide = resolvedLayout === 'left' || resolvedLayout === 'right';
-    const layoutTypeChanged = this.effectiveLayout() !== resolvedLayout;
+    const shouldBeBottomSheet = resolvedLayout === 'bottom-sheet';
+    const currentSwipeState = this.isBottomSheetModalActive();
+    const contentOutletChanged = this.isSide() !== nextIsSide || currentSwipeState !== shouldBeBottomSheet;
     const focused = this.document.activeElement;
 
-    if (layoutTypeChanged && this.document.defaultView && focused instanceof HTMLElement && this.elementRef.nativeElement.contains(focused))
+    if (contentOutletChanged && this.document.defaultView && focused instanceof HTMLElement && this.elementRef.nativeElement.contains(focused))
       this.layoutFocus = focused;
 
-    if (layoutTypeChanged && this._currentVcr && this.componentRef) {
+    // Detach the live component before Angular destroys its outgoing layout outlet.
+    if (contentOutletChanged && this._currentVcr && this.componentRef) {
       const index = this._currentVcr.indexOf(this.componentRef.hostView);
 
       if (index !== -1) {
@@ -402,9 +405,6 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     this.effectiveLayout.set(resolvedLayout);
     this.isSide.set(nextIsSide);
     this.isCentered.set(resolvedLayout === 'center' || resolvedLayout === 'bottom-sheet');
-
-    const shouldBeBottomSheet = resolvedLayout === 'bottom-sheet';
-    const currentSwipeState = this.isBottomSheetModalActive();
 
     if (shouldBeBottomSheet && !currentSwipeState) {
       this.isBottomSheetModalActive.set(true);

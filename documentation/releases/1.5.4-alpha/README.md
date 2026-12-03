@@ -24,10 +24,15 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   shipped surfaces to avoid double compensation against a semantic radius.
 - The shared surface renderer gives glass rims, decorations, ambient layers and modal dimming `corner-shape: inherit`, so lighting, borders, outlines and
   shadows follow the painted contour instead of revealing a circular arc beneath a smoothed surface.
-- Filled and tonal buttons now share `--bx-geometry-control-md` as a minimum block size, so a button's height no longer depends on the ambient line height while
-  multiline and translated labels still grow. A standalone action with one leading or trailing icon reduces only that side's padding by a bounded share of the
-  icon size (`clamp(0px, iconSize × 0.15, 3px)`), keeping the label on token padding. Menus, tables, form fields and navigation keep their shared alignment
-  columns.
+- Filled and tonal buttons use `--bx-geometry-control-md` as their minimum block size so taller labels and icons can grow naturally. Floating and extended
+  floating action sizes use the new `--bx-geometry-control-xl` token. A single leading or trailing icon reduces its side's padding by a bounded share of the
+  icon size. Multiple visuals retain symmetric padding, and both sides of text-bearing rounded and extended floating actions respect the curvature minimum.
+  Fixed capsules and icon circles keep their circular ends.
+- Menu and tab headers support independent inline and block padding while deriving both axes of their inner radii from the same layout values. Menu and option
+  highlights copy their target's corner shape. Inset card media and collapsible triggers follow their parent contours, and the Geometry Playground includes the
+  border in its interactive inset calculation.
+- The Button Playground keeps text visible when switching a labelled button to capsule shape. The Context Menu Playground accepts right-click across the live
+  preview and retains the keyboard and touch paths.
 - Button radius now flows through `--bx-button-radius`. Its rendered value is unchanged: rounded rectangles stay `radius(md)`, while icon, floating, extended
   and capsule shapes stay pill. New local customization points are `--bx-button-padding-inline`, `--bx-button-min-block-size`, `--bx-button-content-block-size`,
   `--bx-button-icon-size` and `--bx-button-optical-correction`; set the correction to `0px` to keep symmetric padding.
@@ -44,6 +49,30 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Glass lighting
 
+- Refraction uses the shared rim lighting from nearby surfaces, images, and interaction. Enhanced quality reflects actual surrounding pixels, and the Appearance
+  article uses the same refraction profile as library surfaces.
+- Replace fixed refractive glint and caustic CSS overrides with a scene light when supplying custom illumination. The shared `--bx-glass-rim-visibility` control
+  still adjusts rim visibility.
+- Time wheels refract the moving digits near the selection band edges. The Stepper's clear, unblurred lens reveals the colored ink and backing of each marker
+  where it overlaps. It magnifies the backdrop and icons by `1.22`, with gentle icon distortion and a defined rim. Live spinners and custom HTML marker artwork
+  use backdrop magnification.
+- Menus, popovers, select and autocomplete panels, and floating date and time pickers opt into Blocks refraction. A curved rim bends the live backdrop while the
+  face stays flat. Browser fallbacks retain frost, tint, and directional rim lighting. Opaque and accessibility preferences still apply.
+- Toasts move into view and collapse their stack space without fading the glass surface. Floating menus and pickers animate their material scale, keeping the
+  backdrop available through opening, interruption, and dismissal. Reduced motion still opens and closes immediately.
+- Slide-toggle thumbs lift into larger circular magnifiers for the full press. Clicks settle sooner, and drags favor the opposite endpoint after crossing the
+  track. Held Slider and RangeSlider thumbs magnify the actual rail with a shallow bend, smooth texture, and a soft rim that responds to local glass lighting.
+  Native value tracking stays precise.
+- SlideToggle's frosted fallback shares one thumb finish and neutral rim across both states. The frosted Slider and RangeSlider fallback uses a soft neutral
+  highlight and a continuous rail inside the thumb.
+- Segmented tabs default to a pill shape. Their clear lens uses a thinner optical rim and lifts on press without expanding the header's scroll area. The lens
+  reveals the color of each tab's label and icons as it passes. Outside the lens, the ink stays neutral. Drag release accepts the edges of enabled tabs and the
+  space past the first and last enabled tabs.
+- Tabs reserve clearance around every header so the lifted lens fits inside clipped and scrollable panes. Adjust it with `--bx-tabs-header-inset` and
+  `--bx-tabs-header-block-inset`. Panels retain their full width.
+- Refractive surfaces can separate backdrop color channels near the curved rim. Slider, RangeSlider, SlideToggle, and Tabs default to zero color separation. The
+  shared `--bx-refraction-dispersion` property accepts `0`–`0.4` and defaults to `0.26`. Zero disables the additional sampling passes. The shared renderer
+  refreshes optical settings on mounted surfaces.
 - Colored buttons use a tone-matched hover fill. Tonal buttons cast stronger, longer-reaching reflections in their own hue while hovered or pressed, including
   success, danger and warning. Filled status actions cast mostly neutral reflections.
 - Hover, focus and selected controls keep their semantic light on their own material. Hover and press can reflect a faint neutral highlight onto nearby glass.
@@ -314,6 +343,7 @@ navigation's reduced-motion and keyboard-focus behavior.
 
 ## Reactive modal and toast configuration
 
+- Fixed modal bodies disappearing when an open dialog changes responsive layouts. The active layout reuses the same body component and retains its state.
 - Added strongly typed `ModalRef.patch(IModalPatch)` and `ToastRef.patch(IToastPatch<D>)`, backed by one reactive configuration source per reference. Callers
   and mounted content can update supported properties without recreating the overlay, restarting its entrance animation, or resetting application content state.
 - Modal patches merge heading, icon, dismissal policies, close-action visibility, and supported wrapper/content presentation. Undefined retains existing values;
@@ -388,11 +418,10 @@ accessibility.
 - Stepper markers and connectors now receive the existing engine's directional and ambient light independently of their emission. Current filled indicators emit
   more strongly than tonal completed or neutral inactive indicators; errors receive restrained additional emphasis. Card surfaces retain their backing.
 - Rounded stepper highlights use semantic color mixed with the theme surface instead of an enlarged dark hover shadow; the traveling accent has no drop shadow.
-- Steps and dots use one persistent clear glass lens for both resting selection and travel. It magnifies live icon vectors and connectors as it passes, with a
-  sharp native vector center and refractive rim. Icons retain their ordinary size before the lens arrives. Local lens material stays clear inside panels;
-  ordinary opaque fallbacks retain semantic indicators. `--bx-stepper-lens-gap` defaults to 6px, `--bx-stepper-magnification` to 1.3, and
-  `--bx-stepper-lens-border` controls its subtle neutral contour. Backing markers omit borders, rims and shadows while the lens is active, preventing their
-  outlines from becoming refraction artifacts.
+- Steps and dots use one persistent tinted glass lens for both resting selection and travel. It magnifies live icon vectors and connectors as it passes, with a
+  sharp native vector center and refractive rim. Icons retain their ordinary size before the lens arrives. Opaque fallbacks retain semantic indicators.
+  `--bx-stepper-lens-gap` defaults to 6px, `--bx-stepper-magnification` to 1.22, and `--bx-stepper-lens-border` controls its subtle neutral contour. Backing
+  markers omit borders, rims and shadows while the lens is active, preventing their outlines from becoming refraction artifacts.
 - The traveling stepper accent now measures layout geometry and snaps on container, orientation, and presentation changes: it stays centered on its marker
   inside a scaled dialog and no longer trails behind while the viewport resizes. Committed step changes keep their spring.
 - Segment tracks retain a continuous, brighter fill without extra inner geometry. Descendant emission origins paint their registered material. Error contours

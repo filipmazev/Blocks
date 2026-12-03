@@ -1,8 +1,9 @@
-<div tabindex="0" [bxContextMenu]="menu" [bxContextMenuLongPress]="args().bxContextMenuLongPress">
-    Right-click, touch and hold, or press the context-menu key here.
+<div class="context-menu-target" tabindex="0" [bxContextMenu]="menu" [bxContextMenuLongPress]="args().bxContextMenuLongPress">
+    <span class="context-menu-prompt">Right-click, touch and hold, or focus here and press Shift + F10.</span>
 </div>
 <ng-template #menu>
     <bx-menu>
-        <bx-menu-item label="Copy" (action)="onAction('copy', $event)" />
+        <bx-menu-item label="Copy selection" icon="copy" (action)="onAction('copy', $event)" />
+        <bx-menu-item label="Archive selection" icon="archive" (action)="onAction('archive', $event)" />
     </bx-menu>
 </ng-template>

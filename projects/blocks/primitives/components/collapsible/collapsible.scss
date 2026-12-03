@@ -19,6 +19,10 @@
 
     background: var(--bx-glass-surface);
     color: var(--bx-glass-text);
+
+    > [role='heading'] {
+        corner-shape: inherit;
+    }
 }
 
 .bx-collapsible-trigger {
@@ -39,6 +43,7 @@
     padding: var(--bx-collapsible-padding, #{spacing(3)} #{spacing(4)});
     border: 0;
     border-radius: nested-radius(var(--bx-glass-radius), var(--bx-border-width, 1px));
+    corner-shape: inherit;
     background: transparent;
     color: inherit;
     font: inherit;

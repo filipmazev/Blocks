@@ -333,7 +333,13 @@
     </ng-template>
 
     <ng-template #panelTemplate>
-        <div bxSurface data-bx-surface="glass" class="bx-date-panel-content" [bxSurfaceInteractive]="false" [class.is-drawer]="isDrawer()">
+        <div
+            bxSurface
+            data-bx-surface="glass"
+            class="bx-date-panel-content"
+            [bxSurfaceGlassiness]="isDrawer() ? 'off' : 'auto'"
+            [bxSurfaceInteractive]="false"
+            [class.is-drawer]="isDrawer()">
             <div class="bx-date-panel-body">
                 @if (showPresets() && presetsPlacement() === 'start') {
                     <aside class="bx-date-presets">

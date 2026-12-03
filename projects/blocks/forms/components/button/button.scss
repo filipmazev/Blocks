@@ -16,6 +16,7 @@
     --bx-button-min-block-size: #{geometry(control-md)};
     --bx-button-padding-inline: #{spacing(4)};
     --bx-button-icon-size: #{geometry(icon-md)};
+    --bx-button-content-envelope: var(--bx-button-content-block-size, max(1lh, var(--bx-button-icon-size)));
     --bx-button-optical-correction: #{optical-correction(var(--bx-button-icon-size, #{geometry(icon-md, true)}))};
     --bx-glass-radius: var(--bx-button-radius, #{radius(md)});
 
@@ -125,15 +126,17 @@
 
     &.bx-btn-filled,
     &.bx-btn-tonal {
+        --bx-button-padding-block: #{spacing(2)};
+
         @include curvature-clearance(
-            var(--bx-button-min-block-size, #{geometry(control-md, true)}),
-            var(--bx-button-content-block-size, 1.5em),
+            max(var(--bx-button-min-block-size), calc(var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px)))),
+            var(--bx-button-content-envelope),
             var(--bx-button-radius, #{radius(md, true)}),
             spacing(1)
         );
 
-        padding-block: spacing(2);
-        padding-inline: var(--bx-button-padding-inline);
+        padding-block: var(--bx-button-padding-block);
+        padding-inline: max(var(--bx-curvature-inset-clearance), var(--bx-button-padding-inline));
         min-block-size: var(--bx-button-min-block-size);
         border-radius: var(--bx-button-radius, #{radius(md)});
 
@@ -160,20 +163,26 @@
     }
 
     &.bx-btn-fab {
-        width: 3.5rem;
-        height: 3.5rem;
+        width: #{geometry(control-xl)};
+        height: #{geometry(control-xl)};
     }
 
     &.bx-btn-extended-fab {
-        @include curvature-clearance(3.5rem, var(--bx-button-content-block-size, 1.5em), auto, spacing(2));
-
+        --bx-button-min-block-size: #{geometry(control-xl)};
         --bx-button-radius: #{radius(pill)};
         --bx-button-padding-inline: #{spacing(6)};
         --bx-button-icon-size: #{geometry(icon-lg)};
 
+        @include curvature-clearance(
+            max(var(--bx-button-min-block-size), calc(var(--bx-button-content-envelope) + 2 * var(--bx-border-width, 1px))),
+            var(--bx-button-content-envelope),
+            auto,
+            spacing(2)
+        );
+
         padding-block: 0;
-        padding-inline: var(--bx-button-padding-inline);
-        min-block-size: 3.5rem;
+        padding-inline: max(var(--bx-curvature-inset-clearance), var(--bx-button-padding-inline));
+        min-block-size: var(--bx-button-min-block-size);
         border-radius: var(--bx-button-radius);
     }
 
@@ -426,8 +435,5 @@
     padding: 0;
     flex: none;
     border-radius: var(--bx-glass-radius);
-
-    .bx-btn-content-wrapper {
-        gap: 0;
-    }
+    corner-shape: round;
 }

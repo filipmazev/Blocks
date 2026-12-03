@@ -13,7 +13,7 @@ import { ContextMenuDirective, Menu, MenuItem } from '@filip.mazev/blocks/primit
   imports: [ContextMenuDirective, Menu, MenuItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './context-menu-story.html',
-  styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
+  styleUrls: ['../../../../components/shared/demo-workbench/demo-preview.scss', './context-menu-story.scss']
 })
 export class ContextMenuStory {
   public readonly args: InputSignal<Pick<DemoInputs<ContextMenuDirective>, 'bxContextMenuLongPress'> & { content: string }> = input.required<

@@ -1,17 +1,18 @@
 import type { ReflectAvail, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
 import { AVAIL_STEP, BAKE_SETTLE_MS, BAKE_SLACK_DOWN, BAKE_SLACK_UP, REGION } from '@effects/runtime/constants/refraction.constants';
-import { REFR_FOLD_DEPTH, SLOTS } from '@effects/runtime/constants/refraction-maps.constants';
+import { SLOTS } from '@effects/runtime/constants/refraction-maps.constants';
 import { rememberStyles } from '@effects/runtime/helpers/dom.helpers';
 import {
   cachedRefraction,
   readRadius,
   readRefractionDepth,
+  readRefractionDispersion,
   readRefractionMagnification,
   readRefractionStrength
 } from '@effects/runtime/helpers/refraction.helpers';
 import { createRefractionFilter, layoutRefractionFilter } from '@effects/runtime/helpers/refraction-filter.helpers';
-import { buildBevelArcs, buildReflection, reflectionPad, reflectionScale, sliceRect } from '@effects/runtime/helpers/refraction-maps.helpers';
+import { buildReflection, reflectionPad, reflectionScale, sliceRect } from '@effects/runtime/helpers/refraction-maps.helpers';
 import { buildField, el, layer, layField, packField, setAttr, setBackdrop, setFieldImages, setStyle } from '@effects/runtime/helpers/refraction-svg.helpers';
 
 /** CSS backdrop refraction with SVG maps; shares Blocks tint, lighting and accessibility. */
@@ -34,10 +35,10 @@ export class DetailedRefractiveSurface {
     let radius = readRadius(host);
     let depth = readRefractionDepth(view.getComputedStyle(host), Math.min(radius, host.offsetWidth / 2, host.offsetHeight / 2));
     let borderWidths = '';
+    let optics = '';
 
-    const rim = 1.3,
-      reflect = true,
-      reflectStrength = 2.5;
+    const rim = 1.3;
+    const reflectStrength = 2.5;
     const uid = ++DetailedRefractiveSurface.instances;
     const refractId = `bx-refraction-refract-${uid}`;
     const reflectId = `bx-refraction-reflect-${uid}`;
@@ -63,44 +64,15 @@ export class DetailedRefractiveSurface {
     // A curved mirror compresses its image and loses angular resolution.
     const reflBlur = el(reflFilter, 'feGaussianBlur', { in: 'bent' });
 
-    /* --- The layers ---------------------------------------------------------
-
-     Siblings, not nested: an element with backdrop-filter is a backdrop root,
-     so a child of it would only see its parent, not the page. Order matters,
-     a backdrop-filter sees what was painted before it. The reflection comes
-     first so its backdrop is the page only (not the shadow and caustic below
-     the pill); z-index lifts it above the pane when painting. */
+    // Separate backdrop layers let the reflection use surrounding pixels. The shared lighting renderer paints localized rim highlights.
 
     const reflectLayer = layer(root, 'bx-refraction-layer bx-refraction-reflect');
 
     reflectLayer.hidden = true;
 
-    const causticWrap = layer(root, 'bx-refraction-layer bx-refraction-caustic');
-
-    layer(causticWrap, 'bx-refraction-caustic-ring');
-
     const pane = layer(root, 'bx-refraction-layer bx-refraction-pane');
-    const fold = layer(root, 'bx-refraction-layer bx-refraction-edge bx-refraction-fold');
-    const glint = layer(root, 'bx-refraction-layer bx-refraction-edge bx-refraction-glint');
-    const rimLayer = layer(root, 'bx-refraction-layer bx-refraction-edge bx-refraction-rim');
 
     host.prepend(root);
-
-    const makeCover = () => {
-      const c = doc.createElement('span');
-
-      c.className = 'bx-refraction-cover';
-      c.setAttribute('aria-hidden', 'true');
-      c.style.position = 'absolute';
-      layer(c, 'bx-refraction-layer bx-refraction-edge bx-refraction-spec');
-      layer(c, 'bx-refraction-layer bx-refraction-underlay');
-
-      return c;
-    };
-
-    const cover = makeCover();
-
-    host.append(cover);
 
     const tick = doc.createElement('span');
 
@@ -110,21 +82,9 @@ export class DetailedRefractiveSurface {
     tick.style.position = 'absolute';
     host.prepend(tick);
 
-    // Edge layers only change exposure, they never displace -- displacing in
-    // more than one layer drags image parts to places they do not belong.
-    // Set inline: CSS minifiers like to merge or drop backdrop-filter when the
-    // prefixed and unprefixed versions sit next to each other.
-    const bevel = (prop: string, exposure: number, sat: number) =>
-      `brightness(var(--bx-refraction-${prop}-exp, ${exposure})) saturate(var(--bx-refraction-${prop}-sat, ${sat}))`;
+    const frost = 'var(--bx-refraction-backdrop)';
 
-    setBackdrop(fold, 'brightness(var(--bx-refraction-fold-exp, 1.08)) saturate(var(--bx-refraction-fold-sat, 1.3))');
-    fold.style.setProperty('--bx-refraction-fold-k', String(REFR_FOLD_DEPTH));
-    setBackdrop(glint, bevel('glint', 1.35, 3.1));
-    setBackdrop(rimLayer, bevel('rim', 0.84, 2.2));
-
-    const frost = ' blur(var(--bx-refraction-blur, 0.5px)) saturate(var(--bx-refraction-saturation, 1.15))';
-
-    setBackdrop(pane, frost.trim());
+    setBackdrop(pane, frost);
 
     /* --- State --------------------------------------------------------------- */
 
@@ -182,10 +142,11 @@ export class DetailedRefractiveSurface {
       for (const side of ['top', 'right', 'bottom', 'left']) {
         const inset = `${-(parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0)}px`;
 
-        for (const node of [causticWrap, pane, fold, glint, rimLayer, cover, tick]) setStyle(node, side, inset);
+        for (const node of [pane, tick]) setStyle(node, side, inset);
       }
 
-      if (refr) layoutRefractionFilter(refraction, refr, w, h, readRefractionStrength(style), readRefractionMagnification(style));
+      if (refr)
+        layoutRefractionFilter(refraction, refr, w, h, readRefractionStrength(style), readRefractionMagnification(style), readRefractionDispersion(style));
 
       if (refl) {
         const reflection = refl;
@@ -205,21 +166,11 @@ export class DetailedRefractiveSurface {
         setStyle(reflectLayer, 'mask-size', size);
         setStyle(reflectLayer, '-webkit-mask-size', size);
       }
-
-      const arcs = buildBevelArcs(w, h);
-
-      setStyle(glint, '--bx-refraction-arc-glint', arcs.glint);
-
-      const spec = cover.querySelector<HTMLElement>('.bx-refraction-spec');
-
-      if (spec) setStyle(spec, '--bx-refraction-arc-glint', arcs.glint);
-
-      setStyle(rimLayer, '--bx-refraction-arc-rim', arcs.rim);
     };
 
     /** New reflection map: when the bake size or the free space around changes. */
     const rebuildReflection = () => {
-      refl = reflect && avail ? buildReflection(reflSize.w, reflSize.h, radius, rim, reflectStrength, avail) : null;
+      refl = avail ? buildReflection(reflSize.w, reflSize.h, radius, rim, reflectStrength, avail) : null;
       reflectLayer.hidden = !refl;
 
       if (!refl) return;
@@ -266,7 +217,7 @@ export class DetailedRefractiveSurface {
       // otherwise it would rebuild on every frame of a width animation.
       reflSize = { w, h };
       rebuildReflection();
-      setBackdrop(pane, `${frost.trim()} url(#${refractId})`);
+      setBackdrop(pane, `${frost} url(#${refractId})`);
     };
 
     const onResize = () => {
@@ -279,8 +230,11 @@ export class DetailedRefractiveSurface {
       const nextDepth = readRefractionDepth(style, Math.min(nextRadius, nw / 2, nh / 2));
       const nextBorders = ['top', 'right', 'bottom', 'left'].map((side) => style.getPropertyValue(`border-${side}-width`)).join(' ');
       const bordersChanged = nextBorders !== borderWidths;
+      const nextOptics = [readRefractionStrength(style), readRefractionMagnification(style), readRefractionDispersion(style)].join(' ');
+      const opticsChanged = nextOptics !== optics;
 
       borderWidths = nextBorders;
+      optics = nextOptics;
 
       if (nextRadius !== radius || nextDepth !== depth) {
         radius = nextRadius;
@@ -291,10 +245,9 @@ export class DetailedRefractiveSurface {
       if (disposed || nw < 8 || nh < 8) return;
 
       if (nw === w && nh === h && refr) {
-        if (bordersChanged) {
-          rebuildReflection();
-          sync();
-        }
+        if (bordersChanged) rebuildReflection();
+
+        if (bordersChanged || opticsChanged) sync();
 
         return;
       }
@@ -405,7 +358,7 @@ export class DetailedRefractiveSurface {
 
       paused = !visible;
 
-      for (const node of [reflectLayer, causticWrap, pane, fold, glint, rimLayer, cover, tick]) node.style.display = visible ? '' : 'none';
+      for (const node of [reflectLayer, pane, tick]) node.style.display = visible ? '' : 'none';
 
       if (visible) {
         onResize();
@@ -433,8 +386,7 @@ export class DetailedRefractiveSurface {
       doc.removeEventListener('scroll', onScroll, true);
       view.removeEventListener('resize', onView);
 
-      for (const node of [...host.children])
-        if (node.matches('.bx-refraction-layer, .bx-refraction-defs, .bx-refraction-cover, .bx-refraction-tick')) node.remove();
+      for (const node of [reflectLayer, pane, defs, tick]) node.remove();
 
       restore();
     };

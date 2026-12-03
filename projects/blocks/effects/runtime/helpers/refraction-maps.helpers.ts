@@ -2,10 +2,6 @@
 import type { Axis, Corner, Edge, ReflectAvail, ReflectionMap, RefractionMap, SliceRect, Slot, V3 } from '@effects/runtime/types/refraction-maps.types';
 
 import {
-  ARC_CACHE,
-  ARC_PEAK,
-  ARC_SHAPE,
-  ARC_STEP,
   CORNER_TEX,
   CRC_TABLE,
   CSTOPS,
@@ -24,14 +20,9 @@ import {
   REFR_BAND,
   REFR_DEPTH,
   REFR_HEAD,
-  REFR_LIP,
-  REFR_LIP_BAND,
-  REFR_LIP_POW,
-  REFR_MAG_PEAK,
   REFR_PEAK,
-  REFR_REACH,
+  REFR_RIM_ANGLE,
   REFR_TILT,
-  REFR_WIDTH,
   RIM_SPAN,
   RSTOPS,
   SIN_CRIT,
@@ -302,22 +293,16 @@ export function sliceRect(slot: Slot, w: number, h: number, r: number, reach: nu
 }
 
 /**
- * Evaluate the bounded inward-refraction displacement profile at a normalized rim coordinate.
+ * Compute the inward sample displacement through a flat pane with a curved rim.
  *
  * @param q - Normalized radial coordinate: zero at the inner center and one at the outer rim.
  */
 export const refrProfile = (q: number) => {
-  const s = 1 - (1 - q) / REFR_WIDTH;
-  const u = Math.max(0, Math.min(1, (s - (1 - REFR_BAND)) / REFR_BAND));
-  const v = Math.max(0, Math.min(1, (s - (1 - REFR_LIP_BAND)) / REFR_LIP_BAND));
-  const d = (REFR_DEPTH * u * u * (3 - 2 * u) + REFR_LIP * Math.pow(v, REFR_LIP_POW)) * REFR_WIDTH;
+  const t = Math.max(0, Math.min(1, (q - (1 - REFR_BAND)) / REFR_BAND));
+  const normalAngle = REFR_RIM_ANGLE * t * t * (3 - 2 * t);
+  const rayAngle = Math.asin(Math.sin(normalAngle) / IOR);
 
-  if (q <= 1e-6 || d <= 0) return 0;
-
-  const cap = q * REFR_REACH;
-  const x = d / cap;
-
-  return (cap * x) / Math.pow(1 + x ** 4, 0.25);
+  return REFR_DEPTH * Math.tan(normalAngle - rayAngle);
 };
 
 /**
@@ -331,7 +316,7 @@ export const tiltGain = (map: RefractionMap, w: number, h: number) => {
   const r = Math.max(0.01, Math.min(map.slice.r, w / 2, h / 2));
   const straight = Math.max(0, Math.min(1, (w / 2 - r) / r));
 
-  return (REFR_TILT * straight * REFR_MAG_PEAK) / (REFR_PEAK * REFR_HEAD);
+  return (REFR_TILT * straight) / REFR_HEAD;
 };
 
 /**
@@ -369,7 +354,7 @@ export function buildRefraction(short: number, radius: number): RefractionMap {
     return productTile(key, magnitude, axis, (p) => (0.5 + (0.5 * (c - p)) / R) * 255, R);
   };
 
-  const tilt = (sign: number) => (q: number) => 128 + (sign * refrProfile(q) * 127.5) / REFR_MAG_PEAK;
+  const tilt = (sign: number) => (q: number) => 128 + (sign * refrProfile(q) * 127.5) / REFR_PEAK;
 
   return {
     slice: { r: R, reach, img: { top: edge('top'), right: edge('right'), bottom: edge('bottom'), left: edge('left') } },
@@ -665,45 +650,4 @@ export function buildReflection(width: number, height: number, radius: number, r
     scale: 2 * peak * R,
     blur: Math.max(REFL_BLUR, ((2 * peak * R) / 255) * REFL_BLUR_PER_STEP)
   };
-}
-
-/**
- * Reuse or build conic-gradient masks for bevel glints and complementary rim shading.
- *
- * @param width - Surface width in CSS pixels.
- * @param height - Surface height in CSS pixels.
- */
-export function buildBevelArcs(width: number, height: number) {
-  const w = Math.round(width);
-  const h = Math.round(height);
-  const key = `${w}:${h}`;
-  const hit = ARC_CACHE.get(key);
-
-  if (hit) return hit;
-
-  const ax = 1 / Math.pow(Math.max(1, w) / 2, ARC_SHAPE);
-  const by = 1 / Math.pow(Math.max(1, h) / 2, ARC_SHAPE);
-  const glint = (deg: number) => {
-    const r = (deg * Math.PI) / 180;
-    const n = ((Math.atan2(Math.sin(r) * ax, Math.cos(r) * by) * 180) / Math.PI + 360) % 360;
-
-    return (1 + Math.cos((2 * (n - ARC_PEAK) * Math.PI) / 180)) / 2;
-  };
-
-  const stop = (v: number, deg: number) => `${v >= 0.9995 ? '#000' : v <= 0.0005 ? 'transparent' : `rgba(0,0,0,${+v.toFixed(3)})`} ${deg}deg`;
-  const build = (fn: (deg: number) => number) => {
-    const parts = ['from 0deg'];
-
-    for (let deg = 0; deg <= 360; deg += ARC_STEP) parts.push(stop(fn(deg), deg));
-
-    return `conic-gradient(${parts.join(',')})`;
-  };
-
-  const res = { glint: build(glint), rim: build((deg) => 1 - glint(deg)) };
-
-  if (ARC_CACHE.size >= 48) ARC_CACHE.delete(ARC_CACHE.keys().next().value as string);
-
-  ARC_CACHE.set(key, res);
-
-  return res;
 }

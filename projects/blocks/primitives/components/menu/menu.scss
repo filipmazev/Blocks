@@ -12,13 +12,19 @@
     --bx-glass-edge: var(--bx-border-default);
     --bx-glass-shadow: #{shadow(sm)};
     --bx-glass-radius: var(--bx-menu-radius, #{radius(lg)});
-    --bx-menu-inner-radius: #{nested-radius(var(--bx-glass-radius), calc(var(--bx-menu-padding, #{spacing(1)}) + var(--bx-border-width, 1px)))};
+    --bx-menu-inner-radius: #{concentric-radius(
+            var(--bx-glass-radius),
+            calc(var(--bx-menu-padding-inline, var(--bx-menu-padding, #{spacing(1)})) + var(--bx-border-width, 1px))
+        )} /
+        #{concentric-radius(var(--bx-glass-radius), calc(var(--bx-menu-padding-block, var(--bx-menu-padding, #{spacing(1)})) + var(--bx-border-width, 1px)))};
 
     background-color: var(--bx-glass-surface);
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius, #{radius(lg)});
     box-shadow: shadow(sm);
     padding: var(--bx-menu-padding, #{spacing(1)});
+    padding-block: var(--bx-menu-padding-block, var(--bx-menu-padding, #{spacing(1)}));
+    padding-inline: var(--bx-menu-padding-inline, var(--bx-menu-padding, #{spacing(1)}));
     display: flex;
     flex-direction: column;
     gap: var(--bx-menu-item-gap, 0);
@@ -33,7 +39,7 @@
     transform-origin: top;
 
     &.is-hidden {
-        opacity: 0;
+        visibility: hidden;
         transform: scaleY(0.95);
         pointer-events: none;
     }
@@ -50,6 +56,7 @@
         background: transparent;
         border-color: transparent;
         border-radius: inherit;
+        corner-shape: inherit;
         box-shadow: none;
     }
 }

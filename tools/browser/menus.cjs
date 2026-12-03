@@ -29,6 +29,7 @@ async function pageFor(t, component, { fallback = false, reducedMotion = false, 
       CSS.supports = (...args) => (args[0] === 'position-anchor' ? false : supports(...args));
     });
   await page.goto(`${origin}/components/${component}`);
+  await page.getByRole('tab', { name: 'Examples', exact: true }).click();
   await page.locator('.demo-stage').waitFor();
   if (component === 'select') {
     await page.getByRole('combobox', { name: 'Page size', exact: true }).click();
@@ -43,18 +44,19 @@ async function pageFor(t, component, { fallback = false, reducedMotion = false, 
   return page;
 }
 
-async function opaque(page, selector) {
+async function liveMaterial(page, selector) {
   const material = await page.locator(selector).evaluate((element) => {
-    const style = getComputedStyle(element);
+    const filterTarget = element.querySelector(':scope > .bx-refraction-pane') ?? element;
+    const style = getComputedStyle(filterTarget);
+
     return {
-      background: style.backgroundColor,
-      blur: style.backdropFilter || style.webkitBackdropFilter,
-      decorations: element.querySelectorAll(':scope > .bx-glass-decoration, :scope > .bx-glass-rim').length
+      mode: element.dataset.bxRefraction,
+      filter: style.getPropertyValue('backdrop-filter') || style.getPropertyValue('-webkit-backdrop-filter')
     };
   });
-  assert.match(material.background, /^rgb\(/, JSON.stringify(material));
-  assert.equal(material.blur, 'none');
-  assert.equal(material.decorations, 0);
+
+  assert.ok(['true', 'fallback'].includes(material.mode), JSON.stringify(material));
+  assert.match(material.filter, material.mode === 'true' ? /url\(/ : /blur\(/, JSON.stringify(material));
 }
 
 async function scrollAndMeasure(page, selector, nested = false) {
@@ -119,12 +121,12 @@ async function nestedScroller(page, selector) {
   });
 }
 
-test('select uses an opaque container and follows document scrolling without pane writes', async (t) => {
+test('select keeps a live backdrop and follows document scrolling without pane writes', async (t) => {
   const page = await pageFor(t, 'select');
   await page.locator('[data-menu-select] .bx-select-trigger').evaluate((e) => e.style.setProperty('anchor-name', '--existing-anchor'));
   await page.locator('[data-menu-select] .bx-select-trigger').click();
   await page.locator('.bx-overlay-anchored').waitFor();
-  await opaque(page, '.bx-select-panel');
+  await liveMaterial(page, '.bx-select-panel');
   assert.equal(
     await page.locator('.bx-select-menu-container [role="option"][data-bx-surface], .bx-select-menu-container [role="option"] .bx-glass-decoration').count(),
     0
@@ -179,7 +181,7 @@ test('dropdown follows nested scrolling, resizes, restores focus and retains tri
   const trigger = page.getByRole('button', { name: 'Project actions' });
   await trigger.click();
   await page.locator('.bx-overlay-anchored').waitFor();
-  await opaque(page, '.cdk-overlay-pane .bx-menu-wrapper');
+  await liveMaterial(page, '.cdk-overlay-pane .bx-menu-wrapper');
   assert.equal(await trigger.locator(':scope > .bx-glass-decoration').count(), 1);
   const result = await scrollAndMeasure(page, '.demo-stage button[aria-haspopup="menu"]', true);
   aligned(result);
@@ -224,6 +226,7 @@ test('origins inserted after the overlay container use the CDK fallback', async 
 
 test('opaque menus preserve local theme tokens and typography and inherit global changes', async (t) => {
   const page = await pageFor(t, 'select');
+  await page.emulateMedia({ contrast: 'more' });
   await page.locator('.demo-stage').evaluate((element) => {
     element.style.setProperty('--bx-bg-surface', '#18344f');
     element.style.setProperty('--new-theme-token', 'scoped');
@@ -243,12 +246,12 @@ test('opaque menus preserve local theme tokens and typography and inherit global
   assert.equal(await page.locator('.cdk-overlay-pane').evaluate((element) => element.style.getPropertyValue('--bx-bg-surface')), '');
 });
 
-test('context menus keep opaque containers, keyboard actions and dismissal', async (t) => {
+test('context menus keep their glass surface, keyboard actions and dismissal', async (t) => {
   const page = await pageFor(t, 'context-menu');
   const trigger = page.locator('.context-target');
   await trigger.press('Shift+F10');
   await page.locator('.cdk-overlay-pane').waitFor();
-  await opaque(page, '.cdk-overlay-pane .bx-menu-wrapper');
+  await liveMaterial(page, '.cdk-overlay-pane .bx-menu-wrapper');
   await page.keyboard.press('Escape');
   await page.locator('.cdk-overlay-pane').waitFor({ state: 'detached' });
   assert.equal(await trigger.evaluate((e) => e === document.activeElement), true);
@@ -266,7 +269,7 @@ test('token copy menus keep hover and keyboard feedback without creating semanti
   await card.click({ button: 'right' });
   const menu = page.locator('.cdk-overlay-pane [role="menu"]');
   await menu.waitFor();
-  await opaque(page, '.cdk-overlay-pane .bx-menu-wrapper');
+  await liveMaterial(page, '.cdk-overlay-pane .bx-menu-wrapper');
   for (const index of [0, 4]) {
     const row = menu.getByRole('menuitem').nth(index);
     await row.hover();
@@ -374,7 +377,18 @@ test('multiselect releases closed overlays while retaining selection and search 
 for (const component of ['select', 'dropdown']) {
   test(`${component} shares the mobile document scroll layer across reversals and viewport changes`, async (t) => {
     const page = await pageFor(t, component, { mobile: true, reducedMotion: true });
-    const selector = component === 'select' ? '[data-menu-select] .bx-select-trigger' : '.demo-stage button[aria-haspopup="menu"]';
+    const originSelector = component === 'select' ? '[data-menu-select] .bx-select-trigger' : '.demo-stage button[aria-haspopup="menu"]';
+    const selector = '[data-mobile-overlay-trigger]';
+
+    await page.locator(originSelector).evaluate((element) => {
+      // Put the real component in the document-flow fixture rather than the scrollable demo tabs.
+      const host = element.closest('[data-menu-select], .demo-stack');
+
+      document.body.prepend(host);
+      host.style.cssText = 'position:relative; margin: 6rem 1rem 65vh;';
+      element.setAttribute('data-mobile-overlay-trigger', '');
+    });
+
     const trigger = page.locator(selector);
     await trigger.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 220));
     const documentHeight = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -389,7 +403,13 @@ for (const component of ['select', 'dropdown']) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), documentHeight);
     const result = await scrollAndMeasure(page, selector);
     aligned(result);
-    assert.ok(Math.abs(result.expected.y - 4) < 1, JSON.stringify(result.expected));
+    const gap = await trigger.evaluate((element) => {
+      const anchor = element.getBoundingClientRect();
+      const panel = document.querySelector('.cdk-overlay-pane').getBoundingClientRect();
+
+      return Math.max(anchor.top - panel.bottom, panel.top - anchor.bottom, anchor.left - panel.right, panel.left - anchor.right);
+    });
+    assert.ok(Math.abs(gap - 4) < 1, String(gap));
     assert.equal(result.mutations, 0);
     for (const height of [720, 852, 680, 852]) {
       await page.setViewportSize({ width: 393, height });
@@ -458,10 +478,14 @@ test('select panels finish exiting without flashing, including when switching co
       const started = performance.now();
       window.menuCloseFrames = [];
       const sample = () => {
+        const style = getComputedStyle(panel);
+
         window.menuCloseFrames.push({
           connected: panel.isConnected,
           visibility: getComputedStyle(pane).visibility,
-          opacity: Number(getComputedStyle(panel).opacity)
+          opacity: Number(style.opacity),
+          scale: Number(style.scale),
+          refraction: panel.querySelector(':scope > .bx-refraction-pane')?.style.backdropFilter ?? ''
         });
         if (performance.now() - started < 1000) requestAnimationFrame(sample);
       };
@@ -476,16 +500,18 @@ test('select panels finish exiting without flashing, including when switching co
     const visible = frames.filter((frame) => frame.connected && frame.visibility !== 'hidden');
 
     assert.ok(
-      visible.some((frame) => frame.opacity < 0.1),
+      visible.some((frame) => frame.scale > 0 && frame.scale < 0.995),
       `${action}: exit animation must be sampled`
     );
     assert.ok(
       frames.some((frame) => !frame.connected),
       `${action}: panel must finish detaching`
     );
-    for (let index = 1; index < visible.length; index++) {
-      assert.ok(visible[index].opacity <= visible[index - 1].opacity + 0.05, `${action}: closing panel flashed back to opacity ${visible[index].opacity}`);
-    }
+    assert.ok(
+      visible.every((frame) => frame.opacity === 1),
+      `${action}: opacity must preserve the overlay backdrop`
+    );
+    assert.equal(new Set(visible.map((frame) => frame.refraction)).size, 1, `${action}: refraction changed during exit`);
     await page.keyboard.press('Escape');
     await page.locator('.bx-select-panel').waitFor({ state: 'detached' });
   }

@@ -4,6 +4,7 @@ import {
   cachedRefraction,
   readRadius,
   readRefractionDepth,
+  readRefractionDispersion,
   readRefractionMagnification,
   readRefractionStrength
 } from '@effects/runtime/helpers/refraction.helpers';
@@ -28,6 +29,7 @@ export class RefractiveSurface {
   private depth: number = -1;
   private strength: number = -1;
   private magnification: number = -1;
+  private dispersion: number = -1;
 
   constructor(private readonly host: HTMLElement) {
     const doc = host.ownerDocument;
@@ -46,7 +48,7 @@ export class RefractiveSurface {
     this.pane = layer(root, 'bx-refraction-layer bx-refraction-pane');
     host.prepend(root);
     // Soften the backdrop first so the final blur does not flatten the lens's curved boundary.
-    setBackdrop(this.pane, `blur(var(--bx-refraction-blur, 0.5px)) saturate(var(--bx-refraction-saturation, 1.15)) url(#${id})`);
+    setBackdrop(this.pane, `var(--bx-refraction-backdrop) url(#${id})`);
     this.observer = new view.ResizeObserver(() => this.update());
     this.observer.observe(host);
     this.update();
@@ -76,6 +78,7 @@ export class RefractiveSurface {
     const strength = readRefractionStrength(style);
     const depth = readRefractionDepth(style, Math.min(radius, width / 2, height / 2));
     const magnification = readRefractionMagnification(style);
+    const dispersion = readRefractionDispersion(style);
 
     for (const side of ['top', 'right', 'bottom', 'left']) {
       setStyle(this.pane, side, `${-(parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0)}px`);
@@ -89,7 +92,8 @@ export class RefractiveSurface {
         radius === this.radius &&
         depth === this.depth &&
         strength === this.strength &&
-        magnification === this.magnification)
+        magnification === this.magnification &&
+        dispersion === this.dispersion)
     )
       return;
 
@@ -99,6 +103,7 @@ export class RefractiveSurface {
     this.depth = depth;
     this.strength = strength;
     this.magnification = magnification;
+    this.dispersion = dispersion;
 
     const map = cachedRefraction(Math.max(width, height), depth);
 
@@ -107,7 +112,7 @@ export class RefractiveSurface {
     for (const slot of SLOTS) setAttr(this.filter.tiltTiles[slot], 'href', map.tilt.img[slot]);
 
     setAttr(this.filter.tiltRamp, 'href', map.tiltRamp);
-    layoutRefractionFilter(this.filter, map, width, height, strength, magnification);
+    layoutRefractionFilter(this.filter, map, width, height, strength, magnification, dispersion);
     this.host.style.setProperty('--bx-refraction-r', `${Math.max(0.01, Math.min(radius, width / 2, height / 2))}px`);
   }
 
