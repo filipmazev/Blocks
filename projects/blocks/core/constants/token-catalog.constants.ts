@@ -12752,6 +12752,38 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-tab-clip-block',
+    reference: 'var(--bx-tab-clip-block)',
+    category: 'components',
+    group: 'Component \u00B7 tab',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [
+      'clamp(0px, var(--bx-tabs-header-block-inset, var(--bx-space-2, 0.5rem)) + var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, var(--bx-space-1, 0.25rem))), var(--bx-space-3, 0.75rem))',
+      'clamp(0px, var(--bx-tabs-header-block-inset, var(--bx-space-2, 0.5rem)), var(--bx-space-3, 0.75rem))'
+    ],
+    fallbacks: [],
+    selectors: ['.bx-tab-selection-layer', ':host(.bx-tabs-underline) .bx-tab-selection-layer'],
+    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
+    name: '--bx-tab-clip-inline',
+    reference: 'var(--bx-tab-clip-inline)',
+    category: 'components',
+    group: 'Component \u00B7 tab',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [
+      'clamp(0px, var(--bx-tabs-header-inset, var(--bx-space-2, 0.5rem)) + var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, var(--bx-space-1, 0.25rem))), var(--bx-space-3, 0.75rem))',
+      'clamp(0px, var(--bx-tabs-header-inset, var(--bx-space-2, 0.5rem)), var(--bx-space-3, 0.75rem))'
+    ],
+    fallbacks: [],
+    selectors: ['.bx-tab-selection-layer', ':host(.bx-tabs-underline) .bx-tab-selection-layer'],
+    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
     name: '--bx-tab-highlight',
     reference: 'var(--bx-tab-highlight)',
     category: 'components',

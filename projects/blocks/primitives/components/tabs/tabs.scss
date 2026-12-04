@@ -1,5 +1,10 @@
 @use '../../../core/styles/helpers' as *;
 
+$header-inline-inset: var(--bx-tabs-header-inset, #{spacing(2)});
+$header-block-inset: var(--bx-tabs-header-block-inset, #{spacing(2)});
+$header-inline-padding: var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, #{spacing(1)}));
+$header-block-padding: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, #{spacing(1)}));
+
 :host {
     display: flex;
     flex-direction: column;
@@ -21,24 +26,21 @@
     --bx-tabs-list-inset: 1px;
     --bx-tabs-inner-radius: #{concentric-radius(
             var(--bx-glass-radius),
-            calc(var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, #{spacing(1)})) + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset))
+            calc($header-inline-padding + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset))
         )} /
-        #{concentric-radius(
-            var(--bx-glass-radius),
-            calc(var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, #{spacing(1)})) + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset))
-        )};
+        #{concentric-radius(var(--bx-glass-radius), calc($header-block-padding + var(--bx-border-width, 1px) + var(--bx-tabs-list-inset)))};
 
     display: flex;
     align-self: flex-start;
     flex: none;
     box-sizing: border-box;
     width: fit-content;
-    max-width: calc(100% - 2 * var(--bx-tabs-header-inset, #{spacing(2)}));
-    margin-inline: var(--bx-tabs-header-inset, #{spacing(2)});
-    margin-block: var(--bx-tabs-header-block-inset, #{spacing(2)});
+    max-width: calc(100% - 2 * $header-inline-inset);
+    margin-inline: $header-inline-inset;
+    margin-block: $header-block-inset;
     padding: var(--bx-tabs-header-padding, #{spacing(1)});
-    padding-block: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-padding, #{spacing(1)}));
-    padding-inline: var(--bx-tabs-header-padding-inline, var(--bx-tabs-header-padding, #{spacing(1)}));
+    padding-block: $header-block-padding;
+    padding-inline: $header-inline-padding;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-default);
     border-radius: var(--bx-glass-radius);
     backdrop-filter: none;
@@ -135,6 +137,27 @@
 .bx-tab-selection-layer:has(.bx-tab-selection[data-bx-refraction='true']) {
     /* IMPORTANT: Keep the optical surface above the ink during both drag and settling so the filter has a continuous backdrop. */
     z-index: 1;
+}
+
+@supports not (overflow-clip-margin: 1px) {
+    .bx-tab-selection-layer {
+        /* IMPORTANT: Expand the clip box within the space reserved around the rail in browsers without a paint margin. */
+        --bx-tab-clip-inline: #{clamp(0px, $header-inline-inset + $header-inline-padding, spacing(3))};
+        --bx-tab-clip-block: #{clamp(0px, $header-block-inset + $header-block-padding, spacing(3))};
+
+        inset-inline: calc(-1 * var(--bx-tab-clip-inline));
+        inset-block: calc(-1 * var(--bx-tab-clip-block));
+    }
+
+    .bx-tab-selection {
+        top: var(--bx-tab-clip-block);
+        left: var(--bx-tab-clip-inline);
+    }
+
+    :host(.bx-tabs-underline) .bx-tab-selection-layer {
+        --bx-tab-clip-inline: #{clamp(0px, $header-inline-inset, spacing(3))};
+        --bx-tab-clip-block: #{clamp(0px, $header-block-inset, spacing(3))};
+    }
 }
 
 :host(.bx-tabs-draggable) .bx-tab-trigger:not(:disabled) {

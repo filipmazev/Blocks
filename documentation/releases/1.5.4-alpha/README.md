@@ -74,7 +74,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Tab drops in gaps snap to the nearest enabled edge using the pointer's release position and recent velocity. An off-center grab can also carry selection into
   the next tab when the lens reaches it before the pointer. Drops past the row select its first or last enabled tab.
 - Tabs reserve clearance around every header so the lifted lens fits inside clipped and scrollable panes. Adjust it with `--bx-tabs-header-inset` and
-  `--bx-tabs-header-block-inset`. Panels retain their full width.
+  `--bx-tabs-header-block-inset`. The lifted lens now uses that space in Safari, too. Panels retain their full width.
 - Refractive surfaces can separate backdrop color channels near the curved rim. Slider, RangeSlider, SlideToggle, and Tabs default to zero color separation. The
   shared `--bx-refraction-dispersion` property accepts `0`–`0.4` and defaults to `0.26`. Zero disables the additional sampling passes. The shared renderer
   refreshes optical settings on mounted surfaces.
