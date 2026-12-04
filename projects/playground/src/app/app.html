@@ -31,17 +31,17 @@
                             type="button"
                             class="preview-recovery"
                             bxTooltipTouch="longpress"
-                            [variant]="themeStudioService.preview() ? 'filled' : 'tonal'"
+                            variant="icon"
+                            aria-label="Live preview"
                             [color]="themeStudioService.preview() ? 'primary' : 'grayscale'"
                             [bxTooltip]="
                                 themeStudioService.preview()
                                     ? 'Pause live preview to see the original theme. Your edits are kept.'
                                     : 'Resume live preview to apply your Theme Studio edits.'
                             "
-                            [attr.aria-label]="themeStudioService.preview() ? 'Pause theme preview' : 'Resume theme preview'"
                             [attr.aria-pressed]="themeStudioService.preview()"
-                            (click)="themeStudioService.preview.set(!themeStudioService.preview())">
-                            <bx-icon size="20" [name]="themeStudioService.preview() ? 'eye-off' : 'eye'" />
+                            (click)="themeStudioService.setPreview(!themeStudioService.preview())">
+                            <bx-icon size="20" [name]="themeStudioService.preview() ? 'eye' : 'eye-off'" />
                         </button>
                     }
                     <div
@@ -140,7 +140,7 @@
                         label="Live preview"
                         subscriptSizing="dynamic"
                         [checked]="themeStudioService.preview()"
-                        (checkedChange)="themeStudioService.preview.set($event)" />
+                        (checkedChange)="themeStudioService.setPreview($event)" />
                     @if (themeStudioService.suspended()) {
                         <p role="status">Preview suspended for high contrast or forced colors. Your draft is retained.</p>
                     }

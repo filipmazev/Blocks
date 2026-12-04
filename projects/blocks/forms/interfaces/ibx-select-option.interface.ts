@@ -30,6 +30,8 @@ export interface IBxSelectOption<T> {
   leftSwipeActions?: readonly ISwipeAction[];
   /** Optional commands exposed by dragging this row right, with automatic keyboard/context-menu access. Defaults to none. */
   rightSwipeActions?: readonly ISwipeAction[];
+  /** Optional translated accessible name for a trailing ellipsis that opens this option's swipe commands. Requires at least one configured command. */
+  swipeMenuLabel?: ResolvableText;
   /** Full-swipe activation policy for this row; defaults to true. Disabled/readonly controls block commands. */
   swipeFullAction?: boolean | ISwipeFullActionConfig;
   /** Per-option tag appearance when selectionDisplay is tags. */

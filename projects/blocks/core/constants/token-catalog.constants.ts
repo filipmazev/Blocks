@@ -6557,9 +6557,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'global',
     themeEditable: false,
     defaults: ['2rem'],
-    fallbacks: [],
+    fallbacks: ['2rem'],
     selectors: [':root'],
-    sources: ['global']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss'
+    ]
   },
   {
     name: '--bx-geometry-control-xl',
@@ -10270,6 +10275,23 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['global', 'projects/blocks/effects/effects.scss', 'projects/blocks/toastr/components/toast-core/toast-core.scss']
   },
   {
+    name: '--bx-refraction-reflection-overhang',
+    reference: 'var(--bx-refraction-reflection-overhang)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['auto', 'var(--bx-space-4, 1rem)'],
+    fallbacks: [],
+    selectors: ['.toast-wrapper[data-bx-surface]'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/classes/detailed-refractive-surface.ts',
+      'projects/blocks/toastr/components/toast-core/toast-core.scss'
+    ]
+  },
+  {
     name: '--bx-refraction-saturation',
     reference: 'var(--bx-refraction-saturation)',
     category: 'effects',
@@ -13694,8 +13716,21 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: [],
+    defaults: ['calc(var(--bx-toast-progress, 1) * 100%)'],
     fallbacks: ['50%'],
+    selectors: ['.toast-wrapper:has(> .toast-progress-container)'],
+    sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss']
+  },
+  {
+    name: '--bx-toast-progress',
+    reference: 'var(--bx-toast-progress)',
+    category: 'components',
+    group: 'Component \u00B7 toast',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['1'],
+    fallbacks: ['1'],
     selectors: [],
     sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss', 'projects/blocks/toastr/components/toast-core/toast-core.ts']
   },

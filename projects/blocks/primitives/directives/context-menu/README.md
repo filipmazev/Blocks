@@ -73,10 +73,11 @@ path. The Examples tab also provides an Open actions button.
 
 ### Composed trigger origins
 
-`openFrom(origin, event)` opens the existing template on behalf of a visible composed control. It accepts the focusable `HTMLElement` origin and a pointer or
-keyboard event; keyboard requests position beside that element and focus the first enabled command. The origin supplies theme inheritance and receives focus on
-keyboard dismissal. Existing native right-click/long-press and custom templates keep their current behavior. MenuItem actions uses this method for its shared
-action list; an explicit context template on the row retains native invocation priority.
+`openFrom(origin, event)` opens the template on behalf of a visible, focusable `HTMLElement`. A click or keyboard request anchors to that element and focuses
+the first enabled command. A context-menu event opens at the pointer. The origin supplies theme inheritance and receives focus on keyboard dismissal. Use the
+read-only `isOpen` signal for the opening control's expanded state. It becomes false as soon as the menu begins closing.
+
+MenuItem uses this method for its shared action list. An explicit context template on the row retains native invocation priority.
 
 The context backdrop belongs to its invoking surface. Dismissing that backdrop dismisses the context surface before its parent dropdown. Secondary-button
 release events after opening a context menu do not dismiss the parent Select or Dropdown, including a physical right-click on a Mac trackpad; ordinary outside

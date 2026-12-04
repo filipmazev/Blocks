@@ -4,6 +4,7 @@ import { AVAIL_STEP, BAKE_SETTLE_MS, BAKE_SLACK_DOWN, BAKE_SLACK_UP, REGION } fr
 import { SLOTS } from '@effects/runtime/constants/refraction-maps.constants';
 import { rememberStyles } from '@effects/runtime/helpers/dom.helpers';
 import {
+  cachedReflection,
   cachedRefraction,
   readRadius,
   readRefractionDepth,
@@ -12,7 +13,7 @@ import {
   readRefractionStrength
 } from '@effects/runtime/helpers/refraction.helpers';
 import { createRefractionFilter, layoutRefractionFilter } from '@effects/runtime/helpers/refraction-filter.helpers';
-import { buildReflection, reflectionPad, reflectionScale, sliceRect } from '@effects/runtime/helpers/refraction-maps.helpers';
+import { reflectionPad, reflectionScale, sliceRect } from '@effects/runtime/helpers/refraction-maps.helpers';
 import { buildField, el, layer, layField, packField, setAttr, setBackdrop, setFieldImages, setStyle } from '@effects/runtime/helpers/refraction-svg.helpers';
 
 /** CSS backdrop refraction with SVG maps; shares Blocks tint, lighting and accessibility. */
@@ -98,11 +99,14 @@ export class DetailedRefractiveSurface {
     let refl: ReflectionMap | null = null;
     let reflSize = { w: 0, h: 0 };
     let avail: ReflectAvail | null = null;
+    let fixedOverhang: number | undefined;
     let bakeTimer = 0;
     let viewTimer = 0;
     let lastSpot = '';
 
     const measureAvail = (): ReflectAvail => {
+      if (fixedOverhang !== undefined) return [fixedOverhang, fixedOverhang, fixedOverhang, fixedOverhang];
+
       const r = host.getBoundingClientRect();
       const q = (v: number) => Math.max(0, Math.floor(v / AVAIL_STEP) * AVAIL_STEP);
 
@@ -170,7 +174,7 @@ export class DetailedRefractiveSurface {
 
     /** New reflection map: when the bake size or the free space around changes. */
     const rebuildReflection = () => {
-      refl = avail ? buildReflection(reflSize.w, reflSize.h, radius, rim, reflectStrength, avail) : null;
+      refl = avail ? cachedReflection(reflSize.w, reflSize.h, radius, rim, reflectStrength, avail) : null;
       reflectLayer.hidden = !refl;
 
       if (!refl) return;
@@ -232,9 +236,13 @@ export class DetailedRefractiveSurface {
       const bordersChanged = nextBorders !== borderWidths;
       const nextOptics = [readRefractionStrength(style), readRefractionMagnification(style), readRefractionDispersion(style)].join(' ');
       const opticsChanged = nextOptics !== optics;
+      const overhang = style.getPropertyValue('--bx-refraction-reflection-overhang').trim();
+      const nextOverhang = overhang.endsWith('px') ? Math.max(0, parseFloat(overhang)) : undefined;
+      const overhangChanged = nextOverhang !== fixedOverhang;
 
       borderWidths = nextBorders;
       optics = nextOptics;
+      fixedOverhang = nextOverhang;
 
       if (nextRadius !== radius || nextDepth !== depth) {
         radius = nextRadius;
@@ -244,10 +252,12 @@ export class DetailedRefractiveSurface {
 
       if (disposed || nw < 8 || nh < 8) return;
 
-      if (nw === w && nh === h && refr) {
-        if (bordersChanged) rebuildReflection();
+      if (overhangChanged && refr) avail = measureAvail();
 
-        if (bordersChanged || opticsChanged) sync();
+      if (nw === w && nh === h && refr) {
+        if (bordersChanged || overhangChanged) rebuildReflection();
+
+        if (bordersChanged || opticsChanged || overhangChanged) sync();
 
         return;
       }
@@ -256,6 +266,7 @@ export class DetailedRefractiveSurface {
       h = nh;
 
       const s = Math.min(w, h);
+      const keepsBake = refr !== null && s <= baked + BAKE_SLACK_UP;
 
       if (!refr) {
         avail = measureAvail();
@@ -277,6 +288,8 @@ export class DetailedRefractiveSurface {
         view.clearTimeout(bakeTimer);
       }
 
+      if (overhangChanged && keepsBake) rebuildReflection();
+
       sync();
     };
 
@@ -286,10 +299,10 @@ export class DetailedRefractiveSurface {
     const onView = () => {
       view.clearTimeout(viewTimer);
 
-      if (paused) return;
+      if (paused || fixedOverhang !== undefined) return;
 
       viewTimer = view.setTimeout(function check() {
-        if (disposed) return;
+        if (disposed || fixedOverhang !== undefined) return;
 
         const r = host.getBoundingClientRect();
         const spot = `${Math.round(r.top)}:${Math.round(r.left)}`;
@@ -323,10 +336,7 @@ export class DetailedRefractiveSurface {
     // outline. The reflection also reads the area around it, so while the page
     // scrolls past with nothing changing right underneath (one flat colour),
     // the reflection holds a stale picture and catches up in a jump: a flicker.
-    const refresh = () => {
-      // Theme geometry can change without a ResizeObserver notification.
-      onResize();
-
+    const redrawBackdrop = () => {
       const now = view.performance.now();
 
       if (!disposed && !paused && now - lastRefresh >= 80) {
@@ -335,10 +345,16 @@ export class DetailedRefractiveSurface {
       }
     };
 
+    const refresh = () => {
+      // Theme geometry can change without a ResizeObserver notification.
+      onResize();
+      redrawBackdrop();
+    };
+
     const onScroll = () => {
       if (paused) return;
 
-      if (refl) refresh();
+      if (refl) redrawBackdrop();
 
       onView();
     };

@@ -10,8 +10,9 @@ Per-toast `IToastConfig` supports `glassiness` (`auto`, `off`, `on`), `glassQual
 `ToastrGlobalSettingsService.update()`. Simple toast content keeps its semantic foreground colors while its material provides the backing. An explicit
 `hasDefaultBackground: false` suppresses the added glassiness enhancement.
 
-Animated notifications slide in with their live backdrop. Dismissal collapses the stack space around the existing material. The wrapper's optical defaults are
-`0.88` for `--bx-toast-refraction-strength` and `0.3` for `--bx-toast-refraction-dispersion`.
+Animated notifications slide in with their live backdrop. Dismissal collapses the stack space around the existing material. The reflection samples a fixed area
+around each toast, using the same spacing token as the distance from the viewport edge. This keeps the rim stable while the stack closes its gap. The wrapper's
+optical defaults are `0.88` for `--bx-toast-refraction-strength` and `0.3` for `--bx-toast-refraction-dispersion`.
 
 ```ts
 const toastrGlobalSettingsService = inject(ToastrGlobalSettingsService);

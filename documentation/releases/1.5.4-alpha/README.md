@@ -58,16 +58,21 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   use backdrop magnification.
 - Menus, popovers, select and autocomplete panels, and floating date and time pickers opt into Blocks refraction. A curved rim bends the live backdrop while the
   face stays flat. Browser fallbacks retain frost, tint, and directional rim lighting. Opaque and accessibility preferences still apply.
-- Toasts move into view and collapse their stack space without fading the glass surface. Floating menus and pickers animate their material scale, keeping the
-  backdrop available through opening, interruption, and dismissal. Reduced motion still opens and closes immediately.
+- Toasts move into view and collapse their stack space without fading the glass surface. Stacked toasts keep a stable reflection area as they slide into place,
+  so the top rim no longer changes after they settle. Timed toast progress animates without measuring or resizing the bar on each frame.
+- Enhanced glass reuses reflection maps for matching surfaces and redraws its backdrop on scroll without remeasuring optical geometry on every scroll event.
+- Floating menus and pickers animate their material scale, keeping the backdrop available through opening, interruption, and dismissal. Reduced motion still
+  opens and closes immediately.
+- Glass menus and other floating panels now detach after the visible closing motion, removing the pause while the spring settles.
 - Slide-toggle thumbs lift into larger circular magnifiers for the full press. Clicks settle sooner, and drags favor the opposite endpoint after crossing the
   track. Held Slider and RangeSlider thumbs magnify the actual rail with a shallow bend, smooth texture, and a soft rim that responds to local glass lighting.
   Native value tracking stays precise.
 - SlideToggle's frosted fallback shares one thumb finish and neutral rim across both states. The frosted Slider and RangeSlider fallback uses a soft neutral
   highlight and a continuous rail inside the thumb.
 - Segmented tabs default to a pill shape. Their clear lens uses a thinner optical rim and lifts on press without expanding the header's scroll area. The lens
-  reveals the color of each tab's label and icons as it passes. Outside the lens, the ink stays neutral. Drag release accepts the edges of enabled tabs and the
-  space past the first and last enabled tabs.
+  reveals the color of each tab's label and icons as it passes. Outside the lens, the ink stays neutral.
+- Tab drops in gaps snap to the nearest enabled edge using the pointer's release position and recent velocity. An off-center grab can also carry selection into
+  the next tab when the lens reaches it before the pointer. Drops past the row select its first or last enabled tab.
 - Tabs reserve clearance around every header so the lifted lens fits inside clipped and scrollable panes. Adjust it with `--bx-tabs-header-inset` and
   `--bx-tabs-header-block-inset`. Panels retain their full width.
 - Refractive surfaces can separate backdrop color channels near the curved rim. Slider, RangeSlider, SlideToggle, and Tabs default to zero color separation. The
@@ -556,9 +561,12 @@ Consumers reading `Icon.name()` or `IIconData.name` must now allow `undefined` f
 
 - Context-menu backdrops retain their invoking surface's ownership. Select/Dropdown ignore the trailing secondary-button `auxclick` produced by physical
   right-click release, preserving the parent while the option context menu is open.
-- Palette selection preserves geometry and other edits while previewing the chosen palette's colors. On a built-in draft, palette changes alone do not show Save
-  Theme. A saved theme retains its identity and exposes Save Changes / Save As New Theme when its preview palette differs. Reset keeps a built-in draft's
-  palette, or restores a saved theme's complete original snapshot.
+- Theme Studio switches cleanly between complete built-in and saved themes. Switching only asks for confirmation when the active draft has unsaved changes.
+  Edits to a saved theme keep its name in the picker. Save Changes updates it, while Save As New Theme saves a separate copy. The Live Preview preference
+  survives reloads, and its toolbar button uses one size in both states.
+- Saved theme rows expose a trailing ellipsis for Download, Rename and Delete, alongside swipe and context-menu shortcuts. Select and MultiSelect options and
+  the shared SwipeActions directive support an opt-in `swipeMenuLabel` for the button. `ContextMenuDirective.isOpen` exposes its open state, and `openFrom()`
+  anchors click requests to their trigger and focuses the first enabled command.
 - Component size metadata now sits inside the Playground preview at its padded top-start corner. Generic swipe rows expose active reveal state on the moving
   control, and shared/generated mail previews retain their highlight.
 

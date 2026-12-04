@@ -476,6 +476,24 @@ export abstract class BxSelectBase<TValue, TOption> extends BxValueControl<TValu
 
     const target = event.target as HTMLElement;
 
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      const row = target.closest('.bx-select-option-row');
+      const menu = row?.querySelector<HTMLButtonElement>('.bx-swipe-menu-trigger:not(:disabled, [hidden])');
+      const option = row?.querySelector<HTMLButtonElement>('.bx-select-option:not(:disabled)');
+
+      if (menu && option && (target === option || target === menu)) {
+        const rtl = target.ownerDocument.defaultView?.getComputedStyle(target).direction === 'rtl';
+        const next = (event.key === 'ArrowRight') !== rtl ? menu : option;
+
+        if (next !== target) {
+          event.preventDefault();
+          next.focus();
+        }
+
+        return;
+      }
+    }
+
     if (target.closest('bx-swipe-action-panel') && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
 
     const editing = target.matches('input,textarea');

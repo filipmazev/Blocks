@@ -161,11 +161,13 @@ remains bounded by the viewport.
 
 `leftSwipeActions`, `rightSwipeActions` and `swipeFullAction` on an option reuse `SwipeActionsDirective`. Commands preserve selection and use its existing
 full-swipe, cancellation, async, context-menu, translated-label and reduced-motion behavior. Disabled options and disabled/readonly controls block commands.
-Full swipe defaults to true. No actions are configured for ordinary options.
+Full swipe defaults to true. Set an option's `swipeMenuLabel` to show a trailing ellipsis that opens those same commands. It accepts a plain string or
+translation key such as `{ key: 'themes.actions' }`; use a name that identifies the option. Ordinary options have no commands.
 
 When any loaded option has commands, the popup uses an ARIA grid: each row has a selection cell and a separate command cell. Plain selects retain listbox/option
-semantics. Arrow Up/Down navigates selection cells; Shift+F10 opens the focused row's commands. Escape dismisses the owned swipe or context surface before the
-select. Swipe command buttons retain their own accessible names. MultiSelect supports the same option visuals and commands.
+semantics. Arrow Up/Down navigates rows, and the horizontal arrows move between selection and the optional ellipsis. Press Enter or Space on the ellipsis, or
+Shift+F10 on the row, to open the commands. Escape dismisses the owned swipe or context surface before the select. MultiSelect supports the same option visuals
+and commands.
 
 ```html
 <bx-select label="Theme" panelWidth="26rem" [options]="themes()" [optionStartTemplate]="swatches" />

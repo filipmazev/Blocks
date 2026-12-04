@@ -17,8 +17,8 @@ Merge an existing Blocks import instead of loading global styles twice. Keep the
 ## Usage
 
 1. Open Theme Studio from the toolbar or the [component preview](../../screens/theme-studio-demo/README.md).
-2. Use the Light/Dark segmented selector and Theme dropdown at the top. Palette options and the selected value show the same paired swatches as Appearance;
-   saved custom themes appear first under My Themes. Below Explore Theme Studio, choose Corner radius, Base color, Menu color and Menu accent.
+2. Use the theme mode control and Theme dropdown at the top. Choose a starting point under My Themes or Built-in Themes. Options show the same paired swatches
+   as Appearance. Below Explore Theme Studio, choose Corner radius, Base color, Menu color and Menu accent.
 3. Adjust common colors with color pickers and opacity sliders. Sun/moon icons identify both modes. The strip below each editor previews its opposite-mode
    color; use its pencil to expand a second editor. Advanced semantic roles remain available in a disclosure.
 4. Choose Default, None, Small, Medium or Large corner radii; Layout also offers coordinated spacing and border settings.
@@ -29,9 +29,9 @@ Merge an existing Blocks import instead of loading global styles twice. Keep the
    Back/Next/Done stay in a fixed footer.
 7. Use **Import** to paste or upload Studio JSON or an unmodified SCSS export. Download JSON from Export to resume editing elsewhere.
 
-Undo, Redo and Randomize stay in the fixed panel header while the editor scrolls, with the undo-2, redo-2 and dices icons. Closing the panel preserves draft and
-preview. Preview off restores owned inline styles. Feedback occupies a fixed-height region above Live preview in the footer, so messages cannot overlap the
-editor or shift the actions.
+Undo, Redo and Randomize stay in the fixed panel header while the editor scrolls, with the undo-2, redo-2 and dices icons. Closing the panel preserves the
+draft. Live preview is available in the footer and in the toolbar while the draft has overrides. Turning it off restores owned inline styles. Its setting is
+shared between both controls and survives a reload. Feedback occupies a fixed-height region above Live preview in the footer.
 
 ## API
 
@@ -52,9 +52,8 @@ values with an explanation until a preset is chosen. Unsupported Custom options 
 every nonzero shared spacing step.
 
 Base color uses generated neutral shade inventories for Carbon or Slate and updates surfaces, text and neutral borders in both modes. Default removes those
-overrides. Theme chooses the existing built-in palette, preserves geometry edits and previews that palette's colors. Menu color controls shared surface tokens;
-Menu accent controls shared hover/active tokens. These selectors also affect cards and other controls that consume those roles, as stated in the editor. They do
-not create a separate menu theme or add private component hooks to the document.
+overrides. Menu color controls shared surface tokens and Menu accent controls shared hover/active tokens. These selectors also affect cards and other controls
+that consume those roles, as stated in the editor.
 
 The shadow editor supports All resting shadows, Controls, Surfaces, Cards, Modals and Toasts. It reads the current first layer and preserves imported lists
 until a control is edited; editing replaces selected targets with one validated layer. Opacity is 0–100%, blur 0–64px, spread ±32px and offsets ±64px. Reduced
@@ -116,15 +115,16 @@ it. Saved themes appear in the Theme dropdown before the built-in palettes under
 five custom themes can be saved per browser profile; built-in palettes do not count toward the limit. At the limit, Save Theme is disabled and the editor
 explains it. Deleting a theme frees its slot immediately.
 
-Selecting a saved theme restores its complete configuration: palette, shared overrides, and both light and dark colors. Selecting a built-in palette preserves
-corner radii, spacing, borders and shadows while previewing that palette's colors. The saved-theme identity is retained when editing a custom theme. When a
-saved theme is selected, **Save Changes** updates that snapshot explicitly; edits never overwrite a stored theme on their own. Saving a customized built-in
-palette as a new theme creates a copy without mutating the built-in definition.
+Selecting a theme loads its complete configuration and starts a fresh edit history. A built-in theme loads its original tokens. A saved theme loads its saved
+palette, shared overrides and both light and dark colors. Switching from a clean draft happens immediately. If the editor shows **Unsaved changes**, it asks
+whether to discard them and switch to the named destination. Cancel keeps the draft and its history.
 
-Saved-theme rows in each grouped `bx-select` expose Download, Rename and Delete through swipe actions and the shared context menu. A rightward swipe reveals
-Download and Rename; a leftward swipe reveals Delete. Right-click or Shift+F10 shows the same commands. Download writes that theme's persisted JSON snapshot
-without activating it, using a sanitized filename. Rename updates only the name, preserving the stable ID and configuration. Delete confirms first and, when the
-active theme is removed, returns the editor to the Carbon / Cobalt fallback. Built-in themes never expose destructive actions.
+A custom theme keeps its name in the picker while you edit it. **Save Changes** updates the saved theme, while **Save As New Theme** saves the draft as a
+separate copy. **Save Theme** saves a customized built-in theme as a new custom theme.
+
+Open the ellipsis at the end of a saved-theme row for Download, Rename and Delete. Right-click and Shift+F10 open the same commands. A rightward swipe reveals
+Download and Rename; a leftward swipe reveals Delete. Download writes that theme's persisted JSON snapshot without activating it. Rename changes its name.
+Delete asks for confirmation. Deleting the active theme returns the editor to Carbon / Cobalt.
 
 Storage failures leave the existing editor functional and report the error instead of falsely indicating success. Persisted records are schema-versioned and
 validated before use. The selected custom theme ID is remembered alongside the built-in palette preference and restored after IndexedDB loads. A missing or
@@ -208,11 +208,6 @@ sources while preserving the ordinary Blocks button and focus outline.
 Save actions span the editor width. Saved-theme downloads keep their current snapshot and show the existing busy feedback for a brief 250ms interval before
 creating the file; destroying the picker cancels that timer. Rename and Delete dialogs appear above the open selector, keep it open while the dialog is used,
 and restore its focus and availability on dismissal.
-
-Palette-only changes on a built-in draft do not create a saveable customization or a discard prompt. Geometry and other existing edits survive palette changes;
-colors follow the chosen palette. On a saved custom theme, a different preview palette counts as an unsaved edit, so **Save Changes** and **Save As New Theme**
-become available. Returning to its saved palette restores its saved colors, and Reset restores its complete snapshot. Save actions stay hidden on a clean saved
-theme. Selecting another saved snapshot asks before discarding an edited draft.
 
 Custom theme names contain 1–25 characters after whitespace normalization and are checked for case-insensitive duplicates. The naming field enforces the length
 limit for both Save and Rename, and storage validates it independently. Displayed names stay on one line with ellipsis; the selector and option rows show their

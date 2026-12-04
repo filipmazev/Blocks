@@ -76,3 +76,59 @@ test('toast motion keeps the live backdrop from entrance through collapse', asyn
   assert.match(frames[0].filter, isWebKit ? /blur\(/ : /url\(/);
   assert.equal(await trigger.evaluate((element) => element === document.activeElement), true);
 });
+
+test('a remaining toast keeps its reflected rim as it moves to the top of the stack', { skip: process.env.BLOCKS_BROWSER === 'webkit' }, async (t) => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+
+  t.after(() => browser.close());
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+
+  await page.addInitScript(() => {
+    if (navigator.hardwareConcurrency < 5) Object.defineProperty(navigator, 'hardwareConcurrency', { value: 8 });
+  });
+  await page.goto(`${origin}/components/simple-toast`);
+
+  const trigger = page.getByRole('button', { name: 'Persistent notification' });
+
+  await trigger.click();
+  await trigger.click();
+
+  const toasts = page.locator('.toast-wrapper.show');
+
+  await toasts.nth(1).waitFor();
+  await page.waitForFunction(() => {
+    const toasts = [...document.querySelectorAll('.toast-wrapper.show')];
+
+    return toasts.length === 2 && toasts.every((toast) => getComputedStyle(toast).transform === 'matrix(1, 0, 0, 1, 0, 0)');
+  });
+
+  const result = await page.evaluate(async () => {
+    const [oldest, remaining] = document.querySelectorAll('.toast-wrapper.show');
+    const reflection = remaining.querySelector('.bx-refraction-reflect');
+    const top = remaining.getBoundingClientRect().top;
+    const initialClip = reflection.style.clipPath;
+    const clips = new Set([initialClip]);
+
+    oldest.querySelector('button').click();
+
+    const end = performance.now() + 1000;
+
+    await new Promise((resolve) => {
+      const sample = (now) => {
+        clips.add(reflection.style.clipPath);
+
+        if (now < end) requestAnimationFrame(sample);
+        else resolve();
+      };
+
+      requestAnimationFrame(sample);
+    });
+
+    return { top, settledTop: remaining.getBoundingClientRect().top, closed: !oldest.isConnected, initialClip, clips: [...clips] };
+  });
+
+  assert.ok(result.closed && result.settledTop < result.top);
+  assert.match(result.initialClip, /^inset\(/);
+  assert.deepEqual(result.clips, [result.initialClip]);
+});

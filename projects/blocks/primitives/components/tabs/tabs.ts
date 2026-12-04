@@ -427,21 +427,32 @@ export class Tabs {
       (x <= first.left + first.width / 2 && sampledVelocity < 0) || (x >= last.left + last.width / 2 && sampledVelocity > 0) ? 0 : sampledVelocity;
 
     if (project) {
-      const destination = projectMotion(x, velocity, limit);
       const hovered = geometry.find((item) => pointer >= item.left && pointer <= item.left + item.width);
       const endpoint = pointer <= first.left ? first : pointer >= last.left + last.width ? last : undefined;
+      const pointerTarget = hovered ?? endpoint ?? this.nearestReleaseTab(geometry, projectMotion(pointer, sampledVelocity, limit));
 
-      drag.candidate =
-        hovered ??
-        endpoint ??
-        geometry.reduce((nearest, item) =>
-          Math.abs(item.left + item.width / 2 - destination) < Math.abs(nearest.left + nearest.width / 2 - destination) ? item : nearest
-        );
+      drag.candidate = pointerTarget.element === drag.origin && !endpoint ? this.nearestReleaseTab(geometry, projectMotion(x, velocity, limit)) : pointerTarget;
     }
 
     const widthVelocity = span ? ((to.width - from.width) * velocity) / span : 0;
 
     this.moveSelection([x - width / 2, from.top + (to.top - from.top) * fraction, width, height, 1], [velocity - widthVelocity / 2, 0, widthVelocity, 0, 0]);
+  }
+
+  private nearestReleaseTab(geometry: readonly ITabGeometry[], position: number): ITabGeometry {
+    let nearest = geometry[0];
+    let distance = Infinity;
+
+    for (const item of geometry) {
+      const edgeDistance = Math.max(item.left - position, position - item.left - item.width, 0);
+
+      if (edgeDistance >= distance) continue;
+
+      nearest = item;
+      distance = edgeDistance;
+    }
+
+    return nearest;
   }
 
   private updateDragScroll(): void {

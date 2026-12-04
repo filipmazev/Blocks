@@ -54,6 +54,8 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
   const motion = createSpringMotion(
     [0],
     ([position], [velocity]) => {
+      if (!active) return;
+
       const progress = Math.max(0, Math.min(1, position));
 
       renderedOpacity = destination === 1 ? Math.max(renderedOpacity, progress) : Math.min(renderedOpacity, progress);
@@ -64,9 +66,15 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
       });
       options.onUpdate?.();
 
-      if (!active || position !== destination || velocity !== 0) return;
+      const settled = position === destination && velocity === 0;
+      const exitComplete = preserveBackdrop && destination === 0 && progress <= 0.1 && velocity <= 0;
+
+      if (!active || (!settled && !exitComplete)) return;
 
       active = false;
+
+      if (!settled) motion.track([destination]);
+
       restoreSkin();
       restoreVisibility();
 

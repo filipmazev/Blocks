@@ -1,8 +1,7 @@
 import type { InputSignal, Signal } from '@angular/core';
 
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, inject, input, viewChild } from '@angular/core';
 
-import type { BxThemeId } from '@filip.mazev/blocks/core';
 import type { IBxSelectOption } from '@filip.mazev/blocks/forms';
 import type { ISavedTheme } from '@playground/interfaces/isaved-theme.interface';
 import type { IThemeNameDialogData } from '@playground/interfaces/itheme-name-dialog-data.interface';
@@ -34,6 +33,8 @@ export class ThemePaletteSelect {
 
   private readonly actionCache: Map<string, IThemeSwipeActions> = new Map();
 
+  private readonly paletteSelect: Signal<Select<string>> = viewChild.required<Select<string>>('paletteSelect');
+
   protected readonly savedThemes: Signal<readonly ISavedTheme[]> = this.themeStudioService.savedThemes;
 
   protected readonly options: Signal<IBxSelectOption<string>[]> = computed(() => [
@@ -43,16 +44,14 @@ export class ThemePaletteSelect {
       group: this.customGroup(),
       leftSwipeActions: this.swipeActions(theme.id).left,
       rightSwipeActions: this.swipeActions(theme.id).right,
+      swipeMenuLabel: `Actions for ${theme.name}`,
       swipeFullAction: true
     })),
     ...THEME_PALETTES.map((palette) => ({ label: palette.label, value: palette.id, group: 'Built-in Themes' }))
   ]);
-  protected readonly selectedValue: Signal<string> = computed(() => {
-    const saved = this.themeStudioService.selectedSavedTheme();
-    const palette = this.themeStudioService.themingService.palette();
-
-    return saved?.document.palette === palette ? saved.id : palette;
-  });
+  protected readonly selectedValue: Signal<string> = computed(
+    () => this.themeStudioService.selectedSavedThemeId() ?? this.themeStudioService.themingService.palette()
+  );
 
   public readonly customGroup: InputSignal<string> = input('My Themes');
 
@@ -69,32 +68,35 @@ export class ThemePaletteSelect {
   protected async select(value: string | null, control: Select<string>): Promise<void> {
     if (!value || value === this.selectedValue()) return;
 
-    if (!this.themeStudioService.getSavedTheme(value)) {
-      this.themeStudioService.selectBuiltIn(value as BxThemeId);
-      control.value.set(this.selectedValue());
-      control.focus({ preventScroll: true });
+    const saved = this.themeStudioService.getSavedTheme(value);
+    const builtIn = THEME_PALETTES.find((palette) => palette.id === value);
+    const targetName = saved?.name ?? builtIn?.label;
 
-      return;
-    }
+    control.value.set(this.selectedValue());
+
+    if (!targetName) return;
 
     if (this.themeStudioService.dirty()) {
       const confirmed = await openThemeConfirmDialog(this.modalService, {
-        message: 'You have unsaved theme changes. Switching themes will discard them.',
-        confirmLabel: 'Discard changes',
+        message: `Switch to "${targetName}" and discard the unsaved changes in this draft?`,
+        confirmLabel: 'Discard and switch',
         danger: true
       });
 
       if (this.destroyRef.destroyed) return;
 
       if (!confirmed) {
-        control.value.set(this.selectedValue());
         control.focus({ preventScroll: true });
 
         return;
       }
     }
 
-    this.themeStudioService.selectSavedTheme(value);
+    if (saved) this.themeStudioService.selectSavedTheme(saved.id);
+    else if (builtIn) {
+      this.themeStudioService.selectBuiltIn(builtIn.id);
+      this.themeStudioService.status.set(`Applied built-in theme "${builtIn.label}".`);
+    }
 
     control.value.set(this.selectedValue());
     control.focus({ preventScroll: true });
@@ -186,6 +188,11 @@ export class ThemePaletteSelect {
     if (!confirmed) return;
 
     await this.themeStudioService.deleteSavedTheme(id);
+
+    if (this.destroyRef.destroyed) return;
+
+    this.paletteSelect().close();
+    this.paletteSelect().focus({ preventScroll: true });
   }
 
   //#endregion

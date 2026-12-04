@@ -396,6 +396,11 @@
 .bx-select-option-row {
     min-inline-size: 0;
     border-radius: var(--bx-select-option-radius, var(--bx-option-radius, #{radius(sm)}));
+
+    &.has-swipe-menu .bx-select-option {
+        min-block-size: geometry(control-sm);
+        padding-inline-end: calc(#{geometry(control-sm)} + #{spacing(2)});
+    }
 }
 
 .bx-select-adornment {

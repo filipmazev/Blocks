@@ -59,12 +59,16 @@ The application owns row content, dimensions and ordinary activation. MenuItem s
 trigger and its material. The directive owns horizontal movement of the primary control; it does not invent list semantics or require application DOM
 manipulation.
 
+Set `swipeMenuLabel` to render a trailing ellipsis button for the configured commands. Give it a translated name that identifies the row and reserve room for it
+at the inline end of the movable content. Select and MultiSelect reserve this space automatically on options that enable the button.
+
 ## API
 
 | Member                | Behavior                                                                                                                                                              |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `leftSwipeActions`    | Optional readonly array, empty by default. A physical leftward gesture reveals the right-hand lane.                                                                   |
 | `rightSwipeActions`   | Optional readonly array, empty by default. A physical rightward gesture reveals the left-hand lane.                                                                   |
+| `swipeMenuLabel`      | Optional `ResolvableText` name for a trailing ellipsis that opens the configured commands. A missing label hides the button.                                          |
 | `swipeContent`        | Optional descendant `HTMLElement`; defaults to `bxSwipeContent`, or MenuItem's visual content group. Never the host itself.                                           |
 | `swipeDisabled`       | Generic row interaction guard, default false; MenuItem's own disabled state is also honored.                                                                          |
 | `swipeLoading`        | Generic row busy guard, default false; MenuItem's own busy state is also honored.                                                                                     |

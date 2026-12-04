@@ -8,6 +8,20 @@
     border-radius: inherit;
 }
 
+.bx-swipe-menu-trigger {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: spacing(1);
+    margin-block: auto;
+    inline-size: geometry(control-sm);
+    block-size: geometry(control-sm);
+    pointer-events: auto;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
 .bx-swipe-wide-probe,
 .bx-swipe-probe,
 .bx-swipe-close-probe,

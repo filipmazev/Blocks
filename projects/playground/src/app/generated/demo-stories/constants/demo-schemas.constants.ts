@@ -2447,6 +2447,7 @@ export const DEMO_SCHEMA_56: DemoValueSchema = {
     endTemplate: DEMO_SCHEMA_22,
     leftSwipeActions: DEMO_SCHEMA_41,
     rightSwipeActions: DEMO_SCHEMA_41,
+    swipeMenuLabel: DEMO_SCHEMA_10,
     swipeFullAction: DEMO_SCHEMA_42,
     tagConfig: DEMO_SCHEMA_55,
     group: DEMO_SCHEMA_10,

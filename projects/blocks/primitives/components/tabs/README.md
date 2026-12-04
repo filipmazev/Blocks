@@ -121,11 +121,12 @@ before dragging to select instead. Pinch zoom and ordinary taps remain available
 without changing scrolling, clicks, or keyboard navigation.
 
 During selection dragging, the surface tracks the actual gesture and interpolates its width between enabled headers. Panels, `selectedValue`, and ARIA selection
-remain committed until release. Releasing over an enabled header selects it, including near its edge. Between headers, the lens position and recent velocity
-choose the nearest enabled destination. Releases past the ends of the row favor the first or last enabled tab. Escape, pointer cancellation, lost capture,
-window blur, vertical scrolling, or release beyond the header's vertical tolerance restores the committed selection. External selection, changed geometry and
-removed/disabled targets cancel stale gestures. Holding near an overflowing header's edges scrolls continuously using the shared frame clock. Release,
-cancellation and scroll boundaries stop that work.
+remain committed until release. Releasing over another enabled header selects it, including near its edge. In a gap, the pointer's projected release position
+snaps to the nearest enabled edge. If the pointer still points to the starting tab, the lens can carry the selection onto a neighbor after an off-center grab.
+Releases past the ends of the row favor the first or last enabled tab. Escape, pointer cancellation, lost capture, window blur, vertical scrolling, or release
+beyond the header's vertical tolerance restores the committed selection. External selection, changed geometry and removed/disabled targets cancel stale
+gestures. Holding near an overflowing header's edges scrolls continuously using the shared frame clock. Release, cancellation and scroll boundaries stop that
+work.
 
 Programmatic changes and clicks use the same retargetable spring. Rapid changes preserve position and velocity, and variable-width headers resize the surface
 continuously. There is no entrance movement. Live reduced motion snaps selection and removes pressure/stretch while retaining direct manipulation and selected

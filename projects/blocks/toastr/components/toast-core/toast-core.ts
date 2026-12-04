@@ -37,7 +37,7 @@ import {
   ThemingService
 } from '@filip.mazev/blocks/core';
 import { BxGlassLightingService, BxSurfaceDirective, IBxGlassLight } from '@filip.mazev/blocks/effects';
-import { createSpringMotion, GestureVelocity, projectMotion } from '@filip.mazev/blocks/effects/runtime';
+import { createSpringMotion, GestureVelocity, projectMotion, subscribeFrame } from '@filip.mazev/blocks/effects/runtime';
 import { Icon } from '@filip.mazev/blocks/icons';
 
 import { ToastRef } from '@toastr/classes/toast-ref';
@@ -155,7 +155,7 @@ export class ToastCore<D, R, C extends IToast<D, R> = IToast<D, R>> implements O
   private originElement?: HTMLElement;
   private cancelSwipe?: () => void;
   private light?: IBxGlassLight;
-  private lightFrame?: number;
+  private lightFrame?: () => void;
   private lastLightProgress: number = -1;
   private lastLightColor?: string;
   private destroyed: boolean = false;
@@ -167,6 +167,7 @@ export class ToastCore<D, R, C extends IToast<D, R> = IToast<D, R>> implements O
   private viewReady: boolean = false;
   private closing: boolean = false;
   private progressElement?: HTMLElement;
+  private progressStart: number = 1;
   private entranceTimeout?: ReturnType<typeof setTimeout>;
   private collapseTimeout?: ReturnType<typeof setTimeout>;
   private closeResult?: R;
@@ -372,20 +373,17 @@ export class ToastCore<D, R, C extends IToast<D, R> = IToast<D, R>> implements O
 
     if (!color || !root || this.destroyed) return;
 
-    const bounds = surface.getBoundingClientRect();
-    const bar = this.progressBar()?.nativeElement as HTMLElement | undefined;
-    const edge = bar?.getBoundingClientRect();
-    const progress = edge && bounds.width ? (edge.right - bounds.left) / bounds.width : 0.5;
+    const elapsed = this.progressAnimation?.effect?.getComputedTiming().progress ?? 0;
+    const progress = this.progressElement ? this.progressStart * (1 - elapsed) : 0.5;
 
-    if (Math.abs(progress - this.lastLightProgress) < 0.0001 && color === this.lastLightColor) return;
+    if (Math.abs(progress - this.lastLightProgress) < 0.01 && color === this.lastLightColor) return;
 
     this.lastLightProgress = progress;
     this.lastLightColor = color;
-    surface.style.setProperty('--bx-toast-light-x', `${progress * 100}%`);
 
     const light = {
-      element: bar ?? surface,
-      offsetX: bar ? 1 : 0.5,
+      element: surface,
+      offsetX: progress,
       offsetY: 1,
       excludeElement: surface,
       color,
@@ -399,30 +397,29 @@ export class ToastCore<D, R, C extends IToast<D, R> = IToast<D, R>> implements O
   }
 
   private startLightFrame(): void {
-    if (!this.viewReady || this.destroyed || this.closing) return;
+    if (!this.viewReady || this.destroyed || this.closing || !this.emissionColor()) return;
 
     this.paintLight();
 
-    if (this.lightFrame !== undefined || !this.progressAnimation || this.destroyed || !this.isAnimated()) return;
+    if (this.lightFrame || this.progressAnimation?.playState !== 'running' || !this.isAnimated()) return;
 
-    this.ngZone.runOutsideAngular(() => {
-      const frame = () => {
-        this.lightFrame = undefined;
+    this.lightFrame = this.ngZone.runOutsideAngular(() =>
+      subscribeFrame(() => {
+        if (this.destroyed || this.closing || !this.isAnimated() || this.progressAnimation?.playState !== 'running') {
+          this.lightFrame = undefined;
 
-        if (this.destroyed || this.isCollapsing() || !this.isAnimated()) return;
+          return false;
+        }
 
         this.paintLight();
 
-        if (this.progressAnimation?.playState === 'running') this.lightFrame = requestAnimationFrame(frame);
-      };
-
-      this.lightFrame = requestAnimationFrame(frame);
-    });
+        return true;
+      })
+    );
   }
 
   private stopLightFrame(): void {
-    if (this.lightFrame !== undefined) cancelAnimationFrame(this.lightFrame);
-
+    this.lightFrame?.();
     this.lightFrame = undefined;
   }
 
@@ -626,16 +623,27 @@ export class ToastCore<D, R, C extends IToast<D, R> = IToast<D, R>> implements O
     this.progressAnimation = undefined;
     this.progressElement = element;
 
-    if (!element || this.lifetimeMs <= 0) return;
+    const surface = this.toastSwipeTarget().nativeElement;
+
+    if (!element || this.lifetimeMs <= 0) {
+      this.progressStart = 1;
+      surface.style.removeProperty('--bx-toast-progress');
+
+      return;
+    }
 
     const remaining = Math.max(0, this.remainingMs - (this.autoCloseTimeout === undefined ? 0 : Date.now() - this.timerStartTime));
-    const width = `${(remaining / this.lifetimeMs) * 100}%`;
 
-    element.style.width = width;
+    this.progressStart = remaining / this.lifetimeMs;
+    surface.style.setProperty('--bx-toast-progress', String(this.progressStart));
 
-    if (typeof element.animate !== 'function' || remaining <= 0) return;
+    if (typeof surface.animate !== 'function' || remaining <= 0) return;
 
-    this.progressAnimation = element.animate([{ width }, { width: '0%' }], { duration: remaining, fill: 'forwards' });
+    const timing: KeyframeAnimationOptions = { duration: remaining, fill: 'forwards' };
+
+    this.progressAnimation = surface.ownerDocument.defaultView?.CSS?.registerProperty
+      ? surface.animate([{ '--bx-toast-progress': this.progressStart }, { '--bx-toast-progress': 0 }], timing)
+      : element.animate([{ transform: `scaleX(${this.progressStart})` }, { transform: 'scaleX(0)' }], timing);
 
     if (this.toastRef.paused()) this.progressAnimation.pause();
   }

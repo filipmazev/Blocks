@@ -1,8 +1,8 @@
-import type { InputSignal, InputSignalWithTransform } from '@angular/core';
+import type { InputSignal, InputSignalWithTransform, Signal, WritableSignal } from '@angular/core';
 
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
-import { booleanAttribute, DestroyRef, Directive, ElementRef, HostListener, inject, input, NgZone, TemplateRef, ViewContainerRef } from '@angular/core';
+import { booleanAttribute, DestroyRef, Directive, ElementRef, HostListener, inject, input, NgZone, signal, TemplateRef, ViewContainerRef } from '@angular/core';
 
 import { Subscription } from 'rxjs';
 
@@ -25,6 +25,9 @@ export class ContextMenuDirective {
   private readonly scrollLockService = inject(ScrollLockService);
 
   private readonly scrollLockId: string = uuidv4();
+
+  private readonly opened: WritableSignal<boolean> = signal(false);
+
   private readonly onPointerDown: (event: PointerEvent) => void = (event: PointerEvent): void => {
     this.lastPointerType = event.pointerType;
     this.cancelTouchPress();
@@ -82,6 +85,9 @@ export class ContextMenuDirective {
     win.addEventListener('blur', finish, { signal: press.events.signal });
     press.timer = win.setTimeout(() => this.ngZone.run(() => this.openTouchMenu(press)), 500);
   };
+
+  /** Whether the context menu is open and available for interaction. False while closing. */
+  public readonly isOpen: Signal<boolean> = this.opened.asReadonly();
 
   /** Template rendered inside the context-menu overlay. Required input. */
   public readonly bxContextMenu: InputSignal<TemplateRef<unknown>> = input.required<TemplateRef<unknown>>();
@@ -151,19 +157,19 @@ export class ContextMenuDirective {
   /**
    * Open the configured context menu for a composed control, retaining its real trigger as the theme and focus origin.
    * @param origin - Visible, focusable command that owns this context menu.
-   * @param event - Pointer context event, or keyboard context-menu invocation; keyboard opening focuses the first enabled command.
+   * @param event - A context-menu event opens at the pointer. A click or keyboard request anchors to the origin and focuses the first enabled command.
    */
   public openFrom(origin: HTMLElement, event: MouseEvent | KeyboardEvent): void {
     event.preventDefault();
     this.cancelTouchPress();
     this.clearTouchGuard();
 
-    const keyboard = event instanceof KeyboardEvent;
+    const anchored = event instanceof KeyboardEvent || event.type === 'click';
     const rect = origin.getBoundingClientRect();
 
-    this.openAt(keyboard ? rect.left : event.clientX, keyboard ? rect.bottom : event.clientY, origin);
+    this.openAt(anchored ? rect.left : event.clientX, anchored ? rect.bottom : event.clientY, origin);
 
-    if (keyboard) this.items()[0]?.focus();
+    if (anchored) this.items()[0]?.focus();
   }
 
   /**
@@ -172,10 +178,11 @@ export class ContextMenuDirective {
    * @param restoreFocus - Whether focus should return to the opening control after closing. Defaults to `false`.
    */
   public close(restoreFocus = false): void {
-    if (!this.overlayRef) return;
+    if (!this.overlayRef || !this.isOpen()) return;
 
     const revision = ++this.revision;
 
+    this.opened.set(false);
     this.scrollLockService.enableScroll(this.scrollLockId);
 
     if (restoreFocus || this.overlayRef.overlayElement.contains(this.elementRef.nativeElement.ownerDocument.activeElement)) {
@@ -382,6 +389,14 @@ export class ContextMenuDirective {
     if (backdrop) this.disconnectBackdropOwnership = inheritOverlayOwnership(source, backdrop);
 
     view.detectChanges();
+
+    const menu = pane.querySelector('[role="menu"]');
+
+    if (origin.id && origin.getAttribute('aria-haspopup') === 'menu' && menu && !menu.hasAttribute('aria-label') && !menu.hasAttribute('aria-labelledby')) {
+      menu.setAttribute('aria-labelledby', origin.id);
+    }
+
+    this.opened.set(true);
     this.overlayRef.updatePosition();
 
     if (!this.bxA11yService.isReducedMotion()) {
@@ -457,6 +472,7 @@ export class ContextMenuDirective {
 
     const overlay = this.overlayRef;
 
+    this.opened.set(false);
     this.overlayRef = null;
     this.openingOrigin = undefined;
     overlay?.dispose();

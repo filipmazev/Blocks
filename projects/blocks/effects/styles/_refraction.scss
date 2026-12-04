@@ -29,6 +29,12 @@
     --bx-refraction-state-opacity: 0.9;
 }
 
+@property --bx-refraction-reflection-overhang {
+    syntax: 'auto | <length>';
+    inherits: false;
+    initial-value: auto;
+}
+
 .bx-refraction-layer {
     position: absolute;
     inset: 0;

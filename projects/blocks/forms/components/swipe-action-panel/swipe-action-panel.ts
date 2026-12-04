@@ -44,7 +44,6 @@ export class SwipeActionPanel {
 
   private readonly measured: WritableSignal<ISwipeActionLayout> = signal({ left: 0, right: 0, full: 0, column: 0 });
 
-  private readonly contextMenu: Signal<ContextMenuDirective> = viewChild.required(ContextMenuDirective);
   private readonly wideProbe: Signal<ElementRef<HTMLElement>> = viewChild.required('wideProbe');
   private readonly probe: Signal<ElementRef<HTMLElement>> = viewChild.required('probe');
   private readonly pagerProbe: Signal<ElementRef<HTMLElement>> = viewChild.required('pagerProbe');
@@ -65,7 +64,10 @@ export class SwipeActionPanel {
   protected readonly allActions: Signal<readonly ISwipeAction[]> = computed(() => [...this.left(), ...this.right()]);
   protected readonly previousText: Signal<string> = computed(() => this.text(this.previousLabel()));
   protected readonly nextText: Signal<string> = computed(() => this.text(this.nextLabel()));
+  protected readonly menuText: Signal<string> = computed(() => this.text(this.menuLabel() ?? ''));
   protected readonly groups: Signal<readonly SwipeSide[]> = computed(() => ['left', 'right']);
+
+  protected readonly contextMenuDirective: Signal<ContextMenuDirective> = viewChild.required(ContextMenuDirective);
 
   /** Commands exposed by dragging left, in developer-defined order. */
   public readonly left: InputSignal<readonly ISwipeAction[]> = input<readonly ISwipeAction[]>([]);
@@ -107,6 +109,8 @@ export class SwipeActionPanel {
   public readonly previousLabel: InputSignal<ResolvableText> = input<ResolvableText>('Previous actions');
   /** Translated label for paging later overflow actions. */
   public readonly nextLabel: InputSignal<ResolvableText> = input<ResolvableText>('Next actions');
+  /** Translated name for the optional trailing context-menu button. Empty by default. */
+  public readonly menuLabel: InputSignal<ResolvableText | undefined> = input<ResolvableText | undefined>(undefined);
   /** Mouse/keyboard dwell in milliseconds for compact names. Large clipped captions remain immediate; touch tooltips stay disabled. */
   public readonly tooltipDwell: InputSignal<number> = input(SWIPE_TOOLTIP_DWELL);
   /** Visible focus origin and owner of the context surface. */
@@ -219,12 +223,14 @@ export class SwipeActionPanel {
    * @param event - Native pointer or keyboard request.
    */
   public openContext(event: MouseEvent | KeyboardEvent): void {
-    this.contextMenu().openFrom(this.origin(), event);
+    this.contextMenuDirective().openFrom(this.origin(), event);
   }
 
-  /** Close the owned context surface before the row or its parent menu is removed. */
-  public closeContext(): void {
-    this.contextMenu().close();
+  /** Close the owned context surface before the row or its parent menu is removed.
+   * @param restoreFocus - Whether to focus the opening control. Defaults to false.
+   */
+  public closeContext(restoreFocus = false): void {
+    this.contextMenuDirective().close(restoreFocus);
   }
 
   /**
@@ -275,6 +281,12 @@ export class SwipeActionPanel {
     this.i18n?.version?.();
 
     return resolveText(value, this.i18n);
+  }
+
+  protected openActions(event: MouseEvent): void {
+    if (event.currentTarget instanceof HTMLElement) {
+      this.contextMenuDirective().openFrom(event.currentTarget, event);
+    }
   }
 
   /**

@@ -29735,6 +29735,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           schema: schemas.DEMO_SCHEMA_35
         },
         {
+          name: 'swipeMenuLabel',
+          binding: 'swipeMenuLabel',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Optional translated label for a trailing ellipsis button that opens the configured commands. Omit to keep the gesture and context-menu shortcuts only.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'swipePreviousLabel',
           binding: 'swipePreviousLabel',
           kind: 'input',
@@ -30164,7 +30177,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<div\n    #swipeRow="bxSwipeActions"\n    bxSwipeActions\n    class="mail-row"\n    [swipeDismissFocus]="restoreFocus"\n    [swipeDisabled]="args().swipeDisabled"\n    [swipeLoading]="args().swipeLoading"\n    [leftSwipeActions]="args().leftSwipeActions"\n    [rightSwipeActions]="args().rightSwipeActions"\n    [swipePreviousLabel]="args().swipePreviousLabel"\n    [swipeNextLabel]="args().swipeNextLabel"\n    [swipeTooltipDwell]="args().swipeTooltipDwell"\n    [swipeFullAction]="args().swipeFullAction"\n    [swipeCompletion]="args().swipeCompletion"\n    [swipeRetryLabel]="args().swipeRetryLabel"\n    [swipeLoadingLabel]="args().swipeLoadingLabel"\n    [swipeCompletedLabel]="args().swipeCompletedLabel"\n    [attr.dir]="args().direction"\n    [style.inline-size.px]="args().rowWidth"\n    (swipeDismissed)="onAction(\'swipeDismissed\', $event)"\n    (swipeAction)="onAction(\'swipeAction\', $event); $event.action.id === \'read\' && onAction(\'rowUnreadChange\', !args().rowUnread)"\n    (swipeActionError)="onAction(\'swipeActionError\', $event)">\n    <button\n        type="button"\n        class="message-row"\n        [disabled]="args().swipeDisabled || args().swipeLoading"\n        [attr.aria-label]="args().rowLabel"\n        [attr.aria-describedby]="\'swipe-preview-status\'"\n        (click)="onAction(\'rowOpen\', $event)">\n        <span bxSwipeContent class="message-copy">\n            <span class="message-meta">\n                <span class="unread-dot" aria-hidden="true" [hidden]="!args().rowUnread"> </span>\n                <span class="message-time" id="swipe-preview-status"> {{ args().rowUnread ? \'Unread\' : \'Read\' }} · Today</span>\n            </span>\n            <strong class="message-heading">\n                {{ args().rowLabel }}\n            </strong>\n            <span class="message-subject">\n                {{ args().rowSubject }}\n            </span>\n            <span class="message-preview">\n                {{ args().rowPreview }}\n            </span>\n        </span>\n    </button>\n</div>\n<span #restoreFocus>\n    <button bx-button type="button" variant="tonal" (click)="swipeRow.restoreSwipeRow()">Restore row</button>\n</span>\n',
+        '<div\n    #swipeRow="bxSwipeActions"\n    bxSwipeActions\n    class="mail-row"\n    [swipeDismissFocus]="restoreFocus"\n    [swipeDisabled]="args().swipeDisabled"\n    [swipeLoading]="args().swipeLoading"\n    [leftSwipeActions]="args().leftSwipeActions"\n    [rightSwipeActions]="args().rightSwipeActions"\n    [swipeMenuLabel]="args().swipeMenuLabel"\n    [swipePreviousLabel]="args().swipePreviousLabel"\n    [swipeNextLabel]="args().swipeNextLabel"\n    [swipeTooltipDwell]="args().swipeTooltipDwell"\n    [swipeFullAction]="args().swipeFullAction"\n    [swipeCompletion]="args().swipeCompletion"\n    [swipeRetryLabel]="args().swipeRetryLabel"\n    [swipeLoadingLabel]="args().swipeLoadingLabel"\n    [swipeCompletedLabel]="args().swipeCompletedLabel"\n    [attr.dir]="args().direction"\n    [style.inline-size.px]="args().rowWidth"\n    (swipeDismissed)="onAction(\'swipeDismissed\', $event)"\n    (swipeAction)="onAction(\'swipeAction\', $event); $event.action.id === \'read\' && onAction(\'rowUnreadChange\', !args().rowUnread)"\n    (swipeActionError)="onAction(\'swipeActionError\', $event)">\n    <button\n        type="button"\n        class="message-row"\n        [disabled]="args().swipeDisabled || args().swipeLoading"\n        [attr.aria-label]="args().rowLabel"\n        [attr.aria-describedby]="\'swipe-preview-status\'"\n        (click)="onAction(\'rowOpen\', $event)">\n        <span bxSwipeContent class="message-copy">\n            <span class="message-meta">\n                <span class="unread-dot" aria-hidden="true" [hidden]="!args().rowUnread"> </span>\n                <span class="message-time" id="swipe-preview-status"> {{ args().rowUnread ? \'Unread\' : \'Read\' }} · Today</span>\n            </span>\n            <strong class="message-heading">\n                {{ args().rowLabel }}\n            </strong>\n            <span class="message-subject">\n                {{ args().rowSubject }}\n            </span>\n            <span class="message-preview">\n                {{ args().rowPreview }}\n            </span>\n        </span>\n    </button>\n</div>\n<span #restoreFocus>\n    <button bx-button type="button" variant="tonal" (click)="swipeRow.restoreSwipeRow()">Restore row</button>\n</span>\n',
       styles:
         "@use '@filip.mazev/blocks/core/styles/helpers' as *;\n\n.mail-row {\n    display: block;\n    min-inline-size: 0;\n    max-inline-size: 100%;\n    border-radius: var(--bx-swipe-row-radius, #{radius(lg)});\n}\n\n.message-row {\n    display: block;\n    inline-size: 100%;\n    padding: spacing(3) spacing(4);\n    border: 0;\n    border-radius: inherit;\n    font: inherit;\n    text-align: start;\n    color: var(--bx-text-primary);\n    background: transparent;\n    cursor: pointer;\n\n    &:hover:not(:disabled) {\n        background: var(--bx-bg-element-hover);\n    }\n\n    &:active:not(:disabled) {\n        background: var(--bx-bg-element-active);\n    }\n\n    &:focus-visible {\n        outline: var(--bx-border-width) solid var(--bx-border-brand);\n        outline-offset: calc(-1 * var(--bx-border-width));\n    }\n\n    &:disabled {\n        opacity: 0.55;\n        cursor: default;\n    }\n}\n\n.message-copy {\n    display: flex;\n    flex-direction: column;\n    gap: spacing(1);\n    min-inline-size: 0;\n}\n\n.message-meta {\n    display: flex;\n    align-items: center;\n    gap: spacing(2);\n    margin-block-end: spacing(1);\n}\n\n.message-time {\n    margin-inline-start: auto;\n}\n\n.message-time,\n.message-preview {\n    color: var(--bx-text-secondary);\n    font-size: 0.75rem;\n}\n\n.message-heading,\n.message-subject,\n.message-preview {\n    display: block;\n    max-inline-size: 100%;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.unread-dot {\n    flex: none;\n    inline-size: spacing(2);\n    block-size: spacing(2);\n    border-radius: radius(pill);\n    background: var(--bx-color-blue-500);\n\n    &[hidden] {\n        display: none;\n    }\n}\n\n@media (forced-colors: active) {\n    .unread-dot {\n        background: Highlight;\n    }\n}\n\n.message-row[data-bx-swipe-active='true']:not(:disabled, :active) {\n    background: var(--bx-bg-element-hover);\n}\n",
       componentType: 'SwipeActionsDirective',
@@ -35287,6 +35300,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           category: 'Projected content'
+        },
+        {
+          name: 'isOpen',
+          binding: 'isOpen',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether the context menu is open and available for interaction. False while closing.',
+          defaultExpression: 'undefined',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         },
         {
           name: 'bxContextMenu',

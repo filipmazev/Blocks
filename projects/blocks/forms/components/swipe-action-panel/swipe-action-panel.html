@@ -4,6 +4,28 @@
 <span #wideProbe class="bx-swipe-wide-probe" aria-hidden="true"></span><span #probe class="bx-swipe-probe" aria-hidden="true"></span
 ><span #closeProbe class="bx-swipe-close-probe" aria-hidden="true"></span>
 <div [bxContextMenu]="contextTemplate" [bxContextMenuLongPress]="false">
+    @if (menuText()) {
+        <button
+            bx-button
+            type="button"
+            variant="icon"
+            color="grayscale"
+            class="bx-swipe-menu-trigger"
+            aria-haspopup="menu"
+            data-bx-selection-exclude
+            bxTooltipTouch="none"
+            [hidden]="side() !== null"
+            [disabled]="disabled()"
+            [id]="instanceId + '-menu-trigger'"
+            [attr.tabindex]="origin().getAttribute('role') === 'gridcell' ? -1 : null"
+            [attr.aria-label]="menuText()"
+            [attr.aria-expanded]="contextMenuDirective().isOpen()"
+            [bxTooltip]="contextMenuDirective().isOpen() ? '' : menuText()"
+            (pointerdown)="$event.stopPropagation()"
+            (click)="openActions($event)">
+            <bx-icon name="ellipsis" size="16" />
+        </button>
+    }
     @for (group of groups(); track group) {
         <div
             class="bx-swipe-action-region"

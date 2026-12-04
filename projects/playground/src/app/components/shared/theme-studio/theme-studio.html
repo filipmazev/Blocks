@@ -11,14 +11,25 @@
     <app-theme-palette-select />
 </div>
 <div class="studio-save">
+    @if (themeStudioService.dirty()) {
+        <p class="studio-note">Unsaved changes</p>
+    }
     <div class="studio-save-actions">
-        @if (themeStudioService.hasSaveableCustomization()) {
-            <button bx-button type="button" variant="filled" color="primary" [disabled]="!themeStudioService.canSaveNew()" (click)="saveNewTheme()">
-                <bx-icon name="save" size="16" />{{ themeStudioService.selectedSavedThemeId() ? 'Save As New Theme' : 'Save Theme' }}
+        @if (themeStudioService.selectedSavedThemeId() && themeStudioService.dirty()) {
+            <button bx-button type="button" variant="filled" color="primary" [disabled]="!themeStudioService.canSaveChanges()" (click)="saveChanges()">
+                <bx-icon name="save" size="16" />Save Changes
             </button>
         }
-        @if (themeStudioService.canSaveChanges()) {
-            <button bx-button type="button" variant="tonal" (click)="saveChanges()"><bx-icon name="save" size="16" />Save Changes</button>
+        @if (themeStudioService.hasSaveableCustomization()) {
+            <button
+                bx-button
+                type="button"
+                color="primary"
+                [variant]="themeStudioService.selectedSavedThemeId() ? 'tonal' : 'filled'"
+                [disabled]="!themeStudioService.canSaveNew()"
+                (click)="saveNewTheme()">
+                <bx-icon name="save" size="16" />{{ themeStudioService.selectedSavedThemeId() ? 'Save As New Theme' : 'Save Theme' }}
+            </button>
         }
     </div>
     @if (themeStudioService.storageError()) {

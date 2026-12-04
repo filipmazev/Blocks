@@ -64,6 +64,8 @@ export class SwipeActionsDirective {
   public readonly leftSwipeActions: InputSignal<readonly ISwipeAction[]> = input<readonly ISwipeAction[]>([]);
   /** Commands revealed by a physical rightward swipe; optional, defaults to empty. Context order follows all left actions. */
   public readonly rightSwipeActions: InputSignal<readonly ISwipeAction[]> = input<readonly ISwipeAction[]>([]);
+  /** Optional translated label for a trailing ellipsis button that opens the configured commands. Omit to keep the gesture and context-menu shortcuts only. */
+  public readonly swipeMenuLabel: InputSignal<ResolvableText | undefined> = input<ResolvableText | undefined>(undefined);
   /** Translated native overflow previous-page label. Defaults to 'Previous actions'. */
   public readonly swipePreviousLabel: InputSignal<ResolvableText> = input<ResolvableText>('Previous actions');
   /** Translated native overflow next-page label. Defaults to 'Next actions'. */
@@ -124,6 +126,7 @@ export class SwipeActionsDirective {
       const reduced = this.bxA11yService.isReducedMotion();
       const previous = this.swipePreviousLabel();
       const next = this.swipeNextLabel();
+      const menuLabel = this.swipeMenuLabel();
       const tooltipDwell = this.swipeTooltipDwell();
       const pending = this.working();
       const completed = this.completed();
@@ -155,6 +158,7 @@ export class SwipeActionsDirective {
         this.panel?.setInput('disabled', unavailable);
         this.panel?.setInput('previousLabel', previous);
         this.panel?.setInput('nextLabel', next);
+        this.panel?.setInput('menuLabel', menuLabel);
         this.panel?.setInput('tooltipDwell', tooltipDwell);
         this.panel?.setInput('pending', pending);
         this.panel?.setInput('completedAction', completed);
@@ -930,7 +934,11 @@ export class SwipeActionsDirective {
     this.panel?.setInput('interactive', this.destination !== 0);
 
     if (this.destination === 0) {
-      if (this.panel?.location.nativeElement.contains(this.nativeElement.ownerDocument.activeElement)) this.focusOrigin().focus({ preventScroll: true });
+      const focused = this.nativeElement.ownerDocument.activeElement;
+
+      if (focused?.closest('.bx-swipe-action-region') && this.panel?.location.nativeElement.contains(focused)) {
+        this.focusOrigin().focus({ preventScroll: true });
+      }
 
       this.swipeActionsService.release(this);
     }
@@ -1038,7 +1046,9 @@ export class SwipeActionsDirective {
       this.holdFullAction(side, 'pending');
     }
 
-    this.focusOrigin().focus({ preventScroll: true });
+    if (event.source === 'context') this.panel?.instance.closeContext(true);
+    else this.focusOrigin().focus({ preventScroll: true });
+
     this.swipeAction.emit(activation);
 
     if (this.destroyRef.destroyed) return;

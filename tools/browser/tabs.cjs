@@ -24,6 +24,8 @@ async function pageFor(t, path = '/components/tabs', options = {}) {
   page.setDefaultTimeout(10000);
   await page.goto(origin + path);
   await page.locator('.app-toolbar').waitFor();
+  if (path === '/components/tabs') await page.getByRole('tab', { name: 'Examples', exact: true }).click();
+
   return page;
 }
 const header = (page, label = 'Project information') => page.getByRole('tablist', { name: label, exact: true });
@@ -75,6 +77,40 @@ test('tabs support roving focus, wrapping, disabled tabs and lazy panel state', 
   await selected(list, 'Overview');
   assert.equal(await list.getByRole('tab', { name: 'Unavailable', exact: true }).isDisabled(), true);
   await checkRelationships(list);
+});
+
+test('tab drag release follows the pointer near a gap and the lens when it leads the pointer', async (t) => {
+  const page = await pageFor(t);
+  const list = header(page);
+  const overview = list.getByRole('tab', { name: 'Overview', exact: true });
+  const details = list.getByRole('tab', { name: 'Details', exact: true });
+
+  for (const direction of ['ltr', 'rtl']) {
+    await list.evaluate((element, value) => (element.dir = value), direction);
+
+    for (const drop of ['gap', 'lens', 'target edge', 'cancel']) {
+      await overview.click();
+      const start = await overview.boundingBox();
+      const target = await details.boundingBox();
+      const x = (box, fraction) => box.x + box.width * (direction === 'ltr' ? fraction : 1 - fraction);
+      const y = start.y + start.height / 2;
+      const startX = x(start, drop === 'lens' ? 0.08 : 0.93);
+      const gapX = x(start, 1) + (x(target, 0) - x(start, 1)) * 0.8;
+      const endX = drop === 'lens' ? x(start, 0.85) : drop === 'gap' ? gapX : x(target, 0.04);
+
+      await page.mouse.move(startX, y);
+      await page.mouse.down();
+      await page.mouse.move(endX, y, { steps: 8 });
+      await page.waitForTimeout(140);
+      await selected(list, 'Overview');
+
+      if (drop === 'cancel') await page.keyboard.press('Escape');
+
+      await page.mouse.up();
+      await selected(list, drop === 'cancel' ? 'Overview' : 'Details');
+      await checkRelationships(list);
+    }
+  }
 });
 
 test('selection falls back when a tab is disabled or removed and both appearances work', async (t) => {

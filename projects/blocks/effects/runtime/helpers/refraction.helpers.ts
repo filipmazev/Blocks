@@ -1,10 +1,10 @@
 import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
-import type { RefractionMap } from '@effects/runtime/types/refraction-maps.types';
+import type { ReflectAvail, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
-import { DEFAULT_REFRACTION_DISPERSION, MAX_REFRACTION_DISPERSION, REFRACTION_CACHE } from '@effects/runtime/constants/refraction.constants';
+import { DEFAULT_REFRACTION_DISPERSION, MAX_REFRACTION_DISPERSION, REFLECTION_CACHE, REFRACTION_CACHE } from '@effects/runtime/constants/refraction.constants';
 
 import { finiteClamp } from './dom.helpers';
-import { buildRefraction } from './refraction-maps.helpers';
+import { buildReflection, buildRefraction, reflectionPad } from './refraction-maps.helpers';
 
 /**
  * CSS.supports checks parsing, not whether an SVG filter actually processes backdrop pixels.
@@ -81,6 +81,33 @@ export const cachedRefraction = (short: number, radius: number): RefractionMap =
 
   return map;
 };
+
+/**
+ * Reuse the same reflected rim tiles for surfaces with matching optical geometry.
+ * @param width - Surface width in CSS pixels.
+ * @param height - Surface height in CSS pixels.
+ * @param radius - Surface corner radius in CSS pixels.
+ * @param rim - Reflection rim thickness in CSS pixels.
+ * @param strength - Requested reflection displacement strength.
+ * @param avail - Reflection space available on each side in CSS pixels.
+ * @returns The matching map, or null when the surface has insufficient reflection space.
+ */
+export function cachedReflection(width: number, height: number, radius: number, rim: number, strength: number, avail: ReflectAvail): ReflectionMap | null {
+  const pad = reflectionPad(Math.min(width, height), avail);
+  const key = `${width}|${height}|${radius}|${rim}|${strength}|${pad.join('|')}`;
+  const cached = REFLECTION_CACHE.get(key);
+
+  if (cached !== undefined) return cached;
+
+  const map = buildReflection(width, height, radius, rim, strength, pad);
+  const oldest = REFLECTION_CACHE.keys().next().value;
+
+  if (REFLECTION_CACHE.size >= 24 && oldest !== undefined) REFLECTION_CACHE.delete(oldest);
+
+  REFLECTION_CACHE.set(key, map);
+
+  return map;
+}
 
 /**
  * Resolve a surface's optional optical displacement multiplier without changing its cached geometry.

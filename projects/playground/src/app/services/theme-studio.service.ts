@@ -12,7 +12,7 @@ import type { StudioColorToken, StudioMode, StudioValues } from '@playground/typ
 import { BORDER_VALUES, RADIUS_VALUES, SHADOW_VALUES, SPACING_VALUES, ThemingService } from '@filip.mazev/blocks/core';
 
 import { formatCatalogColor } from '@playground/components/screens/token-catalog/helpers/token-color.helpers';
-import { SELECTED_SAVED_THEME_KEY } from '@playground/shared/constants/theme-storage.constants';
+import { SELECTED_SAVED_THEME_KEY, THEME_STUDIO_PREVIEW_KEY } from '@playground/shared/constants/theme-storage.constants';
 import { STUDIO_CONTROLS } from '@playground/shared/constants/theme-studio.constants';
 import { STUDIO_HISTORY_LIMIT } from '@playground/shared/constants/theme-studio-history.constants';
 import { studioColorContrast } from '@playground/shared/helpers/theme-studio-contrast.helpers';
@@ -45,6 +45,7 @@ export class ThemeStudioService implements OnDestroy {
   private readonly transaction: WritableSignal<IThemeStudioSnapshot | null> = signal(null);
 
   private readonly autoResolveEnabled: WritableSignal<boolean> = signal(true);
+  private readonly previewEnabled: WritableSignal<boolean> = signal(true);
   private readonly undoLimited: WritableSignal<boolean> = signal(false);
   private readonly forcedColors: WritableSignal<boolean> = signal(false);
 
@@ -56,7 +57,8 @@ export class ThemeStudioService implements OnDestroy {
   private readonly onForcedColors: (event: MediaQueryListEvent) => void = (event) => this.forcedColors.set(event.matches);
 
   public readonly open: WritableSignal<boolean> = signal(false);
-  public readonly preview: WritableSignal<boolean> = signal(true);
+
+  public readonly preview: Signal<boolean> = this.previewEnabled.asReadonly();
 
   public readonly autoResolve: Signal<boolean> = computed(() => this.autoResolveEnabled());
   public readonly baseline: Signal<StudioValues> = computed(() => this.modeBaselines()[this.themingService.activeTheme()]);
@@ -113,15 +115,7 @@ export class ThemeStudioService implements OnDestroy {
   public readonly dirty: Signal<boolean> = computed(() => {
     const reference = this.referenceDocument();
 
-    const current = this.themeDocument();
-
-    return (
-      reference !== null &&
-      ((this.selectedSavedThemeId() !== null && reference.palette !== current.palette) ||
-        !this.sameValues(reference.shared, current.shared) ||
-        !this.sameValues(reference.light, current.light) ||
-        !this.sameValues(reference.dark, current.dark))
-    );
+    return this.invalidCount() > 0 || (reference !== null && !this.sameDocument(reference, this.themeDocument()));
   });
   public readonly canSaveChanges: Signal<boolean> = computed(
     () => this.selectedSavedThemeId() !== null && this.dirty() && this.invalidCount() === 0 && !this.storageLoading()
@@ -139,6 +133,12 @@ export class ThemeStudioService implements OnDestroy {
     const win = isPlatformBrowser(this.platformId) ? this.document.defaultView : null;
 
     if (win) {
+      try {
+        this.previewEnabled.set(win.localStorage.getItem(THEME_STUDIO_PREVIEW_KEY) !== 'off');
+      } catch {
+        // Live Preview also works with session-only state when storage is unavailable.
+      }
+
       this.media = win.matchMedia('(forced-colors: active)');
       this.forcedColors.set(this.media.matches);
       this.media.addEventListener('change', this.onForcedColors);
@@ -162,6 +162,21 @@ export class ThemeStudioService implements OnDestroy {
   public ngOnDestroy(): void {
     this.media?.removeEventListener('change', this.onForcedColors);
     this.themeStudioPreviewService.apply({});
+  }
+
+  /** Update Live Preview for the current draft and remember the preference when browser storage is available.
+   * @param enabled - Whether Studio should apply the draft's overrides when accessibility preferences permit them.
+   */
+  public setPreview(enabled: boolean): void {
+    this.previewEnabled.set(enabled);
+
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    try {
+      this.document.defaultView?.localStorage.setItem(THEME_STUDIO_PREVIEW_KEY, enabled ? 'on' : 'off');
+    } catch {
+      // The preference remains usable in this session.
+    }
   }
 
   public edit(name: ThemeCssVariable, raw: string, mode: StudioMode = this.themingService.activeTheme()): void {
@@ -457,12 +472,11 @@ export class ThemeStudioService implements OnDestroy {
     const id = this.storedSelection();
 
     this.initialization = this.savedThemesStorageService.initialize().then(() => {
-      if (!id || !this.storageAvailable() || revision !== this.selectionRevision || !this.sameDocument(initial, this.themeDocument())) return;
+      if (!id || !this.storageAvailable() || revision !== this.selectionRevision || this.invalidCount() || !this.sameDocument(initial, this.themeDocument()))
+        return;
 
-      if (this.getSavedTheme(id)) {
-        this.selectSavedTheme(id);
-        this.setHistory([], []);
-      } else this.persistSelection(null);
+      if (this.getSavedTheme(id)) this.selectSavedTheme(id);
+      else this.persistSelection(null);
     });
   }
 
@@ -473,54 +487,23 @@ export class ThemeStudioService implements OnDestroy {
     return this.savedThemesStorageService.get(id);
   }
 
-  /** Preview a built-in palette while retaining geometry and the active saved-theme identity.
-   * @param palette - Palette whose colors should replace the current color preview; returning to a saved theme's original palette restores its saved colors.
+  /** Start a clean draft from a built-in theme after the caller has resolved any unsaved changes.
+   * @param palette - Built-in theme to activate, using its original colors and shared tokens.
    */
   public selectBuiltIn(palette: BxThemeId): void {
-    const saved = this.selectedSavedTheme();
-    const original = saved?.document.palette === palette ? saved.document : null;
-    const colorNames = new Set<string>(STUDIO_CONTROLS.filter((control) => control.family === 'Colors').map((control) => control.name));
-    const keepGeometryText = (values: Readonly<Record<string, string>>): Readonly<Record<string, string>> =>
-      Object.fromEntries(Object.entries(values).filter(([name]) => !colorNames.has(name.slice(name.indexOf(':') + 1))));
-
-    ++this.selectionRevision;
-    this.finishEdit();
-    this.recordChange();
-    this.restore({
-      document: { version: 1, palette, shared: this.shared(), light: structuredClone(original?.light ?? {}), dark: structuredClone(original?.dark ?? {}) },
-      mode: this.themingService.applicationTheme(),
-      text: keepGeometryText(this.editedText()),
-      errors: keepGeometryText(this.errors()),
-      autoResolve: this.autoResolve()
-    });
-
-    if (!saved) {
-      this.selectedSavedThemeId.set(null);
-      this.persistSelection(null);
-      this.referenceDocument.set({ version: 1, palette, shared: {}, light: {}, dark: {} });
-    }
-
-    this.status.set(
-      saved
-        ? `Previewing palette ${palette} for "${saved.name}". Save Changes commits it; Reset restores the saved theme.`
-        : `Applied palette ${palette}; geometry and other custom settings retained.`
-    );
+    this.loadTheme({ version: 1, palette, shared: {}, light: {}, dark: {} }, null);
   }
 
   /** Select a saved theme and restore its complete configuration, light/dark counterparts included.
    * @param id - Stable saved-theme ID.
    */
   public selectSavedTheme(id: string): void {
-    const theme = this.savedThemesStorageService.get(id);
+    const theme = this.getSavedTheme(id);
 
     if (!theme) return;
 
-    if (this.applyDocument(theme.document, `Applied saved theme "${theme.name}".`)) {
-      ++this.selectionRevision;
-      this.selectedSavedThemeId.set(id);
-      this.persistSelection(id);
-      this.referenceDocument.set(structuredClone(theme.document));
-    }
+    this.loadTheme(theme.document, id);
+    this.status.set(`Applied saved theme "${theme.name}".`);
   }
 
   /** Persist the current working configuration as a new saved theme.
@@ -605,8 +588,10 @@ export class ThemeStudioService implements OnDestroy {
     try {
       await this.savedThemesStorageService.remove(id);
 
-      if (this.selectedSavedThemeId() === id) this.fallbackToBuiltIn();
-      else this.status.set('Deleted saved theme.');
+      if (this.selectedSavedThemeId() === id) {
+        this.selectBuiltIn('carbon-cobalt');
+        this.status.set('Deleted the active theme and returned to Carbon / Cobalt.');
+      } else this.status.set('Deleted saved theme.');
     } catch (error) {
       this.status.set(this.failureMessage(error, 'The theme could not be deleted.'));
 
@@ -743,21 +728,16 @@ export class ThemeStudioService implements OnDestroy {
     return `${STUDIO_CONTROLS.find((item) => item.name === name)?.family === 'Colors' ? mode : 'shared'}:${name}`;
   }
 
-  private fallbackToBuiltIn(): void {
-    this.finishEdit();
-    this.recordChange();
-    this.shared.set({});
-    this.light.set({});
-    this.dark.set({});
-    this.editedText.set({});
-    this.errors.set({});
-    this.manualColors.set([]);
-    this.themingService.setPalette('carbon-cobalt');
+  private loadTheme(document: IThemeStudioDocument, id: string | null): void {
     ++this.selectionRevision;
-    this.selectedSavedThemeId.set(null);
-    this.persistSelection(null);
-    this.referenceDocument.set(this.themeDocument());
-    this.status.set('Deleted the active theme and returned to Carbon / Cobalt.');
+    this.transaction.set(null);
+    this.setHistory([], []);
+    this.undoLimited.set(false);
+    this.restore({ document: structuredClone(document), mode: this.themingService.applicationTheme(), text: {}, errors: {} });
+    this.selectedSavedThemeId.set(id);
+    this.referenceDocument.set(document);
+    this.persistSelection(id);
+    this.status.set('');
   }
 
   private storedSelection(): string | null {
