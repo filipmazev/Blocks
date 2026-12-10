@@ -756,3 +756,17 @@ accessibility.
   preserving built-in icons and semantic feedback. `Icon.name` and `IIconData.name` are now optional when custom artwork is provided.
 
 Consumers reading `Icon.name()` or `IIconData.name` must now allow `undefined` for template-only visuals. Existing named icon configuration continues to work.
+
+## File upload actions and glass feedback
+
+- The Upload action stays visible, disabled and loading while its submitted files are uploading, and hides once its submitted files finish and no staged files
+  remain. Its existing label and dimensions are preserved during loading.
+- Added translated `labels.retryAll` (default `Retry all`) before Clear all, and `FileUploadSession.retryAll()` to retry failed files grouped by their original
+  batches without restarting successful or active files.
+- Failure notifications are suppressed while all retryable failed rows are fully visible. Offscreen and background failures retain review/retry notifications.
+  Custom upload views can report visibility through `setVisibleFiles(view, fileIds)` and release their report with an empty list.
+- Drop zones and file rows use restrained shared glass materials and received lighting; drop zones retain their dashed upload outline. Failed rows retain their
+  last known progress and use ProgressBar’s failed state and danger emission. Added optional `--bx-file-upload-shadow`, `--bx-file-upload-row-shadow`,
+  `--bx-file-upload-row-radius`, `--bx-file-upload-failed-border`, and `--bx-file-upload-light-opacity` (default `0.4`). Retry actions do not make the Upload
+  action reappear. Retrying known-progress files starts at 0% without an intermediate indeterminate animation; explicitly reported unknown progress remains
+  supported.
