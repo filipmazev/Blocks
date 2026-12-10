@@ -158,7 +158,9 @@ export class FormExamples {
 
   protected readonly loadingAction: WritableSignal<boolean> = signal(false);
 
-  protected readonly progress: WritableSignal<number> = signal(0);
+  protected readonly progress: WritableSignal<number> = signal(45);
+
+  protected readonly uploadFailed: WritableSignal<boolean> = signal(false);
 
   protected readonly blurControl: FormControl<string> = new FormControl('', { nonNullable: true, updateOn: 'blur' });
   protected readonly submitForm: FormGroup<{ name: FormControl<string> }> = new FormGroup({
@@ -303,15 +305,28 @@ export class FormExamples {
     this.mockOptionsStore.search(this.mockOptionsStore.query());
   }
 
+  protected toggleUploadFailure(): void {
+    this.uploadFailed.update((failed) => !failed);
+  }
+
   protected async runAction(): Promise<void> {
     if (this.loadingAction()) return;
 
+    this.uploadFailed.set(false);
     this.loadingAction.set(true);
     this.progress.set(15);
-    await this.mockFormsApi.available('demo', new AbortController().signal);
-    this.progress.set(70);
-    await this.mockFormsApi.save(this.model());
-    this.progress.set(100);
-    this.loadingAction.set(false);
+
+    try {
+      await this.mockFormsApi.available('demo', new AbortController().signal);
+
+      if (this.uploadFailed()) return;
+
+      this.progress.set(70);
+      await this.mockFormsApi.save(this.model());
+
+      if (!this.uploadFailed()) this.progress.set(100);
+    } finally {
+      this.loadingAction.set(false);
+    }
   }
 }

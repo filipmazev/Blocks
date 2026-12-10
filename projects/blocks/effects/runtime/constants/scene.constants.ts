@@ -11,5 +11,6 @@ export const interactionLightIntensity = { hover: 0.16, press: 0.3, tintedHover:
 
 export const receivedLightBudget = {
   ambient: { edge: 0.22, face: 0.055 },
-  scene: { edge: 0.24, face: 0.06 }
+  scene: { edge: 0.24, face: 0.06 },
+  line: { edge: 0.2, face: 0.06 }
 } as const;

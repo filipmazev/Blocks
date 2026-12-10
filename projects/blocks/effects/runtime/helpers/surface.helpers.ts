@@ -209,8 +209,35 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     const bodyShape = local ? 'ellipse 72% 115%' : `circle ${bodySize.toFixed(0)}px`;
     const bodyColor = `color-mix(in srgb, ${value.color} ${(value.strength * 100).toFixed(2)}%, transparent)`;
 
-    layer.edge.style.backgroundImage = `radial-gradient(${edgeShape} at ${rimAt}, ${edgeColor}, transparent 75%)`;
-    layer.glow.style.backgroundImage = `radial-gradient(${bodyShape} at ${at}, ${bodyColor}, transparent)`;
+    if (value.line) {
+      const { startX, startY, endX, endY } = value.line;
+      const length = Math.hypot(endX - startX, endY - startY);
+      const angle = Math.atan2(endY - startY, endX - startX);
+
+      for (const [node, color] of [
+        [layer.edge, edgeColor],
+        [layer.glow, bodyColor]
+      ] as const) {
+        node.style.inset = 'auto';
+        node.style.left = `${startX - bodySize}px`;
+        node.style.top = `${startY - bodySize}px`;
+        node.style.width = `${length + bodySize * 2}px`;
+        node.style.height = `${bodySize * 2}px`;
+        node.style.borderRadius = '0';
+        node.style.transformOrigin = `${bodySize}px ${bodySize}px`;
+        node.style.transform = `rotate(${angle}rad)`;
+        node.style.backgroundImage = `linear-gradient(to bottom, transparent, ${color} 50%, transparent)`;
+        node.style.maskImage = `linear-gradient(to right, transparent, black ${bodySize}px, black calc(100% - ${bodySize}px), transparent)`;
+      }
+    } else {
+      for (const node of [layer.edge, layer.glow]) {
+        for (const property of ['inset', 'left', 'top', 'width', 'height', 'border-radius', 'transform-origin', 'transform', 'mask-image'])
+          node.style.removeProperty(property);
+      }
+
+      layer.edge.style.backgroundImage = `radial-gradient(${edgeShape} at ${rimAt}, ${edgeColor}, transparent 75%)`;
+      layer.glow.style.backgroundImage = `radial-gradient(${bodyShape} at ${at}, ${bodyColor}, transparent)`;
+    }
 
     if (fresh || layer.leaving) fadeLayer(value.key, layer, true);
 

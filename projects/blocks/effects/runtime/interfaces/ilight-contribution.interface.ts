@@ -1,7 +1,11 @@
+import type { ILightSegment } from './ilight-segment.interface';
+
 /**
  * Describes the light contribution contract.
  */
 export interface ILightContribution {
+  /** Optional continuous source segment; omission retains point-source rendering. */
+  line?: ILightSegment;
   /** Stable key used to match this contribution across updates. */
   key: string;
   /** Horizontal position of the face reflection as a percentage of the surface width. */
@@ -18,6 +22,8 @@ export interface ILightContribution {
   strength: number;
   /** Strength of the light contribution along the surface edge. */
   edgeStrength: number;
+  /** Whether this light represents one continuous horizontal source, with the shared line-source reception budget. */
+  distributed?: boolean;
   /** Whether this contribution represents sampled environmental light. Optional. */
   ambient?: boolean;
   /** Spread of the illumination beyond its origin. Optional. */

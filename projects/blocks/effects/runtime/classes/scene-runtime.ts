@@ -904,6 +904,10 @@ export class SceneRuntime {
       const other = next.contributions[index];
 
       return (
+        light.line?.startX === other.line?.startX &&
+        light.line?.startY === other.line?.startY &&
+        light.line?.endX === other.line?.endX &&
+        light.line?.endY === other.line?.endY &&
         light.key === other.key &&
         light.x === other.x &&
         light.y === other.y &&
@@ -938,7 +942,8 @@ export class SceneRuntime {
 
     return {
       key,
-      bounds: rect && light.edge === 'bottom' ? new DOMRect(rect.left, rect.bottom, rect.width, 0) : undefined,
+      bounds: rect && light.edge ? new DOMRect(rect.left, light.edge === 'bottom' ? rect.bottom : rect.top + rect.height / 2, rect.width, 0) : undefined,
+      distributed: light.edge === 'horizontal',
       source: light.element,
       excludeSource: light.excludeSource,
       excludeElement: light.excludeElement,
@@ -1079,7 +1084,7 @@ export class SceneRuntime {
       totalWeight = 0;
 
     const contributions: ILightContribution[] = [];
-    const totals = { ambient: { edge: 0, face: 0 }, scene: { edge: 0, face: 0 } };
+    const totals = { ambient: { edge: 0, face: 0 }, scene: { edge: 0, face: 0 }, line: { edge: 0, face: 0 } };
 
     for (const light of lights) {
       if ((light.excludeSource && light.source === entry.element) || light.excludeElement === entry.element) continue;
@@ -1095,7 +1100,7 @@ export class SceneRuntime {
 
       const edgeStrength = edgeWeight * 0.54;
       const faceStrength = light.ambient ? edgeStrength * 0.34 : weight * 0.29;
-      const total = light.ambient ? totals.ambient : totals.scene;
+      const total = light.ambient ? totals.ambient : light.distributed ? totals.line : totals.scene;
 
       total.edge += edgeStrength;
       total.face += faceStrength;
@@ -1109,6 +1114,8 @@ export class SceneRuntime {
         strength: faceStrength,
         edgeStrength,
         ambient: light.ambient,
+        distributed: light.distributed,
+        line: projection.line,
         spread: light.spread === undefined || size > 48 ? light.spread : Math.min(light.spread, Math.max(12, size * 0.8)),
         radius: light.radius
       });
@@ -1133,7 +1140,7 @@ export class SceneRuntime {
     const rims: string[] = [];
 
     for (const contribution of contributions) {
-      const kind = contribution.ambient ? 'ambient' : 'scene';
+      const kind = contribution.ambient ? 'ambient' : contribution.distributed ? 'line' : 'scene';
       const total = totals[kind];
       const budget = receivedLightBudget[kind];
 

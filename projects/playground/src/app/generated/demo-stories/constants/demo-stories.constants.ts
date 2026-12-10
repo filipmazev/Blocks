@@ -9499,15 +9499,92 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           category: 'Accessibility'
+        },
+        {
+          name: 'failed',
+          binding: 'failed',
+          kind: 'input',
+          type: 'boolean',
+          description: 'External failure state; true holds determinate progress and expands unknown progress to full, using danger color. Defaults to false.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'failureText',
+          binding: 'failureText',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible failure status announced as aria-valuetext; supports shared translation keys. Defaults to 'Failed'.",
+          defaultExpression: "'Failed'",
+          defaultValue: 'Failed',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'emissive',
+          binding: 'emissive',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Emit steady light from the completed or traveling segment through the shared lighting engine. Defaults to true.',
+          defaultExpression: 'true',
+          defaultValue: true,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'emissionIntensity',
+          binding: 'emissionIntensity',
+          kind: 'input',
+          type: 'number',
+          description: 'Strength of light received by surrounding surfaces; the shared renderer clamps to 0–4. Defaults to 0.22.',
+          defaultExpression: '0.22',
+          defaultValue: 0.22,
+          editor: 'number',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'emissionRadius',
+          binding: 'emissionRadius',
+          kind: 'input',
+          type: 'number',
+          description: 'Light falloff distance in CSS pixels. Defaults to 160.',
+          defaultExpression: '160',
+          defaultValue: 160,
+          editor: 'number',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
-      args: { content: 'Progress bar', value: 45, label: 'Upload progress', mode: 'determinate', bufferValue: 100 },
+      args: {
+        content: 'Progress bar',
+        value: 45,
+        label: 'Upload progress',
+        mode: 'determinate',
+        bufferValue: 100,
+        failed: false,
+        failureText: 'Failed',
+        emissive: true,
+        emissionIntensity: 0.22,
+        emissionRadius: 160
+      },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Indeterminate', args: { mode: 'indeterminate' } }
+        { name: 'Indeterminate', args: { mode: 'indeterminate' } },
+        { name: 'Failed upload', args: { value: 62, failed: true, failureText: 'Upload failed' } }
       ],
       template:
-        '<bx-progress-bar [mode]="args().mode" [value]="args().value" [bufferValue]="args().bufferValue" [label]="args().label">\n    {{ args().content }}\n</bx-progress-bar>\n',
+        '<bx-progress-bar\n    [mode]="args().mode"\n    [value]="args().value"\n    [bufferValue]="args().bufferValue"\n    [label]="args().label"\n    [failed]="args().failed"\n    [failureText]="args().failureText"\n    [emissive]="args().emissive"\n    [emissionIntensity]="args().emissionIntensity"\n    [emissionRadius]="args().emissionRadius">\n    {{ args().content }}\n</bx-progress-bar>\n',
       componentType: 'ProgressBar',
       hasActions: false,
       source:

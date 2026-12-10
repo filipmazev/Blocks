@@ -93,6 +93,15 @@ export function projectLight(element: HTMLElement, bounds: DOMRect, light: IPoin
   return {
     x: px,
     y: py,
+    line:
+      light.distributed && light.bounds
+        ? {
+            startX: width / 2 + (inverse ? inverse.a * (light.bounds.left - cx) + inverse.c * (light.bounds.top - cy) : light.bounds.left - cx),
+            startY: height / 2 + (inverse ? inverse.b * (light.bounds.left - cx) + inverse.d * (light.bounds.top - cy) : light.bounds.top - cy),
+            endX: width / 2 + (inverse ? inverse.a * (light.bounds.right - cx) + inverse.c * (light.bounds.bottom - cy) : light.bounds.right - cx),
+            endY: height / 2 + (inverse ? inverse.b * (light.bounds.right - cx) + inverse.d * (light.bounds.bottom - cy) : light.bounds.bottom - cy)
+          }
+        : undefined,
     edgeX,
     edgeY,
     weight: intensity * Math.pow(Math.max(0, 1 - faceDistance / light.radius), 2) * (light.z / Math.max(1, faceDistance)),

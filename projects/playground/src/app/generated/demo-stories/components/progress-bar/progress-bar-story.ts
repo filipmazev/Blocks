@@ -16,8 +16,16 @@ import { ProgressBar } from '@filip.mazev/blocks/primitives';
   styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
 })
 export class ProgressBarStory {
-  public readonly args: InputSignal<Pick<DemoInputs<ProgressBar>, 'mode' | 'value' | 'bufferValue' | 'label'> & { content: string }> = input.required<
-    Pick<DemoInputs<ProgressBar>, 'mode' | 'value' | 'bufferValue' | 'label'> & { content: string }
+  public readonly args: InputSignal<
+    Pick<
+      DemoInputs<ProgressBar>,
+      'mode' | 'value' | 'bufferValue' | 'label' | 'failed' | 'failureText' | 'emissive' | 'emissionIntensity' | 'emissionRadius'
+    > & { content: string }
+  > = input.required<
+    Pick<
+      DemoInputs<ProgressBar>,
+      'mode' | 'value' | 'bufferValue' | 'label' | 'failed' | 'failureText' | 'emissive' | 'emissionIntensity' | 'emissionRadius'
+    > & { content: string }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

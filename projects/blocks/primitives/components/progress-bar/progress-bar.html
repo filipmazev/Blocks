@@ -1,4 +1,21 @@
-@if (mode() === 'buffer') {
-    <span class="bx-progress-buffer" [style.width.%]="buffer()"></span>
-}
-<span class="bx-progress-value" [style.width.%]="indeterminate() ? 40 : progress()"></span>
+<span class="bx-progress-track" bxSurface bxSurfaceGlassiness="auto" [bxSurfaceInteractive]="false" [bxSurfaceEmission]="false"></span>
+<span class="bx-progress-channel">
+    @if (mode() === 'buffer') {
+        <span
+            class="bx-progress-buffer"
+            bxSurface
+            bxSurfaceGlassiness="auto"
+            [bxSurfaceInteractive]="false"
+            [bxSurfaceEmission]="false"
+            [style.inline-size.%]="buffer()"></span>
+    }
+    <span
+        #lightSource
+        class="bx-progress-value"
+        bxSurface
+        bxSurfaceGlassiness="auto"
+        [bxSurfaceInteractive]="false"
+        [bxSurfaceEmission]="false"
+        [style.visibility]="!unknownProgress() && progress() === 0 ? 'hidden' : null"
+        [style.inline-size.%]="displayedProgress()"></span>
+</span>

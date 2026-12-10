@@ -1,5 +1,9 @@
+import type { ILightSegment } from './ilight-segment.interface';
+
 /** Position and falloff of a source projected onto one receiver. */
 export interface ILightProjection {
+  /** Optional continuous source segment; omission retains point-source rendering. */
+  line?: ILightSegment;
   /** Horizontal coordinate in the owning coordinate system, in CSS pixels. */
   x: number;
   /** Vertical coordinate in the owning coordinate system, in CSS pixels. */

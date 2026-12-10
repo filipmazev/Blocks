@@ -2,8 +2,8 @@
 export interface IGlassLight {
   /** DOM element associated with this record. Optional. */
   element?: HTMLElement;
-  /** Emit from the element's lower border instead of a single point. */
-  edge?: 'bottom';
+  /** Optional source geometry: bottom projects the lower edge; horizontal distributes emission across the element's full horizontal centerline. */
+  edge?: 'bottom' | 'horizontal';
   /** Source position within the element, from 0 to 1. Defaults to its center. */
   offsetX?: number;
   /** Vertical offset from the source element, in CSS pixels. Optional. */

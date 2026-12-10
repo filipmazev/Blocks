@@ -1,3 +1,12 @@
-<bx-progress-bar [mode]="args().mode" [value]="args().value" [bufferValue]="args().bufferValue" [label]="args().label">
+<bx-progress-bar
+    [mode]="args().mode"
+    [value]="args().value"
+    [bufferValue]="args().bufferValue"
+    [label]="args().label"
+    [failed]="args().failed"
+    [failureText]="args().failureText"
+    [emissive]="args().emissive"
+    [emissionIntensity]="args().emissionIntensity"
+    [emissionRadius]="args().emissionRadius">
     {{ args().content }}
 </bx-progress-bar>

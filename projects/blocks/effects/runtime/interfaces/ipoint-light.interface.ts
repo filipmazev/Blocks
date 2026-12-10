@@ -8,6 +8,8 @@ export interface IPointLight {
   bounds?: DOMRect;
   /** Element from which the light originates. Optional. */
   source?: HTMLElement;
+  /** Whether this light represents one continuous horizontal source, with the shared line-source reception budget. */
+  distributed?: boolean;
   /** Whether this contribution represents sampled environmental light. Optional. */
   ambient?: boolean;
   /** Whether to check for material crossing the path of a nearby interaction light. */

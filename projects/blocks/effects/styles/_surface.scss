@@ -110,6 +110,7 @@
 }
 
 .bx-glass-ambient {
+    overflow: clip;
     isolation: isolate;
 }
 
@@ -273,6 +274,7 @@
 }
 
 .bx-glass-rim {
+    overflow: clip;
     position: absolute;
     inset: 0;
     z-index: 1;

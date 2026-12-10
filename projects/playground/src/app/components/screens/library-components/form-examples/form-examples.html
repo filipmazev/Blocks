@@ -291,11 +291,12 @@
             <bx-loading-spinner label="Loading preview" /><bx-loading-spinner label="Larger loading preview" [size]="32" /><bx-loading-indicator
                 label="Fetching workspaces" />
         </div>
-        <bx-progress-bar label="Save progress" [value]="progress()" />
-        @if (loadingAction()) {
-            <bx-progress-bar mode="indeterminate" label="Saving project" />
-        }
+        <bx-progress-bar label="Save progress" failureText="Upload failed. Retry the upload." [value]="progress()" [failed]="uploadFailed()" />
+        <bx-progress-bar mode="indeterminate" label="Indeterminate upload progress" failureText="Upload failed. Retry the upload." [failed]="uploadFailed()" />
         <div class="actions">
+            <button bx-button type="button" variant="tonal" color="danger" [attr.aria-pressed]="uploadFailed()" (click)="toggleUploadFailure()">
+                Simulate upload failure
+            </button>
             <button bx-button type="button" variant="filled" [loading]="loadingAction()" (click)="runAction()">
                 <bx-icon name="save" size="24" />Save with icon
             </button>

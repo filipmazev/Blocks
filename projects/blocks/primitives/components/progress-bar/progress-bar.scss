@@ -1,22 +1,96 @@
 @use '../../../core/styles/helpers' as *;
 
+@property --bx-progress-resolved-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
 :host {
+    --bx-progress-resolved-color: var(--bx-progress-color, var(--bx-accent));
+
+    @include bx-transition(--bx-progress-resolved-color, var(--bx-progress-color-duration, 180ms), ease-out);
+
     display: block;
     position: relative;
     inline-size: 100%;
-    block-size: var(--bx-progress-height, 4px);
+    block-size: var(--bx-progress-height, #{spacing(2)});
     overflow: hidden;
     border-radius: var(--bx-progress-radius, #{radius(pill)});
-    background: var(--bx-progress-track, var(--bx-bg-element));
 }
 
+:host(.is-reduced-motion) {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :host {
+        transition: none;
+    }
+}
+
+:host(.is-failed) {
+    --bx-progress-resolved-color: var(--bx-progress-failed-color, var(--bx-text-danger));
+}
+
+.bx-progress-channel {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+}
+
+.bx-progress-track,
 .bx-progress-value,
 .bx-progress-buffer {
+    --bx-glass-surface: var(--bx-progress-resolved-color);
+    --bx-glass-edge: transparent;
+    --bx-glass-radius: var(--bx-progress-radius, #{radius(pill)});
+    --bx-glass-shadow: none;
+    --bx-glass-min-opacity: var(--bx-progress-fill-opacity, 1);
+    --bx-glass-decoration-opacity: var(--bx-progress-light-opacity, 1);
+    --bx-glass-rim-visibility: var(--bx-progress-rim-opacity, 1);
+
     display: block;
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    background: var(--bx-progress-color, var(--bx-accent));
+    min-inline-size: 0;
+    border: 0;
+    border-radius: var(--bx-glass-radius);
+    background: var(--bx-glass-surface);
+}
+
+.bx-progress-track {
+    --bx-glass-surface: var(--bx-progress-track, var(--bx-bg-element));
+    --bx-glass-min-opacity: var(--bx-progress-track-opacity, 0);
+    --bx-glass-edge: var(--bx-progress-border, color-mix(in srgb, var(--bx-border-strong) 35%, transparent));
+
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
+}
+
+.bx-progress-value,
+.bx-progress-buffer {
+    inset-block: min(var(--bx-progress-core-inset, calc(#{spacing(1)} / 4)), calc(var(--bx-progress-height, #{spacing(2)}) / 4));
+}
+
+.bx-progress-value {
+    --bx-glass-shadow: 0 0 #{spacing(1)} color-mix(in srgb, var(--bx-progress-resolved-color) 35%, transparent);
+    --bx-glass-rim-visibility: var(--bx-progress-core-rim-opacity, 0.35);
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        corner-shape: inherit;
+        pointer-events: none;
+        background:
+            radial-gradient(ellipse at center, rgb(255 255 255 / 24%), transparent 75%),
+            linear-gradient(to bottom, rgb(0 0 0 / 18%), transparent 40%, transparent 60%, rgb(0 0 0 / 18%));
+    }
 }
 
 .bx-progress-buffer {
@@ -45,9 +119,19 @@
         outline: 1px solid CanvasText;
     }
 
+    .bx-progress-value::after {
+        display: none;
+    }
+
+    .bx-progress-track {
+        --bx-glass-surface: Canvas;
+        --bx-glass-opaque-surface: Canvas;
+    }
+
     .bx-progress-value,
     .bx-progress-buffer {
-        background: Highlight;
+        --bx-glass-surface: Highlight;
+        --bx-glass-opaque-surface: Highlight;
     }
 }
 

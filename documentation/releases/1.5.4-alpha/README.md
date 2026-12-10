@@ -32,6 +32,17 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - The raw `cobalt` shade family now uses `#2678c2` at 500 and `#57aeff` at 300. The new `azure-accent` family uses `#407ba8` at 500 and `#78b0de` at 300; Azure
   / Ember's existing `azure` family retains its colors. Standalone `carbon` shades remain available for neutral customization.
 
+## Progress bar material and failure state
+
+- ProgressBar uses an 8px glass channel with an inset luminous core and restrained continuous illumination along its filled length. The shared renderer paints
+  horizontal sources as a continuous strip rather than separate circular samples, and clips received light to each surface contour to prevent overflow.
+- Added external signal input `failed` (default false) and translated `failureText` (default `Failed`). Failure holds current determinate progress, applies
+  danger color, expands unknown-progress segments from their current position to the full channel, and exposes the status through `aria-valuetext`. Reset
+  `failed` to false for recovery. Color changes transition over 180ms and switch immediately under reduced motion. The full failed indication remains distinct
+  from success through its danger color and failure status.
+- Added `emissive` (default true), `emissionIntensity` (default `0.22`) and `emissionRadius` (default `160` CSS pixels). Existing color, track, height and
+  radius overrides remain supported; `--bx-progress-failed-color` and `--bx-progress-color-duration` customize failure color and transition duration.
+
 ## Popup scroll locking
 
 - Select, MultiSelect, autocomplete, date/time picker surfaces, dropdowns, menu triggers, context menus and popovers freeze their trigger's scrollable

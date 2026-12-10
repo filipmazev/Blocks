@@ -91,7 +91,13 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
     imports: { '@filip.mazev/blocks/primitives': ['Tag'] },
     args: { content: 'Uploading project assets' }
   },
-  'progress-bar': { args: { value: 45, label: 'Upload progress' }, presets: [{ name: 'Indeterminate', args: { mode: 'indeterminate' } }] },
+  'progress-bar': {
+    args: { value: 45, label: 'Upload progress' },
+    presets: [
+      { name: 'Indeterminate', args: { mode: 'indeterminate' } },
+      { name: 'Failed upload', args: { value: 62, failed: true, failureText: 'Upload failed' } }
+    ]
+  },
   alert: {
     args: { emissionIntensity: 0.2, title: 'Settings saved', message: 'Your workspace is ready.', tone: 'success' },
     presets: [{ name: 'Warning', args: { tone: 'warning', title: 'Review settings' } }]
