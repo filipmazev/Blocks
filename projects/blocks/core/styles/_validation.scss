@@ -1,5 +1,4 @@
-@use 'field-state' as *;
-@use 'mixins' as *;
+@use 'helpers' as *;
 
 .bx-field-control > :where([data-bx-surface]:not(button[bx-button], a[bx-button], bx-button)) {
     @include glass-field;
@@ -66,4 +65,60 @@
 .bx-input-actions > [bxIconEnd],
 .bx-select-trigger > [bxIconEnd] {
     padding-inline: var(--bx-field-adornment-gap, #{spacing(2)}) var(--bx-field-adornment-padding, #{spacing(3)});
+}
+
+.bx-field-text-adornment {
+    font: inherit;
+    color: var(--bx-text-secondary);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.bx-input-wrapper > .bx-field-text-adornment,
+.bx-input-actions > .bx-field-text-adornment {
+    padding-block: spacing(6) spacing(2);
+    align-self: stretch;
+    align-items: baseline;
+}
+
+.bx-field-control:has(> .bx-native-control) {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    background: var(--bx-bg-neutral);
+    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-strong);
+    border-radius: var(--bx-field-radius, #{radius(sm)});
+
+    @include continuous-corners(geometry(smoothing-control, true));
+
+    &:focus-within {
+        outline: 2px solid var(--bx-border-brand);
+        outline-offset: -2px;
+    }
+
+    > .bx-native-control {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        border: 0;
+        border-radius: inherit;
+        corner-shape: inherit;
+        outline: none;
+        background: transparent;
+    }
+}
+
+.bx-field-wrapper.is-invalid > .bx-field-control:has(> .bx-native-control) {
+    border-color: var(--bx-border-danger);
+    outline-color: var(--bx-border-danger);
+}
+
+@media (forced-colors: active) {
+    .bx-field-wrapper.is-invalid > .bx-field-control:has(> .bx-native-control) {
+        border-color: Mark;
+        outline-color: Mark;
+    }
+}
+
+.bx-field-action {
+    @include field-action;
 }

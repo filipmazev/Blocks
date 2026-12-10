@@ -16,6 +16,7 @@ import { Button } from '@forms/components/button/button';
 import { CheckboxIndicator } from '@forms/components/checkbox-indicator/checkbox-indicator';
 import { FormField } from '@forms/components/form-field/form-field';
 import { SearchInput } from '@forms/components/search-input/search-input';
+import { FieldActionDirective } from '@forms/directives/field-action/field-action.directive';
 import { LoadMoreDirective } from '@forms/directives/load-more/load-more.directive';
 import { SwipeActionsDirective } from '@forms/directives/swipe-actions/swipe-actions.directive';
 import { summaryThreshold } from '@forms/helpers/summary-threshold.helpers';
@@ -26,6 +27,7 @@ import { ISelectionChange } from '@forms/interfaces/iselection-change.interface'
 @Component({
   selector: 'bx-multi-select',
   imports: [
+    FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
     OverlayModule,

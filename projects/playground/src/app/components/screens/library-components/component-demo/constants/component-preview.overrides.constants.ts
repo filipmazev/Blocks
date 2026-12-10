@@ -44,6 +44,7 @@ export const COMPONENT_PREVIEW_OVERRIDES: Readonly<Partial<Record<string, Compon
   'form-field': 'field',
   'native-control': 'textarea',
   'input-field': 'input-field',
+  'phone-input': 'input-field',
   'signal-forms': 'form',
   hint: 'field-hint',
   error: 'error',

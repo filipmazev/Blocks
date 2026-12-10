@@ -6,6 +6,7 @@ import { booleanAttribute, DestroyRef, Directive, ElementRef, HostListener, inje
 
 import { Subscription } from 'rxjs';
 
+import type { IGlassTransitionOptions } from '@filip.mazev/blocks/effects/runtime';
 import type { ITouchPress } from '@primitives/interfaces/itouch-press.interface';
 
 import { BxA11yService, BxOverlayPositionService, inheritOverlayOwnership, inheritOverlayTheme, ScrollLockService, uuidv4 } from '@filip.mazev/blocks/core';
@@ -97,7 +98,6 @@ export class ContextMenuDirective {
   private openingOrigin: HTMLElement | undefined;
   private overlayRef: OverlayRef | null = null;
   private transition?: ReturnType<typeof createGlassTransition>;
-  private point?: HTMLElement;
   private disconnectBackdropOwnership?: () => void;
   private disconnectTheme?: () => void;
   private disconnectLighting?: () => void;
@@ -167,7 +167,7 @@ export class ContextMenuDirective {
     const anchored = event instanceof KeyboardEvent || event.type === 'click';
     const rect = origin.getBoundingClientRect();
 
-    this.openAt(anchored ? rect.left : event.clientX, anchored ? rect.bottom : event.clientY, origin);
+    this.openAt(anchored ? rect.left : event.clientX, anchored ? rect.bottom : event.clientY, origin, anchored ? 'trigger' : undefined);
 
     if (anchored) this.items()[0]?.focus();
   }
@@ -214,9 +214,10 @@ export class ContextMenuDirective {
     this.cancelTouchPress();
     this.clearTouchGuard();
 
-    const rect = this.elementRef.nativeElement.getBoundingClientRect();
+    const origin = event.target instanceof HTMLElement ? event.target : this.elementRef.nativeElement;
+    const rect = origin.getBoundingClientRect();
 
-    this.openAt(rect.left + Math.min(24, rect.width / 2), rect.bottom);
+    this.openAt(rect.left + Math.min(24, rect.width / 2), rect.bottom, origin, 'trigger');
     this.items()[0]?.focus();
   }
 
@@ -270,7 +271,7 @@ export class ContextMenuDirective {
     press.opened = true;
     this.elementRef.nativeElement.ownerDocument.defaultView?.clearTimeout(press.timer);
     this.guardTouchRelease();
-    this.openAt(press.x, press.y + 12);
+    this.openAt(press.x, press.y + 12, source, [press.x, press.y]);
   }
 
   private cancelTouchPress(): void {
@@ -335,15 +336,16 @@ export class ContextMenuDirective {
     this.touchGuardTimer = undefined;
   }
 
-  private openAt(x: number, y: number, origin: HTMLElement = this.elementRef.nativeElement): void {
+  private openAt(x: number, y: number, origin = this.elementRef.nativeElement, anchor: IGlassTransitionOptions['anchor'] = [x, y]): void {
     this.dispose();
     ++this.revision;
 
     const source = origin;
+    const positionStrategy = this.bxOverlayPositionService.getCoordinateStrategy(x, y);
 
     this.openingOrigin = origin;
     this.overlayRef = this.overlay.create({
-      positionStrategy: this.bxOverlayPositionService.getCoordinateStrategy(x, y),
+      positionStrategy,
       scrollStrategy: this.overlay.scrollStrategies.noop(),
       usePopover: !!this.overlayContext?.useTopLayer || !!source.closest('dialog, [role="dialog"], [role="alertdialog"], bx-modal, bx-modal-core, [popover]'),
       hasBackdrop: true,
@@ -400,21 +402,16 @@ export class ContextMenuDirective {
     this.overlayRef.updatePosition();
 
     if (!this.bxA11yService.isReducedMotion()) {
-      const point = source.ownerDocument.createElement('span');
-
-      point.setAttribute('aria-hidden', 'true');
-      Object.assign(point.style, { position: 'fixed', left: `${x}px`, top: `${y}px`, width: '1px', height: '1px', pointerEvents: 'none' });
-      source.ownerDocument.body.append(point);
-      this.point = point;
-
-      const transition = this.ngZone.runOutsideAngular(() => createGlassTransition(point, pane));
+      const transition = this.ngZone.runOutsideAngular(() => createGlassTransition(source, pane, { anchor }));
 
       this.transition = transition;
+      this.subscriptions.add(positionStrategy.positionChanges.subscribe(() => this.ngZone.runOutsideAngular(() => transition.refresh())));
       void this.ngZone
         .runOutsideAngular(() => transition.enter())
         .catch(() => {
-          this.transition?.destroy();
-          this.transition = undefined;
+          transition.destroy();
+
+          if (this.transition === transition) this.transition = undefined;
         });
     }
   }
@@ -467,8 +464,6 @@ export class ContextMenuDirective {
     this.disconnectTheme = undefined;
     this.transition?.destroy();
     this.transition = undefined;
-    this.point?.remove();
-    this.point = undefined;
 
     const overlay = this.overlayRef;
 

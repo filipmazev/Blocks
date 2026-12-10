@@ -394,10 +394,13 @@
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
+    visibility: var(--bx-refraction-layer-visibility, inherit);
 }
 
 .bx-refraction-tick {
     pointer-events: none;
+    visibility: var(--bx-refraction-layer-visibility, inherit);
+    opacity: var(--bx-refraction-layer-opacity, 1);
     background: rgba(128, 128, 128, 0.004);
 }
 
@@ -418,11 +421,12 @@
     border-radius: 0;
     mask-repeat: no-repeat;
     -webkit-mask-repeat: no-repeat;
-    opacity: var(--bx-refraction-reflection-opacity, 1);
+    opacity: calc(var(--bx-refraction-reflection-opacity, 1) * var(--bx-refraction-layer-opacity, 1));
 }
 
 .bx-refraction-pane {
     transform: translateZ(0);
+    opacity: var(--bx-refraction-layer-opacity, 1);
     background-image: linear-gradient(var(--bx-refraction-tint, transparent), var(--bx-refraction-tint, transparent));
     background-color: color-mix(
         in srgb,

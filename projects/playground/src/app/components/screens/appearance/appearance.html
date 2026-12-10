@@ -49,39 +49,41 @@
             </div>
             <div class="surface-demo-column">
                 <div class="preview-column"><app-appearance-preview /></div>
-                <section
-                    class="translucency-controls"
-                    aria-label="Translucency"
-                    aria-describedby="translucency-note"
-                    [class.is-disabled]="appearance().reducedTransparency"
-                    [attr.tabindex]="appearance().reducedTransparency ? 0 : null"
-                    [bxTooltip]="appearance().reducedTransparency ? 'Turn off Reduce transparency to adjust translucency.' : ''">
-                    <div class="translucency-range">
-                        <bx-icon name="circle-dashed" size="20" ariaLabel="Lighter tint" [decorative]="false" />
-                        <input
-                            #translucency
-                            id="appearance-translucency"
-                            type="range"
-                            bxSlider
-                            min="0"
-                            max="1"
-                            step="0.01"
-                            aria-label="Translucency"
-                            aria-describedby="translucency-note"
-                            [attr.aria-valuetext]="translucencyDescription()"
-                            [value]="appearance().translucency"
-                            [disabled]="appearance().reducedTransparency"
-                            (input)="updateAppearance({ translucency: +translucency.value })" />
-                        <bx-icon class="translucency-tinted-icon" name="circle" size="20" ariaLabel="Richly tinted" [decorative]="false" />
-                    </div>
-                </section>
-                <p id="translucency-note" class="section-note">
-                    {{
-                        appearance().reducedTransparency
-                            ? 'Reduced transparency keeps surfaces opaque. Turn it off to adjust translucency.'
-                            : 'Slide from a lighter tint to a richer finish. Glassiness always keeps a readable backing.'
-                    }}
-                </p>
+                <div class="translucency-controls-container">
+                    <section
+                        class="translucency-controls"
+                        aria-label="Translucency"
+                        aria-describedby="translucency-note"
+                        [class.is-disabled]="appearance().reducedTransparency"
+                        [attr.tabindex]="appearance().reducedTransparency ? 0 : null"
+                        [bxTooltip]="appearance().reducedTransparency ? 'Turn off Reduce transparency to adjust translucency.' : ''">
+                        <div class="translucency-range">
+                            <bx-icon name="circle-dashed" size="20" ariaLabel="Lighter tint" [decorative]="false" />
+                            <input
+                                #translucency
+                                id="appearance-translucency"
+                                type="range"
+                                bxSlider
+                                min="0"
+                                max="1"
+                                step="0.01"
+                                aria-label="Translucency"
+                                aria-describedby="translucency-note"
+                                [attr.aria-valuetext]="translucencyDescription()"
+                                [value]="appearance().translucency"
+                                [disabled]="appearance().reducedTransparency"
+                                (input)="updateAppearance({ translucency: +translucency.value })" />
+                            <bx-icon class="translucency-tinted-icon" name="circle" size="20" ariaLabel="Richly tinted" [decorative]="false" />
+                        </div>
+                    </section>
+                    <p id="translucency-note" class="section-note">
+                        {{
+                            appearance().reducedTransparency
+                                ? 'Reduced transparency keeps surfaces opaque. Turn it off to adjust translucency.'
+                                : 'Slide from a lighter tint to a richer finish. Glassiness always keeps a readable backing.'
+                        }}
+                    </p>
+                </div>
             </div>
         </bx-container>
         <bx-collapsible class="advanced-settings" title="Advanced settings" [headingLevel]="3">

@@ -70,6 +70,7 @@
                         }
                         <button
                             type="button"
+                            bxFieldAction
                             class="bx-date-trigger-icon-button"
                             [attr.aria-label]="resolvedOpenPickerLabel()"
                             [disabled]="effectiveDisabled() || isReadonly()"
@@ -147,6 +148,7 @@
                     (keydown.escape)="onEscape($event)" />
                 <button
                     type="button"
+                    bxFieldAction
                     class="bx-date-trigger-icon-button"
                     [attr.aria-label]="resolvedOpenPickerLabel()"
                     [disabled]="effectiveDisabled() || isReadonly() || isLoading()"
@@ -208,6 +210,7 @@
                     (keydown.escape)="onEscape($event)" />
                 <button
                     type="button"
+                    bxFieldAction
                     class="bx-date-trigger-icon-button"
                     [attr.aria-label]="resolvedOpenPickerLabel()"
                     [disabled]="effectiveDisabled() || isReadonly() || isLoading()"
@@ -304,6 +307,7 @@
                 bx-button
                 type="button"
                 variant="text"
+                bxFieldAction
                 class="bx-date-clear"
                 [surfaceEffects]="false"
                 [disabled]="effectiveDisabled()"

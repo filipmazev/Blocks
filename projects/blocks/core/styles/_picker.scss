@@ -1,8 +1,11 @@
 @use 'mixins' as *;
 @use 'variables' as *;
 @use 'motion' as *;
+@use 'field-state' as *;
 
 @mixin picker-field-label($trigger) {
+    @include floating-field-placeholder($trigger, 'input::placeholder');
+
     .bx-floating-label {
         position: absolute;
         inset-inline: spacing(3) spacing(10);

@@ -1,0 +1,33 @@
+<section class="phone-examples" aria-labelledby="phone-example-title">
+    <h3 id="phone-example-title">International phone numbers</h3>
+    <p>Enter an international number beginning with +. Spaces, parentheses and hyphens are accepted; extensions can follow “ext.”, “x” or “#”.</p>
+    <div class="phone-controls">
+        <bx-slide-toggle label="Readonly" [(checked)]="readOnly" />
+        <bx-slide-toggle label="Disabled" [(checked)]="disabled" />
+    </div>
+    <bx-phone-input
+        #editor
+        label="Contact phone"
+        hint="For example +389 70 123 456 ext. 12"
+        [readOnly]="readOnly()"
+        [disabled]="disabled()"
+        [(value)]="phone" />
+    <p role="status">
+        {{
+            editor.invalidDraft()
+                ? 'Finish entering a valid international number. The last valid number is retained below.'
+                : 'The number and extension are stored separately.'
+        }}
+    </p>
+    <pre aria-label="Canonical phone value">{{ phone() | json }}</pre>
+    <div class="phone-controls">
+        <button bx-button type="button" variant="tonal" [disabled]="disabled() || readOnly()" (click)="reset(editor)">Reset phone</button>
+        <button bx-button type="button" variant="tonal" [disabled]="disabled()" (click)="editor.focus()">Focus phone</button>
+    </div>
+    <h3>Basic telephone text</h3>
+    <p>
+        Use InputField with type tel when you want to preserve entered text. PhoneInput provides canonical values; national formats require an
+        application-selected metadata adapter.
+    </p>
+    <bx-input-field label="Phone as entered" type="tel" autocomplete="tel" [readOnly]="readOnly()" [disabled]="disabled()" [(value)]="freeText" />
+</section>

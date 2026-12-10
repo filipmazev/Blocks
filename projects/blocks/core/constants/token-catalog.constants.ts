@@ -548,7 +548,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/menu-item/menu-item.scss',
@@ -5916,11 +5922,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['1.15', '1.35', '1.8'],
     selectors: [],
     sources: [
+      'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
@@ -6349,6 +6358,70 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-field-action-gap',
+    reference: 'var(--bx-field-action-gap)',
+    category: 'components',
+    group: 'Component \u00B7 field',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-space-1, 0.25rem)'],
+    selectors: [],
+    sources: [
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
+  },
+  {
+    name: '--bx-field-action-icon-size',
+    reference: 'var(--bx-field-action-icon-size)',
+    category: 'components',
+    group: 'Component \u00B7 field',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-geometry-icon-sm, 1rem)'],
+    selectors: [],
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
+  },
+  {
+    name: '--bx-field-action-size',
+    reference: 'var(--bx-field-action-size)',
+    category: 'components',
+    group: 'Component \u00B7 field',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-geometry-control-sm, 2rem)'],
+    selectors: [],
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
+  },
+  {
     name: '--bx-field-adornment-gap',
     reference: 'var(--bx-field-adornment-gap)',
     category: 'components',
@@ -6375,6 +6448,25 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['global']
   },
   {
+    name: '--bx-field-content-inset',
+    reference: 'var(--bx-field-content-inset)',
+    category: 'components',
+    group: 'Component \u00B7 field',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-input-padding-inline, var(--bx-space-3, 0.75rem))'],
+    fallbacks: ['var(--bx-space-3, 0.75rem)'],
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
+  },
+  {
     name: '--bx-field-padding-bottom',
     reference: 'var(--bx-field-padding-bottom)',
     category: 'components',
@@ -6396,9 +6488,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-rounded-md, 0.5rem)'],
+    fallbacks: ['var(--bx-rounded-md, 0.5rem)', 'var(--bx-rounded-sm, 0.25rem)'],
     selectors: [],
     sources: [
+      'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
@@ -6531,9 +6624,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'global',
     themeEditable: false,
     defaults: ['3rem'],
-    fallbacks: [],
+    fallbacks: ['3rem'],
     selectors: [':root'],
-    sources: ['global']
+    sources: ['global', 'projects/blocks/forms/components/autocomplete/autocomplete.scss', 'projects/blocks/forms/components/input-field/input-field.scss']
   },
   {
     name: '--bx-geometry-control-md',
@@ -6546,7 +6639,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['2.5rem'],
     fallbacks: ['2.5rem'],
     selectors: [':root'],
-    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss'
+    ]
   },
   {
     name: '--bx-geometry-control-sm',
@@ -6561,9 +6659,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [':root'],
     sources: [
       'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
-      'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss'
+      'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
     ]
   },
   {
@@ -6577,7 +6681,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['3.5rem'],
     fallbacks: ['3.5rem'],
     selectors: [':root'],
-    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss'
+    ]
   },
   {
     name: '--bx-geometry-icon-lg',
@@ -6614,9 +6723,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'global',
     themeEditable: false,
     defaults: ['1rem'],
-    fallbacks: [],
+    fallbacks: ['1rem'],
     selectors: [':root'],
-    sources: ['global']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
   },
   {
     name: '--bx-geometry-optical-coefficient',
@@ -7485,6 +7604,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '0.22',
       '0.8',
       '1',
+      'calc(0.08 - 0.055 * var(--bx-tab-lens-opacity, 0))',
       'calc(0.1 + 0.25 * var(--bx-glass-material-strength, 0.1469))',
       'calc(0.78 - var(--bx-toggle-lift) * 0.34)',
       'calc(1 - var(--bx-toggle-lift) * 0.9)',
@@ -7824,7 +7944,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '1',
       'calc(0.22 + var(--bx-toggle-lift) * 0.18)',
       'calc(0.25 + clamp(0, var(--step-activation, 0), 1) * 0.4)',
-      'calc(0.72 + var(--bx-tab-lens-pressure, 0) * 0.28)',
+      'calc(0.55 + 0.45 * var(--bx-tab-lens-opacity, 0))',
       'calc(var(--bx-toggle-lift) * 0.6)',
       'calc(var(--step-rim-interaction, 0.8) * var(--step-rim-semantic, 1))',
       'var(--bx-alert-rim-opacity, 0.8)'
@@ -8303,6 +8423,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-slide-toggle-rail',
       '.bx-slide-toggle-track.is-invalid > .bx-slide-toggle-rail',
       '.bx-slider-optic',
+      '.bx-tab-rail:not(:has(.bx-tab-selection[data-bx-tab-lens-active])) .bx-tab-trigger.is-selected',
       '.bx-tab-trigger',
       '.bx-tag',
       '.bx-tag.is-filled',
@@ -8422,6 +8543,66 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['16rem'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/grid/grid.scss', 'projects/blocks/primitives/components/grid/grid.ts']
+  },
+  {
+    name: '--bx-icon-size',
+    reference: 'var(--bx-icon-size)',
+    category: 'components',
+    group: 'Component \u00B7 icon',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-field-action-icon-size, var(--bx-geometry-icon-sm, 1rem))'],
+    fallbacks: [],
+    selectors: [
+      '.bx-autocomplete-clear.bx-btn',
+      '.bx-date-clear.bx-btn',
+      '.bx-date-trigger-icon-button',
+      '.bx-field-action',
+      '.bx-input-action',
+      '.bx-search-clear-btn',
+      '.bx-select-clear.bx-btn',
+      '.bx-time-clear.bx-btn',
+      '.bx-time-icon-button',
+      '.file-icon.bx-btn'
+    ],
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
+    ]
+  },
+  {
+    name: '--bx-input-min-block-size',
+    reference: 'var(--bx-input-min-block-size)',
+    category: 'components',
+    group: 'Component \u00B7 input',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['calc(var(--bx-geometry-control-xl, 3.5rem) + var(--bx-space-1, 0.25rem))'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/autocomplete/autocomplete.scss', 'projects/blocks/forms/components/input-field/input-field.scss']
+  },
+  {
+    name: '--bx-input-padding-inline',
+    reference: 'var(--bx-input-padding-inline)',
+    category: 'components',
+    group: 'Component \u00B7 input',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-space-3, 0.75rem)'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/autocomplete/autocomplete.scss', 'projects/blocks/forms/components/input-field/input-field.scss']
   },
   {
     name: '--bx-layout-gap',
@@ -9687,6 +9868,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/side-panel/side-panel.scss']
   },
   {
+    name: '--bx-phone-country-max-inline-size',
+    reference: 'var(--bx-phone-country-max-inline-size)',
+    category: 'components',
+    group: 'Component \u00B7 phone',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['40%'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/phone-input/phone-input.scss']
+  },
+  {
     name: '--bx-popover-background',
     reference: 'var(--bx-popover-background)',
     category: 'components',
@@ -9974,6 +10168,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
@@ -10001,6 +10196,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/effects/runtime/classes/refractive-surface.ts',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss'
     ]
+  },
+  {
+    name: '--bx-refraction-band',
+    reference: 'var(--bx-refraction-band)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['0.85'],
+    fallbacks: [],
+    selectors: ['.bx-tab-selection'],
+    sources: ['projects/blocks/effects/runtime/helpers/refraction.helpers.ts', 'projects/blocks/primitives/components/tabs/tabs.scss']
   },
   {
     name: '--bx-refraction-blur',
@@ -10045,7 +10253,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0.34', '0.75', '0.82', 'var(--bx-stepper-lens-rim-width, 0.65)', 'var(--bx-wheel-refraction-depth-scale, 1.5)'],
+    defaults: [
+      '0.75',
+      '0.82',
+      'var(--bx-stepper-lens-rim-width, 0.65)',
+      'var(--bx-tabs-refraction-depth-scale, 1.2)',
+      'var(--bx-wheel-refraction-depth-scale, 1.5)'
+    ],
     fallbacks: [],
     selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.bx-wheel-band', '.marker-lens', '.step-selection.is-lens'],
     sources: [
@@ -10069,7 +10283,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-dropdown-refraction-dispersion, 0.28)',
       'var(--bx-slider-refraction-dispersion, 0)',
       'var(--bx-stepper-lens-refraction-dispersion, 0.035)',
-      'var(--bx-tabs-refraction-dispersion, 0)',
+      'var(--bx-tabs-refraction-dispersion, 0.16)',
       'var(--bx-toast-refraction-dispersion, 0.3)',
       'var(--bx-toggle-refraction-dispersion, 0)',
       'var(--bx-wheel-refraction-dispersion, 0.22)'
@@ -10108,6 +10322,32 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-refraction-layer-opacity',
+    reference: 'var(--bx-refraction-layer-opacity)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-tab-lens-opacity, 0)'],
+    fallbacks: ['1'],
+    selectors: ['.bx-tab-selection'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
+    name: '--bx-refraction-layer-visibility',
+    reference: 'var(--bx-refraction-layer-visibility)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['hidden'],
+    fallbacks: ['inherit'],
+    selectors: ['.bx-tab-selection:not([data-bx-tab-lens-active])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
     name: '--bx-refraction-magnification',
     reference: 'var(--bx-refraction-magnification)',
     category: 'effects',
@@ -10115,12 +10355,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: [
-      'var(--bx-slider-lens-zoom)',
-      'var(--bx-stepper-magnification, 1.22)',
-      'var(--bx-tabs-magnification, 1.055)',
-      'var(--bx-toggle-magnification, 1.18)'
-    ],
+    defaults: ['1', 'var(--bx-slider-lens-zoom)', 'var(--bx-stepper-magnification, 1.22)', 'var(--bx-toggle-magnification, 1.18)'],
     fallbacks: [],
     selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.marker-lens', '.step-selection.is-lens'],
     sources: [
@@ -10170,7 +10405,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0.25px', '0px', '3px', 'var(--bx-slider-lens-blur, 0.4px)'],
+    defaults: ['0.18px', '0.25px', '0px', '3px', 'var(--bx-slider-lens-blur, 0.4px)'],
     fallbacks: ['0.5px'],
     selectors: [
       '.bx-slide-toggle-thumb',
@@ -10198,7 +10433,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['3.5px'],
+    defaults: ['var(--bx-tabs-refraction-min-depth, 16px)'],
     fallbacks: [],
     selectors: ['.bx-tab-selection'],
     sources: ['projects/blocks/effects/runtime/helpers/refraction.helpers.ts', 'projects/blocks/primitives/components/tabs/tabs.scss']
@@ -10299,7 +10534,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['1', '1.05', '1.08', '1.35'],
+    defaults: ['1', '1.05', '1.35'],
     fallbacks: ['1.15'],
     selectors: [
       '.bx-slide-toggle-thumb',
@@ -10344,7 +10579,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-dropdown-refraction-strength, 0.9)',
       'var(--bx-slider-refraction-strength, 0.22)',
       'var(--bx-stepper-lens-refraction-strength, 0.22)',
-      'var(--bx-tabs-refraction-strength, 0.26)',
+      'var(--bx-tabs-refraction-strength, 0.5)',
       'var(--bx-toast-refraction-strength, 0.88)',
       'var(--bx-toggle-refraction-strength, 0.58)',
       'var(--bx-wheel-refraction-strength, 0.46)'
@@ -11860,7 +12095,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/form-field/form-field.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/phone-input/phone-input.scss',
       'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
@@ -12063,12 +12300,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
-      'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
-      'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/bottom-sheet/modal-bottom-sheet.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
@@ -12135,12 +12370,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
-      'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/form-field/form-field.scss',
       'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/range-slider/range-slider.scss',
-      'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
@@ -12172,12 +12405,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/button/button.scss',
-      'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
-      'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
@@ -12810,8 +13041,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss', 'projects/blocks/primitives/components/tabs/tabs.ts']
   },
   {
-    name: '--bx-tab-lens-pressure',
-    reference: 'var(--bx-tab-lens-pressure)',
+    name: '--bx-tab-lens-opacity',
+    reference: 'var(--bx-tab-lens-opacity)',
     category: 'components',
     group: 'Component \u00B7 tab',
     kind: 'value',
@@ -12968,19 +13199,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
   },
   {
-    name: '--bx-tabs-magnification',
-    reference: 'var(--bx-tabs-magnification)',
-    category: 'components',
-    group: 'Component \u00B7 tabs',
-    kind: 'value',
-    scope: 'local',
-    themeEditable: false,
-    defaults: [],
-    fallbacks: ['1.055'],
-    selectors: [],
-    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
-  },
-  {
     name: '--bx-tabs-max-panel-height',
     reference: 'var(--bx-tabs-max-panel-height)',
     category: 'components',
@@ -13033,6 +13251,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
   },
   {
+    name: '--bx-tabs-refraction-depth-scale',
+    reference: 'var(--bx-tabs-refraction-depth-scale)',
+    category: 'components',
+    group: 'Component \u00B7 tabs',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1.2'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
     name: '--bx-tabs-refraction-dispersion',
     reference: 'var(--bx-tabs-refraction-dispersion)',
     category: 'components',
@@ -13041,7 +13272,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0'],
+    fallbacks: ['0.16'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
+    name: '--bx-tabs-refraction-min-depth',
+    reference: 'var(--bx-tabs-refraction-min-depth)',
+    category: 'components',
+    group: 'Component \u00B7 tabs',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['16px'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
   },
@@ -13054,7 +13298,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.26'],
+    fallbacks: ['0.5'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
   },

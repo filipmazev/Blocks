@@ -38,7 +38,15 @@ import {
 import { Icon } from '@filip.mazev/blocks/icons';
 
 import { Tab } from '@primitives/components/tab/tab';
-import { DEFAULT_TABS_LABEL, DEFAULT_TABS_VARIANT, TAB_DRAG, TAB_NAVIGATION_KEYS } from '@primitives/constants/tabs.constants';
+import {
+  DEFAULT_TABS_LABEL,
+  DEFAULT_TABS_VARIANT,
+  TAB_DRAG,
+  TAB_LENS_EXPANSION,
+  TAB_LENS_FADE_DISTANCE,
+  TAB_LENS_SETTLE_THRESHOLD,
+  TAB_NAVIGATION_KEYS
+} from '@primitives/constants/tabs.constants';
 import { resolveTabText } from '@primitives/helpers/tabs.helpers';
 import { TabsVariant } from '@primitives/types/tabs.types';
 
@@ -99,6 +107,7 @@ export class Tabs {
   public readonly selectedValue: ModelSignal<string | null> = model<string | null>(null);
 
   private selectionMotion: ISpringMotion | undefined;
+  private selectionTarget: readonly number[] = [];
   private selectionReady: boolean = false;
   private restoreSelectionFocus: boolean = false;
   private drag: ITabDrag | null = null;
@@ -535,6 +544,7 @@ export class Tabs {
 
     if (!trigger || !trigger.offsetWidth || !trigger.offsetHeight) {
       surface.style.visibility = 'hidden';
+      surface.removeAttribute('data-bx-tab-lens-active');
       this.revealInk(0, 0, 0, 0);
       this.selectionMotion?.destroy();
       this.selectionMotion = undefined;
@@ -555,31 +565,37 @@ export class Tabs {
 
     if (!surface) return;
 
+    this.selectionTarget = target;
     this.selectionMotion ??= createSpringMotion(
       target,
       ([x, y, width, height, pressure], [velocity]) => {
         const reduced = this.bxA11yService.isReducedMotion();
         const stretch = reduced || this.drag?.moved ? 0 : Math.min(0.035, Math.abs(velocity) / 24000);
         const lift = reduced ? 0 : Math.max(0, Math.min(1, pressure));
-        const renderedWidth = Math.max(1, Math.round(width));
-        const renderedHeight = Math.max(1, Math.round(height));
-        const expansion = renderedHeight * lift * 0.48;
-        const scaleX = 1 + stretch + expansion / renderedWidth;
-        const scaleY = 1 - stretch / 3 + expansion / renderedHeight;
-        const widthScale = (width / renderedWidth) * scaleX;
-        const heightScale = (height / renderedHeight) * scaleY;
+        const [targetX, targetY, targetWidth, targetHeight] = this.selectionTarget;
+        const distance = Math.max(Math.abs(targetX - x), Math.abs(targetY - y), Math.abs(targetWidth - width), Math.abs(targetHeight - height));
+        const lensProgress = Math.max(lift, distance / TAB_LENS_FADE_DISTANCE);
+        const lensOpacity = reduced ? 0 : Math.max(0, Math.min(1, (lensProgress - TAB_LENS_SETTLE_THRESHOLD) / (1 - TAB_LENS_SETTLE_THRESHOLD)));
+        const expansion = height * lift * TAB_LENS_EXPANSION;
+        const renderedWidth = Math.max(1, Math.round(width * (1 + stretch) + expansion));
+        const renderedHeight = Math.max(1, Math.round(height * (1 - stretch / 3) + expansion));
+        const left = x + (width - renderedWidth) / 2;
+        const top = y + (height - renderedHeight) / 2;
 
+        surface.toggleAttribute('data-bx-tab-lens-active', lensOpacity > 0);
         paintMotionStyles(
           surface,
           {
-            transform: `translate3d(${x + (width - renderedWidth) / 2}px, ${y + (height - renderedHeight) / 2}px, 0) scale(${widthScale}, ${heightScale})`,
+            transform: `translate3d(${left}px, ${top}px, 0)`,
             width: `${renderedWidth}px`,
             height: `${renderedHeight}px`,
-            '--bx-tab-lens-pressure': String(lift)
+            '--bx-tab-lens-opacity': String(lensOpacity)
           },
           true
         );
-        this.revealInk(x - (width * (scaleX - 1)) / 2, y - (height * (scaleY - 1)) / 2, width * scaleX, height * scaleY);
+
+        if (lensOpacity > 0) this.revealInk(left, top, renderedWidth, renderedHeight);
+        else this.revealInk(0, 0, 0, 0);
       },
       MOTION_PRESETS.smooth
     );

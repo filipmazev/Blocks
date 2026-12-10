@@ -2,6 +2,7 @@ import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
 import type { ReflectAvail, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
 import { DEFAULT_REFRACTION_DISPERSION, MAX_REFRACTION_DISPERSION, REFLECTION_CACHE, REFRACTION_CACHE } from '@effects/runtime/constants/refraction.constants';
+import { REFR_BAND } from '@effects/runtime/constants/refraction-maps.constants';
 
 import { finiteClamp } from './dom.helpers';
 import { buildReflection, buildRefraction, reflectionPad } from './refraction-maps.helpers';
@@ -60,17 +61,18 @@ export const hasRefractionGeometry = (host: HTMLElement, style: CSSStyleDeclarat
  *
  * @param short - Shorter surface dimension in CSS pixels.
  * @param radius - Requested corner radius in CSS pixels, clamped to fit the surface.
+ * @param band - Optional curved fraction of the optical depth. Defaults to the shared rim profile.
  */
-export const cachedRefraction = (short: number, radius: number): RefractionMap => {
+export const cachedRefraction = (short: number, radius: number, band = REFR_BAND): RefractionMap => {
   radius = Math.max(0.01, Math.min(radius, short / 2));
 
   const reach = Math.max(2, Math.min(Math.floor(short / 2), Math.ceil(radius)));
-  const key = `${radius}|${reach}`;
+  const key = `${radius}|${reach}|${band}`;
 
   let map = REFRACTION_CACHE.get(key);
 
   if (!map) {
-    map = buildRefraction(short, radius);
+    map = buildRefraction(short, radius, band);
 
     const oldest = REFRACTION_CACHE.keys().next().value;
 
@@ -132,6 +134,14 @@ export const readRefractionMagnification = (style: CSSStyleDeclaration): number 
  */
 export const readRefractionDispersion = (style: CSSStyleDeclaration): number =>
   finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-dispersion')), 0, MAX_REFRACTION_DISPERSION, DEFAULT_REFRACTION_DISPERSION);
+
+/**
+ * Resolve how much of the optical depth is curved, leaving the rest flat.
+ * @param style - Computed surface style containing `--bx-refraction-band`.
+ * @returns A fraction from 0.1 to 1. Omitted or malformed values use the shared rim profile.
+ */
+export const readRefractionBand = (style: CSSStyleDeclaration): number =>
+  finiteClamp(parseFloat(style.getPropertyValue('--bx-refraction-band')), 0.1, 1, REFR_BAND);
 
 /**
  * Resolve optical depth independently of the surface silhouette.

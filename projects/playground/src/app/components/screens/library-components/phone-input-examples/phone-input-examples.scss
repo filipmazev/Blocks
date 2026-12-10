@@ -1,0 +1,38 @@
+@use 'core/styles/helpers' as *;
+
+.phone-examples {
+    display: flex;
+    flex-direction: column;
+    gap: spacing(3);
+    min-inline-size: 0;
+    max-inline-size: 56rem;
+
+    > bx-phone-input,
+    > bx-input-field {
+        max-inline-size: 28rem;
+    }
+
+    h3,
+    p,
+    pre {
+        margin: 0;
+    }
+
+    p {
+        color: var(--bx-text-secondary);
+        max-inline-size: 68ch;
+    }
+
+    pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--bx-text-primary);
+    }
+}
+
+.phone-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: spacing(3);
+}

@@ -42,6 +42,7 @@ import { InfiniteScrollExamples } from '@playground/components/screens/library-c
 import { MenuShortcutExamples } from '@playground/components/screens/library-components/menu-shortcut-examples/menu-shortcut-examples';
 import { MenuSwipeExamples } from '@playground/components/screens/library-components/menu-swipe-examples/menu-swipe-examples';
 import { PageExamples } from '@playground/components/screens/library-components/page-examples/page-examples';
+import { PhoneInputExamples } from '@playground/components/screens/library-components/phone-input-examples/phone-input-examples';
 import { ResizeHandleExamples } from '@playground/components/screens/library-components/resize-handle-examples/resize-handle-examples';
 import { SearchExamples } from '@playground/components/screens/library-components/search-examples/search-examples';
 import { SideNavExamples } from '@playground/components/screens/library-components/side-nav-examples/side-nav-examples';
@@ -70,6 +71,7 @@ import { ComponentDialog } from './component-dialog';
     CalendarExamples,
     DatePickerExamples,
     TimePickerExamples,
+    PhoneInputExamples,
     SidePanelExamples,
     ResizeHandleExamples,
     VirtualCollectionExamples,

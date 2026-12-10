@@ -151,6 +151,11 @@ text uses `ResolvableText` and optional `BX_I18N`, including labels, endpoint pl
 
 ## Behavior and accessibility
 
+Clicking an editable text input focuses it for typing without opening the panel. Use the picker icon or ArrowDown to open it, matching TimePicker fields.
+
+Popover dismissal preserves focus on an outside click target. When focus is inside the panel, closing returns it to the opening control immediately, before the
+exit animation; the animation does not refocus the field afterward.
+
 Single dates and completed ranges commit immediately, and the panel closes after a brief pause so the chosen day reads as a settled selection. Multiple-date
 additions/removals commit individually. Escape or outside dismissal closes the panel without reverting values already committed. No Apply, Cancel or separate
 Clear footer actions are rendered; the field's X is the clear action.

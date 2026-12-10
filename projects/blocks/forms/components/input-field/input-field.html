@@ -12,12 +12,12 @@
         bxSurface
         [class.is-invalid]="showError()"
         [class.is-outline]="resolvedAppearance() === 'outline'"
-        [class.is-disabled]="disabled()"
+        [class.is-disabled]="effectiveDisabled()"
         [class.is-readonly]="isReadonly()"
         [class.is-keyboard-focused]="keyboardFocused()"
         [class.has-spinners]="type() === 'number' && !multiline()"
         [class.is-floating]="isFloating()">
-        <ng-content select="[bxPrefix], [bxIconStart]" />
+        <ng-content select="[bxPrefix], [bxTextPrefix], [bxIconStart]" />
         <div
             class="bx-input-container"
             bxTooltipTouch="longpress"
@@ -33,6 +33,7 @@
             }
             @if (multiline()) {
                 <textarea
+                    #editor
                     class="bx-native-input"
                     cdkAutofill
                     [attr.id]="controlId()"
@@ -44,12 +45,15 @@
                     [attr.aria-invalid]="showError()"
                     [attr.aria-busy]="pending() || loading()"
                     [required]="effectiveRequired()"
-                    [disabled]="disabled()"
+                    [disabled]="effectiveDisabled()"
                     [readOnly]="isReadonly()"
                     [value]="displayedValue()"
                     [attr.autocomplete]="autocomplete()"
-                    [attr.inputmode]="inputmode()"
-                    [spellcheck]="spellcheck()"
+                    [attr.inputmode]="resolvedInputmode()"
+                    [spellcheck]="resolvedSpellcheck()"
+                    [attr.autocapitalize]="resolvedAutocapitalize()"
+                    [attr.autocorrect]="resolvedAutocorrect()"
+                    [attr.enterkeyhint]="enterkeyhint()"
                     [attr.minlength]="minLength()"
                     [attr.maxlength]="maxLength()"
                     [attr.placeholder]="isFloating() || !label() ? resolvedPlaceholder() : ''"
@@ -65,8 +69,10 @@
                     (cdkAutofill)="autofilled.set($event.isAutofilled)"></textarea>
             } @else {
                 <input
+                    #editor
                     class="bx-native-input"
                     cdkAutofill
+                    [type]="nativeType()"
                     [attr.id]="controlId()"
                     [attr.name]="name() || null"
                     [attr.data-testid]="dataTestId()"
@@ -76,20 +82,26 @@
                     [attr.aria-invalid]="showError()"
                     [attr.aria-busy]="pending() || loading()"
                     [required]="effectiveRequired()"
-                    [disabled]="disabled()"
+                    [disabled]="effectiveDisabled()"
                     [readOnly]="isReadonly()"
                     [value]="displayedValue()"
                     [attr.autocomplete]="autocomplete()"
-                    [attr.inputmode]="inputmode()"
-                    [spellcheck]="spellcheck()"
+                    [attr.inputmode]="resolvedInputmode()"
+                    [spellcheck]="resolvedSpellcheck()"
+                    [attr.autocapitalize]="resolvedAutocapitalize()"
+                    [attr.autocorrect]="resolvedAutocorrect()"
+                    [attr.enterkeyhint]="enterkeyhint()"
                     [attr.minlength]="minLength()"
                     [attr.maxlength]="maxLength()"
                     [attr.placeholder]="isFloating() || !label() ? resolvedPlaceholder() : ''"
-                    [type]="type()"
                     [attr.min]="min()"
                     [attr.max]="max()"
                     [attr.step]="step()"
-                    [attr.pattern]="pattern()[0]?.source"
+                    [attr.pattern]="nativePattern()"
+                    [multiple]="type() === 'email' && multiple()"
+                    (pointerdown)="onNativeInteraction($event)"
+                    (click)="onNativeInteraction($event)"
+                    (keydown)="onNativeInteraction($event)"
                     (input)="onInput($event)"
                     (focus)="onFocus()"
                     (blur)="onBlur()"
@@ -99,7 +111,29 @@
             }
         </div>
         <div class="bx-input-actions">
-            <ng-content select="[bxSuffix], [bxIconEnd]" />
+            <ng-content select="[bxSuffix], [bxTextSuffix], [bxIconEnd]" />
+            @if (type() === 'password' && !multiline() && passwordToggle()) {
+                <button
+                    type="button"
+                    bxFieldAction
+                    class="bx-input-action"
+                    [attr.aria-label]="resolvedVisibilityLabel()"
+                    [disabled]="effectiveDisabled()"
+                    (click)="togglePassword()">
+                    <bx-icon size="16" [name]="passwordVisible() ? 'eye-off' : 'eye'" />
+                </button>
+            }
+            @if (copyable()) {
+                <button
+                    type="button"
+                    bxFieldAction
+                    class="bx-input-action"
+                    [attr.aria-label]="resolvedCopyLabel()"
+                    [disabled]="effectiveDisabled() || copying() || !displayedValue()"
+                    (click)="copyValue()">
+                    <bx-icon name="copy" size="16" />
+                </button>
+            }
             @if (type() === 'number' && !multiline()) {
                 <div class="bx-spinners-group">
                     <button
@@ -130,6 +164,7 @@
             }
         </div>
     </div>
+    <span class="bx-input-copy-status" role="status" aria-live="polite" aria-atomic="true">{{ resolvedCopyStatus() }}</span>
     <ng-content select="bx-error" ngProjectAs="bx-error" />
     <ng-content select="bx-hint" ngProjectAs="bx-hint" />
 </bx-form-field>

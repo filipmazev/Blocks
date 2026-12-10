@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use 'motion' as *;
 
 @mixin glass-field {
     --bx-glass-surface: var(--bx-bg-neutral);
@@ -37,4 +38,31 @@
     --bx-glass-shadow: 0 6px 12px -8px color-mix(in srgb, var(--bx-text-danger) 32%, transparent);
 
     outline-color: var(--bx-border-danger);
+}
+
+@mixin floating-field-placeholder($field, $placeholder) {
+    #{$field}:has(.bx-floating-label) #{$placeholder} {
+        opacity: 0;
+
+        @include bx-transition(opacity, 0.1s, ease);
+    }
+
+    #{$field}.is-floating:has(.bx-floating-label) #{$placeholder} {
+        opacity: 1;
+
+        // IMPORTANT: Reveal empty-field guidance after the moving label clears the input's text line.
+        transition-delay: calc(0.1s * (1 - var(--bx-reduced-motion, 0)));
+    }
+
+    :host-context(.bx-reduce-motion-forced) #{$field} .bx-floating-label,
+    :host-context(.bx-reduce-motion-forced) #{$field}:has(.bx-floating-label) #{$placeholder} {
+        transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #{$field} .bx-floating-label,
+        #{$field}:has(.bx-floating-label) #{$placeholder} {
+            transition: none;
+        }
+    }
 }

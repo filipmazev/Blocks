@@ -8,6 +8,17 @@
     [autocomplete]="args().autocomplete"
     [inputmode]="args().inputmode"
     [spellcheck]="args().spellcheck"
+    [autocapitalize]="args().autocapitalize"
+    [autocorrect]="args().autocorrect"
+    [enterkeyhint]="args().enterkeyhint"
+    [multiple]="args().multiple"
+    [passwordToggle]="args().passwordToggle"
+    [showPasswordLabel]="args().showPasswordLabel"
+    [hidePasswordLabel]="args().hidePasswordLabel"
+    [copyable]="args().copyable"
+    [copyLabel]="args().copyLabel"
+    [copiedLabel]="args().copiedLabel"
+    [copyErrorLabel]="args().copyErrorLabel"
     [multiline]="args().multiline"
     [rows]="args().rows"
     [autosize]="args().autosize"
@@ -46,7 +57,13 @@
     [hideRequiredMarker]="args().hideRequiredMarker"
     [subscriptSizing]="args().subscriptSizing"
     [tooltipOnTruncate]="args().tooltipOnTruncate"
+    (copyResult)="onAction('copyResult', $event)"
     (touch)="onAction('touch', $event)"
     (valueChange)="onAction('valueChange', $event)">
-    {{ args().content }}
+    @if (args().showTextAdornments) {
+        <span bxTextPrefix aria-hidden="true">#</span>
+    }
+    @if (args().showTextAdornments) {
+        <span bxTextSuffix aria-hidden="true">ID</span>
+    }
 </bx-input-field>

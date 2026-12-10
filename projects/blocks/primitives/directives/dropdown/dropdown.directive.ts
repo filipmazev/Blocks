@@ -147,6 +147,7 @@ export class DropdownDirective {
 
     this._isOpen.set(true);
     this._state.set('opening');
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
 
     if (!this.overlayRef) this.attachOverlay();
 
@@ -159,7 +160,7 @@ export class DropdownDirective {
 
     if (this.bxTransition() !== 'none' && !this.bxA11yService.isReducedMotion()) {
       const transition = (this.transition ??= this.ngZone.runOutsideAngular(() =>
-        createGlassTransition(this.elementRef.nativeElement, overlay.overlayElement)
+        createGlassTransition(this.elementRef.nativeElement, overlay.overlayElement, { anchor: 'trigger' })
       ));
 
       void this.ngZone
@@ -256,12 +257,13 @@ export class DropdownDirective {
     });
 
     this.overlayRef = overlay;
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
     this.overlayId.set(overlay.overlayElement.id || null);
     this.disconnectTheme = this.ngZone.runOutsideAngular(() => inheritOverlayTheme(this.elementRef.nativeElement, overlay.overlayElement));
     this.disconnectLighting = inheritGlassLighting(overlay.overlayElement, this.elementRef.nativeElement);
     this.subscriptions = new Subscription();
-    this.subscriptions.add(this.ngZone.runOutsideAngular(() => trackOverlayOrigin(overlay, this.elementRef.nativeElement)));
+    this.subscriptions.add(
+      this.ngZone.runOutsideAngular(() => trackOverlayOrigin(overlay, this.elementRef.nativeElement, { onPosition: () => this.transition?.refresh() }))
+    );
     this.subscriptions.add(overlay.backdropClick().subscribe(() => this.close()));
     this.subscriptions.add(
       overlay.outsidePointerEvents().subscribe((event) => {
@@ -280,11 +282,6 @@ export class DropdownDirective {
         } else if (!event.defaultPrevented && this.bxTransition() !== 'none' && this.isOpen()) {
           this.navigateMenu(event);
         }
-      })
-    );
-    this.subscriptions.add(
-      positionStrategy.positionChanges.subscribe(() => {
-        this.ngZone.runOutsideAngular(() => this.transition?.refresh());
       })
     );
 

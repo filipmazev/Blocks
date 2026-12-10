@@ -50,6 +50,9 @@ focus states, or semantic control states.
 
 ## Behavior and accessibility
 
+Empty labeled InputField, Autocomplete, Select, MultiSelect, DatePicker and TimePicker controls reveal their placeholder after the floating label clears the
+text line. Reduced-motion preferences reveal it immediately; unlabeled fields keep their placeholder visible.
+
 Set `forId` to the actual input ID. Required decoration does not add validation to your control; apply the corresponding validator and native required
 attribute. Associate custom error text with `aria-describedby` when projecting your own control.
 
@@ -73,3 +76,17 @@ supplies this registration for native controls.
 
 Built-in convenience controls forward projected rich errors and hints into their internal frame. See the [forms guide](../../README.md) for global error
 policies, messages and form-system compatibility.
+
+## Control ownership and text adornments
+
+Registered controls receive description IDs through `setDescribedByIds` and may implement `setFieldAriaState` with `IFormFieldAriaState` to apply visible error
+and required state to their own editor. Shared Blocks controls implement both callbacks. This keeps a projected prefix button or a composite control's auxiliary
+input from being mistaken for the editor. Custom controls without the state callback use their registered control ID; raw native controls use `forId` when
+provided. Existing raw fields without registration or `forId` retain their first-native-control fallback; provide an explicit ID for compound content.
+
+`bxTextPrefix` and `bxTextSuffix` distinguish static text from icon/action adornments. Import their standalone directives. Meaningful units belong in the
+visible label or description; decoration must not silently change the value or accessible name. InputField remains a convenience component with its own frame;
+do not wrap it in another FormField merely to add adornments. Use direct projection or the explicit native `bxInput` composition instead.
+
+A directly projected `bxInput` shares one border and focus surface with its prefix/suffix content. The native editor can shrink within narrow containers while
+text adornments remain inside that surface. Label placement stays above the composed native field; InputField supplies its own floating-label convenience view.

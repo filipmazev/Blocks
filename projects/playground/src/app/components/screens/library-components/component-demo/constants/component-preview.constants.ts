@@ -39,6 +39,7 @@ export const COMPONENT_PREVIEW_KINDS: Readonly<Record<string, ComponentPreviewKi
   'form-field': 'field',
   'native-control': 'textarea',
   'input-field': 'input-field',
+  'phone-input': 'input-field',
   'date-picker': 'date-picker',
   'time-picker': 'time',
   'search-input': 'search',

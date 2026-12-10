@@ -86,7 +86,14 @@ export function mountSelectionMotion(root: HTMLElement, initial: ISelectionMotio
 
     const bounds = active.getBoundingClientRect();
     const origin = root.getBoundingClientRect();
-    const target = [bounds.left - origin.left - root.clientLeft, bounds.top - origin.top - root.clientTop, bounds.width, bounds.height];
+    // The overlay spring scales both the rows and the backing. Keep the backing's coordinates local to the surface.
+    const scale = Number(root.style.scale) || 1;
+    const target = [
+      (bounds.left - origin.left) / scale - root.clientLeft,
+      (bounds.top - origin.top) / scale - root.clientTop,
+      bounds.width / scale,
+      bounds.height / scale
+    ];
     const first = !motion;
     const style = view.getComputedStyle(active);
 

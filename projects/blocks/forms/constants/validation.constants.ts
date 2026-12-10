@@ -6,6 +6,9 @@ export const DEFAULT_FORM_FIELD_OPTIONS: IFormFieldDefaults = {
   errorMessages: {
     required: 'This field is required.',
     email: 'Enter a valid email address.',
+    url: 'Enter a valid URL.',
+    phone: 'Enter a valid phone number.',
+    step: 'Enter a value matching the required increment.',
     minLength: ({ params }) => `Enter at least ${params['minLength'] ?? params['requiredLength']} characters.`,
     maxLength: ({ params }) => `Enter no more than ${params['maxLength'] ?? params['requiredLength']} characters.`,
     min: ({ params }) => `Enter a value of at least ${params['min']}.`,

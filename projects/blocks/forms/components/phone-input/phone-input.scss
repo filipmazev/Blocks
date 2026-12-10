@@ -1,0 +1,19 @@
+@use '../../../core/styles/helpers' as *;
+
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.bx-phone-country {
+    max-inline-size: var(--bx-phone-country-max-inline-size, 40%);
+    min-inline-size: 0;
+
+    select {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        border: 0;
+        background: transparent;
+        padding-inline: spacing(1);
+    }
+}

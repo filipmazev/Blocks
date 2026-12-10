@@ -1,6 +1,8 @@
 @use '../../../core/styles/helpers' as *;
 @use '../../styles/option-row' as *;
 
+@include floating-field-placeholder('.bx-select-trigger', '.bx-select-value.is-placeholder');
+
 :host {
     display: block;
     width: 100%;

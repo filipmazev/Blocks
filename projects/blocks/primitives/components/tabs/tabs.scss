@@ -107,19 +107,21 @@ $header-block-padding: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-
     --bx-glass-opaque-surface: var(--bx-bg-element-hover);
     --bx-glass-edge: color-mix(in srgb, var(--bx-text-primary) 18%, transparent);
     --bx-glass-min-opacity: 0;
-    --bx-glass-opacity: 0.055;
+    --bx-glass-opacity: calc(0.08 - 0.055 * var(--bx-tab-lens-opacity, 0));
     --bx-glass-decoration-opacity: 0.5;
-    --bx-glass-rim-visibility: calc(0.72 + var(--bx-tab-lens-pressure, 0) * 0.28);
+    --bx-glass-rim-visibility: calc(0.55 + 0.45 * var(--bx-tab-lens-opacity, 0));
     --bx-glass-shadow: #{shadow(sm)};
     --bx-glass-radius: var(--bx-tabs-item-radius, var(--bx-tabs-inner-radius));
-    --bx-refraction-strength: var(--bx-tabs-refraction-strength, 0.26);
-    --bx-refraction-dispersion: var(--bx-tabs-refraction-dispersion, 0);
-    --bx-refraction-magnification: var(--bx-tabs-magnification, 1.055);
-    --bx-refraction-min-depth: 3.5px;
-    --bx-refraction-depth-scale: 0.34;
+    --bx-refraction-strength: var(--bx-tabs-refraction-strength, 0.5);
+    --bx-refraction-dispersion: var(--bx-tabs-refraction-dispersion, 0.16);
+    --bx-refraction-magnification: 1;
+    --bx-refraction-band: 0.85;
+    --bx-refraction-min-depth: var(--bx-tabs-refraction-min-depth, 16px);
+    --bx-refraction-depth-scale: var(--bx-tabs-refraction-depth-scale, 1.2);
+    --bx-refraction-layer-opacity: var(--bx-tab-lens-opacity, 0);
     --bx-refraction-material-opacity: 0;
-    --bx-refraction-min-blur: 0px;
-    --bx-refraction-saturation: 1.08;
+    --bx-refraction-min-blur: 0.18px;
+    --bx-refraction-saturation: 1;
     --bx-refraction-contrast: 1;
     --bx-glass-blur: 0px;
 
@@ -132,10 +134,20 @@ $header-block-padding: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-
     transform-origin: center;
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius);
+    backdrop-filter: none;
+
+    &:not([data-bx-tab-lens-active]) {
+        --bx-refraction-layer-visibility: hidden;
+    }
+
+    &[data-bx-refraction='true']:not([data-bx-reduced-transparency='true']) {
+        /* IMPORTANT: Fade in the resting backing while the separately composited refraction fades out. */
+        background-color: color-mix(in srgb, var(--bx-glass-surface) calc(8% * (1 - var(--bx-tab-lens-opacity, 0))), transparent) !important;
+    }
 }
 
-.bx-tab-selection-layer:has(.bx-tab-selection[data-bx-refraction='true']) {
-    /* IMPORTANT: Keep the optical surface above the ink during both drag and settling so the filter has a continuous backdrop. */
+.bx-tab-selection-layer:has(.bx-tab-selection[data-bx-refraction='true'][data-bx-tab-lens-active]) {
+    /* IMPORTANT: Moving refraction samples the ink from above. The resting backing paints below the native ink. */
     z-index: 1;
 }
 
@@ -216,6 +228,14 @@ $header-block-padding: var(--bx-tabs-header-padding-block, var(--bx-tabs-header-
     grid-area: 1 / 1;
     align-items: inherit;
     gap: inherit;
+}
+
+.bx-tab-rail:not(:has(.bx-tab-selection[data-bx-tab-lens-active])) .bx-tab-trigger.is-selected {
+    --bx-glass-text: var(--bx-tab-selected-text, var(--bx-text-brand));
+
+    .bx-tab-label {
+        color: var(--bx-glass-text);
+    }
 }
 
 .bx-tab-ink {

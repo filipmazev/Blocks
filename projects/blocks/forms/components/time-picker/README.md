@@ -138,6 +138,12 @@ names. Locale/format settings follow explicit inputs, shared application setting
 
 ## Behavior and accessibility
 
+Clicking the text input focuses it for typing without opening the panel, matching editable DatePicker fields. Use the picker icon or ArrowDown to open it.
+Opening a popover preserves the current field or icon focus; ArrowDown from the input moves into the editor.
+
+Popover dismissal preserves focus on an outside click target. When focus is inside the panel, closing returns it to the opening control immediately, before the
+exit animation; the animation does not refocus the field afterward.
+
 Valid selections commit immediately. List selection closes the panel by default; wheel adjustments remain open for continued editing. Escape and outside
 dismissal close the panel without reverting committed values. The field's X is the clear action; no Apply, Cancel or separate Clear footer buttons are rendered.
 Omitted or empty `nowLabel` renders no shortcut or reserved space. Now selects, rather than only navigating to, the current allowed time.

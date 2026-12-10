@@ -1,7 +1,7 @@
 <span
     class="icon"
-    [style.inline-size]="resolvedSize()"
-    [style.block-size]="resolvedSize()"
+    [style.inline-size]="'var(--bx-icon-size, ' + resolvedSize() + ')'"
+    [style.block-size]="'var(--bx-icon-size, ' + resolvedSize() + ')'"
     [class.has-bg]="!!resolvedBgColor()"
     [style.color]="resolvedColor()"
     [attr.role]="decorative() ? null : 'img'"

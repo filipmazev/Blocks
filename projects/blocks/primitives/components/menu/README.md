@@ -48,7 +48,7 @@ accessible fallbacks.
 
 `--bx-dropdown-opacity` overrides the shared material opacity; `--bx-dropdown-min-opacity` sets its minimum (default `0`). Omit both to follow the active Blocks
 material. Supported browsers add backdrop refraction. Use `--bx-dropdown-refraction-strength` (default `0.9`) and `--bx-dropdown-refraction-dispersion` (default
-`0.28`) to tune rim bending and color separation across the dropdown family.
+`0.28`) to tune rim bending and color separation consistently across menus, selects, popovers and date/time picker containers.
 
 `BxA11yService` controls reduced motion. Forced colors preserve native contrast and focus states.
 
@@ -72,9 +72,9 @@ Keep menu labels action-oriented. The container provides one shared surface for 
 
 Pointer hover paints the existing hover color immediately, including a clearly semantic danger hover. Keyboard focus may use the shared surface with bounded
 settling. It does not change application selection or focus, enter the accessibility tree, or intercept pointer input. Danger items use their semantic surface.
-The surface remains inside the menu's scrolling coordinate space and reacts to dynamic rows. Dropdown and context-menu wrappers share the overlay
-materialization spring. Live reduced motion snaps movement; focus outlines remain available in forced colors. Inspect `/components/menu`,
-`/components/dropdown`, and `/components/context-menu`.
+The surface remains inside the menu's scrolling coordinate space and reacts to dynamic rows. The shared overlay spring opens dropdown menus and submenus from
+the edge nearest their trigger. Context menus use the pointer or touch position, or the focused trigger for keyboard invocation. Live reduced motion snaps
+movement; focus outlines remain available in forced colors. Inspect `/components/menu`, `/components/dropdown`, and `/components/context-menu`.
 
 ## Playground
 

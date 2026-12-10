@@ -4,12 +4,14 @@ import { FocusTrap, FocusTrapFactory } from '@angular/cdk/a11y';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {
+  afterNextRender,
   DestroyRef,
   Directive,
   effect,
   ElementRef,
   HostListener,
   inject,
+  Injector,
   input,
   NgZone,
   output,
@@ -22,6 +24,7 @@ import {
 import { Subscription } from 'rxjs';
 
 import {
+  BxA11yService,
   BxOverlayPositionService,
   BxPlacement,
   containsOverlayTarget,
@@ -31,6 +34,7 @@ import {
   trackOverlayOrigin,
   uuidv4
 } from '@filip.mazev/blocks/core';
+import { createGlassTransition, inheritGlassLighting } from '@filip.mazev/blocks/effects/runtime';
 
 import { navigateMenuKey } from '@primitives/helpers/menu-keyboard.helpers';
 import { MenuCascadeService } from '@primitives/services/menu-cascade.service';
@@ -48,9 +52,11 @@ import { BX_OVERLAY_CONTEXT } from '@primitives/tokens/overlay-context.token';
 })
 export class MenuTriggerDirective {
   private readonly nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   private readonly overlay = inject(Overlay);
   private readonly overlayContext = inject(BX_OVERLAY_CONTEXT, { optional: true });
   private readonly ngZone = inject(NgZone);
+  private readonly bxA11yService = inject(BxA11yService);
   private readonly bxOverlayPositionService = inject(BxOverlayPositionService);
   private readonly menuCascadeService = inject(MenuCascadeService);
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -99,6 +105,8 @@ export class MenuTriggerDirective {
   private disconnectTheme?: () => void;
   private hoverTimer?: number;
   private positionTracker?: OverlayOriginTracker;
+  private transition?: ReturnType<typeof createGlassTransition>;
+  private focusOrigin?: HTMLElement;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
@@ -169,6 +177,7 @@ export class MenuTriggerDirective {
     this.opened.set(true);
     this.disconnectTheme = inheritOverlayTheme(this.nativeElement, overlay.overlayElement);
     this.subscriptions = new Subscription();
+    this.subscriptions.add(inheritGlassLighting(overlay.overlayElement, origin));
 
     const view = overlay.attach(new TemplatePortal(this.bxMenuTrigger(), this.viewContainerRef));
 
@@ -180,10 +189,14 @@ export class MenuTriggerDirective {
       menu.setAttribute('aria-label', this.menuLabel() || this.nativeElement.getAttribute('aria-label') || this.nativeElement.textContent?.trim() || '');
 
     this.trap = this.focusTrapFactory.create(overlay.overlayElement);
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
 
     const tracker = this.ngZone.runOutsideAngular(() =>
       trackOverlayOrigin(overlay, origin, {
-        onPosition: () => this.menuCascadeService.repositionChildren(this),
+        onPosition: () => {
+          this.transition?.refresh();
+          this.menuCascadeService.repositionChildren(this);
+        },
         onOriginHidden: () => this.ngZone.run(() => this.close())
       })
     );
@@ -196,7 +209,27 @@ export class MenuTriggerDirective {
 
     if (this.overlayRef !== overlay) return;
 
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    // CDK positions the portal after rendering. Reconcile the native anchor in the same render before the menu paints.
+    const positionAfterRender = afterNextRender(
+      () =>
+        this.ngZone.runOutsideAngular(() => {
+          tracker.reposition();
+
+          if (this.overlayRef === overlay && menu?.hasAttribute('data-bx-surface') && !this.bxA11yService.isReducedMotion()) {
+            const transition = createGlassTransition(origin, menu, { anchor: 'trigger' });
+
+            this.transition = transition;
+            this.subscriptions.add(() => {
+              transition.destroy();
+              this.transition = undefined;
+            });
+            void transition.enter();
+          }
+        }),
+      { injector: this.injector }
+    );
+
+    this.subscriptions.add(() => positionAfterRender.destroy());
     this.subscriptions.add(overlay.keydownEvents().subscribe((event) => this.onMenuKey(event)));
     this.subscriptions.add(
       overlay.outsidePointerEvents().subscribe((event) => {
@@ -214,7 +247,6 @@ export class MenuTriggerDirective {
       overlay.overlayElement.removeEventListener('pointerenter', enter);
       overlay.overlayElement.removeEventListener('pointerleave', leave);
     });
-    overlay.updatePosition();
 
     if (focus) this.focusFirst();
 
@@ -234,11 +266,13 @@ export class MenuTriggerDirective {
     this.menuCascadeService.closeChildren(this);
 
     const overlay = this.overlayRef;
+    const focusOrigin = this.focusOrigin?.isConnected ? this.focusOrigin : this.nativeElement;
 
+    this.focusOrigin = undefined;
     this.overlayRef = undefined;
     this.menuClosing.emit();
 
-    if (restoreFocus || overlay.overlayElement.contains(this.nativeElement.ownerDocument.activeElement)) this.nativeElement.focus({ preventScroll: true });
+    if (restoreFocus || overlay.overlayElement.contains(this.nativeElement.ownerDocument.activeElement)) focusOrigin.focus({ preventScroll: true });
 
     this.subscriptions.unsubscribe();
     this.trap?.destroy();
@@ -307,6 +341,10 @@ export class MenuTriggerDirective {
   }
 
   private focusFirst(): void {
+    const activeElement = this.nativeElement.ownerDocument.activeElement;
+
+    if (!this.menuManual() && activeElement instanceof HTMLElement && this.nativeElement.contains(activeElement)) this.focusOrigin = activeElement;
+
     this.overlayRef?.overlayElement.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled):not([aria-disabled="true"])')?.focus();
   }
 

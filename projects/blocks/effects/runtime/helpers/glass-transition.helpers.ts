@@ -12,7 +12,7 @@ import { createSpringMotion, paintMotionStyles } from './spring-motion.helpers';
  * Materialize a positioned overlay while preserving its collision-aware position and live backdrop.
  * @param origin - Opening element providing the transition interaction context.
  * @param target - Already positioned overlay element whose material is animated.
- * @param options - Optional motion preference, scale, and paint callback. Defaults to inherited preferences and a 0.985 entrance scale.
+ * @param options - Optional motion preference, scale, pivot anchor, and paint callback. Defaults to inherited preferences and a centered edge pivot.
  */
 export function createGlassTransition(origin: HTMLElement, target: HTMLElement, options: IGlassTransitionOptions = {}): IGlassTransition {
   const doc = target.ownerDocument;
@@ -31,25 +31,60 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
   const opacity = Number(style.opacity);
   const backdropFilter = style.getPropertyValue('backdrop-filter') || style.getPropertyValue('-webkit-backdrop-filter');
   const preserveBackdrop = skin.hasAttribute('data-bx-surface') || (backdropFilter !== '' && backdropFilter !== 'none');
-  const scale = finiteClamp(options.scale, 0.9, 1, 0.985);
+  const anchor = options.anchor;
+  const defaultScale = anchor && preserveBackdrop ? Math.max(0.94, 1 - 16 / Math.max(skin.offsetWidth, skin.offsetHeight, 1)) : 0.985;
+  const scale = finiteClamp(options.scale, 0.9, 1, defaultScale);
   const preference = view.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let above = target.getBoundingClientRect().bottom <= origin.getBoundingClientRect().top;
-
+  let above = !anchor && target.getBoundingClientRect().bottom <= origin.getBoundingClientRect().top;
+  let pivot: readonly [number, number] = [0.5, 0];
+  let paintedPivot = pivot;
+  let paintedScale = 1;
   let disposed = false;
   let active = false;
   let destination = 0;
   let renderedOpacity = 0;
   let resolvePending: ((result: MotionResult) => void) | undefined;
 
-  // Both opacity and will-change: opacity would make the skin a backdrop root.
-  if (!preserveBackdrop) skin.style.willChange = compositing === 'auto' ? 'opacity' : `${compositing}, opacity`;
+  // Keep the same compositing layer through settling. Opacity would isolate nested lenses from the page backdrop.
+  const animatedProperty = preserveBackdrop ? 'transform' : 'opacity';
+
+  skin.style.willChange = compositing === 'auto' ? animatedProperty : `${compositing}, ${animatedProperty}`;
 
   const reduced = (): boolean => {
     const inherited = inheritedAttribute(origin, 'data-bx-reduced-motion');
 
     return options.reducedMotion ?? (inherited === null ? preference.matches : inherited === 'true');
   };
+
+  function refreshOrigin(): void {
+    if (!anchor) {
+      above = target.getBoundingClientRect().bottom <= origin.getBoundingClientRect().top;
+
+      return;
+    }
+
+    const rect = skin.getBoundingClientRect();
+    // Recover the positioned bounds so a placement flip can update the pivot during an animation.
+    const width = rect.width / paintedScale;
+    const height = rect.height / paintedScale;
+    const left = rect.left - (width - rect.width) * paintedPivot[0];
+    const top = rect.top - (height - rect.height) * paintedPivot[1];
+
+    let x: number;
+    let y: number;
+
+    if (anchor === 'trigger') {
+      const source = origin.getBoundingClientRect();
+
+      x = source.left + source.width / 2;
+      y = source.top + source.height / 2;
+    } else {
+      [x, y] = anchor;
+    }
+
+    pivot = [finiteClamp((x - left) / width, 0, 1, 0.5), finiteClamp((y - top) / height, 0, 1, 0)];
+  }
 
   const motion = createSpringMotion(
     [0],
@@ -59,17 +94,21 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
       const progress = Math.max(0, Math.min(1, position));
 
       renderedOpacity = destination === 1 ? Math.max(renderedOpacity, progress) : Math.min(renderedOpacity, progress);
+      // Crossing native scale changes the sampling grid of SVG backdrops and nested lenses.
+      paintedScale = scale + (1 - scale) * (preserveBackdrop || anchor ? progress : position);
+      paintedPivot = pivot;
       paintMotionStyles(skin, {
         ...(preserveBackdrop ? {} : { opacity: String(renderedOpacity * opacity) }),
-        scale: String(scale + (1 - scale) * position),
-        'transform-origin': above ? 'center bottom' : 'center top'
+        scale: String(paintedScale),
+        'transform-origin': anchor ? `${pivot[0] * 100}% ${pivot[1] * 100}%` : above ? 'center bottom' : 'center top'
       });
       options.onUpdate?.();
 
       const settled = position === destination && velocity === 0;
+      const entranceComplete = preserveBackdrop && destination === 1 && progress >= 0.995;
       const exitComplete = preserveBackdrop && destination === 0 && progress <= 0.1 && velocity <= 0;
 
-      if (!active || (!settled && !exitComplete)) return;
+      if (!active || (!settled && !entranceComplete && !exitComplete)) return;
 
       active = false;
 
@@ -77,6 +116,7 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
 
       restoreSkin();
       restoreVisibility();
+      paintedScale = 1;
 
       if (destination === 0) target.style.visibility = 'hidden';
 
@@ -93,16 +133,20 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
   function move(open: boolean): Promise<MotionResult> {
     if (disposed) return Promise.resolve('cancelled');
 
+    const snap = reduced();
+
     resolvePending?.('cancelled');
     destination = open ? 1 : 0;
     active = true;
     restoreVisibility();
 
+    if (anchor && !snap) refreshOrigin();
+
     const finished = new Promise<MotionResult>((resolve) => {
       resolvePending = resolve;
     });
 
-    motion.retarget([destination], reduced());
+    motion.retarget([destination], snap);
 
     return finished;
   }
@@ -118,7 +162,7 @@ export function createGlassTransition(origin: HTMLElement, target: HTMLElement, 
     enter: () => move(true),
     exit: () => move(false),
     refresh() {
-      if (!disposed) above = target.getBoundingClientRect().bottom <= origin.getBoundingClientRect().top;
+      if (!disposed && (!anchor || active)) refreshOrigin();
     },
     destroy() {
       if (disposed) return;

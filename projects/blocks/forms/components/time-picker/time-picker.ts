@@ -76,6 +76,7 @@ import { PickerSurface } from '@forms/components/picker-surface/picker-surface';
 import { Select } from '@forms/components/select/select';
 import { TimeWheel } from '@forms/components/time-wheel/time-wheel';
 import { TIME_VALIDATION_MESSAGES } from '@forms/constants/time-validation.constants';
+import { FieldActionDirective } from '@forms/directives/field-action/field-action.directive';
 import { formatTimeZoneOffset, padTimeComponent, timePickerIntervalSeconds } from '@forms/helpers/time-picker.helpers';
 import { resolveValidationMessage } from '@forms/helpers/validation.helpers';
 
@@ -88,6 +89,7 @@ import { resolveValidationMessage } from '@forms/helpers/validation.helpers';
 @Component({
   selector: 'bx-time-picker',
   imports: [
+    FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
     Button,
@@ -493,7 +495,7 @@ export class TimePicker extends BxValueControl<IsoTime> {
     if (wasOpen) this.openChange.emit(false);
   }
 
-  /** Open the panel with a draft copied from the committed value. */
+  /** Open the panel with a draft copied from the committed value, preserving current focus for popover presentation. */
   public open(): void {
     if (this.isOpen() || this.effectiveDisabled() || this.isReadonly()) return;
 
@@ -512,8 +514,6 @@ export class TimePicker extends BxValueControl<IsoTime> {
     this.isOpen.set(true);
     this.openChange.emit(true);
     this.emitSlotRequest('initial');
-
-    if (!this.isDrawer()) this.focus({ preventScroll: true });
   }
 
   /** Close the panel without committing draft changes. */
@@ -652,10 +652,6 @@ export class TimePicker extends BxValueControl<IsoTime> {
       event.preventDefault();
       this.cancel();
     }
-  }
-
-  protected onEditableClick(event: Event): void {
-    if (!this.isOpen()) this.onTriggerClick(event);
   }
 
   protected onTriggerClick(_event: Event): void {

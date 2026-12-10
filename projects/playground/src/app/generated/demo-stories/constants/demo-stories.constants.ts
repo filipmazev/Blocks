@@ -37964,6 +37964,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'reset',
           binding: 'reset',
           kind: 'method',
@@ -38016,7 +38042,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: 'Projected example content. This is story content, not a component input.',
           defaultExpression: '"Input field"',
           defaultValue: 'Input field',
-          editor: 'text',
+          editor: 'documentation',
           required: false,
           nullable: false,
           optional: false,
@@ -38040,10 +38066,10 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'min',
           binding: 'min',
           kind: 'input',
-          type: 'number | undefined',
-          description: 'Minimum permitted numeric or range value. Optional; omission leaves the value undefined.',
+          type: 'string | number | undefined',
+          description: 'Native numeric or temporal lower bound. Date/time strings are preserved; absent or non-finite numeric values are omitted.',
           defaultExpression: 'undefined',
-          editor: 'number',
+          editor: 'text',
           required: false,
           nullable: false,
           optional: true
@@ -38052,10 +38078,10 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'max',
           binding: 'max',
           kind: 'input',
-          type: 'number | undefined',
-          description: 'Maximum permitted numeric or range value. Optional; omission leaves the value undefined.',
+          type: 'string | number | undefined',
+          description: 'Native numeric or temporal upper bound. Date/time strings are preserved; absent or non-finite numeric values are omitted.',
           defaultExpression: 'undefined',
-          editor: 'number',
+          editor: 'text',
           required: false,
           nullable: false,
           optional: true
@@ -38102,14 +38128,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'step',
           binding: 'step',
           kind: 'input',
-          type: 'number | "any"',
-          description: 'Increment used for numeric adjustments and range selection. Defaults to `1`.',
-          defaultExpression: '1',
-          defaultValue: 1,
+          type: 'number | "any" | undefined',
+          description: 'Native step: numbers use value units, temporal types use browser-defined units (seconds for time). Omission uses the browser default.',
+          defaultExpression: 'undefined',
           editor: 'text',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'autocomplete',
@@ -38127,10 +38152,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'inputmode',
           binding: 'inputmode',
           kind: 'input',
-          type: 'string | undefined',
+          type: 'InputMode | undefined',
           description: 'Native virtual-keyboard hint forwarded to the input. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          editor: 'text',
+          options: ['', 'search', 'text', 'none', 'email', 'tel', 'url', 'numeric', 'decimal'],
+          editor: 'select',
           required: false,
           nullable: false,
           optional: true
@@ -38139,11 +38165,156 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'spellcheck',
           binding: 'spellcheck',
           kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Override native spell checking; defaults to true for text/textarea/search and false for structured or sensitive values.',
+          defaultExpression: 'undefined',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'autocapitalize',
+          binding: 'autocapitalize',
+          kind: 'input',
+          type: 'InputAutocapitalize | undefined',
+          description: 'Native capitalization override; defaults to sentences for text/textarea/search and none for structured values.',
+          defaultExpression: 'undefined',
+          options: ['off', 'on', 'none', 'sentences', 'words', 'characters'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'autocorrect',
+          binding: 'autocorrect',
+          kind: 'input',
+          type: '"off" | "on" | undefined',
+          description: 'Native correction override; defaults to on for text/textarea/search and off for structured values.',
+          defaultExpression: 'undefined',
+          options: ['off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'enterkeyhint',
+          binding: 'enterkeyhint',
+          kind: 'input',
+          type: 'InputEnterKeyHint | undefined',
+          description: "Optional hint for the virtual keyboard's action key; does not submit or change values itself.",
+          defaultExpression: 'undefined',
+          options: ['search', 'send', 'enter', 'done', 'go', 'next', 'previous'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'multiple',
+          binding: 'multiple',
+          kind: 'input',
           type: 'boolean',
-          description: 'Whether native browser spell checking is enabled. Defaults to `true`.',
+          description: 'Allow comma-separated email addresses when type is email. Defaults to false; ignored by other types.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'passwordToggle',
+          binding: 'passwordToggle',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Show a visibility action for single-line password fields. Defaults to true; readonly fields may reveal their value.',
           defaultExpression: 'true',
           defaultValue: true,
           editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'showPasswordLabel',
+          binding: 'showPasswordLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible show-password action text; supports translation keys. Defaults to 'Show password'.",
+          defaultExpression: "'Show password'",
+          defaultValue: 'Show password',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'hidePasswordLabel',
+          binding: 'hidePasswordLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible hide-password action text; supports translation keys. Defaults to 'Hide password'.",
+          defaultExpression: "'Hide password'",
+          defaultValue: 'Hide password',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'copyable',
+          binding: 'copyable',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Opt into an explicit clipboard-copy action, including passwords. Defaults to false. Native paste is always available.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyLabel',
+          binding: 'copyLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible copy action text; supports translation keys. Defaults to 'Copy value'.",
+          defaultExpression: "'Copy value'",
+          defaultValue: 'Copy value',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'copiedLabel',
+          binding: 'copiedLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Polite success feedback after an explicit copy; supports translation keys. Defaults to 'Value copied'.",
+          defaultExpression: "'Value copied'",
+          defaultValue: 'Value copied',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyErrorLabel',
+          binding: 'copyErrorLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Polite failure feedback when clipboard access is unavailable or denied; supports translation keys. Defaults to 'Could not copy value'.",
+          defaultExpression: "'Could not copy value'",
+          defaultValue: 'Could not copy value',
+          editor: 'text',
           required: false,
           nullable: false,
           optional: false
@@ -38242,6 +38413,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Accessibility'
         },
         {
+          name: 'copyResult',
+          binding: 'copyResult',
+          kind: 'output',
+          type: 'OutputEmitterRef<InputCopyResult>',
+          description: 'Reports the result of an explicit copy action without exposing the copied value.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'reset',
           binding: 'reset',
           kind: 'method',
@@ -38273,6 +38457,45 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'method',
           type: '() => void',
           description: 'Stop any held numeric-spinner repetition and clear its pending timers.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'focus',
+          binding: 'focus',
+          kind: 'method',
+          type: '(options?: FocusOptions | undefined) => void',
+          description: 'Focus the value editor, skipping projected prefix/suffix buttons.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'togglePassword',
+          binding: 'togglePassword',
+          kind: 'method',
+          type: '() => void',
+          description: "Toggle a password's visibility without replacing its editor or committing a pending edit. Disabled fields ignore the action.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyValue',
+          binding: 'copyValue',
+          kind: 'method',
+          type: '() => Promise<void>',
+          description: 'Copy the currently displayed value on explicit activation; failures are announced and emitted without changing form state.',
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -38938,15 +39161,41 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
-          name: 'focus',
-          binding: 'focus',
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
           kind: 'method',
-          type: '(options?: FocusOptions | undefined) => void',
-          description: "Move focus to the component's native control using the supplied browser focus options.",
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
           required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'showTextAdornments',
+          binding: 'showTextAdornments',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Project text prefix and suffix into the field.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: true,
           nullable: false,
           optional: false
         }
@@ -38956,8 +39205,14 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         label: 'Project name',
         value: 'Blocks workspace',
         type: 'text',
-        step: 1,
-        spellcheck: true,
+        multiple: false,
+        passwordToggle: true,
+        showPasswordLabel: 'Show password',
+        hidePasswordLabel: 'Hide password',
+        copyable: false,
+        copyLabel: 'Copy value',
+        copiedLabel: 'Value copied',
+        copyErrorLabel: 'Could not copy value',
         multiline: false,
         rows: 3,
         autosize: true,
@@ -38976,21 +39231,878 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         hidden: false,
         required: false,
         loading: false,
-        submitted: false
+        submitted: false,
+        showTextAdornments: false
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Password', args: { type: 'password', label: 'Password', value: 'Example password', autocomplete: 'current-password' } },
+        { name: 'Email', args: { type: 'email', label: 'Email', value: 'hello@example.com', autocomplete: 'email' } },
+        { name: 'Telephone', args: { type: 'tel', label: 'Phone number', value: '+389 70 123 456', autocomplete: 'tel' } },
+        { name: 'URL', args: { type: 'url', label: 'Website', value: 'https://example.com' } },
+        { name: 'Number', args: { type: 'number', label: 'Quantity', value: 0.3, min: 0.2, step: 0.5 } },
+        { name: 'Native date', args: { type: 'date', label: 'Date', value: '2026-12-10', min: '2026-01-01' } },
+        { name: 'Native time', args: { type: 'time', label: 'Time', value: '09:30', min: '09:00', max: '17:00' } },
+        { name: 'Native date and time', args: { type: 'datetime-local', label: 'Local appointment', value: '2026-12-10T09:30' } },
+        { name: 'Native color', args: { type: 'color', label: 'Color', value: '#3388aa' } },
+        { name: 'Native search', args: { type: 'search', label: 'Search', value: '' } },
+        { name: 'Text adornments', args: { type: 'text', label: 'Record ID', value: '1204', showTextAdornments: true } },
+        { name: 'Copy action', args: { copyable: true } },
+        { name: 'Multiline', args: { multiline: true, label: 'Notes', value: 'First line\nSecond line' } },
         { name: 'Readonly', args: { readOnly: true } },
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<bx-input-field\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-input-field>\n',
+        '<bx-input-field\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [autocapitalize]="args().autocapitalize"\n    [autocorrect]="args().autocorrect"\n    [enterkeyhint]="args().enterkeyhint"\n    [multiple]="args().multiple"\n    [passwordToggle]="args().passwordToggle"\n    [showPasswordLabel]="args().showPasswordLabel"\n    [hidePasswordLabel]="args().hidePasswordLabel"\n    [copyable]="args().copyable"\n    [copyLabel]="args().copyLabel"\n    [copiedLabel]="args().copiedLabel"\n    [copyErrorLabel]="args().copyErrorLabel"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (copyResult)="onAction(\'copyResult\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    @if (args().showTextAdornments) {\n        <span bxTextPrefix aria-hidden="true">#</span>\n    }\n    @if (args().showTextAdornments) {\n        <span bxTextSuffix aria-hidden="true">ID</span>\n    }\n</bx-input-field>\n',
       componentType: 'InputField',
       hasActions: true,
       source:
-        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { InputField } from '@filip.mazev/blocks/forms';\n@Component({ selector: 'app-example', imports: [InputField], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './example.html' })\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
+        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { InputField, TextPrefixDirective, TextSuffixDirective } from '@filip.mazev/blocks/forms';\n@Component({\n  selector: 'app-example',\n  imports: [InputField, TextPrefixDirective, TextSuffixDirective],\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  templateUrl: './example.html'\n})\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
     },
     load: () => import('@playground/generated/demo-stories/components/input-field/input-field-story').then((module) => module.InputFieldStory)
+  },
+  'phone-input': {
+    ...{
+      id: 'phone-input',
+      title: 'Phone input',
+      properties: [
+        {
+          name: 'content',
+          binding: 'content',
+          kind: 'input',
+          type: 'string',
+          description: 'Projected example content. This is story content, not a component input.',
+          defaultExpression: '"Phone input"',
+          defaultValue: 'Phone input',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Projected content'
+        },
+        {
+          name: 'invalidDraft',
+          binding: 'invalidDraft',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether the visible text is incomplete or invalid under the current adapter; use to guard custom submission flows.',
+          defaultExpression: '() => !!this.displayValue() && !this.effectiveAdapter().parse(this.displayValue(), this.country())',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'adapter',
+          binding: 'adapter',
+          kind: 'input',
+          type: 'IPhoneNumberAdapter | undefined',
+          description:
+            'Optional instance adapter; inherits BX_PHONE_NUMBER_ADAPTER, then the international-only default. National input requires a metadata adapter.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'country',
+          binding: 'country',
+          kind: 'model',
+          type: 'string | undefined',
+          description: 'Optional region used for parsing and display; changing it does not rewrite the committed number until a valid edit is made.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'countries',
+          binding: 'countries',
+          kind: 'input',
+          type: 'readonly IPhoneCountryOption[]',
+          description: 'Allowed country choices; defaults to an empty array, which hides the country selector. Calling codes and names are application-owned.',
+          defaultExpression: '[]',
+          defaultValue: [],
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'countryLabel',
+          binding: 'countryLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible country-selector name; supports translation keys. Defaults to 'Phone country'.",
+          defaultExpression: "'Phone country'",
+          defaultValue: 'Phone country',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'autocomplete',
+          binding: 'autocomplete',
+          kind: 'input',
+          type: 'string',
+          description: "Native telephone autocomplete hint. Defaults to 'tel'; supply a section-qualified hint for multiple numbers.",
+          defaultExpression: "'tel'",
+          defaultValue: 'tel',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'reset',
+          binding: 'reset',
+          kind: 'method',
+          type: '() => void',
+          description: 'Reset the local text draft; the owning form retains its canonical model value.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'focus',
+          binding: 'focus',
+          kind: 'method',
+          type: '(options?: FocusOptions | undefined) => void',
+          description: 'Focus the telephone editor, skipping the country selector.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'value',
+          binding: 'value',
+          kind: 'model',
+          type: 'IPhoneNumberValue | null',
+          description: 'Current form-control value; supports signal-forms two-way binding and starts as null. Defaults to `null`.',
+          defaultExpression: 'null',
+          defaultValue: null,
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: true,
+          optional: false,
+          schema: schemas.DEMO_SCHEMA_42
+        },
+        {
+          name: 'isReadonly',
+          binding: 'isReadonly',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether edits are blocked while preserving focus and enabled presentation; combines readonly and readOnly inputs.',
+          defaultExpression: '() => this.readonly() || this.readOnly()',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'controlId',
+          binding: 'controlId',
+          kind: 'property',
+          type: 'Signal<string>',
+          description: 'Stable resolved control identifier, using the supplied ID or a generated fallback.',
+          defaultExpression: '() => this.id() ?? this.generatedId',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedLabel',
+          binding: 'resolvedLabel',
+          kind: 'property',
+          type: 'Signal<string>',
+          description: 'Display label after resolving plain text or a translation key through the current adapter.',
+          defaultExpression: '() => resolveText(this.label(), this.textAdapter)',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedPlaceholder',
+          binding: 'resolvedPlaceholder',
+          kind: 'property',
+          type: 'Signal<string>',
+          description: 'Placeholder after resolving plain text or a translation key.',
+          defaultExpression: '() => resolveText(this.placeholder(), this.textAdapter)',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedAppearance',
+          binding: 'resolvedAppearance',
+          kind: 'property',
+          type: 'Signal<FormFieldAppearance>',
+          description: 'Effective form-field appearance after instance and shared settings are merged.',
+          defaultExpression: '() => this.appearance() ?? this.formSettingsService.settings().appearance',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedFloatLabel',
+          binding: 'resolvedFloatLabel',
+          kind: 'property',
+          type: 'Signal<FloatLabel>',
+          description: 'Effective floating-label policy after instance and shared settings are merged.',
+          defaultExpression: '() => this.floatLabel() ?? this.formSettingsService.settings().floatLabel',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedHideRequiredMarker',
+          binding: 'resolvedHideRequiredMarker',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether the required marker is hidden after resolving instance and shared settings.',
+          defaultExpression: '() => this.hideRequiredMarker() ?? this.formSettingsService.settings().hideRequiredMarker',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedSubscriptSizing',
+          binding: 'resolvedSubscriptSizing',
+          kind: 'property',
+          type: 'Signal<SubscriptSizing>',
+          description: 'Resolved hint/error spacing policy after instance and shared form settings are combined.',
+          defaultExpression: '() => this.subscriptSizing() ?? this.formSettingsService.settings().subscriptSizing',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedTooltipOnTruncate',
+          binding: 'resolvedTooltipOnTruncate',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether clipped text may expose the shared tooltip after instance and shared settings are resolved.',
+          defaultExpression: '() => this.tooltipOnTruncate() ?? this.formSettingsService.settings().tooltipOnTruncate ?? true',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'describedBy',
+          binding: 'describedBy',
+          kind: 'property',
+          type: 'Signal<string>',
+          description: 'Combined accessible description IDs for hints, errors, and consumer-supplied descriptions.',
+          defaultExpression:
+            "() =>\n    [...new Set([this.ariaDescribedBy(), `${this.controlId()}-description`, ...this.extraDescriptions()].filter(Boolean))].join(' ')",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'effectiveDisabled',
+          binding: 'effectiveDisabled',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Disabled state resolved from the control inputs and its Angular form binding.',
+          defaultExpression: '() => {\n    this.controlVersion();\n\n    return this.disabled() || this.ngControl?.disabled === true;\n  }',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'effectiveRequired',
+          binding: 'effectiveRequired',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Required state resolved from explicit configuration and form validation.',
+          defaultExpression:
+            '() => {\n    this.controlVersion();\n\n    const control = this.ngControl?.control;\n\n    return this.required() || !!control?.hasValidator?.(Validators.required) || !!control?.hasValidator?.(Validators.requiredTrue);\n  }',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'showError',
+          binding: 'showError',
+          kind: 'property',
+          type: 'Signal<boolean>',
+          description: 'Whether validation feedback is visible under the configured error-display policy.',
+          defaultExpression:
+            "() => {\n    this.controlVersion();\n\n    const state = {\n      invalid: this.invalid() || this.currentErrors().length > 0 || !!this.error(),\n      touched: this.ngControl?.touched ?? (this.touched() || this.localTouched()),\n      dirty: this.ngControl?.dirty ?? this.dirty(),\n      submitted: this.submitted() || this.submittedByParent(),\n      disabled: this.effectiveDisabled(),\n      pending: this.pending()\n    };\n    const policy = this.errorPolicy() ?? this.formSettingsService.settings().errorPolicy;\n\n    if (state.disabled || !state.invalid) return false;\n\n    if (typeof policy === 'function') return policy(state);\n\n    return policy === 'always' || state.submitted || (policy === 'dirty' ? state.dirty : policy === 'touched' ? state.touched : false);\n  }",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'errorTexts',
+          binding: 'errorTexts',
+          kind: 'property',
+          type: 'Signal<readonly string[]>',
+          description: 'Visible validation messages after overrides, priority, policy, and translations are resolved.',
+          defaultExpression:
+            "() => {\n    if (!this.showError()) return [];\n\n    if (this.error()) return [resolveText(this.error(), this.textAdapter)];\n\n    const priority = this.errorPriority();\n    const errors = [...this.currentErrors()].sort((a, b) => {\n      const aIndex = priority.indexOf(a.kind);\n      const bIndex = priority.indexOf(b.kind);\n\n      return (aIndex < 0 ? priority.length : aIndex) - (bIndex < 0 ? priority.length : bIndex);\n    });\n    const chosen = (this.errorMode() ?? this.formSettingsService.settings().errorMode) === 'all' ? errors : errors.slice(0, 1);\n\n    return chosen.map((error) => resolveValidationMessage(error, this.errorMessages(), this.formSettingsService.settings().errorMessages, this.textAdapter));\n  }",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'fieldControl',
+          binding: 'fieldControl',
+          kind: 'property',
+          type: 'IFormFieldControl',
+          description: 'Current signal-forms field state, when a signal-forms binding is attached.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'id',
+          binding: 'id',
+          kind: 'input',
+          type: 'string | undefined',
+          description:
+            'Optional stable identifier for the control or overlay; omitted control IDs are generated by the owning component. Optional; omission leaves the\nvalue undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'label',
+          binding: 'label',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Visible or accessible label for the component; translation-key values resolve through BX_I18N. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true,
+          category: 'Accessibility'
+        },
+        {
+          name: 'placeholder',
+          binding: 'placeholder',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Placeholder text shown while the control has no value; translation-key values resolve through BX_I18N. Optional; omission leaves the value\nundefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'tooltip',
+          binding: 'tooltip',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Optional tooltip text for additional context; plain strings and shared translation keys are supported. Optional; omission leaves the value\nundefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'hint',
+          binding: 'hint',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Supporting text below the control on the leading side; supports shared translation keys. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'hintEnd',
+          binding: 'hintEnd',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description:
+            'Supporting text below the control on the trailing side; supports shared translation keys. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'error',
+          binding: 'error',
+          kind: 'input',
+          type: 'ResolvableText | undefined',
+          description: 'Explicit validation or request-error text; supports shared translation keys. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'ariaLabel',
+          binding: 'ariaLabel',
+          kind: 'input',
+          type: 'string | undefined',
+          description:
+            'Optional accessible name when visible text does not provide an appropriate control name. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true,
+          category: 'Accessibility'
+        },
+        {
+          name: 'ariaLabelledBy',
+          binding: 'ariaLabelledBy',
+          kind: 'input',
+          type: 'string | undefined',
+          description: "Optional IDs of elements that provide the control's accessible name. Optional; omission leaves the value undefined.",
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true,
+          category: 'Accessibility'
+        },
+        {
+          name: 'ariaDescribedBy',
+          binding: 'ariaDescribedBy',
+          kind: 'input',
+          type: 'string | undefined',
+          description: 'Optional IDs of additional descriptions associated with the control. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true,
+          category: 'Accessibility'
+        },
+        {
+          name: 'dataTestId',
+          binding: 'dataTestId',
+          kind: 'input',
+          type: 'string | undefined',
+          description: 'Optional application-owned test identifier rendered on the control. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'name',
+          binding: 'name',
+          kind: 'input',
+          type: 'string',
+          description: "Optional native control name used by the browser and Angular form binding. Defaults to `''`.",
+          defaultExpression: "''",
+          defaultValue: '',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'errors',
+          binding: 'errors',
+          kind: 'input',
+          type: 'readonly WithOptionalFieldTree[]',
+          description: 'Validation errors supplied by the owning form or component. Defaults to an empty array.',
+          defaultExpression: '[]',
+          defaultValue: [],
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'invalid',
+          binding: 'invalid',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the bound form reports the current value as invalid. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'pending',
+          binding: 'pending',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether asynchronous form validation is pending. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'touched',
+          binding: 'touched',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the control has been visited or blurred according to its form binding. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'dirty',
+          binding: 'dirty',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the value has been changed through user interaction. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'disabled',
+          binding: 'disabled',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether user interaction is disabled; disabled controls do not accept ordinary activation or edits. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'readonly',
+          binding: 'readonly',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Angular forms readonly state; prevents edits without disabling or removing keyboard focus. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'readOnly',
+          binding: 'readOnly',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Consumer-facing alias for readonly; either input makes the control read-only. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'hidden',
+          binding: 'hidden',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the control is hidden and excluded from visible layout. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'required',
+          binding: 'required',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the control is required; native/form validation and the required indicator use this state. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'loading',
+          binding: 'loading',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether asynchronous work is in progress; the owning control renders its appropriate busy feedback. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'disabledReasons',
+          binding: 'disabledReasons',
+          kind: 'input',
+          type: 'readonly WithOptionalFieldTree<DisabledReason>[]',
+          description: 'Reasons supplied by signal forms explaining why editing is disabled. Defaults to an empty array.',
+          defaultExpression: '[]',
+          defaultValue: [],
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'submitted',
+          binding: 'submitted',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether the owning form has been submitted. Defaults to `false`.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'errorMessages',
+          binding: 'errorMessages',
+          kind: 'input',
+          type: 'Readonly<Record<string, ValidationMessage | undefined>>',
+          description:
+            'Application overrides for validation-message text, resolved through the shared translation adapter. Defaults to an empty configuration.',
+          defaultExpression: '{}',
+          defaultValue: {},
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'errorPriority',
+          binding: 'errorPriority',
+          kind: 'input',
+          type: 'readonly string[]',
+          description: 'Ordered validation keys controlling which error messages are shown first. Defaults to an empty array.',
+          defaultExpression: '[]',
+          defaultValue: [],
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'errorPolicy',
+          binding: 'errorPolicy',
+          kind: 'input',
+          type: 'ErrorDisplayPolicy | undefined',
+          description: 'Policy determining when validation errors become visible. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          options: ['always', 'touched', 'dirty', 'submitted'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'errorMode',
+          binding: 'errorMode',
+          kind: 'input',
+          type: 'ErrorDisplayMode | undefined',
+          description: 'Whether to present one validation error or all eligible messages. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          options: ['first', 'all'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'appearance',
+          binding: 'appearance',
+          kind: 'input',
+          type: 'FormFieldAppearance | undefined',
+          description: 'Instance form-field appearance; omission inherits shared form defaults.',
+          defaultExpression: 'undefined',
+          options: ['fill', 'outline'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'floatLabel',
+          binding: 'floatLabel',
+          kind: 'input',
+          type: 'FloatLabel | undefined',
+          description: 'Floating-label behavior; omission uses shared form defaults.',
+          defaultExpression: 'undefined',
+          options: ['auto', 'always'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'hideRequiredMarker',
+          binding: 'hideRequiredMarker',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Whether the visible required marker is hidden; does not change required validation. Optional; omission leaves the value undefined.',
+          defaultExpression: 'undefined',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'subscriptSizing',
+          binding: 'subscriptSizing',
+          kind: 'input',
+          type: 'SubscriptSizing | undefined',
+          description: 'Space reserved for hints and validation feedback; omission uses shared form defaults.',
+          defaultExpression: 'undefined',
+          options: ['fixed', 'dynamic'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'tooltipOnTruncate',
+          binding: 'tooltipOnTruncate',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Override automatic truncation tooltips while retaining ellipsis and measurement. Application default is true.',
+          defaultExpression: 'undefined',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'touch',
+          binding: 'touch',
+          kind: 'output',
+          type: 'OutputEmitterRef<void>',
+          description: 'Emits when user interaction marks the control touched.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        }
+      ],
+      args: {
+        content: 'Phone input',
+        label: 'Phone number',
+        hint: 'Use an international number beginning with +.',
+        countryLabel: 'Phone country',
+        autocomplete: 'tel',
+        value: null,
+        name: '',
+        invalid: false,
+        pending: false,
+        touched: false,
+        dirty: false,
+        disabled: false,
+        readonly: false,
+        readOnly: false,
+        hidden: false,
+        required: false,
+        loading: false,
+        submitted: false
+      },
+      presets: [
+        { name: 'Default', args: {} },
+        { name: 'International number', args: { value: { e164: '+38970123456', extension: '12' } } },
+        { name: 'Readonly', args: { readOnly: true, value: { e164: '+38970123456' } } }
+      ],
+      template:
+        '<bx-phone-input\n    [country]="args().country"\n    [countryLabel]="args().countryLabel"\n    [autocomplete]="args().autocomplete"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (countryChange)="onAction(\'countryChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-phone-input>\n',
+      componentType: 'PhoneInput',
+      hasActions: true,
+      source:
+        "import type { WritableSignal } from '@angular/core';\n\nimport { ChangeDetectionStrategy, Component, signal } from '@angular/core';\n\nimport { PhoneInput } from '@filip.mazev/blocks/forms';\n@Component({ selector: 'app-example', imports: [PhoneInput], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './example.html' })\nexport class Example {\n  public readonly __FIELDS__: WritableSignal<unknown> = signal<unknown>(undefined);\n}\n"
+    },
+    load: () => import('@playground/generated/demo-stories/components/phone-input/phone-input-story').then((module) => module.PhoneInputStory)
   },
   'date-picker': {
     ...{
@@ -43013,6 +44125,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'usePickerIconTemplate',
           binding: 'usePickerIconTemplate',
           kind: 'input',
@@ -46115,7 +47253,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'open',
           kind: 'method',
           type: '() => void',
-          description: 'Open the panel with a draft copied from the committed value.',
+          description: 'Open the panel with a draft copied from the committed value, preserving current focus for popover presentation.',
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -46876,6 +48014,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'method',
           type: '(options?: FocusOptions | undefined) => void',
           description: "Move focus to the component's native control using the supplied browser focus options.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -47815,6 +48979,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -48700,6 +49890,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -49158,7 +50374,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_40
+          schema: schemas.DEMO_SCHEMA_43
         },
         {
           name: 'reset',
@@ -49809,6 +51025,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'output',
           type: 'OutputEmitterRef<void>',
           description: 'Emits when user interaction marks the control touched.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -50552,6 +51794,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'method',
           type: '(options?: FocusOptions | undefined) => void',
           description: "Move focus to the component's native control using the supplied browser focus options.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -51533,6 +52801,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -52162,7 +53456,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_57
+          schema: schemas.DEMO_SCHEMA_60
         },
         {
           name: 'compareWith',
@@ -52509,7 +53803,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_40
+          schema: schemas.DEMO_SCHEMA_43
         },
         {
           name: 'reset',
@@ -53173,6 +54467,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'method',
           type: '(options?: FocusOptions | undefined) => void',
           description: "Move focus to the component's native control using the supplied browser focus options.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -53605,7 +54925,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_57
+          schema: schemas.DEMO_SCHEMA_60
         },
         {
           name: 'compareWith',
@@ -53953,7 +55273,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_58
+          schema: schemas.DEMO_SCHEMA_61
         },
         {
           name: 'isReadonly',
@@ -54612,6 +55932,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'useOptionStartTemplate',
           binding: 'useOptionStartTemplate',
           kind: 'input',
@@ -54740,7 +56086,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_60
+          schema: schemas.DEMO_SCHEMA_63
         },
         {
           name: 'inlineCompletion',
@@ -55059,7 +56405,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_61
+          schema: schemas.DEMO_SCHEMA_64
         },
         {
           name: 'reset',
@@ -55729,6 +57075,32 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
+          kind: 'method',
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -55808,8 +57180,8 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'min',
           binding: 'min',
           kind: 'input',
-          type: 'number | undefined',
-          description: 'Minimum permitted numeric or range value. Optional; omission leaves the value undefined.',
+          type: 'string | number | undefined',
+          description: 'Native numeric or temporal lower bound. Date/time strings are preserved; absent or non-finite numeric values are omitted.',
           defaultExpression: 'undefined',
           editor: 'documentation',
           required: false,
@@ -55820,8 +57192,8 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'max',
           binding: 'max',
           kind: 'input',
-          type: 'number | undefined',
-          description: 'Maximum permitted numeric or range value. Optional; omission leaves the value undefined.',
+          type: 'string | number | undefined',
+          description: 'Native numeric or temporal upper bound. Date/time strings are preserved; absent or non-finite numeric values are omitted.',
           defaultExpression: 'undefined',
           editor: 'documentation',
           required: false,
@@ -55870,14 +57242,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'step',
           binding: 'step',
           kind: 'input',
-          type: 'number | "any"',
-          description: 'Increment used for numeric adjustments and range selection. Defaults to `1`.',
-          defaultExpression: '1',
-          defaultValue: 1,
+          type: 'number | "any" | undefined',
+          description: 'Native step: numbers use value units, temporal types use browser-defined units (seconds for time). Omission uses the browser default.',
+          defaultExpression: 'undefined',
           editor: 'text',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'autocomplete',
@@ -55895,10 +57266,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'inputmode',
           binding: 'inputmode',
           kind: 'input',
-          type: 'string | undefined',
+          type: 'InputMode | undefined',
           description: 'Native virtual-keyboard hint forwarded to the input. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          editor: 'text',
+          options: ['', 'search', 'text', 'none', 'email', 'tel', 'url', 'numeric', 'decimal'],
+          editor: 'select',
           required: false,
           nullable: false,
           optional: true
@@ -55907,11 +57279,156 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'spellcheck',
           binding: 'spellcheck',
           kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Override native spell checking; defaults to true for text/textarea/search and false for structured or sensitive values.',
+          defaultExpression: 'undefined',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'autocapitalize',
+          binding: 'autocapitalize',
+          kind: 'input',
+          type: 'InputAutocapitalize | undefined',
+          description: 'Native capitalization override; defaults to sentences for text/textarea/search and none for structured values.',
+          defaultExpression: 'undefined',
+          options: ['off', 'on', 'none', 'sentences', 'words', 'characters'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'autocorrect',
+          binding: 'autocorrect',
+          kind: 'input',
+          type: '"off" | "on" | undefined',
+          description: 'Native correction override; defaults to on for text/textarea/search and off for structured values.',
+          defaultExpression: 'undefined',
+          options: ['off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'enterkeyhint',
+          binding: 'enterkeyhint',
+          kind: 'input',
+          type: 'InputEnterKeyHint | undefined',
+          description: "Optional hint for the virtual keyboard's action key; does not submit or change values itself.",
+          defaultExpression: 'undefined',
+          options: ['search', 'send', 'enter', 'done', 'go', 'next', 'previous'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'multiple',
+          binding: 'multiple',
+          kind: 'input',
           type: 'boolean',
-          description: 'Whether native browser spell checking is enabled. Defaults to `true`.',
+          description: 'Allow comma-separated email addresses when type is email. Defaults to false; ignored by other types.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'passwordToggle',
+          binding: 'passwordToggle',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Show a visibility action for single-line password fields. Defaults to true; readonly fields may reveal their value.',
           defaultExpression: 'true',
           defaultValue: true,
           editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'showPasswordLabel',
+          binding: 'showPasswordLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible show-password action text; supports translation keys. Defaults to 'Show password'.",
+          defaultExpression: "'Show password'",
+          defaultValue: 'Show password',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'hidePasswordLabel',
+          binding: 'hidePasswordLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible hide-password action text; supports translation keys. Defaults to 'Hide password'.",
+          defaultExpression: "'Hide password'",
+          defaultValue: 'Hide password',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'copyable',
+          binding: 'copyable',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Opt into an explicit clipboard-copy action, including passwords. Defaults to false. Native paste is always available.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyLabel',
+          binding: 'copyLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Accessible copy action text; supports translation keys. Defaults to 'Copy value'.",
+          defaultExpression: "'Copy value'",
+          defaultValue: 'Copy value',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'copiedLabel',
+          binding: 'copiedLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Polite success feedback after an explicit copy; supports translation keys. Defaults to 'Value copied'.",
+          defaultExpression: "'Value copied'",
+          defaultValue: 'Value copied',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyErrorLabel',
+          binding: 'copyErrorLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: "Polite failure feedback when clipboard access is unavailable or denied; supports translation keys. Defaults to 'Could not copy value'.",
+          defaultExpression: "'Could not copy value'",
+          defaultValue: 'Could not copy value',
+          editor: 'text',
           required: false,
           nullable: false,
           optional: false
@@ -56010,6 +57527,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Accessibility'
         },
         {
+          name: 'copyResult',
+          binding: 'copyResult',
+          kind: 'output',
+          type: 'OutputEmitterRef<InputCopyResult>',
+          description: 'Reports the result of an explicit copy action without exposing the copied value.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'reset',
           binding: 'reset',
           kind: 'method',
@@ -56041,6 +57571,45 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'method',
           type: '() => void',
           description: 'Stop any held numeric-spinner repetition and clear its pending timers.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'focus',
+          binding: 'focus',
+          kind: 'method',
+          type: '(options?: FocusOptions | undefined) => void',
+          description: 'Focus the value editor, skipping projected prefix/suffix buttons.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'togglePassword',
+          binding: 'togglePassword',
+          kind: 'method',
+          type: '() => void',
+          description: "Toggle a password's visibility without replacing its editor or committing a pending edit. Disabled fields ignore the action.",
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyValue',
+          binding: 'copyValue',
+          kind: 'method',
+          type: '() => Promise<void>',
+          description: 'Copy the currently displayed value on explicit activation; failures are announced and emitted without changing form state.',
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -56705,11 +58274,24 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
-          name: 'focus',
-          binding: 'focus',
+          name: 'setDescribedByIds',
+          binding: 'setDescribedByIds',
           kind: 'method',
-          type: '(options?: FocusOptions | undefined) => void',
-          description: "Move focus to the component's native control using the supplied browser focus options.",
+          type: '(ids: readonly string[]) => void',
+          description: 'Register shell-owned descriptions without replacing consumer-supplied description IDs.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'setFieldAriaState',
+          binding: 'setFieldAriaState',
+          kind: 'method',
+          type: '(state: IFormFieldAriaState) => void',
+          description: "Apply the field shell's accessible state to this control's identified editor.",
           defaultExpression: 'undefined',
           options: [],
           editor: 'documentation',
@@ -56722,8 +58304,14 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         content: 'Signal Forms',
         label: 'Project name',
         type: 'text',
-        step: 1,
-        spellcheck: true,
+        multiple: false,
+        passwordToggle: true,
+        showPasswordLabel: 'Show password',
+        hidePasswordLabel: 'Hide password',
+        copyable: false,
+        copyLabel: 'Copy value',
+        copiedLabel: 'Value copied',
+        copyErrorLabel: 'Could not copy value',
         multiline: false,
         rows: 3,
         autosize: true,
@@ -56737,7 +58325,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<form class="signal-form-scene">\n    <bx-input-field\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
+        '<form class="signal-form-scene">\n    <bx-input-field\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [autocapitalize]="args().autocapitalize"\n        [autocorrect]="args().autocorrect"\n        [enterkeyhint]="args().enterkeyhint"\n        [multiple]="args().multiple"\n        [passwordToggle]="args().passwordToggle"\n        [showPasswordLabel]="args().showPasswordLabel"\n        [hidePasswordLabel]="args().hidePasswordLabel"\n        [copyable]="args().copyable"\n        [copyLabel]="args().copyLabel"\n        [copiedLabel]="args().copiedLabel"\n        [copyErrorLabel]="args().copyErrorLabel"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (copyResult)="onAction(\'copyResult\', $event)"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
       styles: '.signal-form-scene {\n    display: grid;\n    gap: 1rem;\n    inline-size: min(100%, 32rem);\n}\n',
       componentType: 'InputField',
       hasActions: true,
@@ -59452,7 +61040,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_64
+          schema: schemas.DEMO_SCHEMA_67
         },
         {
           name: 'breadcrumbConfig',
@@ -59657,7 +61245,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_72
+          schema: schemas.DEMO_SCHEMA_74
         },
         {
           name: 'groups',
@@ -59671,7 +61259,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_97
+          schema: schemas.DEMO_SCHEMA_99
         },
         {
           name: 'itemTemplate',
@@ -60280,7 +61868,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_101
+          schema: schemas.DEMO_SCHEMA_103
         },
         {
           name: 'groups',
@@ -60294,7 +61882,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_97
+          schema: schemas.DEMO_SCHEMA_99
         },
         {
           name: 'itemTemplate',
@@ -60625,7 +62213,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           path: ['config', 'breadcrumbConfig'],
           group: 'Side navigation',
           category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_71
+          schema: schemas.DEMO_SCHEMA_73
         },
         {
           name: 'config.side',
@@ -61178,7 +62766,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -61719,7 +63307,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_109
         },
         {
           name: 'closeLabel',
@@ -62038,7 +63626,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -62801,7 +64389,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -63564,7 +65152,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -64327,7 +65915,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -65090,7 +66678,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',
@@ -65853,7 +67441,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_105
+          schema: schemas.DEMO_SCHEMA_107
         },
         {
           name: 'IModalConfig.open',

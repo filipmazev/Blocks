@@ -10,11 +10,23 @@ import { LoadingSpinner, TooltipDirective, TruncateDirective, TruncatedTextPipe 
 import { BxValueControl } from '@forms/classes/bx-value-control';
 import { Button } from '@forms/components/button/button';
 import { FormField } from '@forms/components/form-field/form-field';
+import { FieldActionDirective } from '@forms/directives/field-action/field-action.directive';
 import { ISearchRetryConfig } from '@forms/interfaces/isearch-retry-config.interface';
 
 @Component({
   selector: 'bx-search-input',
-  imports: [VisualTransition, BxSurfaceDirective, FormField, Icon, LoadingSpinner, Button, TooltipDirective, TruncateDirective, TruncatedTextPipe],
+  imports: [
+    FieldActionDirective,
+    VisualTransition,
+    BxSurfaceDirective,
+    FormField,
+    Icon,
+    LoadingSpinner,
+    Button,
+    TooltipDirective,
+    TruncateDirective,
+    TruncatedTextPipe
+  ],
   templateUrl: './search-input.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './search-input.scss'

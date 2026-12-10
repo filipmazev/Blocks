@@ -94,18 +94,28 @@ export class FormField {
 
   constructor() {
     afterRenderEffect(() => {
-      this.activeControl()?.setDescribedByIds?.([`${this.controlId()}-description`]);
+      const registered = this.activeControl();
+      const state = { invalid: this.showErrors(), required: !!this.isRequired() };
 
-      const control = this.nativeElement.querySelector<HTMLElement>('input,textarea,select,button[role="combobox"]');
+      registered?.setDescribedByIds?.([`${this.controlId()}-description`]);
 
-      if (control) {
-        const ids = new Set((control.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean));
+      if (registered?.setFieldAriaState) {
+        registered.setFieldAriaState(state);
 
-        ids.add(`${this.controlId()}-description`);
-        control.setAttribute('aria-describedby', [...ids].join(' '));
-        control.setAttribute('aria-invalid', String(this.showErrors()));
-        control.setAttribute('aria-required', String(!!this.isRequired()));
+        return;
       }
+
+      const candidates = Array.from(this.nativeElement.querySelectorAll<HTMLElement>('input,textarea,select,button[role="combobox"]'));
+      const control = candidates.find((candidate) => candidate.id === this.controlId()) ?? (!registered && !this.forId() ? candidates[0] : undefined);
+
+      if (!control) return;
+
+      const ids = new Set((control.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean));
+
+      ids.add(`${this.controlId()}-description`);
+      control.setAttribute('aria-describedby', [...ids].join(' '));
+      control.setAttribute('aria-invalid', String(state.invalid));
+      control.setAttribute('aria-required', String(state.required));
     });
 
     afterRenderEffect((onCleanup) => {

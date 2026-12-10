@@ -97,3 +97,16 @@ export type {
   FileUploadStartMode,
   FileUploadStatus
 } from '@forms/types/file-upload.types';
+
+export * from '@forms/directives/text-prefix/text-prefix.directive';
+export * from '@forms/directives/text-suffix/text-suffix.directive';
+export * from '@forms/types/input-field.types';
+export * from '@forms/interfaces/iform-field-aria-state.interface';
+export * from '@forms/components/phone-input/phone-input';
+export * from '@forms/interfaces/iphone-number-value.interface';
+export * from '@forms/interfaces/iphone-number-adapter.interface';
+export * from '@forms/interfaces/iphone-country-option.interface';
+export * from '@forms/tokens/phone-number-adapter.token';
+export * from '@forms/constants/phone-number.constants';
+
+export * from '@forms/directives/field-action/field-action.directive';

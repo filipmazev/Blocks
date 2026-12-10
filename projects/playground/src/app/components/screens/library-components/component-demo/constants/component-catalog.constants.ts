@@ -422,6 +422,17 @@ export const COMPONENT_EXAMPLES: readonly IComponentExample[] = [
     example: '<bx-input-field label="Project name" [formControl]="name" />'
   },
   {
+    id: 'phone-input',
+    title: 'Phone input',
+    group: 'Forms',
+    readme: 'projects/blocks/forms/components/phone-input/README.md',
+    symbol: 'PhoneInput',
+    package: '@filip.mazev/blocks/forms',
+    selector: 'bx-phone-input',
+    description: 'International telephone entry with canonical values and optional national-number adapters.',
+    example: '<bx-phone-input label="Phone number" [(value)]="phone" />'
+  },
+  {
     id: 'date-picker',
     title: 'Date picker',
     group: 'Forms',

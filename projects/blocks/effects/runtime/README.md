@@ -98,9 +98,12 @@ Strength adjusts edge displacement; magnification enlarges the actual backdrop a
 covered by the lens. The default magnification bypasses the additional sampling stages. The Stepper uses a native vector magnifier for its sharp center and the
 shared optical renderer around the rim. These settings do not opt a surface into refraction or override global appearance/accessibility policy.
 `--bx-refraction-depth-scale` independently multiplies the optical region's depth relative to the corner radius (default `1`, clamped to `0.25`–`4`). The region
-cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette or reflection geometry.
-`--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to `0.26`. It separates the red and blue backdrop samples at the curved rim while keeping the flat
-center together. The color grows more visible over high-contrast edges. Zero uses a single displacement pass.
+cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette or reflection geometry. Set
+`--bx-refraction-band` from `0.1` to `1` to change the fraction of that depth occupied by the curved profile (default `0.56`). Tabs broaden this profile to bend
+the backdrop farther inward at native scale. `--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to `0.26`. It separates the red and blue backdrop
+samples at the curved rim while keeping the flat center together. The color grows more visible over high-contrast edges. Zero uses a single displacement pass.
+`--bx-refraction-layer-opacity` (default `1`) fades the decorative optical layers together. `--bx-refraction-layer-visibility` inherits the surface visibility
+by default and can hide those layers after the fade. Tabs use these controls to hand off to a tinted backing and render sharp native text at rest.
 
 Local color aliases preserve component intent:
 
@@ -198,9 +201,13 @@ Overlays use the shared retargetable spring for a restrained material scale, kee
 also fade. Glass surfaces keep their opacity throughout the transition so the browser can sample the live page backdrop. Reversal preserves current position and
 velocity, and the interrupted promise resolves to `cancelled`.
 
-The transition temporarily owns the skin's `opacity`, `scale`, and `transform-origin`, plus the target's `visibility`. Without a material skin it animates the
-target. Supply an already positioned target and destroy the controller with its overlay. Both endpoints must belong to the same document. `refresh()` updates
-the scale origin after an overlay-positioning flip. Reduced motion snaps to the requested state without a running spring.
+Glass entrances stop at native scale without overshooting. Their transform compositing layer remains stable until the controller is destroyed, including after
+the entrance settles, so nested picker lenses and the container's chromatic rim do not switch sampling layers at rest. Menus, Select, MultiSelect, Autocomplete,
+Popover and date/time picker containers use the shared dropdown material and its `--bx-dropdown-*` overrides.
+
+The transition temporarily owns the skin's `opacity`, `scale`, `transform-origin` and `will-change`, plus the target's `visibility`. Without a material skin it
+animates the target. Supply an already positioned target and destroy the controller with its overlay. Both endpoints must belong to the same document.
+`refresh()` updates the scale origin after an overlay-positioning flip. Reduced motion snaps to the requested state without a running spring.
 
 ## Press feedback
 
@@ -341,11 +348,14 @@ hover/error surfaces. Focus rings and persistent selection/checkmarks remain own
 at their existing Playground routes.
 
 `createGlassTransition` uses the shared retargetable spring for restrained scale. `IGlassTransitionOptions.scale` is the closed scale, clamped from 0.9 to 1 and
-defaulting to 0.985. Set it to 1 to remove scale. Plain elements still fade, with opacity progressing monotonically as the spring overshoots. Glass surfaces
-retain a live backdrop throughout. The controller preserves the overlay's positioning transform, follows the opening side, restores owned styles, cancels
-superseded promises, and snaps on live reduced motion. `refresh()` updates its scale origin after a positioning flip. Existing enter/exit/destroy contracts
-remain available. Native CSS `motion-easing()` presets from `core/styles/helpers` supply restrained curves where continuous physics is unnecessary, including
-large modal surfaces and toast stack collapse. These Sass curves add no CSS token scale or generator-owned token changes.
+defaulting to 0.985. Set `anchor: 'trigger'` or pass an `[x, y]` viewport point to pivot toward the visible origin. Anchored glass defaults to a size-based
+scale that keeps the opposite edge's travel within 16 CSS pixels. Anchored glass completes its entrance once the remaining movement is subpixel. Anchored
+transitions paint within their positioned bounds to avoid adding scrollbars. Set `scale` to 1 to remove scale. Plain elements still fade, with opacity
+progressing monotonically as the spring overshoots. Glass surfaces retain a live backdrop throughout. The controller preserves the overlay's positioning
+transform, follows the opening side, restores owned styles, cancels superseded promises, and snaps on live reduced motion. `refresh()` updates its scale origin
+after a positioning flip. Existing enter/exit/destroy contracts remain available. Native CSS `motion-easing()` presets from `core/styles/helpers` supply
+restrained curves where continuous physics is unnecessary, including large modal surfaces and toast stack collapse. These Sass curves add no CSS token scale or
+generator-owned token changes.
 
 ## Fluid interaction across Blocks
 

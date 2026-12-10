@@ -10,7 +10,9 @@ import type { ValidationMessage } from '@forms/types/validation.types';
 
 import { BX_I18N, ResolvableText, resolveText, uuidv4 } from '@filip.mazev/blocks/core';
 
+import { VALIDATION_KIND_ALIASES } from '@forms/constants/validation.constants';
 import { resolveValidationMessage } from '@forms/helpers/validation.helpers';
+import { IFormFieldAriaState } from '@forms/interfaces/iform-field-aria-state.interface';
 import { IFormFieldControl } from '@forms/interfaces/iform-field-control.interface';
 import { FormSettingsService } from '@forms/services/form-settings.service';
 import { ErrorDisplayMode, ErrorDisplayPolicy, FloatLabel, FormFieldAppearance, SubscriptSizing, ValidationMessages } from '@forms/types/validation.types';
@@ -50,11 +52,10 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
   private readonly currentErrors: Signal<readonly ValidationError.WithOptionalFieldTree[]> = computed<readonly ValidationError.WithOptionalFieldTree[]>(() => {
     this.controlVersion();
 
-    if (this.errors().length) return this.errors();
+    const formErrors = this.errors().length ? this.errors() : Object.entries(this.ngControl?.errors ?? {}).map(([kind, context]) => ({ kind, context }));
+    const kinds = new Set(formErrors.map((error) => VALIDATION_KIND_ALIASES[error.kind] ?? error.kind));
 
-    const errors = this.ngControl?.errors;
-
-    return errors ? Object.entries(errors).map(([kind, context]) => ({ kind, context })) : [];
+    return [...formErrors, ...this.controlValidationErrors().filter((error) => !kinds.has(VALIDATION_KIND_ALIASES[error.kind] ?? error.kind))];
   });
 
   protected readonly keyboardFocused: WritableSignal<boolean> = signal(false);
@@ -233,9 +234,8 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
       disabled: this.effectiveDisabled,
       pending: this.pending,
       focus: (options) => this.focus(options),
-      setDescribedByIds: (ids) => {
-        if (this.extraDescriptions().join(' ') !== ids.join(' ')) this.extraDescriptions.set(ids);
-      }
+      setDescribedByIds: (ids) => this.setDescribedByIds(ids),
+      setFieldAriaState: (state) => this.setFieldAriaState(state)
     };
 
     afterNextRender(() => {
@@ -288,6 +288,29 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
       ?.focus(options);
   }
 
+  /**
+   * Register shell-owned descriptions without replacing consumer-supplied description IDs.
+   *
+   * @param ids - Current shell description IDs; an empty array unregisters the shell.
+   */
+  public setDescribedByIds(ids: readonly string[]): void {
+    if (this.extraDescriptions().join(' ') !== ids.join(' ')) this.extraDescriptions.set(ids);
+  }
+
+  /**
+   * Apply the field shell's accessible state to this control's identified editor.
+   *
+   * @param state - Visible error and required state; does not change form validators or values.
+   */
+  public setFieldAriaState(state: IFormFieldAriaState): void {
+    const element =
+      Array.from(this.nativeElement.querySelectorAll<HTMLElement>('[id]')).find((candidate) => candidate.id === this.controlId()) ??
+      (this.nativeElement.matches('input,textarea,select,button') && this.nativeElement.id === this.controlId() ? this.nativeElement : undefined);
+
+    element?.setAttribute('aria-invalid', String(state.invalid));
+    element?.setAttribute('aria-required', String(state.required));
+  }
+
   /** Clears component interaction state; the owning form remains responsible for resetting its value. */
   public reset(): void {
     this.localTouched.set(false);
@@ -302,6 +325,10 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
 
   protected onControlPointerDown(): void {
     if (this.isReadonly()) this.keyboardFocused.set(false);
+  }
+
+  protected controlValidationErrors(): readonly ValidationError.WithOptionalFieldTree[] {
+    return [];
   }
 
   protected commitPendingValue(_trigger?: 'blur'): void {}

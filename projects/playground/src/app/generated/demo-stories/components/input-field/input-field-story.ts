@@ -6,11 +6,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import type { IDemoAction } from '@playground/interfaces/idemo-action.interface';
 import type { DemoInputs } from '@playground/types/demo-inputs.types';
 
-import { InputField } from '@filip.mazev/blocks/forms';
+import { InputField, TextPrefixDirective, TextSuffixDirective } from '@filip.mazev/blocks/forms';
 
 @Component({
   selector: 'app-input-field-story',
-  imports: [InputField],
+  imports: [InputField, TextPrefixDirective, TextSuffixDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-field-story.html',
   styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
@@ -28,6 +28,17 @@ export class InputFieldStory {
       | 'autocomplete'
       | 'inputmode'
       | 'spellcheck'
+      | 'autocapitalize'
+      | 'autocorrect'
+      | 'enterkeyhint'
+      | 'multiple'
+      | 'passwordToggle'
+      | 'showPasswordLabel'
+      | 'hidePasswordLabel'
+      | 'copyable'
+      | 'copyLabel'
+      | 'copiedLabel'
+      | 'copyErrorLabel'
       | 'multiline'
       | 'rows'
       | 'autosize'
@@ -66,7 +77,7 @@ export class InputFieldStory {
       | 'hideRequiredMarker'
       | 'subscriptSizing'
       | 'tooltipOnTruncate'
-    > & { content: string }
+    > & { content: string; showTextAdornments: boolean }
   > = input.required<
     Pick<
       DemoInputs<InputField>,
@@ -79,6 +90,17 @@ export class InputFieldStory {
       | 'autocomplete'
       | 'inputmode'
       | 'spellcheck'
+      | 'autocapitalize'
+      | 'autocorrect'
+      | 'enterkeyhint'
+      | 'multiple'
+      | 'passwordToggle'
+      | 'showPasswordLabel'
+      | 'hidePasswordLabel'
+      | 'copyable'
+      | 'copyLabel'
+      | 'copiedLabel'
+      | 'copyErrorLabel'
       | 'multiline'
       | 'rows'
       | 'autosize'
@@ -117,7 +139,7 @@ export class InputFieldStory {
       | 'hideRequiredMarker'
       | 'subscriptSizing'
       | 'tooltipOnTruncate'
-    > & { content: string }
+    > & { content: string; showTextAdornments: boolean }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

@@ -25,15 +25,16 @@ import { Menu, MenuItem, MenuTriggerDirective } from '@filip.mazev/blocks/primit
 during pointer movement). `menuOpened`/`menuClosed` report transitions. `isOpen()`, `open(focus?, origin?)`, `close(restoreFocus?)` and `toggle(event)` expose
 explicit controls. Selection owners call `MenuCascadeService.closeAll()` after activating an action; this preserves parent disclosure clicks in recursive menus.
 
-Native trigger semantics supply Enter/Space. Arrow towards the menu and Up/Down open it with focus. Up/Down/Home/End navigate within an open menu;
-Escape/opposite arrow dismiss one layer, and Tab is trapped inside its surface. Click outside dismisses the entire path, including search-pinned menus. Hover
-close has a short pointer-crossing delay and retains focused descendants. Each open branch holds its own `ScrollLockService` lock while presented, so page
-scrolling is frozen until the cascade closes without releasing a surrounding dialog, drawer or navigation lock. Cascades reuse the shared origin tracker's
-native CSS anchoring, refreshing dependent descendants on geometry changes and using measured positions only as a fallback. Clipped or offscreen origins close
-their branch. Overlays, traps, listeners, subscriptions, and timers are cleaned up on destruction. The trigger honors `bxOverlayContext` for top-layer
-positioning, as dropdowns and context menus do; origins inside dialogs and existing top-layer overlays retain that context. Opening another branch closes
-siblings, and nested menus inherit live theme state. Surfaces use the shared `bx-menu` translucent material and overlay motion, including its opaque and
-accessibility fallbacks.
+Native trigger semantics supply Enter/Space. Arrow towards the menu and Up/Down open it with focus. Up/Down/Home/End navigate within an open menu. Escape and
+the opposite arrow dismiss one layer and return focus to its opening control. Tab is trapped inside the open surface. Click outside dismisses the entire path,
+including search-pinned menus. Hover close has a short pointer-crossing delay and retains focused descendants. Each open branch holds its own
+`ScrollLockService` lock while presented, so page scrolling is frozen until the cascade closes without releasing a surrounding dialog, drawer or navigation
+lock. Cascades reuse the shared origin tracker's native CSS anchoring, refreshing dependent descendants on geometry changes and using measured positions only as
+a fallback. Clipped or offscreen origins close their branch. Overlays, traps, listeners, subscriptions, and timers are cleaned up on destruction. The trigger
+honors `bxOverlayContext` for top-layer positioning, as dropdowns and context menus do; origins inside dialogs and existing top-layer overlays retain that
+context. Opening another branch closes siblings, and nested menus inherit live theme state and incoming lighting from the branch origin. Each `bx-menu` opens
+with a short spring from the edge nearest its trigger after placement. Reduced motion opens it immediately, and branch dismissal releases focus and overlay
+resources immediately.
 
 The [top-navigation demo](../../../navigation/components/top-nav/README.md) at `/components/top-nav` demonstrates owner-coordinated navigation panels. Menu
 width and scroll constraints belong to the owner. Side navigation browses nested lists inside its own panel.

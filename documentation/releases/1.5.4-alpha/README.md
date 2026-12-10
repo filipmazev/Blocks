@@ -2,6 +2,46 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Input types and composable fields
+
+- Unified clear, reveal, copy and picker action geometry and hover/pressed/focus/disabled states through shared `field-action` styling. Backings now have an
+  outside inset instead of touching the field edge; glyphs stay centered. `FieldActionDirective` (`button[bxFieldAction]`) supports custom actions, with shared
+  `--bx-field-action-size`, `--bx-field-action-icon-size`, `--bx-field-action-gap` and `--bx-field-content-inset` overrides. The existing `field-clear-action`
+  Sass mixin remains a compatibility alias. Icon accepts `--bx-icon-size` with its `size` input as fallback.
+
+- Password visibility and copy glyphs use the same trailing inset as the label/content inset and SearchInput clear action, preserving touch target sizes.
+- PhoneInput now has its own interactive Examples view instead of falling through to the modal demonstration. Its catalog preview mapping is registered so
+  component-preview generation and builds include the new control.
+
+- InputField password controls have a configurable, translated show/hide action that preserves the editor, selection and model; reset and disabling conceal the
+  value. Readonly values remain inspectable. Visibility/copy icons share the label/content inline inset, including larger touch targets. Native paste and
+  password-manager autocomplete remain available. Optional `copyable` adds explicit clipboard writes, translated status feedback and value-free `copyResult`
+  events; it defaults to false, including for passwords.
+- Added typed keyboard/capitalization/action-key hints, type-sensitive spellcheck and correction defaults, and multiple-email entry. Explicit overrides win.
+  Native constraints contribute shared validation feedback; application Angular schemas/validators still own form validity and submission. Pattern arrays check
+  every expression, including textarea values, without changing RegExp state.
+- Native temporal `min`/`max` strings are preserved. `InputField.min` and `max` now read as `string | number | undefined`; consumers reading them as numbers
+  must narrow or convert. `step` is now optional and omission follows browser defaults, including 60 seconds for native time; set `step` explicitly to preserve
+  a particular temporal precision. Numeric steppers use the browser grid and honor blur/submit update strategies. Multiline controls always edit strings.
+- Added `TextPrefixDirective`/`TextSuffixDirective` (`bxTextPrefix`/`bxTextSuffix`) for text-line adornments. Existing generic and icon slots remain supported.
+  Programmatic InputField focus skips projected action buttons. Explicit IDs belong to native editors instead of being duplicated on component hosts. Registered
+  controls can own shell ARIA state through `IFormFieldAriaState` and `setFieldAriaState`; raw-control fallback respects explicit IDs.
+- Added `PhoneInput`, canonical `IPhoneNumberValue`, optional country choices and `IPhoneNumberAdapter`, with `BX_PHONE_NUMBER_ADAPTER` application defaults.
+  The bundled adapter checks international syntax and extensions; metadata-dependent national validation remains opt-in and adds no dependency to InputField.
+- InputField retains native date/time/search/color editors. Documentation recommends DatePicker, TimePicker and SearchInput explicitly when their richer Blocks
+  behavior is needed; changing `type` never swaps components or value formats. The Playground includes type presets, adornments and a PhoneInput entry.
+
+## Floating fields and picker focus
+
+- TimePicker now matches editable DatePicker activation: clicking the text input focuses it for typing; the picker icon or ArrowDown opens the panel. Popover
+  opening preserves current focus, avoiding an extra transfer from the icon to the input and wheel construction during the label's focus transition.
+  Applications that need programmatic opening can continue calling `open()`.
+
+- Empty labeled inputs reveal placeholders after the floating label clears the text line, preventing overlap in InputField, Autocomplete, Select, MultiSelect,
+  DatePicker and TimePicker. Reduced motion reveals guidance immediately.
+- DatePicker and TimePicker popovers preserve focus on an outside click target. Closing restores focus immediately only when the popover owns it, so an outgoing
+  animation cannot refocus the field after the user moves elsewhere.
+
 ## Geometry and optical alignment
 
 - Added a shared geometry foundation to `@filip.mazev/blocks/core`: the `$geometry` Sass map, the emitted `--bx-geometry-*` foundation variables, the generated
@@ -64,18 +104,29 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Floating menus and pickers animate their material scale, keeping the backdrop available through opening, interruption, and dismissal. Reduced motion still
   opens and closes immediately.
 - Glass menus and other floating panels now detach after the visible closing motion, removing the pause while the spring settles.
+- Dropdown menus and cascading submenus open from the edge nearest their trigger. Context menus pivot toward the pointer, the touch position, or the focused
+  keyboard trigger after viewport placement. The shared spring keeps the live backdrop and respects reduced motion. `createGlassTransition()` accepts
+  `anchor: 'trigger'` or an `[x, y]` viewport point for custom overlays.
+- Menu entrances stay inside their positioned bounds, preventing transient horizontal scrolling and placement jumps as they settle. Keyboard dismissal of a
+  nested menu restores focus to the row that opened it.
+- Anchored glass menus start from their final overlay position and settle with a shorter, smaller spring.
+- Floating glass containers retain their transform compositing layer after opening and settle without scale overshoot, preventing a stronger chromatic rim from
+  flashing as picker and menu entrances settle. DatePicker, TimePicker, Select, MultiSelect, Autocomplete, Popover, dropdowns and context menus share the
+  dropdown material, including its `0.28` color-separation default and `--bx-dropdown-refraction-dispersion` override. Responsive picker drawers retain a single
+  material supplied by the drawer.
 - Slide-toggle thumbs lift into larger circular magnifiers for the full press. Clicks settle sooner, and drags favor the opposite endpoint after crossing the
   track. Held Slider and RangeSlider thumbs magnify the actual rail with a shallow bend, smooth texture, and a soft rim that responds to local glass lighting.
   Native value tracking stays precise.
 - SlideToggle's frosted fallback shares one thumb finish and neutral rim across both states. The frosted Slider and RangeSlider fallback uses a soft neutral
   highlight and a continuous rail inside the thumb.
-- Segmented tabs default to a pill shape. Their clear lens uses a thinner optical rim and lifts on press without expanding the header's scroll area. The lens
-  reveals the color of each tab's label and icons as it passes. Outside the lens, the ink stays neutral.
+- Segmented tabs default to a pill shape. Their moving selection lens bends the backdrop farther inward at native scale, with color separation near the rim. The
+  lens expands on press within the existing header clearance and fades into a tinted backing on landing so selected labels and icons remain sharp. Adjust its
+  refraction strength, color separation, and depth with the Tabs CSS properties.
 - Tab drops in gaps snap to the nearest enabled edge using the pointer's release position and recent velocity. An off-center grab can also carry selection into
   the next tab when the lens reaches it before the pointer. Drops past the row select its first or last enabled tab.
 - Tabs reserve clearance around every header so the lifted lens fits inside clipped and scrollable panes. Adjust it with `--bx-tabs-header-inset` and
   `--bx-tabs-header-block-inset`. The lifted lens now uses that space in Safari, too. Panels retain their full width.
-- Refractive surfaces can separate backdrop color channels near the curved rim. Slider, RangeSlider, SlideToggle, and Tabs default to zero color separation. The
+- Refractive surfaces can separate backdrop color channels near the curved rim. Slider, RangeSlider, and SlideToggle default to zero color separation. The
   shared `--bx-refraction-dispersion` property accepts `0`–`0.4` and defaults to `0.26`. Zero disables the additional sampling passes. The shared renderer
   refreshes optical settings on mounted surfaces.
 - Colored buttons use a tone-matched hover fill. Tonal buttons cast stronger, longer-reaching reflections in their own hue while hovered or pressed, including
@@ -549,32 +600,3 @@ accessibility.
   preserving built-in icons and semantic feedback. `Icon.name` and `IIconData.name` are now optional when custom artwork is provided.
 
 Consumers reading `Icon.name()` or `IIconData.name` must now allow `undefined` for template-only visuals. Existing named icon configuration continues to work.
-
-## Saved-theme interaction refinements
-
-- Exposed select/menu swipe rows retain their local highlight without committing selection; selected and danger colors remain authoritative.
-- Service modals now place their existing task boundary above open native popovers, retain ownership of the invoking select/menu, and preserve the select while
-  Rename/Delete dialogs are used. Added Core's `inheritOverlayOwnership` helper for logical portal ownership without theme copying.
-- Theme Studio save actions span the editor width. Saved-theme downloads show brief asynchronous busy feedback before creating their JSON file, with timer
-  cleanup on destruction.
-- Home's Orby controls clamp cached stage width during Theme Studio expansion and resizing, eliminating the transient horizontal page scrollbar.
-
-- Context-menu backdrops retain their invoking surface's ownership. Select/Dropdown ignore the trailing secondary-button `auxclick` produced by physical
-  right-click release, preserving the parent while the option context menu is open.
-- Theme Studio switches cleanly between complete built-in and saved themes. Switching only asks for confirmation when the active draft has unsaved changes.
-  Edits to a saved theme keep its name in the picker. Save Changes updates it, while Save As New Theme saves a separate copy. The Live Preview preference
-  survives reloads, and its toolbar button uses one size in both states.
-- Saved theme rows expose a trailing ellipsis for Download, Rename and Delete, alongside swipe and context-menu shortcuts. Select and MultiSelect options and
-  the shared SwipeActions directive support an opt-in `swipeMenuLabel` for the button. `ContextMenuDirective.isOpen` exposes its open state, and `openFrom()`
-  anchors click requests to their trigger and focuses the first enabled command.
-- Component size metadata now sits inside the Playground preview at its padded top-start corner. Generic swipe rows expose active reveal state on the moving
-  control, and shared/generated mail previews retain their highlight.
-
-- Appearance's Create a theme button matches the adjacent selector height. Menu/option hover material continues to track the moving row and its revealed action
-  lane.
-- Icon-template and custom-content toggles/presets now exercise actual template inputs in the component Playgrounds, with synchronized generated examples and
-  copyable source.
-
-- Custom theme names require 1–25 characters after whitespace normalization, enforced by naming/rename dialogs and persistence validation. Select and
-  MultiSelect default option labels stay on one line and show their full label in a tooltip only when truncated, respecting `tooltipOnTruncate`; custom
-  templates retain their own wrapping. Theme triggers use the same truncation feedback while retaining their color swatches.

@@ -75,6 +75,7 @@
     }
 
     .bx-field-error-text {
+        white-space: pre-line;
         color: var(--bx-text-danger);
     }
 }

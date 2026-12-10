@@ -140,3 +140,7 @@ success, and readonly/disabled controls. Enabling Show loading text starts a pre
 
 Project `bxIconStart` content to replace the normal leading search glyph with a custom noninteractive visual. Busy feedback still uses the existing loading
 spinner.
+
+The clear button uses the shared field-action geometry, hover/pressed backing, icon size and focus treatment. Its row inset matches InputField reveal/copy
+actions. Use `--bx-field-action-size`, `--bx-field-action-icon-size` and `--bx-field-content-inset` to customize this family together; see the
+[field action guide](../../directives/field-action/README.md).

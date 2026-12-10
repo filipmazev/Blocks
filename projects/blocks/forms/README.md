@@ -149,3 +149,13 @@ cancelable full pointer/touch swipes, trackpad reveal, reduced motion, and async
 Full-swipe handlers keep their capsule stretched while pending or failed, with a spinner and explicit retry. Set action `completion` or row `swipeCompletion` to
 `dismiss` to animate the row away, then remove application data on `swipeDismissed`; the default `collapse` retains the row. See the shared guide for translated
 retry/status text, focus and restoration.
+
+## Input types and specialized controls
+
+InputField preserves native editor contracts, including date/time strings. Use DatePicker, TimePicker and SearchInput explicitly for their richer Blocks
+interactions; setting `type` never substitutes those components. Text adornments use `bxTextPrefix`/`bxTextSuffix`; generic and icon slots remain compatible.
+Password fields have an optional visibility action and opt-in explicit copying. See the [InputField guide](components/input-field/README.md) for native bounds,
+keyboard assistance, clipboard behavior and validation ownership.
+
+[PhoneInput](components/phone-input/README.md) stores an international number and optional extension separately. Its lightweight default checks international
+syntax; applications can supply a typed adapter and country choices for metadata-based national parsing. Basic `type="tel"` remains a permissive string editor.

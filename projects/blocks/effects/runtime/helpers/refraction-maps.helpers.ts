@@ -296,9 +296,10 @@ export function sliceRect(slot: Slot, w: number, h: number, r: number, reach: nu
  * Compute the inward sample displacement through a flat pane with a curved rim.
  *
  * @param q - Normalized radial coordinate: zero at the inner center and one at the outer rim.
+ * @param band - Fraction of the optical depth covered by the curved profile. Defaults to the shared rim profile.
  */
-export const refrProfile = (q: number) => {
-  const t = Math.max(0, Math.min(1, (q - (1 - REFR_BAND)) / REFR_BAND));
+export const refrProfile = (q: number, band = REFR_BAND) => {
+  const t = Math.max(0, Math.min(1, (q - (1 - band)) / band));
   const normalAngle = REFR_RIM_ANGLE * t * t * (3 - 2 * t);
   const rayAngle = Math.asin(Math.sin(normalAngle) / IOR);
 
@@ -333,8 +334,9 @@ export const refractionScale = (map: RefractionMap, w: number, h: number) => 2 *
  *
  * @param short - Shorter surface dimension in CSS pixels.
  * @param radius - Requested surface corner radius in CSS pixels.
+ * @param band - Optional fraction of the optical depth covered by the curved profile. Defaults to the shared rim profile.
  */
-export function buildRefraction(short: number, radius: number): RefractionMap {
+export function buildRefraction(short: number, radius: number, band = REFR_BAND): RefractionMap {
   const R = Math.max(0.01, Math.min(radius, short / 2));
   const reach = tileReach(R, short);
 
@@ -343,10 +345,10 @@ export function buildRefraction(short: number, radius: number): RefractionMap {
   const edge = (dir: Edge) => {
     const n = dir === 'left' || dir === 'top' ? -1 : 1;
 
-    return edgeTile(dir, reach, R, (q) => 128 - n * (refrProfile(q) / (REFR_PEAK * REFR_HEAD)) * 127.5);
+    return edgeTile(dir, reach, R, (q) => 128 - n * (refrProfile(q, band) / (REFR_PEAK * REFR_HEAD)) * 127.5);
   };
 
-  const magnitude = (q: number) => (q > 1e-4 ? refrProfile(q) / q / (REFR_PEAK * REFR_HEAD) : 0) * 255;
+  const magnitude = (q: number) => (q > 1e-4 ? refrProfile(q, band) / q / (REFR_PEAK * REFR_HEAD) : 0) * 255;
   const centers = cornerCenters(R);
   const dir = (axis: Axis) => (key: Corner) => {
     const c = centers[key][axis === 'x' ? 0 : 1];
@@ -354,7 +356,7 @@ export function buildRefraction(short: number, radius: number): RefractionMap {
     return productTile(key, magnitude, axis, (p) => (0.5 + (0.5 * (c - p)) / R) * 255, R);
   };
 
-  const tilt = (sign: number) => (q: number) => 128 + (sign * refrProfile(q) * 127.5) / REFR_PEAK;
+  const tilt = (sign: number) => (q: number) => 128 + (sign * refrProfile(q, band) * 127.5) / REFR_PEAK;
 
   return {
     slice: { r: R, reach, img: { top: edge('top'), right: edge('right'), bottom: edge('bottom'), left: edge('left') } },

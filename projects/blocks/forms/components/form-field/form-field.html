@@ -14,9 +14,9 @@
         </div>
     }
     <div class="bx-field-control" [class.bx-field-control-inline]="inline()">
-        <ng-content select="[bxPrefix]" />
+        <ng-content select="[bxPrefix], [bxTextPrefix]" />
         <ng-content />
-        <ng-content select="[bxSuffix]" />
+        <ng-content select="[bxSuffix], [bxTextSuffix]" />
         @if (showLoadingIndicator() && isLoading()) {
             <bx-loading-spinner [size]="16" [decorative]="true" />
         }

@@ -1,0 +1,50 @@
+<bx-input-field
+    type="tel"
+    [id]="controlId()"
+    [name]="name()"
+    [value]="displayValue()"
+    [label]="label()"
+    [placeholder]="placeholder()"
+    [autocomplete]="autocomplete()"
+    [hint]="hint()"
+    [hintEnd]="hintEnd()"
+    [tooltip]="tooltip()"
+    [error]="showError() ? errorTexts().join('\n') : undefined"
+    [errorPolicy]="showError() ? 'always' : 'submitted'"
+    [required]="effectiveRequired()"
+    [disabled]="effectiveDisabled()"
+    [readOnly]="isReadonly()"
+    [loading]="loading()"
+    [pending]="pending()"
+    [ariaLabel]="ariaLabel()"
+    [ariaLabelledBy]="ariaLabelledBy()"
+    [ariaDescribedBy]="describedBy()"
+    [dataTestId]="dataTestId()"
+    [appearance]="resolvedAppearance()"
+    [floatLabel]="resolvedFloatLabel()"
+    [hideRequiredMarker]="resolvedHideRequiredMarker()"
+    [subscriptSizing]="resolvedSubscriptSizing()"
+    [tooltipOnTruncate]="resolvedTooltipOnTruncate()"
+    (valueChange)="onPhoneInput($event)"
+    (touch)="onPhoneBlur()">
+    @if (countries().length) {
+        <span bxPrefix class="bx-phone-country">
+            <select
+                bxInput
+                [id]="controlId() + '-country'"
+                [ariaLabel]="resolvedCountryLabel()"
+                [value]="country() ?? ''"
+                [disabled]="effectiveDisabled()"
+                [readOnly]="isReadonly()"
+                (change)="onCountryChange($event)">
+                <option value="" disabled>{{ resolvedCountryLabel() }}</option>
+                @for (option of countries(); track option.code) {
+                    <option [value]="option.code">{{ countryText(option) }}</option>
+                }
+            </select>
+        </span>
+    }
+    <ng-content select="[bxSuffix], [bxTextSuffix], [bxIconEnd]" />
+    <ng-content select="bx-error" ngProjectAs="bx-error" />
+    <ng-content select="bx-hint" ngProjectAs="bx-hint" />
+</bx-input-field>

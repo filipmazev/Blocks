@@ -70,3 +70,6 @@ dimensions and meaningful external text labels; decorative visuals remain hidden
 `IIconData.template` forwards this capability through navigation icons and end icons, modal header icons and SidePanel headers. `name` is optional for these
 custom visuals. Components with direct icon positions also expose [custom icon content](../../../primitives/directives/icon-content/README.md). Existing Lucide
 names and icon definitions remain supported.
+
+`--bx-icon-size` optionally overrides the rendered square size without changing the `size` input. Field-action containers set this variable from shared geometry
+to keep clear, reveal, copy and picker glyphs consistent. The `size` input remains the fallback when no CSS override is present.

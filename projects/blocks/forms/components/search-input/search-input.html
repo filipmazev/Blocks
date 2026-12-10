@@ -56,6 +56,7 @@
         @if (internalValue() && !isReadonly()) {
             <button
                 type="button"
+                bxFieldAction
                 class="bx-search-clear-btn"
                 [attr.aria-label]="resolvedClearLabel()"
                 [disabled]="disabled() || isReadonly()"

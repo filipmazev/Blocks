@@ -22,7 +22,7 @@
     min-block-size: 3.85rem;
     box-sizing: border-box;
     padding: 0;
-    padding-inline-end: spacing(3);
+    padding-inline-end: field-action-edge-inset();
     border: 0;
     border-bottom: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-border-strong);
     border-radius: radius(sm) radius(sm) 0 0;
@@ -135,7 +135,7 @@
 }
 
 .bx-time-field.has-clear .bx-time-value {
-    padding-inline-end: spacing(8);
+    padding-inline-end: calc(#{field-action-size()} + var(--bx-field-action-gap, #{spacing(1)}));
 }
 
 .bx-time-clear.bx-btn {
@@ -143,7 +143,7 @@
 
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: calc(1px + #{spacing(3)} + #{spacing(4)} + #{spacing(2)});
+    inset-inline-end: calc(var(--bx-border-width, 1px) + #{field-action-edge-inset()} + #{field-action-size()} + var(--bx-field-action-gap, #{spacing(1)}));
     transform: translateY(-50%);
     z-index: 3;
 }
@@ -282,25 +282,11 @@
 }
 
 .bx-time-field.has-clear .bx-time-input {
-    padding-inline-end: spacing(8);
+    padding-inline-end: calc(#{field-action-size()} + var(--bx-field-action-gap, #{spacing(1)}));
 }
 
 .bx-time-icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    border-radius: radius(sm);
-    background: transparent;
-    color: var(--bx-text-secondary);
-    inline-size: spacing(6);
-    block-size: spacing(6);
-    cursor: pointer;
-
-    &:focus-visible {
-        outline: 2px solid var(--bx-border-accent);
-    }
+    @include field-action;
 }
 
 .bx-time-trigger:not(.has-label) .bx-time-input {

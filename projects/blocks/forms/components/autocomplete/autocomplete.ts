@@ -47,6 +47,7 @@ import { BX_OVERLAY_CONTEXT, LoadingIndicator, LoadingSpinner, TooltipDirective,
 import { BxValueControl } from '@forms/classes/bx-value-control';
 import { Button } from '@forms/components/button/button';
 import { FormField } from '@forms/components/form-field/form-field';
+import { FieldActionDirective } from '@forms/directives/field-action/field-action.directive';
 import { LoadMoreDirective } from '@forms/directives/load-more/load-more.directive';
 import { IAutocompleteOption } from '@forms/interfaces/iautocomplete-option.interface';
 import { IAutocompleteOptionContext } from '@forms/interfaces/iautocomplete-option-context.interface';
@@ -57,6 +58,7 @@ import { ILoadMoreRequest } from '@forms/interfaces/iload-more-request.interface
 @Component({
   selector: 'bx-autocomplete',
   imports: [
+    FieldActionDirective,
     FormField,
     BxSurfaceDirective,
     Icon,

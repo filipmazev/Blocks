@@ -194,7 +194,7 @@ export class PickerSurface {
     this.disconnectOrigin = this.ngZone.runOutsideAngular(() => trackOverlayOrigin(overlayRef, origin));
     this.openedChange.emit(true);
 
-    // Keep adjoining calendar fills and nested lenses on a stable pixel grid throughout the fade.
+    // Date and time panels share the popup material's backdrop-preserving entrance and exit.
     this.transition = this.ngZone.runOutsideAngular(() => createGlassTransition(origin, pane));
     void this.ngZone.runOutsideAngular(() => this.transition?.enter());
 
@@ -234,6 +234,7 @@ export class PickerSurface {
     const transition = this.transition;
 
     clearTimeout(this.focusTimer);
+    this.restoreOwnedFocus();
     pane.inert = true;
     this.scrollLockService.enableScroll(this.scrollLockId);
 
@@ -250,6 +251,8 @@ export class PickerSurface {
   private disposePopover(restoreFocus: boolean = true): void {
     clearTimeout(this.focusTimer);
 
+    if (restoreFocus) this.restoreOwnedFocus();
+
     for (const subscription of this.overlaySubscriptions.splice(0)) subscription.unsubscribe();
 
     ++this.presentationRevision;
@@ -265,9 +268,13 @@ export class PickerSurface {
     this.overlayRef = undefined;
     this.scrollLockService.enableScroll(this.scrollLockId);
 
-    if (restoreFocus && this.restoreTarget?.isConnected) this.restoreTarget.focus({ preventScroll: true });
-
     this.restoreTarget = undefined;
+  }
+
+  private restoreOwnedFocus(): void {
+    const pane = this.overlayRef?.overlayElement;
+
+    if (pane?.contains(pane.ownerDocument.activeElement) && this.restoreTarget?.isConnected) this.restoreTarget.focus({ preventScroll: true });
   }
 
   //#endregion

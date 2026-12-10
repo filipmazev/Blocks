@@ -3,6 +3,7 @@ import { rememberStyles } from '@effects/runtime/helpers/dom.helpers';
 import {
   cachedRefraction,
   readRadius,
+  readRefractionBand,
   readRefractionDepth,
   readRefractionDispersion,
   readRefractionMagnification,
@@ -26,6 +27,7 @@ export class RefractiveSurface {
   private width: number = 0;
   private height: number = 0;
   private radius: number = -1;
+  private band: number = -1;
   private depth: number = -1;
   private strength: number = -1;
   private magnification: number = -1;
@@ -76,6 +78,7 @@ export class RefractiveSurface {
     const radius = readRadius(this.host);
     const style = this.view.getComputedStyle(this.host);
     const strength = readRefractionStrength(style);
+    const band = readRefractionBand(style);
     const depth = readRefractionDepth(style, Math.min(radius, width / 2, height / 2));
     const magnification = readRefractionMagnification(style);
     const dispersion = readRefractionDispersion(style);
@@ -90,6 +93,7 @@ export class RefractiveSurface {
       (width === this.width &&
         height === this.height &&
         radius === this.radius &&
+        band === this.band &&
         depth === this.depth &&
         strength === this.strength &&
         magnification === this.magnification &&
@@ -100,12 +104,13 @@ export class RefractiveSurface {
     this.width = width;
     this.height = height;
     this.radius = radius;
+    this.band = band;
     this.depth = depth;
     this.strength = strength;
     this.magnification = magnification;
     this.dispersion = dispersion;
 
-    const map = cachedRefraction(Math.max(width, height), depth);
+    const map = cachedRefraction(Math.max(width, height), depth, band);
 
     setFieldImages(this.filter.refrField, map);
 

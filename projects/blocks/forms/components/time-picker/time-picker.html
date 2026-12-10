@@ -48,12 +48,12 @@
                 [attr.data-testid]="dataTestId()"
                 [disabled]="effectiveDisabled()"
                 [readOnly]="isReadonly()"
-                (click)="onEditableClick($event)"
                 (input)="onTypedInput($event)"
                 (blur)="onTypedBlur($event)"
                 (keydown)="onTypedKeydown($event)" />
             <button
                 type="button"
+                bxFieldAction
                 class="bx-time-icon-button"
                 [disabled]="effectiveDisabled() || isReadonly() || availabilityLoading()"
                 [attr.aria-label]="resolvedOpenPickerLabel()"
@@ -74,6 +74,7 @@
                 bx-button
                 type="button"
                 variant="text"
+                bxFieldAction
                 class="bx-time-clear"
                 [surfaceEffects]="false"
                 [disabled]="effectiveDisabled()"

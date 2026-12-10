@@ -301,10 +301,35 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
     imports: { '@filip.mazev/blocks/forms': ['NativeControlDirective', 'FormField'] },
     args: { label: 'Notes' }
   },
+  'phone-input': {
+    args: { label: 'Phone number', hint: 'Use an international number beginning with +.' },
+    json: ['value'],
+    presets: [
+      { name: 'International number', args: { value: { e164: '+38970123456', extension: '12' } } },
+      { name: 'Readonly', args: { readOnly: true, value: { e164: '+38970123456' } } }
+    ]
+  },
   'input-field': {
+    template:
+      '<bx-input-field DEMO_BINDINGS>@if (args().showTextAdornments) { <span bxTextPrefix aria-hidden="true">#</span> } @if (args().showTextAdornments) { <span bxTextSuffix aria-hidden="true">ID</span> }</bx-input-field>',
+    imports: { '@filip.mazev/blocks/forms': ['InputField', 'TextPrefixDirective', 'TextSuffixDirective'] },
+    extras: { showTextAdornments: { description: 'Project text prefix and suffix into the field.', editor: 'boolean', defaultValue: false } },
     args: { label: 'Project name', value: 'Blocks workspace' },
     json: ['value'],
     presets: [
+      { name: 'Password', args: { type: 'password', label: 'Password', value: 'Example password', autocomplete: 'current-password' } },
+      { name: 'Email', args: { type: 'email', label: 'Email', value: 'hello@example.com', autocomplete: 'email' } },
+      { name: 'Telephone', args: { type: 'tel', label: 'Phone number', value: '+389 70 123 456', autocomplete: 'tel' } },
+      { name: 'URL', args: { type: 'url', label: 'Website', value: 'https://example.com' } },
+      { name: 'Number', args: { type: 'number', label: 'Quantity', value: 0.3, min: 0.2, step: 0.5 } },
+      { name: 'Native date', args: { type: 'date', label: 'Date', value: '2026-12-10', min: '2026-01-01' } },
+      { name: 'Native time', args: { type: 'time', label: 'Time', value: '09:30', min: '09:00', max: '17:00' } },
+      { name: 'Native date and time', args: { type: 'datetime-local', label: 'Local appointment', value: '2026-12-10T09:30' } },
+      { name: 'Native color', args: { type: 'color', label: 'Color', value: '#3388aa' } },
+      { name: 'Native search', args: { type: 'search', label: 'Search', value: '' } },
+      { name: 'Text adornments', args: { type: 'text', label: 'Record ID', value: '1204', showTextAdornments: true } },
+      { name: 'Copy action', args: { copyable: true } },
+      { name: 'Multiline', args: { multiline: true, label: 'Notes', value: 'First line\nSecond line' } },
       { name: 'Readonly', args: { readOnly: true } },
       { name: 'Disabled', args: { disabled: true } }
     ]

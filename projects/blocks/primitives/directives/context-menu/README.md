@@ -50,6 +50,9 @@ retain its physical lighting boundary even though the panel inherits incoming li
 The transparent dismissal backdrop blocks outside interaction without changing the surrounding surfaces' lighting. The visible menu still occludes the content
 under its panel; opaque backdrops retain their normal lighting behavior.
 
+The spring pivots toward the original pointer or touch position after viewport placement. Keyboard invocation pivots toward the focused control and restores
+focus to that control on Escape.
+
 `BxA11yService` controls reduced motion. Enabling it skips the opening and closing transition.
 
 ## Behavior and accessibility

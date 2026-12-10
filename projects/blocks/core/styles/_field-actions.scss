@@ -1,7 +1,27 @@
 @use 'mixins' as *;
 @use 'motion' as *;
+@use 'geometry' as *;
 
-@mixin field-clear-action {
+@function field-action-size() {
+    @return var(--bx-field-action-size, #{geometry(control-sm)});
+}
+
+@function field-action-icon-size() {
+    @return var(--bx-field-action-icon-size, #{geometry(icon-sm)});
+}
+
+@function field-action-edge-inset() {
+    @return max(0px, calc(var(--bx-field-content-inset, #{spacing(3)}) - (#{field-action-size()} - #{field-action-icon-size()}) / 2));
+}
+
+@mixin field-action-group {
+    display: flex;
+    align-items: center;
+    gap: var(--bx-field-action-gap, #{spacing(1)});
+    padding-inline-end: field-action-edge-inset();
+}
+
+@mixin field-action {
     @include bx-transition(color, 0.15s, ease);
 
     display: flex;
@@ -10,13 +30,26 @@
     box-sizing: border-box;
     background: transparent;
     border: none;
-    padding: spacing(1);
-    inline-size: spacing(6);
-    block-size: spacing(6);
+    padding: 0;
+    inline-size: field-action-size();
+    block-size: field-action-size();
+    min-inline-size: field-action-size();
+    min-block-size: field-action-size();
+
+    --bx-icon-size: #{field-action-icon-size()};
+
     border-radius: radius(sm);
     color: var(--bx-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
+
+    > bx-icon {
+        inline-size: field-action-icon-size();
+        block-size: field-action-icon-size();
+        pointer-events: none;
+    }
+
+    @include continuous-corners(geometry(smoothing-control, true));
 
     &:focus-visible {
         outline: 2px solid var(--bx-border-brand);
@@ -28,10 +61,29 @@
         background: var(--bx-bg-element-hover);
     }
 
+    &:active:not(:disabled) {
+        color: var(--bx-text-primary);
+        background: var(--bx-bg-element-active);
+    }
+
+    @media (forced-colors: active) {
+        &:hover:not(:disabled),
+        &:active:not(:disabled) {
+            color: HighlightText;
+            background: Highlight;
+            forced-color-adjust: none;
+        }
+    }
+
     &:disabled {
         cursor: not-allowed;
         opacity: 0.5;
     }
+}
+
+// IMPORTANT: Retain the existing clear-action entry point for consumer Sass compatibility.
+@mixin field-clear-action {
+    @include field-action;
 }
 
 @mixin field-caret {

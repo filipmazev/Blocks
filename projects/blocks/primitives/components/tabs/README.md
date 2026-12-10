@@ -86,12 +86,15 @@ run only for the selected panel. Panel-local state is recreated when revisiting 
 
 ## Appearance
 
-Tabs use Blocks semantic colors, spacing, radius, focus and surface effects. Labels and icons use primary text outside the selection. A clear lens reveals each
-tab's semantic color over the part of its label and icons that it covers. Use `color="accent"` for an accent reveal, or specify `textColor`. Appearance settings
-and reduced motion follow `ThemingService` and `BxA11yService`. Forced colors use a visible selected outline.
+Tabs use Blocks semantic colors, spacing, radius, focus and surface effects. The moving lens reveals each tab's semantic color where it crosses the label and
+icons. As it lands, the refraction fades into a tinted backing and the selected tab renders its text and icons in their native form above it. Use
+`color="accent"` or `textColor` to customize that ink. Appearance settings and reduced motion follow `ThemingService` and `BxA11yService`. Forced colors use a
+visible selected outline.
 
-On supported browsers, the traveling selection gently magnifies its backdrop and bends it near a thin rim. The lens lifts past the header on press. Set
-`--bx-tabs-magnification` (default `1.055`), `--bx-tabs-refraction-strength` (default `0.26`), or `--bx-tabs-refraction-dispersion` (default `0`) to tune it.
+On supported browsers, the traveling lens bends the backdrop across a broad curved region at native scale. Its center stays clear, and backdrop colors separate
+near the rim. The lens expands within the reserved paint area while pressed or dragged. Use `--bx-tabs-refraction-strength` (default `0.5`) and
+`--bx-tabs-refraction-dispersion` (default `0.16`) to tune the effect. Adjust its reach with `--bx-tabs-refraction-min-depth` (default `16px`) and
+`--bx-tabs-refraction-depth-scale` (default `1.2`). Browsers using the CSS fallback retain the tinted backing and rim lighting.
 
 Tabs resolve their own minimum material opacity inside panels and dialogs. Inactive triggers stay transparent so a containing surface cannot cover the moving
 selection with its opacity floor.

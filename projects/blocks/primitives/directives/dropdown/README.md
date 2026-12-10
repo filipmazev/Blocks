@@ -1,6 +1,6 @@
 # Dropdown
 
-A positioned menu that fades in and out without resizing its contents.
+A positioned menu with trigger-anchored motion and a stable layout.
 
 ## Import
 
@@ -45,6 +45,9 @@ use synchronous measured CDK positioning, including when the trigger is inside a
 
 The standard `bx-menu` container uses shared Blocks refraction or its frosted CSS material, depending on the browser and appearance settings. Rows use local
 themed hover and pressed fills and focus outlines. Press feedback and trigger effects follow application appearance settings.
+
+The opening and closing spring pivots at the panel edge nearest the trigger, including when placement flips. Glass keeps its live backdrop during movement.
+Custom panels without backdrop effects also fade.
 
 `BxA11yService` controls reduced motion. Enabling it skips the opening and closing transition.
 

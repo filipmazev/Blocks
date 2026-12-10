@@ -33,13 +33,17 @@ The popover panel inherits the trigger's Blocks theme and lighting through the s
 controls its own padding and width. The drawer supplies the material and neutral contour; picker content omits its inner backing and rim so there is no divider
 beneath the drag handle.
 
+Date and time popovers use the same glass container material and `--bx-dropdown-*` customization as Select, MultiSelect, Autocomplete, menus and Popover. The
+shared transition preserves the container's compositing layer after opening and settles without scale overshoot, keeping refraction and nested lenses stable.
+
 ## Behavior and accessibility
 
 Popovers preserve their natural content size across selection and repositioning; viewport limits and the content's own scrolling region remain authoritative.
-Use an origin containing the field subscript when validation must stay visible above the popup. Popovers use collision-aware CDK positioning, restore focus to
-the trigger and close on Escape or outside pointer interaction. Drawers trap focus and lock page scroll through the reusable drawer. Handle, backdrop and Escape
-dismissal emit `dismiss` to the owner. Rapid reopening cancels the previous closing surface, and breakpoint changes preserve the owner's draft. Inline
-presentation keeps content in the document flow for embedded use.
+Use an origin containing the field subscript when validation must stay visible above the popup. Popovers use collision-aware CDK positioning and close on Escape
+or outside pointer interaction. Closing restores focus immediately when it is inside the popup; an outside focus target is preserved throughout the exit
+animation. Drawers trap focus and lock page scroll through the reusable drawer. Handle, backdrop and Escape dismissal emit `dismiss` to the owner. Rapid
+reopening cancels the previous closing surface, and breakpoint changes preserve the owner's draft. Inline presentation keeps content in the document flow for
+embedded use.
 
 ## Playground
 

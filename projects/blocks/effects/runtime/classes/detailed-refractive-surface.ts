@@ -7,6 +7,7 @@ import {
   cachedReflection,
   cachedRefraction,
   readRadius,
+  readRefractionBand,
   readRefractionDepth,
   readRefractionDispersion,
   readRefractionMagnification,
@@ -32,9 +33,11 @@ export class DetailedRefractiveSurface {
     if (!view) throw new Error('Refraction must be mounted in a browser document.');
 
     const restore = rememberStyles(host, ['--bx-refraction-r']);
+    const style = view.getComputedStyle(host);
 
     let radius = readRadius(host);
-    let depth = readRefractionDepth(view.getComputedStyle(host), Math.min(radius, host.offsetWidth / 2, host.offsetHeight / 2));
+    let depth = readRefractionDepth(style, Math.min(radius, host.offsetWidth / 2, host.offsetHeight / 2));
+    let band = readRefractionBand(style);
     let borderWidths = '';
     let optics = '';
 
@@ -211,7 +214,7 @@ export class DetailedRefractiveSurface {
 
     const bake = (short: number) => {
       baked = short;
-      refr = cachedRefraction(Math.max(w, h), depth);
+      refr = cachedRefraction(Math.max(w, h), depth, band);
       setFieldImages(refrField, refr);
 
       for (const slot of SLOTS) setAttr(tiltTiles[slot], 'href', refr.tilt.img[slot]);
@@ -232,6 +235,7 @@ export class DetailedRefractiveSurface {
       const nextRadius = readRadius(host);
       const style = view.getComputedStyle(host);
       const nextDepth = readRefractionDepth(style, Math.min(nextRadius, nw / 2, nh / 2));
+      const nextBand = readRefractionBand(style);
       const nextBorders = ['top', 'right', 'bottom', 'left'].map((side) => style.getPropertyValue(`border-${side}-width`)).join(' ');
       const bordersChanged = nextBorders !== borderWidths;
       const nextOptics = [readRefractionStrength(style), readRefractionMagnification(style), readRefractionDispersion(style)].join(' ');
@@ -244,9 +248,10 @@ export class DetailedRefractiveSurface {
       optics = nextOptics;
       fixedOverhang = nextOverhang;
 
-      if (nextRadius !== radius || nextDepth !== depth) {
+      if (nextRadius !== radius || nextDepth !== depth || nextBand !== band) {
         radius = nextRadius;
         depth = nextDepth;
+        band = nextBand;
         refr = null;
       }
 

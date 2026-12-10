@@ -22,7 +22,8 @@ The control uses Angular 22 native signal control contracts. Use `[formField]`, 
 Shared presentation includes labels, hints, tooltips, required/readonly/disabled state, error policies and typed message resolvers. See the
 [forms guide](../../README.md) for validation, submission, translations and compatibility.
 
-`type`: text, password, email, number, date, time, datetime-local. Numeric controls accept `min`, `max`, and `step`.
+`type`: text, password, email, number, date, time, datetime-local, tel, url, search and color. Native constraints and specialized-control guidance are detailed
+below.
 
 ## Appearance
 
@@ -81,3 +82,92 @@ Supporting text uses `--bx-field-support-padding`.
 
 `bxIconStart` and `bxIconEnd` also project custom noninteractive visuals into the leading and trailing positions. Existing `bxPrefix` and `bxSuffix` remain
 supported. See the [custom icon slot guide](../../../primitives/directives/icon-content/README.md).
+
+## Choosing the appropriate control
+
+`type` selects a native editor; it never substitutes a different Blocks component or changes to a picker model automatically.
+
+| Entry               | Native InputField                            | Recommended Blocks control when richer interaction is needed           |
+| ------------------- | -------------------------------------------- | ---------------------------------------------------------------------- |
+| Ordinary text       | `text`, or `multiline` for a textarea        | InputField; Autocomplete for suggestions                               |
+| Password            | `password`                                   | InputField with its visibility action                                  |
+| Email               | `email`                                      | InputField; add schema/application email validation                    |
+| Telephone           | `tel`, preserving entered text               | PhoneInput for canonical numbers and adapter-based national formats    |
+| Numeric quantity    | `number`, emitting number or null            | InputField; RangeSlider for bounded range selection                    |
+| Date                | `date`, emitting a native date string        | DatePicker for calendars, periods, ranges, formatting and availability |
+| Time                | `time`, emitting a native time string        | TimePicker for lists, wheels, precision and availability               |
+| Local date and time | `datetime-local`, without timezone semantics | Separate DatePicker and TimePicker; compose values in the application  |
+| Search              | `search`, with native search entry           | SearchInput for clear, loading, retry and search events                |
+| URL                 | `url`                                        | InputField with application URL rules                                  |
+| Color               | `color`, using the browser color control     | Native color entry; Blocks does not provide a custom ColorPicker       |
+
+Native `date`, `time`, and `datetime-local` accept string `min` and `max` in their corresponding HTML formats. Number bounds accept numbers or numeric strings.
+`step` is optional: omission uses the browser's default (1 for numbers, 60 seconds for time). Explicit temporal steps use native units, not minutes. Numeric
+steppers use the browser's step grid anchored to `min`, preserve bounds, and respect deferred blur/submit commits. `step="any"` permits arbitrary numeric
+typing; the explicit stepper adjusts by one. Number input is for quantities, not telephone numbers, postal codes, or identifiers with leading zeros.
+
+`multiline` always renders a textarea and uses string editing, regardless of `type`; password actions, email multiple mode, numeric steppers and temporal bounds
+apply only to single-line controls. Native color input uses the browser's opaque color value and picker; appearance and keyboard details vary by browser.
+
+## Passwords and clipboard
+
+```html
+<bx-input-field label="Password" type="password" autocomplete="current-password" [formControl]="password" />
+<bx-input-field label="New password" type="password" autocomplete="new-password" [formControl]="newPassword" />
+```
+
+`passwordToggle` defaults to true for single-line passwords. Its native button toggles the same input between concealed and visible text, preserving its value,
+selection and accessible name without committing pending edits. `showPasswordLabel` and `hidePasswordLabel` accept `ResolvableText` and update with the active
+language. Reset conceals the password. Setting `passwordToggle` false, disabling the control, or leaving password mode conceals it too. Readonly values can
+still be revealed; disabled controls cannot activate the action. Explicit autocomplete hints preserve application intent; Blocks does not guess whether a
+password is new or current.
+
+Native paste, selection, undo and browser clipboard commands remain available. No automatic clipboard read occurs. `copyable` optionally adds an explicit copy
+action and defaults to false, including for passwords. It copies displayed editing text and reports `copyResult` as `success` or `error`, without including the
+value. `copyLabel`, `copiedLabel`, and `copyErrorLabel` are translatable. Failures, including missing clipboard support or permission denial, are announced in a
+polite status region and do not change form state. Readonly controls can copy; disabled controls cannot. Clipboard writes require browser support and usually a
+secure context and explicit user activation.
+
+## Structured text and native validation
+
+Email, telephone, URL and password fields default to spellcheck off, autocorrection off and capitalization none; text/search/textarea retain ordinary text
+assistance. `spellcheck`, `autocorrect` and `autocapitalize` explicitly override those defaults. `inputmode` supplies a typed keyboard hint;
+email/tel/url/search receive corresponding defaults. `enterkeyhint` optionally names the virtual keyboard action without adding submission behavior.
+`autocomplete` is forwarded unchanged. Telephone values remain strings without formatting or country assumptions. Email and URL values are not lowercased,
+prefixed, or rewritten by Blocks; the browser may still apply its native sanitization rules.
+
+`multiple` enables the browser's comma-separated email mode. Native format, required, range, step and length failures use shared field feedback. All `pattern`
+expressions are checked, including on textarea values, without mutating regular-expression state. Pattern arrays require every expression to match; expressions
+retain JavaScript RegExp matching semantics and flags. Only a single unflagged expression anchored with `^` and `$` is also reflected as the native pattern
+attribute.
+
+Angular schemas and validators remain responsible for Angular form validity and submission. Input attributes alone are not an Angular validation schema. Use
+`email`, `required`, length and pattern rules in Signal Forms, or corresponding Angular validators in Reactive/Template-driven Forms. For multiple email
+addresses, use an application validator that checks each address; the single-address email validator does not implement list semantics. Custom validators can
+impose stricter business rules. Native feedback is merged with supplied errors, with supplied errors taking precedence for the same key.
+
+## Text adornments
+
+```html
+<bx-input-field label="Amount in US dollars" type="number" [(value)]="amount">
+    <span bxTextPrefix aria-hidden="true">$</span>
+    <span bxTextSuffix aria-hidden="true">USD</span>
+</bx-input-field>
+```
+
+Import `TextPrefixDirective` and `TextSuffixDirective` alongside InputField. Text adornments align to the editing line; use existing `bxPrefix`/`bxSuffix` for
+icons and buttons and `bxIconStart`/`bxIconEnd` for noninteractive custom visuals. Trailing order is consumer suffixes, password visibility, optional copy, then
+numeric steppers. Adornments do not change model values. Include meaningful units in the label or description; hide adornments from assistive technology only
+when they repeat that context. Prefix buttons do not intercept the control's programmatic focus target.
+
+`--bx-input-min-block-size` overrides the native editor's minimum block size; its default derives from shared geometry and spacing. Actions also use shared
+geometry. `--bx-input-padding-inline` sets the shared value/label inset and trailing action-icon inset (default spacing 3), matching SearchInput’s clear-icon
+inset. Adornment spacing retains its existing variables.
+
+Explicit `id` values are assigned to the native editor, not duplicated on the InputField host. Target host styling with a class and editor labels with the ID.
+
+## Shared field actions
+
+Clear, reveal, copy and picker actions share `field-action` geometry and interaction styling. Icons are centered in the hover backing, and the action row
+supplies the outside margin and inter-action gap. Use `FieldActionDirective` (`button[bxFieldAction]`) for custom actions instead of adding local padding or
+translating an icon. See the [field action guide](../../directives/field-action/README.md) for supported CSS variables and custom layouts.

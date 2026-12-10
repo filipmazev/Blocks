@@ -30,3 +30,6 @@ when the adapter's `version` signal changes. Plain text works without an adapter
 ## Playground
 
 Open `/components/native-control` for working field composition and compatibility examples.
+
+Inside FormField, directly projected native controls share the shell's border and focus treatment with prefix/suffix content. Import TextPrefixDirective and
+TextSuffixDirective for `bxTextPrefix` and `bxTextSuffix` static units. Keep a native input ID or the directive's resolved control ID associated with the label.

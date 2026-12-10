@@ -69,6 +69,7 @@ import { FormField } from '@forms/components/form-field/form-field';
 import { PickerSurface } from '@forms/components/picker-surface/picker-surface';
 import { DATE_PICKER_CLOSE_DELAY_MS } from '@forms/constants/date-picker.constants';
 import { DATE_VALIDATION_KINDS, DATE_VALIDATION_MESSAGES } from '@forms/constants/date-validation.constants';
+import { FieldActionDirective } from '@forms/directives/field-action/field-action.directive';
 import { mergeDateMetadata } from '@forms/helpers/date-availability.helpers';
 import { dateInputBound } from '@forms/helpers/date-input.helpers';
 import { visibleTagLimit } from '@forms/helpers/tag-limit.helpers';
@@ -84,6 +85,7 @@ import { resolveValidationMessage } from '@forms/helpers/validation.helpers';
 @Component({
   selector: 'bx-date-picker',
   imports: [
+    FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
     Button,

@@ -2403,39 +2403,42 @@ export const DEMO_SCHEMA_36: DemoValueSchema = { kind: 'union', choices: [DEMO_S
 export const DEMO_SCHEMA_37: DemoValueSchema = { kind: 'unknown' };
 export const DEMO_SCHEMA_38: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_37 };
 export const DEMO_SCHEMA_39: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_1, DEMO_SCHEMA_8] };
-export const DEMO_SCHEMA_40: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_37] };
-export const DEMO_SCHEMA_41: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_35] };
-export const DEMO_SCHEMA_42: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_11, DEMO_SCHEMA_11, DEMO_SCHEMA_29] };
-export const DEMO_SCHEMA_43: DemoValueSchema = { kind: 'enum', values: ['info', 'primary', 'accent', 'neutral', 'success', 'danger', 'warn'] };
-export const DEMO_SCHEMA_44: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_43, DEMO_SCHEMA_0] };
-export const DEMO_SCHEMA_45: DemoValueSchema = { kind: 'literal', value: 'filled' };
-export const DEMO_SCHEMA_46: DemoValueSchema = { kind: 'literal', value: 'tonal' };
-export const DEMO_SCHEMA_47: DemoValueSchema = { kind: 'literal', value: 'outlined' };
-export const DEMO_SCHEMA_48: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_45, DEMO_SCHEMA_46, DEMO_SCHEMA_47] };
-export const DEMO_SCHEMA_49: DemoValueSchema = { kind: 'literal', value: 'small' };
-export const DEMO_SCHEMA_50: DemoValueSchema = { kind: 'literal', value: 'medium' };
-export const DEMO_SCHEMA_51: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_49, DEMO_SCHEMA_50] };
-export const DEMO_SCHEMA_52: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_8, DEMO_SCHEMA_1] };
-export const DEMO_SCHEMA_53: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_7, DEMO_SCHEMA_1, DEMO_SCHEMA_8] };
-export const DEMO_SCHEMA_54: DemoValueSchema = {
+export const DEMO_SCHEMA_40: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_1] };
+export const DEMO_SCHEMA_41: DemoValueSchema = { kind: 'object', properties: { e164: DEMO_SCHEMA_1, extension: DEMO_SCHEMA_40 }, required: ['e164'] };
+export const DEMO_SCHEMA_42: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_41] };
+export const DEMO_SCHEMA_43: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_37] };
+export const DEMO_SCHEMA_44: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_35] };
+export const DEMO_SCHEMA_45: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_11, DEMO_SCHEMA_11, DEMO_SCHEMA_29] };
+export const DEMO_SCHEMA_46: DemoValueSchema = { kind: 'enum', values: ['info', 'primary', 'accent', 'neutral', 'success', 'danger', 'warn'] };
+export const DEMO_SCHEMA_47: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_46, DEMO_SCHEMA_0] };
+export const DEMO_SCHEMA_48: DemoValueSchema = { kind: 'literal', value: 'filled' };
+export const DEMO_SCHEMA_49: DemoValueSchema = { kind: 'literal', value: 'tonal' };
+export const DEMO_SCHEMA_50: DemoValueSchema = { kind: 'literal', value: 'outlined' };
+export const DEMO_SCHEMA_51: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_48, DEMO_SCHEMA_49, DEMO_SCHEMA_50] };
+export const DEMO_SCHEMA_52: DemoValueSchema = { kind: 'literal', value: 'small' };
+export const DEMO_SCHEMA_53: DemoValueSchema = { kind: 'literal', value: 'medium' };
+export const DEMO_SCHEMA_54: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_52, DEMO_SCHEMA_53] };
+export const DEMO_SCHEMA_55: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_8, DEMO_SCHEMA_1] };
+export const DEMO_SCHEMA_56: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_7, DEMO_SCHEMA_1, DEMO_SCHEMA_8] };
+export const DEMO_SCHEMA_57: DemoValueSchema = {
   kind: 'object',
   properties: {
     opaque: DEMO_SCHEMA_12,
-    color: DEMO_SCHEMA_44,
-    variant: DEMO_SCHEMA_48,
-    size: DEMO_SCHEMA_51,
+    color: DEMO_SCHEMA_47,
+    variant: DEMO_SCHEMA_51,
+    size: DEMO_SCHEMA_54,
     leadingIcon: DEMO_SCHEMA_20,
     trailingIcon: DEMO_SCHEMA_20,
-    iconSize: DEMO_SCHEMA_52,
-    leadingNumber: DEMO_SCHEMA_53,
-    trailingNumber: DEMO_SCHEMA_53,
+    iconSize: DEMO_SCHEMA_55,
+    leadingNumber: DEMO_SCHEMA_56,
+    trailingNumber: DEMO_SCHEMA_56,
     tooltip: DEMO_SCHEMA_10,
     tooltipOnTruncate: DEMO_SCHEMA_12
   },
   required: []
 };
-export const DEMO_SCHEMA_55: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_54] };
-export const DEMO_SCHEMA_56: DemoValueSchema = {
+export const DEMO_SCHEMA_58: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_57] };
+export const DEMO_SCHEMA_59: DemoValueSchema = {
   kind: 'object',
   properties: {
     label: DEMO_SCHEMA_3,
@@ -2445,47 +2448,46 @@ export const DEMO_SCHEMA_56: DemoValueSchema = {
     endIcon: DEMO_SCHEMA_20,
     startTemplate: DEMO_SCHEMA_22,
     endTemplate: DEMO_SCHEMA_22,
-    leftSwipeActions: DEMO_SCHEMA_41,
-    rightSwipeActions: DEMO_SCHEMA_41,
+    leftSwipeActions: DEMO_SCHEMA_44,
+    rightSwipeActions: DEMO_SCHEMA_44,
     swipeMenuLabel: DEMO_SCHEMA_10,
-    swipeFullAction: DEMO_SCHEMA_42,
-    tagConfig: DEMO_SCHEMA_55,
+    swipeFullAction: DEMO_SCHEMA_45,
+    tagConfig: DEMO_SCHEMA_58,
     group: DEMO_SCHEMA_10,
     groupDisabled: DEMO_SCHEMA_12
   },
   required: ['label', 'value']
 };
-export const DEMO_SCHEMA_57: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_56 };
-export const DEMO_SCHEMA_58: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_38] };
-export const DEMO_SCHEMA_59: DemoValueSchema = {
+export const DEMO_SCHEMA_60: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_59 };
+export const DEMO_SCHEMA_61: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_38] };
+export const DEMO_SCHEMA_62: DemoValueSchema = {
   kind: 'object',
   properties: { value: DEMO_SCHEMA_1, label: DEMO_SCHEMA_10, disabled: DEMO_SCHEMA_12 },
   required: ['value']
 };
-export const DEMO_SCHEMA_60: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_59 };
-export const DEMO_SCHEMA_61: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_1] };
-export const DEMO_SCHEMA_62: DemoValueSchema = { kind: 'object', properties: { label: DEMO_SCHEMA_1, route: DEMO_SCHEMA_1 }, required: ['label', 'route'] };
 export const DEMO_SCHEMA_63: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_62 };
-export const DEMO_SCHEMA_64: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_63] };
-export const DEMO_SCHEMA_65: DemoValueSchema = { kind: 'literal', value: 'inline' };
-export const DEMO_SCHEMA_66: DemoValueSchema = { kind: 'literal', value: 'sticky' };
-export const DEMO_SCHEMA_67: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_65, DEMO_SCHEMA_66] };
-export const DEMO_SCHEMA_68: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_1] };
-export const DEMO_SCHEMA_69: DemoValueSchema = { kind: 'enum', values: ['sm', 'md', 'lg', 'xl', 'xs', '2xl', '3xl', '4xl'] };
-export const DEMO_SCHEMA_70: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_69, DEMO_SCHEMA_0] };
-export const DEMO_SCHEMA_71: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_18] };
-export const DEMO_SCHEMA_72: DemoValueSchema = {
+export const DEMO_SCHEMA_64: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_7, DEMO_SCHEMA_1] };
+export const DEMO_SCHEMA_65: DemoValueSchema = { kind: 'object', properties: { label: DEMO_SCHEMA_1, route: DEMO_SCHEMA_1 }, required: ['label', 'route'] };
+export const DEMO_SCHEMA_66: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_65 };
+export const DEMO_SCHEMA_67: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_66] };
+export const DEMO_SCHEMA_68: DemoValueSchema = { kind: 'literal', value: 'inline' };
+export const DEMO_SCHEMA_69: DemoValueSchema = { kind: 'literal', value: 'sticky' };
+export const DEMO_SCHEMA_70: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_68, DEMO_SCHEMA_69] };
+export const DEMO_SCHEMA_71: DemoValueSchema = { kind: 'enum', values: ['sm', 'md', 'lg', 'xl', 'xs', '2xl', '3xl', '4xl'] };
+export const DEMO_SCHEMA_72: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_71, DEMO_SCHEMA_0] };
+export const DEMO_SCHEMA_73: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_18] };
+export const DEMO_SCHEMA_74: DemoValueSchema = {
   kind: 'object',
   properties: {
     showItemIcons: DEMO_SCHEMA_12,
     showSectionIcons: DEMO_SCHEMA_12,
-    position: DEMO_SCHEMA_67,
-    top: DEMO_SCHEMA_68,
-    compactBreakpoint: DEMO_SCHEMA_70,
+    position: DEMO_SCHEMA_70,
+    top: DEMO_SCHEMA_40,
+    compactBreakpoint: DEMO_SCHEMA_72,
     compact: DEMO_SCHEMA_12,
-    panelWidth: DEMO_SCHEMA_68,
-    panelMaxHeight: DEMO_SCHEMA_68,
-    breadcrumbConfig: DEMO_SCHEMA_71,
+    panelWidth: DEMO_SCHEMA_40,
+    panelMaxHeight: DEMO_SCHEMA_40,
+    breadcrumbConfig: DEMO_SCHEMA_73,
     searchable: DEMO_SCHEMA_12,
     showSearchGuide: DEMO_SCHEMA_12,
     backLabel: DEMO_SCHEMA_10,
@@ -2502,7 +2504,7 @@ export const DEMO_SCHEMA_72: DemoValueSchema = {
   },
   required: []
 };
-export const DEMO_SCHEMA_73: DemoValueSchema = {
+export const DEMO_SCHEMA_75: DemoValueSchema = {
   kind: 'enum',
   values: [
     'primary-50',
@@ -2874,11 +2876,11 @@ export const DEMO_SCHEMA_73: DemoValueSchema = {
     'scroll-thumb-hover'
   ]
 };
-export const DEMO_SCHEMA_74: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_73] };
-export const DEMO_SCHEMA_75: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_73, DEMO_SCHEMA_0] };
-export const DEMO_SCHEMA_76: DemoValueSchema = { kind: 'object', properties: { light: DEMO_SCHEMA_74, dark: DEMO_SCHEMA_75 }, required: ['light'] };
-export const DEMO_SCHEMA_77: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_73, DEMO_SCHEMA_0, DEMO_SCHEMA_76] };
-export const DEMO_SCHEMA_78: DemoValueSchema = {
+export const DEMO_SCHEMA_76: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_75] };
+export const DEMO_SCHEMA_77: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_75, DEMO_SCHEMA_0] };
+export const DEMO_SCHEMA_78: DemoValueSchema = { kind: 'object', properties: { light: DEMO_SCHEMA_76, dark: DEMO_SCHEMA_77 }, required: ['light'] };
+export const DEMO_SCHEMA_79: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_75, DEMO_SCHEMA_0, DEMO_SCHEMA_78] };
+export const DEMO_SCHEMA_80: DemoValueSchema = {
   kind: 'enum',
   values: [
     'primary-50',
@@ -3251,41 +3253,41 @@ export const DEMO_SCHEMA_78: DemoValueSchema = {
     'auto'
   ]
 };
-export const DEMO_SCHEMA_79: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_78, DEMO_SCHEMA_0, DEMO_SCHEMA_76] };
-export const DEMO_SCHEMA_80: DemoValueSchema = {
+export const DEMO_SCHEMA_81: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_80, DEMO_SCHEMA_0, DEMO_SCHEMA_78] };
+export const DEMO_SCHEMA_82: DemoValueSchema = {
   kind: 'object',
   properties: {
     name: DEMO_SCHEMA_20,
     template: DEMO_SCHEMA_22,
-    size: DEMO_SCHEMA_52,
+    size: DEMO_SCHEMA_55,
     strokeWidth: DEMO_SCHEMA_28,
-    color: DEMO_SCHEMA_77,
-    bgColor: DEMO_SCHEMA_79
+    color: DEMO_SCHEMA_79,
+    bgColor: DEMO_SCHEMA_81
   },
   required: []
 };
-export const DEMO_SCHEMA_81: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_80] };
-export const DEMO_SCHEMA_82: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_11, DEMO_SCHEMA_11] };
-export const DEMO_SCHEMA_83: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_37] };
-export const DEMO_SCHEMA_84: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_1, DEMO_SCHEMA_2, DEMO_SCHEMA_21] };
-export const DEMO_SCHEMA_85: DemoValueSchema = { kind: 'object', properties: { text: DEMO_SCHEMA_10, config: DEMO_SCHEMA_55 }, required: [] };
-export const DEMO_SCHEMA_86: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_85 };
-export const DEMO_SCHEMA_87: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_86] };
-export const DEMO_SCHEMA_88: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_1, DEMO_SCHEMA_2, DEMO_SCHEMA_21] };
-export const DEMO_SCHEMA_89: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_88 };
-export const DEMO_SCHEMA_90: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_89] };
-export const DEMO_SCHEMA_91: DemoValueSchema = {
+export const DEMO_SCHEMA_83: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_82] };
+export const DEMO_SCHEMA_84: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_11, DEMO_SCHEMA_11] };
+export const DEMO_SCHEMA_85: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_37] };
+export const DEMO_SCHEMA_86: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_1, DEMO_SCHEMA_2, DEMO_SCHEMA_21] };
+export const DEMO_SCHEMA_87: DemoValueSchema = { kind: 'object', properties: { text: DEMO_SCHEMA_10, config: DEMO_SCHEMA_58 }, required: [] };
+export const DEMO_SCHEMA_88: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_87 };
+export const DEMO_SCHEMA_89: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_88] };
+export const DEMO_SCHEMA_90: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_1, DEMO_SCHEMA_2, DEMO_SCHEMA_21] };
+export const DEMO_SCHEMA_91: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_90 };
+export const DEMO_SCHEMA_92: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_91] };
+export const DEMO_SCHEMA_93: DemoValueSchema = {
   kind: 'object',
   properties: {
-    label: DEMO_SCHEMA_84,
-    breadcrumb: DEMO_SCHEMA_84,
-    icon: DEMO_SCHEMA_81,
-    endIcon: DEMO_SCHEMA_81,
-    tags: DEMO_SCHEMA_87,
-    keywords: DEMO_SCHEMA_90,
+    label: DEMO_SCHEMA_86,
+    breadcrumb: DEMO_SCHEMA_86,
+    icon: DEMO_SCHEMA_83,
+    endIcon: DEMO_SCHEMA_83,
+    tags: DEMO_SCHEMA_89,
+    keywords: DEMO_SCHEMA_92,
     disabled: DEMO_SCHEMA_12,
     showInBreadcrumbs: DEMO_SCHEMA_12,
-    section: DEMO_SCHEMA_68,
+    section: DEMO_SCHEMA_40,
     menu: DEMO_SCHEMA_12,
     hidden: DEMO_SCHEMA_12,
     order: DEMO_SCHEMA_28,
@@ -3294,29 +3296,29 @@ export const DEMO_SCHEMA_91: DemoValueSchema = {
   },
   required: []
 };
-export const DEMO_SCHEMA_92: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_91] };
-export const DEMO_SCHEMA_93: DemoValueSchema = {
+export const DEMO_SCHEMA_94: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_93] };
+export const DEMO_SCHEMA_95: DemoValueSchema = {
   kind: 'object',
   properties: {
     id: DEMO_SCHEMA_1,
     route: DEMO_SCHEMA_1,
     label: DEMO_SCHEMA_1,
-    icon: DEMO_SCHEMA_81,
-    section: DEMO_SCHEMA_68,
-    visible: DEMO_SCHEMA_82,
+    icon: DEMO_SCHEMA_83,
+    section: DEMO_SCHEMA_40,
+    visible: DEMO_SCHEMA_84,
     showInBreadcrumbs: DEMO_SCHEMA_12,
-    children: DEMO_SCHEMA_83,
-    data: DEMO_SCHEMA_92
+    children: DEMO_SCHEMA_85,
+    data: DEMO_SCHEMA_94
   },
   required: ['id', 'route', 'label', 'visible']
 };
-export const DEMO_SCHEMA_94: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_93 };
-export const DEMO_SCHEMA_95: DemoValueSchema = {
+export const DEMO_SCHEMA_96: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_95 };
+export const DEMO_SCHEMA_97: DemoValueSchema = {
   kind: 'object',
   properties: {
     title: DEMO_SCHEMA_1,
-    items: DEMO_SCHEMA_94,
-    icon: DEMO_SCHEMA_81,
+    items: DEMO_SCHEMA_96,
+    icon: DEMO_SCHEMA_83,
     id: DEMO_SCHEMA_1,
     order: DEMO_SCHEMA_28,
     collapsible: DEMO_SCHEMA_12,
@@ -3325,25 +3327,25 @@ export const DEMO_SCHEMA_95: DemoValueSchema = {
   },
   required: ['title', 'items', 'id']
 };
-export const DEMO_SCHEMA_96: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_95 };
-export const DEMO_SCHEMA_97: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_96] };
-export const DEMO_SCHEMA_98: DemoValueSchema = { kind: 'literal', value: 'fixed' };
-export const DEMO_SCHEMA_99: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_98, DEMO_SCHEMA_65] };
-export const DEMO_SCHEMA_100: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_15, DEMO_SCHEMA_16] };
-export const DEMO_SCHEMA_101: DemoValueSchema = {
+export const DEMO_SCHEMA_98: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_97 };
+export const DEMO_SCHEMA_99: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_98] };
+export const DEMO_SCHEMA_100: DemoValueSchema = { kind: 'literal', value: 'fixed' };
+export const DEMO_SCHEMA_101: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_100, DEMO_SCHEMA_68] };
+export const DEMO_SCHEMA_102: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_15, DEMO_SCHEMA_16] };
+export const DEMO_SCHEMA_103: DemoValueSchema = {
   kind: 'object',
   properties: {
-    position: DEMO_SCHEMA_99,
-    width: DEMO_SCHEMA_68,
-    collapsedWidth: DEMO_SCHEMA_68,
+    position: DEMO_SCHEMA_101,
+    width: DEMO_SCHEMA_40,
+    collapsedWidth: DEMO_SCHEMA_40,
     collapsible: DEMO_SCHEMA_12,
     collapsed: DEMO_SCHEMA_12,
-    persistenceKey: DEMO_SCHEMA_68,
-    mobileBreakpoint: DEMO_SCHEMA_70,
+    persistenceKey: DEMO_SCHEMA_40,
+    mobileBreakpoint: DEMO_SCHEMA_72,
     mobile: DEMO_SCHEMA_12,
     showMobileTrigger: DEMO_SCHEMA_12,
-    breadcrumbConfig: DEMO_SCHEMA_71,
-    side: DEMO_SCHEMA_100,
+    breadcrumbConfig: DEMO_SCHEMA_73,
+    side: DEMO_SCHEMA_102,
     searchable: DEMO_SCHEMA_12,
     showItemIcons: DEMO_SCHEMA_12,
     showSectionIcons: DEMO_SCHEMA_12,
@@ -3364,26 +3366,26 @@ export const DEMO_SCHEMA_101: DemoValueSchema = {
   },
   required: []
 };
-export const DEMO_SCHEMA_102: DemoValueSchema = { kind: 'literal', value: 'center' };
-export const DEMO_SCHEMA_103: DemoValueSchema = { kind: 'literal', value: 'bottom-sheet' };
-export const DEMO_SCHEMA_104: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_15, DEMO_SCHEMA_16, DEMO_SCHEMA_102, DEMO_SCHEMA_103] };
-export const DEMO_SCHEMA_105: DemoValueSchema = {
+export const DEMO_SCHEMA_104: DemoValueSchema = { kind: 'literal', value: 'center' };
+export const DEMO_SCHEMA_105: DemoValueSchema = { kind: 'literal', value: 'bottom-sheet' };
+export const DEMO_SCHEMA_106: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_15, DEMO_SCHEMA_16, DEMO_SCHEMA_104, DEMO_SCHEMA_105] };
+export const DEMO_SCHEMA_107: DemoValueSchema = {
   kind: 'object',
   properties: {
-    sm: DEMO_SCHEMA_104,
-    md: DEMO_SCHEMA_104,
-    lg: DEMO_SCHEMA_104,
-    xl: DEMO_SCHEMA_104,
-    xs: DEMO_SCHEMA_104,
-    '2xl': DEMO_SCHEMA_104,
-    '3xl': DEMO_SCHEMA_104,
-    '4xl': DEMO_SCHEMA_104
+    sm: DEMO_SCHEMA_106,
+    md: DEMO_SCHEMA_106,
+    lg: DEMO_SCHEMA_106,
+    xl: DEMO_SCHEMA_106,
+    xs: DEMO_SCHEMA_106,
+    '2xl': DEMO_SCHEMA_106,
+    '3xl': DEMO_SCHEMA_106,
+    '4xl': DEMO_SCHEMA_106
   },
   required: []
 };
-export const DEMO_SCHEMA_106: DemoValueSchema = {
+export const DEMO_SCHEMA_108: DemoValueSchema = {
   kind: 'object',
-  properties: { text: DEMO_SCHEMA_3, icon: DEMO_SCHEMA_81, loading: DEMO_SCHEMA_12, loadingLabel: DEMO_SCHEMA_10 },
+  properties: { text: DEMO_SCHEMA_3, icon: DEMO_SCHEMA_83, loading: DEMO_SCHEMA_12, loadingLabel: DEMO_SCHEMA_10 },
   required: ['text']
 };
-export const DEMO_SCHEMA_107: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_106] };
+export const DEMO_SCHEMA_109: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_108] };
