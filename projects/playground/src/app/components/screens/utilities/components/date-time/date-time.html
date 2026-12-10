@@ -1,8 +1,27 @@
 <bx-stack [gap]="4">
+    <h2>Shared regional and time-zone settings</h2>
+    <p>Change the region and time zone independently. Every display and picker below inherits these settings unless it has an explicit override.</p>
+    <div class="utility-form">
+        <bx-select label="Regional conventions" [options]="localeOptions" [value]="sharedSettings().locale" (valueChange)="setLocale($event)" />
+        <bx-select label="Shared time zone" [options]="zoneOptions" [value]="sharedSettings().timeZone" (valueChange)="setZone($event)" />
+    </div>
+    <p>
+        One instant: <time [attr.datetime]="sampleInstant.toISOString()">{{ sampleInstant.toISOString() }}</time>
+    </p>
+    <p class="utility-result" role="status">Shared display: {{ instantDisplay() }}</p>
+    <p class="utility-result">US / New York override: {{ explicitDisplay() }}</p>
+    <div class="utility-form">
+        <bx-date-picker label="Shared date" [presets]="[]" [(value)]="sampleDate" />
+        <bx-time-picker label="Shared time" nowLabel="Now" [showTimeZone]="true" [(value)]="sampleTime" />
+        <bx-date-picker label="Shared month" mode="month" value="2026-11-01" [presets]="[]" />
+        <bx-time-picker label="US time override" locale="en-US" timeZone="America/New_York" value="14:30" />
+    </div>
+    <p>Date-only and time-only model values stay unchanged when the zone changes. The instant display converts to the selected zone.</p>
+
     <h2>Date and time conversion helpers</h2>
     <p>
-        These helpers are independent of the pickers. Date-only values stay canonical civil dates; offset and zoned values resolve through the active zone, and
-        legacy values are parsed explicitly rather than guessed.
+        These standalone helpers use explicit arguments. Date-only values stay canonical civil dates; offset and zoned values resolve through the supplied zone,
+        and legacy values are parsed explicitly rather than guessed.
     </p>
 
     <div class="utility-form">

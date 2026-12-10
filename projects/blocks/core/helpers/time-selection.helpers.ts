@@ -1,7 +1,7 @@
 import type { ITimeColumnOption, ITimeWheelColumns } from '@core/interfaces/itime-wheel-columns.interface';
 import type { HourCycle, IsoTime, ITimeRange, TimePrecision } from '@core/types/date-time.types';
 
-import { dayPeriods, parseTimeParts, serializeTime } from './date-time-format.helpers';
+import { dayPeriods, formatDateTimeNumber, parseTimeParts, serializeTime } from './date-time-format.helpers';
 
 /**
  * Convert a canonical time of day into minutes since midnight.
@@ -142,21 +142,25 @@ export function buildTimeColumns(
   const hours = hourValues.map<ITimeColumnOption>((hour) => {
     const hour24 = hourCycle === 12 ? (hour === 12 ? (parts.hour >= 12 ? 12 : 0) : parts.hour >= 12 ? hour + 12 : hour) : hour;
 
-    return { value: String(hour), label: pad(hour), disabled: isDisabled ? isDisabled(`${pad(hour24)}:${pad(parts.minute)}`) : false };
+    return {
+      value: String(hour),
+      label: formatDateTimeNumber(hour, locale, 2),
+      disabled: isDisabled ? isDisabled(`${pad(hour24)}:${pad(parts.minute)}`) : false
+    };
   });
   const minutes = buildNumericOptions(0, 59, Math.max(1, minuteStep)).map<ITimeColumnOption>((minute) => ({
     value: pad(minute),
-    label: pad(minute),
+    label: formatDateTimeNumber(minute, locale, 2),
     disabled: isDisabled ? isDisabled(`${pad(parts.hour)}:${pad(minute)}`) : false
   }));
   const seconds = buildNumericOptions(0, 59, Math.max(1, secondStep)).map<ITimeColumnOption>((second) => ({
     value: pad(second),
-    label: pad(second),
+    label: formatDateTimeNumber(second, locale, 2),
     disabled: false
   }));
   const milliseconds = buildNumericOptions(0, 999, Math.max(1, millisecondStep)).map<ITimeColumnOption>((millisecond) => ({
     value: String(millisecond).padStart(3, '0'),
-    label: String(millisecond).padStart(3, '0'),
+    label: formatDateTimeNumber(millisecond, locale, 3),
     disabled: false
   }));
 

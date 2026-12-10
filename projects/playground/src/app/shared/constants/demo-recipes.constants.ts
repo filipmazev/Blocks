@@ -5,7 +5,7 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
     template: `
       <button type="button" bx-button DEMO_BINDINGS
         [class.labelled-capsule]="args().shape === 'capsule' && args().variant !== 'icon' && !!args().content"
-        [attr.aria-label]="args().content" (click)="onAction('click', $event)">
+        [attr.aria-label]="args().variant === 'icon' ? args().content : null" (click)="onAction('click', $event)">
         @if (args().customStartIcon) { <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" /> }
         @else if (args().icon; as icon) { <bx-icon [name]="icon" /> }
         @if (args().variant !== 'icon') { {{ args().content }} }
@@ -24,8 +24,19 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
       customStartIcon: { description: 'Project a custom logo with bxIconStart, including measured loading feedback.', editor: 'boolean', defaultValue: false },
       customEndIcon: { description: 'Project custom trailing content with bxIconEnd.', editor: 'boolean', defaultValue: false }
     },
+    json: ['copyConfig', 'confirmConfig'],
     args: { content: 'Save changes', variant: 'filled' },
     presets: [
+      { name: 'Copy', args: { buttonType: 'copy', content: 'Copy example', copyConfig: { text: 'Copied from Blocks', toast: true } } },
+      { name: 'Confirm', args: { buttonType: 'confirm', content: 'Confirm action', confirmConfig: { toast: true } } },
+      {
+        name: 'Hold to confirm',
+        args: {
+          buttonType: 'confirm',
+          content: 'Hold to confirm',
+          confirmConfig: { holdToConfirm: true, holdDurationMs: 1250, holdingText: 'Keep holding to save', successText: 'Saved changes', toast: true }
+        }
+      },
       { name: 'Tonal', args: { variant: 'tonal' } },
       { name: 'With icon', args: { icon: 'save' } },
       { name: 'Icon only', args: { icon: 'save', variant: 'icon' } },

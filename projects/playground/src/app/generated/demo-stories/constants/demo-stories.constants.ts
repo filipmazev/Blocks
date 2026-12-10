@@ -36599,6 +36599,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'activeText',
+          binding: 'activeText',
+          kind: 'property',
+          type: 'Signal<string | undefined>',
+          description:
+            'Resolved configured text for the current hold/cooldown state, or undefined when projected content is visible. Useful for custom accessible-name bindings.',
+          defaultExpression:
+            '() =>\n    this.buttonActionService.succeeded() ? this.successText() : this.buttonActionService.holding() ? this.holdingText() : undefined',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'isAnimated',
           binding: 'isAnimated',
           kind: 'property',
@@ -36615,12 +36629,56 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'isDisabled',
           kind: 'property',
           type: 'Signal<boolean>',
-          description: "Whether disabled or loading state blocks the button's native activation.",
-          defaultExpression: '() => this.disabled() || this.loading()',
+          description: "Whether disabled, loading or action cooldown state blocks the button's native activation.",
+          defaultExpression: '() => this.disabled() || this.loading() || this.buttonActionService.succeeded()',
           editor: 'documentation',
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'buttonType',
+          binding: 'buttonType',
+          kind: 'input',
+          type: 'ButtonType',
+          description:
+            'Behavior independent of visual variant and native HTML type. Defaults to default. Copy uses copied/copyFailed; confirmation uses confirmed.',
+          defaultExpression: "'default'",
+          defaultValue: 'default',
+          options: ['copy', 'default', 'confirm'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyConfig',
+          binding: 'copyConfig',
+          kind: 'input',
+          type: 'ICopyButtonConfig | undefined',
+          description: 'Complete clipboard behavior, icon, cooldown and optional toast configuration. Instance settings override BX_BUTTON_DEFAULTS.copy.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_48
+        },
+        {
+          name: 'confirmConfig',
+          binding: 'confirmConfig',
+          kind: 'input',
+          type: 'IConfirmButtonConfig | undefined',
+          description:
+            'Complete confirmation behavior, icon, cooldown, optional toast and hold settings. Instance settings override BX_BUTTON_DEFAULTS.confirm.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_50
         },
         {
           name: 'variant',
@@ -36756,6 +36814,45 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true
+        },
+        {
+          name: 'copied',
+          binding: 'copied',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted after a successful clipboard write; never includes clipboard contents.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyFailed',
+          binding: 'copyFailed',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted when clipboard access fails; success feedback and cooldown do not start.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'confirmed',
+          binding: 'confirmed',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted once when confirmation commits. Bind guarded application work here instead of click.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         },
         {
           name: 'icon',
@@ -36800,6 +36897,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       args: {
         content: 'Save changes',
         variant: 'filled',
+        buttonType: 'default',
         shape: 'default',
         color: 'primary',
         outlined: false,
@@ -36813,6 +36911,16 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Copy', args: { buttonType: 'copy', content: 'Copy example', copyConfig: { text: 'Copied from Blocks', toast: true } } },
+        { name: 'Confirm', args: { buttonType: 'confirm', content: 'Confirm action', confirmConfig: { toast: true } } },
+        {
+          name: 'Hold to confirm',
+          args: {
+            buttonType: 'confirm',
+            content: 'Hold to confirm',
+            confirmConfig: { holdToConfirm: true, holdDurationMs: 1250, holdingText: 'Keep holding to save', successText: 'Saved changes', toast: true }
+          }
+        },
         { name: 'Tonal', args: { variant: 'tonal' } },
         { name: 'With icon', args: { icon: 'save' } },
         { name: 'Icon only', args: { icon: 'save', variant: 'icon' } },
@@ -36822,7 +36930,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<button\n    type="button"\n    bx-button\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [class.labelled-capsule]="args().shape === \'capsule\' && args().variant !== \'icon\' && !!args().content"\n    [attr.aria-label]="args().content"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
+        '<button\n    type="button"\n    bx-button\n    [buttonType]="args().buttonType"\n    [copyConfig]="args().copyConfig"\n    [confirmConfig]="args().confirmConfig"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [class.labelled-capsule]="args().shape === \'capsule\' && args().variant !== \'icon\' && !!args().content"\n    [attr.aria-label]="args().variant === \'icon\' ? args().content : null"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
       styles:
         "@use 'core/styles/helpers' as *;\n\n.labelled-capsule {\n    --bx-button-capsule-width: fit-content;\n    --bx-button-capsule-height: auto;\n    --bx-button-capsule-min-height: #{geometry(control-md)};\n\n    padding: spacing(2) spacing(4);\n}\n",
       componentType: 'Button',
@@ -36852,6 +36960,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'activeText',
+          binding: 'activeText',
+          kind: 'property',
+          type: 'Signal<string | undefined>',
+          description:
+            'Resolved configured text for the current hold/cooldown state, or undefined when projected content is visible. Useful for custom accessible-name bindings.',
+          defaultExpression:
+            '() =>\n    this.buttonActionService.succeeded() ? this.successText() : this.buttonActionService.holding() ? this.holdingText() : undefined',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'isAnimated',
           binding: 'isAnimated',
           kind: 'property',
@@ -36868,12 +36990,54 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'isDisabled',
           kind: 'property',
           type: 'Signal<boolean>',
-          description: "Whether disabled or loading state blocks the button's native activation.",
-          defaultExpression: '() => this.disabled() || this.loading()',
+          description: "Whether disabled, loading or action cooldown state blocks the button's native activation.",
+          defaultExpression: '() => this.disabled() || this.loading() || this.buttonActionService.succeeded()',
           editor: 'documentation',
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'buttonType',
+          binding: 'buttonType',
+          kind: 'input',
+          type: 'ButtonType',
+          description:
+            'Behavior independent of visual variant and native HTML type. Defaults to default. Copy uses copied/copyFailed; confirmation uses confirmed.',
+          defaultExpression: "'default'",
+          defaultValue: 'default',
+          options: ['copy', 'default', 'confirm'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyConfig',
+          binding: 'copyConfig',
+          kind: 'input',
+          type: 'ICopyButtonConfig | undefined',
+          description: 'Complete clipboard behavior, icon, cooldown and optional toast configuration. Instance settings override BX_BUTTON_DEFAULTS.copy.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'confirmConfig',
+          binding: 'confirmConfig',
+          kind: 'input',
+          type: 'IConfirmButtonConfig | undefined',
+          description:
+            'Complete confirmation behavior, icon, cooldown, optional toast and hold settings. Instance settings override BX_BUTTON_DEFAULTS.confirm.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
         },
         {
           name: 'variant',
@@ -37009,12 +37173,52 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true
+        },
+        {
+          name: 'copied',
+          binding: 'copied',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted after a successful clipboard write; never includes clipboard contents.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'copyFailed',
+          binding: 'copyFailed',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted when clipboard access fails; success feedback and cooldown do not start.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'confirmed',
+          binding: 'confirmed',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emitted once when confirmation commits. Bind guarded application work here instead of click.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
         content: 'Save changes',
         variant: 'filled',
         loading: true,
+        buttonType: 'default',
         shape: 'default',
         color: 'primary',
         outlined: false,
@@ -37028,7 +37232,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Ready', args: { loading: false } }
       ],
       template:
-        '<button\n    type="button"\n    bx-button\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    (click)="onAction(\'click\', $event)">\n    {{ args().content }}\n</button>\n',
+        '<button\n    type="button"\n    bx-button\n    [buttonType]="args().buttonType"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    {{ args().content }}\n</button>\n',
       componentType: 'Button',
       hasActions: true,
       source:
@@ -38515,7 +38719,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_39
+          schema: schemas.DEMO_SCHEMA_51
         },
         {
           name: 'isReadonly',
@@ -39398,7 +39602,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_42
+          schema: schemas.DEMO_SCHEMA_54
         },
         {
           name: 'isReadonly',
@@ -42613,14 +42817,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'allowNaturalLanguage',
           binding: 'allowNaturalLanguage',
           kind: 'input',
-          type: 'boolean',
-          description: 'Whether typed input may resolve natural-language expressions. Defaults to `false`.',
-          defaultExpression: 'false',
-          defaultValue: false,
+          type: 'boolean | undefined',
+          description: 'Whether typed input may resolve natural-language expressions. Omission inherits shared settings, falling back to `false`.',
+          defaultExpression: 'undefined',
           editor: 'boolean',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'editable',
@@ -44171,7 +44374,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         pickerIcon: 'calendar',
         openPickerLabel: 'Choose date',
         startAt: null,
-        allowNaturalLanguage: false,
         editable: true,
         presentation: 'auto',
         weekdayNameFormat: 'narrow',
@@ -46718,54 +46920,50 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'precision',
           binding: 'precision',
           kind: 'input',
-          type: 'TimePrecision',
-          description: "Smallest editable and serialized time unit. Defaults to `'minute'`.",
-          defaultExpression: "'minute'",
-          defaultValue: 'minute',
+          type: 'TimePrecision | undefined',
+          description: "Smallest editable and serialized unit. Omission inherits shared precision, whose library default is `'minute'`.",
+          defaultExpression: 'undefined',
           options: ['hour', 'minute', 'second', 'millisecond'],
           editor: 'select',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'minuteStep',
           binding: 'minuteStep',
           kind: 'input',
-          type: 'number',
-          description: 'Minute increment offered by wheels, lists and typed validation. Defaults to `1`.',
-          defaultExpression: '1',
-          defaultValue: 1,
+          type: 'number | undefined',
+          description: 'Minute increment for wheels, lists and validation. Omission inherits shared defaults, falling back to `1`.',
+          defaultExpression: 'undefined',
           editor: 'number',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'secondStep',
           binding: 'secondStep',
           kind: 'input',
-          type: 'number',
-          description: 'Second increment. Defaults to `1`.',
-          defaultExpression: '1',
-          defaultValue: 1,
+          type: 'number | undefined',
+          description: 'Second increment. Omission inherits shared defaults, falling back to `1`.',
+          defaultExpression: 'undefined',
           editor: 'number',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'millisecondStep',
           binding: 'millisecondStep',
           kind: 'input',
-          type: 'number',
-          description: 'Millisecond increment. Defaults to `1`.',
-          defaultExpression: '1',
-          defaultValue: 1,
+          type: 'number | undefined',
+          description: 'Millisecond increment. Omission inherits shared defaults, falling back to `1`.',
+          defaultExpression: 'undefined',
           editor: 'number',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'timeFormat',
@@ -46913,14 +47111,13 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'showTimeZoneLabel',
           binding: 'showTimeZoneLabel',
           kind: 'input',
-          type: 'boolean',
-          description: 'Whether the selected time zone label appears in the closed field. Defaults to `true`.',
-          defaultExpression: 'true',
-          defaultValue: true,
+          type: 'boolean | undefined',
+          description: 'Whether the zone label appears when showTimeZone is enabled. Omission inherits shared settings, falling back to `true`.',
+          defaultExpression: 'undefined',
           editor: 'boolean',
           required: false,
           nullable: false,
-          optional: false
+          optional: true
         },
         {
           name: 'availability',
@@ -48069,15 +48266,10 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         timePresentation: 'wheel',
         presentation: 'auto',
         hourCycle: 'auto',
-        precision: 'minute',
-        minuteStep: 1,
-        secondStep: 1,
-        millisecondStep: 1,
         loopColumns: true,
         commitPolicy: 'auto',
         clearable: true,
         showTimeZone: false,
-        showTimeZoneLabel: true,
         retryLabel: 'Retry request',
         applyLabel: 'Apply',
         cancelLabel: 'Cancel',
@@ -50374,7 +50566,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_43
+          schema: schemas.DEMO_SCHEMA_55
         },
         {
           name: 'reset',
@@ -53456,7 +53648,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_60
+          schema: schemas.DEMO_SCHEMA_72
         },
         {
           name: 'compareWith',
@@ -53803,7 +53995,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_43
+          schema: schemas.DEMO_SCHEMA_55
         },
         {
           name: 'reset',
@@ -54925,7 +55117,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_60
+          schema: schemas.DEMO_SCHEMA_72
         },
         {
           name: 'compareWith',
@@ -55273,7 +55465,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_61
+          schema: schemas.DEMO_SCHEMA_73
         },
         {
           name: 'isReadonly',
@@ -56086,7 +56278,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_63
+          schema: schemas.DEMO_SCHEMA_75
         },
         {
           name: 'inlineCompletion',
@@ -56405,7 +56597,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_64
+          schema: schemas.DEMO_SCHEMA_76
         },
         {
           name: 'reset',
@@ -61040,7 +61232,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_67
+          schema: schemas.DEMO_SCHEMA_79
         },
         {
           name: 'breadcrumbConfig',
@@ -61245,7 +61437,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_74
+          schema: schemas.DEMO_SCHEMA_86
         },
         {
           name: 'groups',
@@ -61259,7 +61451,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_99
+          schema: schemas.DEMO_SCHEMA_111
         },
         {
           name: 'itemTemplate',
@@ -61868,7 +62060,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_103
+          schema: schemas.DEMO_SCHEMA_115
         },
         {
           name: 'groups',
@@ -61882,7 +62074,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_99
+          schema: schemas.DEMO_SCHEMA_111
         },
         {
           name: 'itemTemplate',
@@ -62213,7 +62405,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           path: ['config', 'breadcrumbConfig'],
           group: 'Side navigation',
           category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_73
+          schema: schemas.DEMO_SCHEMA_85
         },
         {
           name: 'config.side',
@@ -62766,7 +62958,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -63307,7 +63499,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_109
+          schema: schemas.DEMO_SCHEMA_121
         },
         {
           name: 'closeLabel',
@@ -63626,7 +63818,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -64389,7 +64581,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -65152,7 +65344,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -65915,7 +66107,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -66678,7 +66870,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',
@@ -67441,7 +67633,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_107
+          schema: schemas.DEMO_SCHEMA_119
         },
         {
           name: 'IModalConfig.open',

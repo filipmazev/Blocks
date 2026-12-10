@@ -11,6 +11,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   NgZone,
   output,
   signal,
@@ -121,7 +122,10 @@ export class TimePicker extends BxValueControl<IsoTime> {
 
   private readonly availabilityState: WritableSignal<ITimeAvailability | undefined> = signal<ITimeAvailability | undefined>(undefined);
 
-  private readonly selectedTimeZone: WritableSignal<string | null> = signal<string | null>(null);
+  private readonly selectedTimeZone: WritableSignal<string | null> = linkedSignal<string, string | null>({
+    source: computed(() => this.timeZone() ?? this.bxDateTimeConfigService.defaults().timeZone),
+    computation: () => null
+  });
 
   private readonly usesExternalAvailability: Signal<boolean> = computed(() => this.availability() !== undefined);
   private readonly slotContext: Signal<string> = computed(() => `${this.settings().locale}|${this.settings().timeZone}|${this.settings().precision}`);
@@ -155,7 +159,7 @@ export class TimePicker extends BxValueControl<IsoTime> {
       secondStep: this.secondStep(),
       millisecondStep: this.millisecondStep(),
       timeFormat: this.timeFormat(),
-      showTimeZoneLabel: this.showTimeZone()
+      showTimeZoneLabel: this.showTimeZoneLabel()
     });
   });
   protected readonly surfacePresentation: Signal<PickerSurfacePresentation> = computed<PickerSurfacePresentation>(() => {
@@ -302,14 +306,14 @@ export class TimePicker extends BxValueControl<IsoTime> {
   public readonly timeZone: InputSignal<string | undefined> = input<string | undefined>(undefined);
   /** Clock cycle; `'auto'` follows shared locale defaults. Defaults to `'auto'`. */
   public readonly hourCycle: InputSignal<HourCycle | 'auto'> = input<HourCycle | 'auto'>('auto');
-  /** Smallest editable and serialized time unit. Defaults to `'minute'`. */
-  public readonly precision: InputSignal<TimePrecision> = input<TimePrecision>('minute');
-  /** Minute increment offered by wheels, lists and typed validation. Defaults to `1`. */
-  public readonly minuteStep: InputSignal<number> = input(1);
-  /** Second increment. Defaults to `1`. */
-  public readonly secondStep: InputSignal<number> = input(1);
-  /** Millisecond increment. Defaults to `1`. */
-  public readonly millisecondStep: InputSignal<number> = input(1);
+  /** Smallest editable and serialized unit. Omission inherits shared precision, whose library default is `'minute'`. */
+  public readonly precision: InputSignal<TimePrecision | undefined> = input<TimePrecision | undefined>(undefined);
+  /** Minute increment for wheels, lists and validation. Omission inherits shared defaults, falling back to `1`. */
+  public readonly minuteStep: InputSignal<number | undefined> = input<number | undefined>(undefined);
+  /** Second increment. Omission inherits shared defaults, falling back to `1`. */
+  public readonly secondStep: InputSignal<number | undefined> = input<number | undefined>(undefined);
+  /** Millisecond increment. Omission inherits shared defaults, falling back to `1`. */
+  public readonly millisecondStep: InputSignal<number | undefined> = input<number | undefined>(undefined);
   /** Optional display pattern for times. Optional. */
   public readonly timeFormat: InputSignal<string | undefined> = input<string | undefined>(undefined);
   /** Whether wheel columns loop past their ends. Defaults to `true`. */
@@ -337,8 +341,10 @@ export class TimePicker extends BxValueControl<IsoTime> {
   public readonly clearable: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Whether the timezone selector is rendered. Defaults to `false`. */
   public readonly showTimeZone: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
-  /** Whether the selected time zone label appears in the closed field. Defaults to `true`. */
-  public readonly showTimeZoneLabel: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
+  /** Whether the zone label appears when showTimeZone is enabled. Omission inherits shared settings, falling back to `true`. */
+  public readonly showTimeZoneLabel: InputSignalWithTransform<boolean | undefined, unknown> = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value == null ? undefined : booleanAttribute(value))
+  });
   /** Consumer-managed slot availability. Optional. */
   public readonly availability: InputSignal<ITimeAvailability | undefined> = input<ITimeAvailability | undefined>(undefined);
   /** Optional Promise-based slot availability resolver. Optional. */
@@ -503,7 +509,6 @@ export class TimePicker extends BxValueControl<IsoTime> {
 
     this.draftTime.set(this.normalizeTime(value ?? zonedTimeOfInstant(this.clock.now(), this.settings().timeZone, this.settings().precision)));
     this.alignEmptyDraft();
-    this.selectedTimeZone.set(this.timeZone() ?? this.settings().timeZone);
 
     if (!this.textEdited() && !this.typedError()) this.selectionEdited.set(false);
 
@@ -767,8 +772,12 @@ export class TimePicker extends BxValueControl<IsoTime> {
   //#region Helpers
 
   private parseTypedTime(text: string): IParseResult<IsoTime> {
+    const trimmed = text.trim();
+    const zoneSuffix = ` · ${this.settings().timeZone}`;
+    const candidate =
+      this.showTimeZone() && this.settings().showTimeZoneLabel && trimmed.endsWith(zoneSuffix) ? trimmed.slice(0, -zoneSuffix.length).trimEnd() : trimmed;
     const semantic = this.options()?.find(
-      (option) => resolveText(option.label, this.i18n).toLocaleLowerCase(this.settings().locale) === text.trim().toLocaleLowerCase(this.settings().locale)
+      (option) => resolveText(option.label, this.i18n).toLocaleLowerCase(this.settings().locale) === candidate.toLocaleLowerCase(this.settings().locale)
     );
 
     if (semantic) return { value: semantic.value, error: null, message: null };
@@ -778,7 +787,7 @@ export class TimePicker extends BxValueControl<IsoTime> {
     let failure: IParseResult<IsoTime> = { value: null, error: 'format', message: null };
 
     for (const format of formats) {
-      const result = parseTimeInput(text.trim(), format, this.settings().locale, this.settings().precision);
+      const result = parseTimeInput(candidate, format, this.settings().locale, this.settings().precision);
 
       if (result.value) return result;
 
@@ -824,7 +833,7 @@ export class TimePicker extends BxValueControl<IsoTime> {
 
     const option = this.options()?.find((entry) => this.timeNumber(entry.value) === this.timeNumber(value));
     const time = resolveText(option?.label, this.i18n) || formatIsoTime(value, this.settings().timeFormat, this.settings().locale);
-    const zone = this.showTimeZone() && this.showTimeZoneLabel() ? ` · ${this.selectedTimeZone() ?? this.settings().timeZone}` : '';
+    const zone = this.showTimeZone() && this.settings().showTimeZoneLabel ? ` · ${this.settings().timeZone}` : '';
 
     return `${time}${zone}`;
   }

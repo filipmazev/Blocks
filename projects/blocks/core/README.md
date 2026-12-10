@@ -202,6 +202,56 @@ adapter version changes update mounted content. Plain strings work without an ad
 Use `BxOverlayPositionService`, overlay-origin helpers, and shared theme inheritance when extending an existing overlay. Preserve the owning component's focus
 and lifecycle behavior instead of positioning or recoloring its private DOM.
 
+### Shared date and time conventions
+
+`BxDateTimeConfigService` is the common configuration and formatting entry point for Calendar, DatePicker, TimePicker and application-owned displays. Configure
+startup defaults with `BX_DATE_TIME_CONFIG`, or patch them at runtime with `configure()`:
+
+```ts
+import { computed, inject } from '@angular/core';
+import { BxDateTimeConfigService } from '@filip.mazev/blocks/core';
+
+const dateTime = inject(BxDateTimeConfigService);
+const instant = new Date('2026-11-23T23:30:00Z');
+const display = computed(() => dateTime.formatInstant(instant));
+
+dateTime.configure({ locale: 'ja-JP', timeZone: 'Europe/Skopje' });
+```
+
+Locale and zone are independent: Japanese conventions can display a European wall clock. Use BCP 47 locales such as `en-US`, `en-GB`, `de-DE` or `ja-JP`, and
+IANA zones such as `America/New_York`, `Europe/Skopje` or `Asia/Tokyo`. Regional patterns retain localized digits, separators, date order and day-period
+placement. Explicit pattern overrides remain supported, including `timeFormat`, `dateTimeFormat`, `monthFormat` and `yearFormat`.
+
+Resolution order is explicit instance configuration, application configuration, optional `IBxI18nAdapter.locale`, then runtime defaults. The i18n adapter's
+optional locale signal supplies regional conventions; its `version` continues to invalidate translated text. Existing adapters need no changes. For example, add
+`locale: activeLocale` to an adapter whose application already owns an `activeLocale` signal. An explicit date/time locale takes precedence, so language and
+regional preferences can remain independent. Time zones are configured separately and are never guessed from a language.
+
+| API                                      | Behavior                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `defaults()`, `resolve(overrides?)`      | Consistent effective configuration; derived formats, clock cycle and week rules follow the resolved locale.         |
+| `configure(partial)`, `reset()`          | Merge defined settings without mutating consumer objects; reset restores startup provider configuration.            |
+| `formatDate(date, overrides?)`           | Format a canonical civil date without shifting it between zones.                                                    |
+| `formatTime(time, overrides?)`           | Format a wall-clock time without inventing a date or source zone.                                                   |
+| `formatDateTime(date, time, overrides?)` | Format civil components with the effective combined pattern.                                                        |
+| `formatInstant(instant, overrides?)`     | Convert an instant to the effective zone before formatting it. Invalid dates produce empty display text.            |
+| `toInstant(date, time, overrides?)`      | Resolve a wall clock in the effective zone using `localTimeDisambiguation`; invalid or rejected input returns null. |
+| `fromInstant(instant, overrides?)`       | Read canonical civil components in the effective zone at the effective precision.                                   |
+| `now()`, `today(overrides?)`             | Use `BX_CLOCK` for the current instant or today's date in the effective zone.                                       |
+
+Call formatting methods inside `computed()` or another reactive context for mounted displays to follow setting changes. Per-call configuration takes precedence
+without changing application defaults. Standalone helpers remain stateless and use their explicit arguments; JavaScript serialization and native InputField
+date/time editors retain their standard contracts. Browser-native editor presentation follows browser/OS conventions; use Blocks pickers for controlled regional
+formatting.
+
+Date-only values remain calendar days and time-only values remain wall clocks when the zone changes. Convert an actual instant with `formatInstant()` or
+`fromInstant()`; resolving a wall clock requires both its date and its zone. DST policy `compatible` selects the earlier instant in a repeated hour and moves
+forward across a skipped time; `earlier` and `later` select chronologically, while `reject` returns null for either ambiguity. The standalone
+`dateTimeToInstant(date, time, zone, disambiguation?)` accepts the same policy explicitly.
+
+The [date/time utility demo](../../playground/src/app/components/screens/utilities/components/date-time/README.md) demonstrates shared regional settings,
+independent zones, mounted controls and explicit overrides.
+
 `trackOverlayOrigin()` uses native CSS anchors where supported for ordinary overlays. Top-layer popovers use synchronous measured CDK positioning so nested
 scrolling keeps the panel attached to its trigger. The same returned cleanup callback removes listeners and observers for either path; call its `reposition()`
 method after application-owned layout changes. The tracker suspends native anchor scroll compensation during CDK measurement, then restores it before paint.

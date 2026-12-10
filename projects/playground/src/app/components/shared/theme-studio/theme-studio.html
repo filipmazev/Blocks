@@ -16,8 +16,16 @@
     }
     <div class="studio-save-actions">
         @if (themeStudioService.selectedSavedThemeId() && themeStudioService.dirty()) {
-            <button bx-button type="button" variant="filled" color="primary" [disabled]="!themeStudioService.canSaveChanges()" (click)="saveChanges()">
-                <bx-icon name="save" size="16" />Save Changes
+            <button
+                bx-button
+                type="button"
+                variant="filled"
+                color="primary"
+                buttonType="confirm"
+                [disabled]="!themeStudioService.canSaveChanges()"
+                [confirmConfig]="{ holdToConfirm: true, holdDurationMs: 1500, icon: 'save', holdingText: 'Keep holding to save' }"
+                (confirmed)="saveChanges()">
+                Save Changes
             </button>
         }
         @if (themeStudioService.hasSaveableCustomization()) {
@@ -25,13 +33,18 @@
                 bx-button
                 type="button"
                 color="primary"
+                buttonType="confirm"
                 [variant]="themeStudioService.selectedSavedThemeId() ? 'tonal' : 'filled'"
                 [disabled]="!themeStudioService.canSaveNew()"
-                (click)="saveNewTheme()">
-                <bx-icon name="save" size="16" />{{ themeStudioService.selectedSavedThemeId() ? 'Save As New Theme' : 'Save Theme' }}
+                [confirmConfig]="{ holdToConfirm: true, holdDurationMs: 1500, icon: 'save', holdingText: 'Keep holding to save' }"
+                (confirmed)="saveNewTheme()">
+                {{ themeStudioService.selectedSavedThemeId() ? 'Save As New Theme' : 'Save Theme' }}
             </button>
         }
     </div>
+    @if (themeStudioService.hasSaveableCustomization() || themeStudioService.dirty()) {
+        <p class="studio-note">Hold a save button for 1.5 seconds to confirm.</p>
+    }
     @if (themeStudioService.storageError()) {
         <p class="studio-note" role="status">{{ themeStudioService.storageError() }}</p>
     } @else if (themeStudioService.savedThemes().length >= savedThemeLimit) {

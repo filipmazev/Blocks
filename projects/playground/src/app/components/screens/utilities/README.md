@@ -59,18 +59,18 @@ content viewports.
 
 ### Coverage audit
 
-| Utilities                                        | Interactive coverage                                                                                                  |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `WindowDimensionsService`, `BREAKPOINTS`         | Live CSS-pixel dimensions, shared breakpoint tags, range queries, responsive columns                                  |
-| `DeviceTypeService`, device/OS contracts         | Device identity, platform flags, orientation events, explicit refresh                                                 |
-| `ScrollLockService`, `IScrollLockConfig`         | Independent owners, remaining-owner behavior, page-wide freezing with the scrollbar intact, app-shell registration    |
-| Scroll-boundary directive and helpers            | Local batch/height controls, overflow status, asynchronous fallback/retry example; linked virtual collection coverage |
-| `BxDateTimeConfigService`, date/time helpers     | Conversion round-trips, strict and natural-language parsing, time display cycle/precision, DST duration               |
-| `uuidv4()`                                       | Regenerated UUID and stable instance ID comparison                                                                    |
-| `IndexedDbService`, `IIndexedDbStore`            | Typed database open, promise-based requests/transactions, count/clear, and reload persistence                         |
-| Color-token helpers, `resolveThemeId()`          | Semantic/palette selection, CSS reference, complementary/inverted tokens, saved palette validation                    |
-| `BxOverlayPositionService`, origin/theme helpers | Preferred placement, viewport fallback, tracked origin, inherited theme, teardown                                     |
-| `concentric-radius()`, `continuous-corners()`    | Continuous versus circular corners, matched diagonal depth, concentric nesting, capsule clearance, optical padding    |
+| Utilities                                        | Interactive coverage                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `WindowDimensionsService`, `BREAKPOINTS`         | Live CSS-pixel dimensions, shared breakpoint tags, range queries, responsive columns                                     |
+| `DeviceTypeService`, device/OS contracts         | Device identity, platform flags, orientation events, explicit refresh                                                    |
+| `ScrollLockService`, `IScrollLockConfig`         | Independent owners, remaining-owner behavior, page-wide freezing with the scrollbar intact, app-shell registration       |
+| Scroll-boundary directive and helpers            | Local batch/height controls, overflow status, asynchronous fallback/retry example; linked virtual collection coverage    |
+| `BxDateTimeConfigService`, date/time helpers     | Shared locale/zone displays and overrides, conversion round-trips, strict/natural parsing, clock precision, DST duration |
+| `uuidv4()`                                       | Regenerated UUID and stable instance ID comparison                                                                       |
+| `IndexedDbService`, `IIndexedDbStore`            | Typed database open, promise-based requests/transactions, count/clear, and reload persistence                            |
+| Color-token helpers, `resolveThemeId()`          | Semantic/palette selection, CSS reference, complementary/inverted tokens, saved palette validation                       |
+| `BxOverlayPositionService`, origin/theme helpers | Preferred placement, viewport fallback, tracked origin, inherited theme, teardown                                        |
+| `concentric-radius()`, `continuous-corners()`    | Continuous versus circular corners, matched diagonal depth, concentric nesting, capsule clearance, optical padding       |
 
 The [token catalog](../token-catalog/README.md) at `/tokens` covers `CSS_TOKEN_CATALOG`, the curated `THEME_CSS_VARIABLES` theme contract, CSS reference types,
 utility classes, foundation scales, and all color companions. Focused color-helper examples live in the utilities section above.
@@ -104,10 +104,15 @@ weekday initials. The date/time utility demo displays these lengths and the full
 
 #### Date-time display conventions
 
-`BxDateTimeConfigService.resolve()` keeps a picker's default time display aligned with its resolved 12/24-hour cycle and precision. For example,
-`resolve({ hourCycle: 24, precision: 'second' })` uses `HH:mm:ss`, while a 12-hour millisecond display uses `hh:mm:ss.SSS a`. An explicitly configured
-`timeFormat` or `dateTimeFormat` takes precedence. Locale changes preserve these explicit application formats. The Time Picker and Utilities demos show these
-changes while controls are mounted. `parseTimeInput` also accepts an hour-only pattern such as `HH` when precision is `hour`.
+`BxDateTimeConfigService` shares reactive locale, zone, calendar, patterns, precision and week conventions. `defaults()` and `resolve()` agree; component and
+per-call overrides win over application settings, followed by the optional `IBxI18nAdapter.locale` signal and runtime defaults. `formatDate`, `formatTime` and
+`formatDateTime` preserve civil values; `formatInstant` converts an instant into the effective zone. `toInstant` and `fromInstant` share zone, precision and DST
+policy. Call formatters inside `computed()` for live updates. The date/time demo scopes its settings to one subtree and shows inherited controls beside explicit
+overrides.
+
+Patterns retain regional digits, separators, field order and day periods at the requested precision. Explicit `timeFormat` and `dateTimeFormat` take precedence.
+`parseTimeInput` accepts localized digits and hour-only patterns when precision is `hour`. Standalone helpers keep explicit arguments; native InputField
+presentation remains browser-owned. See [Core's date/time guide](../../../../../../blocks/core/README.md#shared-date-and-time-conventions).
 
 ## Appearance and customization
 

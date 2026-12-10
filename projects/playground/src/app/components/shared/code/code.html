@@ -18,10 +18,13 @@
             type="button"
             bx-button
             variant="tonal"
+            buttonType="copy"
             [disabled]="formatSource() && !formattedContent.hasValue()"
             [attr.aria-label]="'Copy ' + file.title"
-            (click)="copy(file)">
-            <bx-icon name="copy" size="16" />Copy
+            [copyConfig]="{ text: codeContent(file), toast: true }"
+            (copied)="copyStatus.set('')"
+            (copyFailed)="copyStatus.set('Copy failed. Select the code and copy it manually.')">
+            Copy
         </button>
     </div>
     @if (formatSource() && (formattedContent.error() || retryRequested())) {

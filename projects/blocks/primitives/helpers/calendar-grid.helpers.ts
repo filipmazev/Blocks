@@ -8,6 +8,7 @@ import {
   differenceInDays,
   endOfQuarter,
   endOfYear,
+  formatDateTimeNumber,
   formatWeekNumber,
   parseIsoDate,
   periodBounds,
@@ -111,7 +112,7 @@ export function buildPeriodGrid(
     const cells = Array.from({ length: 4 }, (_, index) => {
       const start = adapter.addMonths(yearStart, index * 3, locale);
 
-      return { date: start, label: `Q${index + 1}`, index, inPeriod: true };
+      return { date: start, label: `Q${formatDateTimeNumber(index + 1, locale)}`, index, inPeriod: true };
     });
 
     return { label: adapter.getYearLabel(anchor, locale), cells };
@@ -122,10 +123,10 @@ export function buildPeriodGrid(
     const cells = Array.from({ length: 12 }, (_, index) => {
       const date = adapter.addYears(findYearStart(anchor, parts.year, adapter, locale), startYear + index - parts.year, locale);
 
-      return { date, label: String(startYear + index), index, inPeriod: index < 10 };
+      return { date, label: formatDateTimeNumber(startYear + index, locale), index, inPeriod: index < 10 };
     });
 
-    return { label: `${startYear} – ${startYear + 9}`, cells };
+    return { label: `${formatDateTimeNumber(startYear, locale)} – ${formatDateTimeNumber(startYear + 9, locale)}`, cells };
   }
 
   if (view === 'decades') {
@@ -134,10 +135,10 @@ export function buildPeriodGrid(
       const year = startYear + index * 10;
       const date = adapter.addYears(findYearStart(anchor, parts.year, adapter, locale), year - parts.year, locale);
 
-      return { date, label: `${year} – ${year + 9}`, index, inPeriod: index < 10 };
+      return { date, label: `${formatDateTimeNumber(year, locale)} – ${formatDateTimeNumber(year + 9, locale)}`, index, inPeriod: index < 10 };
     });
 
-    return { label: `${startYear} – ${startYear + 99}`, cells };
+    return { label: `${formatDateTimeNumber(startYear, locale)} – ${formatDateTimeNumber(startYear + 99, locale)}`, cells };
   }
 
   return { label: '', cells: [] };

@@ -1,10 +1,11 @@
 import type { IWeekInfoSource } from '@core/interfaces/iweek-info-source.interface';
 import type { ITimeZoneOption, IZonedTimeResolution, LocalTimeDisambiguation } from '@core/types/date-time.types';
 
-import { MS_PER_MINUTE, TIME_ZONE_FALLBACKS } from '@core/constants/date-time.constants';
+import { MS_PER_HOUR, MS_PER_MINUTE, TIME_ZONE_FALLBACKS } from '@core/constants/date-time.constants';
 import { TIME_ZONE_FORMATTER_CACHE } from '@core/constants/date-time-caches.constants';
 
 import { toIsoDate } from './civil-date.helpers';
+import { serializeTime } from './date-time-format.helpers';
 
 /**
  * Return the UTC offset of a time zone at a specific instant.
@@ -36,9 +37,12 @@ export function getZonedParts(
   const minute = read('minute');
   const second = read('second');
   const millisecond = instant.getMilliseconds();
-  const asUtc = Date.UTC(year, month - 1, day, hour, minute, second, millisecond);
+  const asUtc = new Date(0);
 
-  return { year, month, day, hour, minute, second, millisecond, offsetMinutes: Math.round((asUtc - instant.getTime()) / MS_PER_MINUTE) };
+  asUtc.setUTCFullYear(year, month - 1, day);
+  asUtc.setUTCHours(hour, minute, second, millisecond);
+
+  return { year, month, day, hour, minute, second, millisecond, offsetMinutes: Math.round((asUtc.getTime() - instant.getTime()) / MS_PER_MINUTE) };
 }
 
 /**
@@ -71,7 +75,7 @@ export function isoTimeInTimeZone(instant: Date, timeZone: string, includeMillis
  * Resolve a wall-clock date and time inside a time zone to a unique instant.
  *
  * Nonexistent times occur when the offset moves forwards and ambiguous times when it moves backwards. The disambiguation policy chooses an earlier,
- * later, compatible or rejecting outcome without guessing silently.
+ * later, compatible or rejecting outcome without guessing silently. Compatible chooses the earlier instant in a fold and moves forward across a gap.
  *
  * @param parts - Wall-clock components to resolve; milliseconds default to zero.
  * @param timeZone - IANA time-zone identifier.
@@ -82,11 +86,27 @@ export function zonedPartsToInstant(
   timeZone: string,
   disambiguation: LocalTimeDisambiguation = 'compatible'
 ): IZonedTimeResolution {
-  const desired = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second ?? 0, parts.millisecond ?? 0);
-  const firstOffset = getTimeZoneOffsetMinutes(new Date(desired), timeZone) * MS_PER_MINUTE;
-  const firstCandidate = new Date(desired - firstOffset);
-  const secondOffset = getTimeZoneOffsetMinutes(firstCandidate, timeZone) * MS_PER_MINUTE;
-  const secondCandidate = new Date(desired - secondOffset);
+  const wallClock = new Date(0);
+
+  wallClock.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+  wallClock.setUTCHours(parts.hour, parts.minute, parts.second ?? 0, parts.millisecond ?? 0);
+
+  const desired = wallClock.getTime();
+
+  if (
+    wallClock.getUTCFullYear() !== parts.year ||
+    wallClock.getUTCMonth() !== parts.month - 1 ||
+    wallClock.getUTCDate() !== parts.day ||
+    wallClock.getUTCHours() !== parts.hour ||
+    wallClock.getUTCMinutes() !== parts.minute ||
+    wallClock.getUTCSeconds() !== (parts.second ?? 0) ||
+    wallClock.getUTCMilliseconds() !== (parts.millisecond ?? 0)
+  )
+    return { instant: null, ambiguous: false, nonexistent: false };
+
+  // Probe both sides of transitions, including non-hour shifts and zones that skip a whole civil day.
+  const offsets = new Set([-48, -24, 0, 24, 48].map((hours) => getTimeZoneOffsetMinutes(new Date(desired + hours * MS_PER_HOUR), timeZone)));
+  const candidates = [...offsets].map((offset) => new Date(desired - offset * MS_PER_MINUTE)).sort((a, b) => a.getTime() - b.getTime());
   const matches = (candidate: Date): boolean => {
     const actual = getZonedParts(candidate, timeZone);
 
@@ -96,29 +116,24 @@ export function zonedPartsToInstant(
       actual.day === parts.day &&
       actual.hour === parts.hour &&
       actual.minute === parts.minute &&
-      actual.second === (parts.second ?? 0)
+      actual.second === (parts.second ?? 0) &&
+      actual.millisecond === (parts.millisecond ?? 0)
     );
   };
 
-  const candidates = [firstCandidate, secondCandidate].filter((candidate) => matches(candidate));
-  const unique = [...new Set(candidates.map((candidate) => candidate.getTime()))].sort((a, b) => a - b);
+  const unique = candidates.filter(matches);
 
-  if (unique.length === 1) return { instant: new Date(unique[0]), ambiguous: false, nonexistent: false };
+  if (unique.length === 1) return { instant: unique[0], ambiguous: false, nonexistent: false };
 
   if (unique.length > 1) {
     if (disambiguation === 'reject') return { instant: null, ambiguous: true, nonexistent: false };
 
-    return { instant: new Date(disambiguation === 'later' ? unique[unique.length - 1] : unique[0]), ambiguous: true, nonexistent: false };
+    return { instant: disambiguation === 'later' ? unique[unique.length - 1] : unique[0], ambiguous: true, nonexistent: false };
   }
 
   if (disambiguation === 'reject') return { instant: null, ambiguous: false, nonexistent: true };
 
-  const beforeOffset = getTimeZoneOffsetMinutes(new Date(desired - 86_400_000), timeZone) * MS_PER_MINUTE;
-  const afterOffset = getTimeZoneOffsetMinutes(new Date(desired + 86_400_000), timeZone) * MS_PER_MINUTE;
-  const earlier = new Date(desired - beforeOffset);
-  const later = new Date(desired - afterOffset);
-
-  return { instant: disambiguation === 'earlier' ? earlier : later, ambiguous: false, nonexistent: true };
+  return { instant: disambiguation === 'earlier' ? candidates[0] : candidates[candidates.length - 1], ambiguous: false, nonexistent: true };
 }
 
 /**
@@ -212,7 +227,7 @@ export function timeZoneOption(id: string, locale: string, instant: Date = new D
 export function supportedTimeZones(): readonly string[] {
   const intl = Intl as typeof Intl & { supportedValuesOf?: (key: 'timeZone') => string[] };
 
-  return intl.supportedValuesOf?.('timeZone') ?? TIME_ZONE_FALLBACKS;
+  return [...new Set(['UTC', ...(intl.supportedValuesOf?.('timeZone') ?? TIME_ZONE_FALLBACKS)])].sort();
 }
 
 /**
@@ -276,12 +291,5 @@ function pad(value: number): string {
  * @param precision - Smallest retained time unit. Defaults to `'minute'`.
  */
 export function zonedTimeOfInstant(instant: Date, timeZone: string, precision: 'hour' | 'minute' | 'second' | 'millisecond' = 'minute'): string {
-  const parts = getZonedParts(instant, timeZone);
-  const base = `${pad(parts.hour)}:${pad(parts.minute)}`;
-
-  if (precision === 'hour' || precision === 'minute') return base;
-
-  if (precision === 'second') return `${base}:${pad(parts.second)}`;
-
-  return `${base}:${pad(parts.second)}.${String(parts.millisecond).padStart(3, '0')}`;
+  return serializeTime(getZonedParts(instant, timeZone), precision);
 }

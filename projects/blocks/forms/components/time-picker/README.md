@@ -31,6 +31,15 @@ export class MeetingTime {
 Values are canonical wall-clock strings (`HH:mm`, `HH:mm:ss` or `HH:mm:ss.SSS`) at the configured precision, or `null` when empty. They contain no date or zone;
 selecting a time zone does not turn the value into an instant. Use Core's date/time utilities when an application needs explicit zoned serialization.
 
+Locale, zone, precision, steps and zone-label visibility inherit
+[Core's shared date/time configuration](../../../core/README.md#shared-date-and-time-conventions) when the corresponding inputs are omitted. Instance inputs
+take precedence. Region and zone changes update mounted controls, Now and slot requests, including after the picker has opened. Choosing a zone locally
+overrides the inherited zone until the configured instance/application zone changes; it emits `timeZoneChange` without changing the application defaults or
+converting the stored time. Changing only the locale retains that local zone choice.
+
+Display patterns and wheel digits use regional conventions, including localized separators and day-period placement. Explicit `timeFormat` retains control. The
+visible zone suffix is accepted when editing a formatted time; it is presentation text rather than part of the canonical value.
+
 The [Forms foundation](../../README.md) supports Reactive Forms, `ngModel` and Angular Signal Forms. Import the appropriate Angular directive when using
 `[formControl]`, `formControlName`, `[(ngModel)]` or `[formField]` instead of combining these bindings with `[(value)]`.
 

@@ -53,6 +53,7 @@ import {
   DatePickerValue,
   dateRestriction,
   DateRestrictionReason,
+  formatDateTimeNumber,
   formatIsoDate,
   IDateRange,
   IPeriodRange,
@@ -60,6 +61,7 @@ import {
   isDateRangeValue,
   IsoDate,
   isPeriodRangeValue,
+  localeDatePattern,
   ResolvableText,
   resolveText
 } from '@filip.mazev/blocks/core';
@@ -115,6 +117,9 @@ export class Calendar {
     })
   );
   protected readonly adapter: Signal<ICalendarAdapter> = computed(() => this.bxDateTimeConfigService.adapter(this.settings().calendar));
+  protected readonly accessibleDatePattern: Signal<string> = computed(() =>
+    localeDatePattern(this.settings().locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  );
   protected readonly modeInfo: Signal<IDateModeInfo> = computed(() => dateModeInfo(this.mode()));
   protected readonly today: Signal<IsoDate> = computed(() => {
     const instant = this.clock.now();
@@ -528,6 +533,10 @@ export class Calendar {
     this.focusDateState.set(date);
     this.viewDate.set(date);
     this.focusRenderedCell(date);
+  }
+
+  protected dayNumber(day: number): string {
+    return formatDateTimeNumber(day, this.settings().locale);
   }
 
   protected dayContext(cell: ICalendarDayCell): ICalendarDayContext {
@@ -1158,7 +1167,7 @@ export class Calendar {
   }
 
   private dayLabel(date: IsoDate, metadata: IDateMetadata | undefined): string {
-    const base = formatIsoDate(date, 'EEEE d MMMM yyyy', this.adapterContext());
+    const base = formatIsoDate(date, this.accessibleDatePattern(), this.adapterContext());
     const description = resolveText(metadata?.description, this.i18n);
 
     return description ? `${base}. ${description}` : base;

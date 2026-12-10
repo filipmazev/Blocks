@@ -1454,6 +1454,188 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/forms/components/button/button.scss']
   },
   {
+    name: '--bx-button-hold-block-scale',
+    reference: 'var(--bx-button-hold-block-scale)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-emission',
+    reference: 'var(--bx-button-hold-emission)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['color-mix(in srgb, var(--btn-theme-base) 30%, white)'],
+    fallbacks: [],
+    selectors: [':host(.bx-btn-hold)'],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-fill',
+    reference: 'var(--bx-button-hold-fill)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['color-mix(in srgb, var(--bx-button-hold-surface) 84%, var(--btn-theme-base))', 'var(--bx-button-hold-resolved-fill, var(--btn-theme-active))'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-inline-scale',
+    reference: 'var(--bx-button-hold-inline-scale)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-inset',
+    reference: 'var(--bx-button-hold-inset)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-border-width, 1px)'],
+    fallbacks: [],
+    selectors: [':host(.bx-btn-hold)'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-lens-opacity',
+    reference: 'var(--bx-button-hold-lens-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-lens-visibility',
+    reference: 'var(--bx-button-hold-lens-visibility)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['hidden'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-progress',
+    reference: 'var(--bx-button-hold-progress)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-refraction-depth',
+    reference: 'var(--bx-button-hold-refraction-depth)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['5px'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-refraction-dispersion',
+    reference: 'var(--bx-button-hold-refraction-dispersion)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0.26'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-refraction-magnification',
+    reference: 'var(--bx-button-hold-refraction-magnification)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1.08'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-refraction-strength',
+    reference: 'var(--bx-button-hold-refraction-strength)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0.5'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-hold-resolved-fill',
+    reference: 'var(--bx-button-hold-resolved-fill)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--btn-theme-active)'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
+  },
+  {
+    name: '--bx-button-hold-surface',
+    reference: 'var(--bx-button-hold-surface)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-glass-surface)'],
+    fallbacks: [],
+    selectors: [':host(.bx-btn-hold)'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
     name: '--bx-button-icon-size',
     reference: 'var(--bx-button-icon-size)',
     category: 'components',
@@ -6712,7 +6894,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['1.25rem'],
     fallbacks: ['1.25rem'],
     selectors: [':root'],
-    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
+      'projects/blocks/forms/components/button/button.scss'
+    ]
   },
   {
     name: '--bx-geometry-icon-sm',
@@ -6828,10 +7014,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'calc(0.5px + 12px * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442))',
       'var(--bx-glass-material-blur, 10px)'
     ],
-    selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.bx-wheel-band', '.marker-lens', '.step-selection.is-lens'],
+    selectors: [
+      '.bx-btn-hold-lens',
+      '.bx-slide-toggle-thumb',
+      '.bx-slider-optic',
+      '.bx-tab-selection',
+      '.bx-wheel-band',
+      '.marker-lens',
+      '.step-selection.is-lens'
+    ],
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -6846,11 +7041,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0', '0.5', '0.55', '1', 'var(--bx-alert-light-opacity, 0.32)'],
+    defaults: ['0', '0.5', '0.55', '1', 'var(--bx-alert-light-opacity, 0.32)', 'var(--bx-button-hold-lens-opacity, 0)'],
     fallbacks: ['1'],
     selectors: [
       '.bx-alert',
       '.bx-breadcrumb-menu-item',
+      '.bx-btn-hold-lens',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content.is-drawer',
       '.bx-menu-item-btn',
@@ -6936,6 +7132,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.blocks-catalog-theme',
       '.bx-alert',
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-checkbox-box[data-bx-surface]',
       '.bx-checkbox-box[data-bx-surface].is-checked',
       '.bx-checkbox-box[data-bx-surface].is-invalid',
@@ -7500,6 +7697,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-alert',
       '.bx-autocomplete-panel',
       '.bx-autocomplete-panel[data-bx-refraction=fallback]',
+      '.bx-btn-hold-lens',
       '.bx-checkbox-box[data-bx-surface]',
       '.bx-checkbox-box[data-bx-surface].is-checked',
       '.bx-chip.is-filled',
@@ -7617,6 +7815,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['0', 'var(--bx-glass-material-opacity, 0.5)'],
     selectors: [
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-collapsible-trigger',
       '.bx-collapsible-trigger:hover:not(:disabled, [aria-disabled=true])',
       '.bx-date-panel-content[data-bx-surface]',
@@ -7689,6 +7888,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ],
     fallbacks: ['var(--bx-glass-surface, var(--bx-bg-surface))'],
     selectors: [
+      '.bx-btn-hold-lens',
       '.bx-date-panel-content.is-drawer',
       '.bx-slide-toggle-thumb',
       '.bx-slider-optic',
@@ -7708,6 +7908,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
@@ -7782,6 +7983,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [
       '.bx-alert',
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-chip',
       '.bx-collapsible',
       '.bx-date-panel-content[data-bx-surface]',
@@ -7947,12 +8149,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'calc(0.55 + 0.45 * var(--bx-tab-lens-opacity, 0))',
       'calc(var(--bx-toggle-lift) * 0.6)',
       'calc(var(--step-rim-interaction, 0.8) * var(--step-rim-semantic, 1))',
-      'var(--bx-alert-rim-opacity, 0.8)'
+      'var(--bx-alert-rim-opacity, 0.8)',
+      'var(--bx-button-hold-lens-opacity, 0)'
     ],
     fallbacks: ['1'],
     selectors: [
       '.bx-alert',
       '.bx-breadcrumb-menu-item',
+      '.bx-btn-hold-lens',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content.is-drawer',
       '.bx-menu-item-btn',
@@ -8031,6 +8235,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-alert',
       '.bx-alert.has-emission',
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-checkbox-box[data-bx-surface]',
       '.bx-chip',
       '.bx-collapsible',
@@ -8227,6 +8432,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.blocks-catalog-theme',
       '.bx-alert',
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-checkbox-box[data-bx-surface]',
       '.bx-checkbox-box[data-bx-surface].is-checked',
       '.bx-checkbox-box[data-bx-surface].is-invalid',
@@ -8552,10 +8758,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-field-action-icon-size, var(--bx-geometry-icon-sm, 1rem))'],
+    defaults: ['var(--bx-button-icon-size)', 'var(--bx-field-action-icon-size, var(--bx-geometry-icon-sm, 1rem))', 'var(--bx-geometry-icon-md, 1.25rem)'],
     fallbacks: [],
     selectors: [
+      '.button-feedback bx-icon',
       '.bx-autocomplete-clear.bx-btn',
+      '.bx-btn-action-icon',
       '.bx-date-clear.bx-btn',
       '.bx-date-trigger-icon-button',
       '.bx-field-action',
@@ -8569,6 +8777,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/input-field/input-field.scss',
@@ -10207,8 +10417,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0.85'],
     fallbacks: [],
-    selectors: ['.bx-tab-selection'],
-    sources: ['projects/blocks/effects/runtime/helpers/refraction.helpers.ts', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    selectors: ['.bx-btn-hold-lens', '.bx-tab-selection'],
+    sources: [
+      'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss'
+    ]
   },
   {
     name: '--bx-refraction-blur',
@@ -10235,10 +10449,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['1'],
     fallbacks: ['0.94'],
-    selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.bx-wheel-band', '.marker-lens', '.step-selection.is-lens'],
+    selectors: [
+      '.bx-btn-hold-lens',
+      '.bx-slide-toggle-thumb',
+      '.bx-slider-optic',
+      '.bx-tab-selection',
+      '.bx-wheel-band',
+      '.marker-lens',
+      '.step-selection.is-lens'
+    ],
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -10254,6 +10477,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [
+      '0.45',
       '0.75',
       '0.82',
       'var(--bx-stepper-lens-rim-width, 0.65)',
@@ -10261,10 +10485,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-wheel-refraction-depth-scale, 1.5)'
     ],
     fallbacks: [],
-    selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.bx-wheel-band', '.marker-lens', '.step-selection.is-lens'],
+    selectors: [
+      '.bx-btn-hold-lens',
+      '.bx-slide-toggle-thumb',
+      '.bx-slider-optic',
+      '.bx-tab-selection',
+      '.bx-wheel-band',
+      '.marker-lens',
+      '.step-selection.is-lens'
+    ],
     sources: [
       'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -10280,6 +10513,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [
+      'var(--bx-button-hold-refraction-dispersion, 0.26)',
       'var(--bx-dropdown-refraction-dispersion, 0.28)',
       'var(--bx-slider-refraction-dispersion, 0)',
       'var(--bx-stepper-lens-refraction-dispersion, 0.035)',
@@ -10291,6 +10525,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: [],
     selectors: [
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-date-panel-content[data-bx-surface]',
       '.bx-menu-wrapper',
       '.bx-popover-surface',
@@ -10308,6 +10543,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
@@ -10329,10 +10565,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-tab-lens-opacity, 0)'],
+    defaults: ['var(--bx-button-hold-lens-opacity, 0)', 'var(--bx-tab-lens-opacity, 0)'],
     fallbacks: ['1'],
-    selectors: ['.bx-tab-selection'],
-    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    selectors: ['.bx-btn-hold-lens', '.bx-tab-selection'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss'
+    ]
   },
   {
     name: '--bx-refraction-layer-visibility',
@@ -10355,12 +10595,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['1', 'var(--bx-slider-lens-zoom)', 'var(--bx-stepper-magnification, 1.22)', 'var(--bx-toggle-magnification, 1.18)'],
+    defaults: [
+      '1',
+      'var(--bx-button-hold-refraction-magnification, 1.08)',
+      'var(--bx-slider-lens-zoom)',
+      'var(--bx-stepper-magnification, 1.22)',
+      'var(--bx-toggle-magnification, 1.18)'
+    ],
     fallbacks: [],
-    selectors: ['.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.marker-lens', '.step-selection.is-lens'],
+    selectors: ['.bx-btn-hold-lens', '.bx-slide-toggle-thumb', '.bx-slider-optic', '.bx-tab-selection', '.marker-lens', '.step-selection.is-lens'],
     sources: [
       'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/helpers/stepper-magnifier.helpers.ts',
@@ -10383,6 +10630,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ],
     fallbacks: ['0.72'],
     selectors: [
+      '.bx-btn-hold-lens',
       '.bx-slide-toggle-thumb',
       '.bx-tab-selection',
       '.marker-lens',
@@ -10392,6 +10640,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ],
     sources: [
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss'
@@ -10408,6 +10657,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['0.18px', '0.25px', '0px', '3px', 'var(--bx-slider-lens-blur, 0.4px)'],
     fallbacks: ['0.5px'],
     selectors: [
+      '.bx-btn-hold-lens',
       '.bx-slide-toggle-thumb',
       '.bx-slide-toggle-track > .bx-slide-toggle-thumb[data-bx-refraction=fallback]',
       '.bx-slider-optic',
@@ -10419,6 +10669,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -10433,10 +10684,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-tabs-refraction-min-depth, 16px)'],
+    defaults: ['var(--bx-button-hold-refraction-depth, 5px)', 'var(--bx-tabs-refraction-min-depth, 16px)'],
     fallbacks: [],
-    selectors: ['.bx-tab-selection'],
-    sources: ['projects/blocks/effects/runtime/helpers/refraction.helpers.ts', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    selectors: ['.bx-btn-hold-lens', '.bx-tab-selection'],
+    sources: [
+      'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss'
+    ]
   },
   {
     name: '--bx-refraction-min-opacity',
@@ -10537,6 +10792,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['1', '1.05', '1.35'],
     fallbacks: ['1.15'],
     selectors: [
+      '.bx-btn-hold-lens',
       '.bx-slide-toggle-thumb',
       '.bx-slide-toggle-track > .bx-slide-toggle-thumb[data-bx-refraction=fallback]',
       '.bx-tab-selection',
@@ -10546,6 +10802,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ],
     sources: [
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -10576,6 +10833,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [
+      'var(--bx-button-hold-refraction-strength, 0.5)',
       'var(--bx-dropdown-refraction-strength, 0.9)',
       'var(--bx-slider-refraction-strength, 0.22)',
       'var(--bx-stepper-lens-refraction-strength, 0.22)',
@@ -10587,6 +10845,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: [],
     selectors: [
       '.bx-autocomplete-panel',
+      '.bx-btn-hold-lens',
       '.bx-date-panel-content[data-bx-surface]',
       '.bx-menu-wrapper',
       '.bx-popover-surface',
@@ -10604,6 +10863,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
@@ -12193,6 +12453,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/checkbox/checkbox.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
@@ -12252,6 +12513,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/date-preset-list/date-preset-list.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
@@ -12299,6 +12561,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
@@ -13784,6 +14047,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button-feedback-toast/button-feedback-toast.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
       'projects/blocks/forms/components/checkbox/checkbox.scss',

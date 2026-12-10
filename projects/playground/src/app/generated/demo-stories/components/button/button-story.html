@@ -1,6 +1,9 @@
 <button
     type="button"
     bx-button
+    [buttonType]="args().buttonType"
+    [copyConfig]="args().copyConfig"
+    [confirmConfig]="args().confirmConfig"
     [variant]="args().variant"
     [shape]="args().shape"
     [color]="args().color"
@@ -12,7 +15,10 @@
     [surfaceEffects]="args().surfaceEffects"
     [glassiness]="args().glassiness"
     [class.labelled-capsule]="args().shape === 'capsule' && args().variant !== 'icon' && !!args().content"
-    [attr.aria-label]="args().content"
+    [attr.aria-label]="args().variant === 'icon' ? args().content : null"
+    (copied)="onAction('copied', $event)"
+    (copyFailed)="onAction('copyFailed', $event)"
+    (confirmed)="onAction('confirmed', $event)"
     (click)="onAction('click', $event)">
     @if (args().customStartIcon) {
         <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />

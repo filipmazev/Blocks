@@ -11,10 +11,28 @@
             <a routerLink="/installation">Blocks installation guide</a>.
         </p>
         <app-code maxHeight="12rem" [files]="createFiles()" />
-        <button type="button" bx-button variant="tonal" (click)="copy(create())"><bx-icon name="copy" size="16" />Copy create command</button>
+        <button
+            type="button"
+            bx-button
+            variant="tonal"
+            buttonType="copy"
+            [copyConfig]="{ text: create(), toast: true }"
+            (copied)="status.set('')"
+            (copyFailed)="status.set('Copy failed. Select the code block and copy manually.')">
+            Copy create command
+        </button>
         <h2>2. Install and configure Blocks</h2>
         <app-code maxHeight="12rem" [files]="setupFiles()" />
-        <button type="button" bx-button variant="tonal" (click)="copy(setup())"><bx-icon name="copy" size="16" />Copy setup command</button>
+        <button
+            type="button"
+            bx-button
+            variant="tonal"
+            buttonType="copy"
+            [copyConfig]="{ text: setup(), toast: true }"
+            (copied)="status.set('')"
+            (copyFailed)="status.set('Copy failed. Select the code block and copy manually.')">
+            Copy setup command
+        </button>
         <h2>3. Apply your theme</h2>
         <p>
             Open Theme Studio and select Copy / setup. Copy the generated SCSS into <code>styles.scss</code> after existing palette rules. Merge the Blocks

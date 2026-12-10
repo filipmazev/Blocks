@@ -2,6 +2,48 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Copy and confirm buttons
+
+- Added independent `buttonType="copy"` and `buttonType="confirm"` behaviors to Button. `ICopyButtonConfig` and `IConfirmButtonConfig` consolidate clipboard
+  values, completion cooldown, icon visibility/placement and optional neutral toast settings, including screen position, `ResolvableText` content and icon
+  controls. `BX_BUTTON_DEFAULTS` supplies application defaults; visual variants and native HTML types remain independent.
+- Copy changes its built-in copy icon to a checkmark only after a successful write, temporarily blocks activation while retaining focus, and emits value-free
+  `copied`/`copyFailed` events. Confirm emits `confirmed`. Action types own clicks; use their completion outputs for application work. Existing default buttons
+  retain normal clicks.
+- Optional hold confirmation fills the inner material and commits automatically at its configurable deadline. Progress follows a broad bell-shaped velocity
+  curve while shared fluid and elastic springs handle material pressure and rollback. Early release, cancellation, Escape, focus loss and stale/disabled state
+  do not confirm. Keyboard holds and a two-activation alternative for click-only assistive technology share the same guards.
+- The hold lens stays hidden at rest. Its moving edge uses the Tabs refraction renderer with shallow depth, restrained dispersion and content magnification;
+  filled buttons use a distinct contrast-limited material beneath the ink. Shared lighting, reduced motion, transparency and glass-quality policies remain
+  authoritative. A narrow `5px` optical depth and `0.26` dispersion retain visible RGB separation where the advancing rim crosses backdrop detail. Safari keeps
+  the same material/lighting fallback as Tabs; its automatic mode does not use SVG backdrop refraction.
+- Optional translated `holdingText` and `successText` change the visible label while reserving the largest label's dimensions. Inactive text stays out of the
+  accessibility tree; `activeText()` supports custom accessible-name bindings. The hold glass grows and morphs with the material instead of sliding in.
+- Fixed WebKit clamping the growing hold fill to an icon-sized square: explicit dimensions let the fill reach the full inner width while preserving its liquid
+  entrance and height cap. Confirmation still fires at the configured deadline without requiring release.
+
+## Shared regional and time-zone conventions
+
+- Unified reactive date/time configuration through `BxDateTimeConfigService`: `defaults()` and `resolve()` now agree after locale changes. Optional
+  `IBxI18nAdapter.locale` supplies a reactive regional default; explicit application and component settings still win. Locale and IANA time zone are
+  independent.
+- Added service methods `formatDate`, `formatTime`, `formatDateTime`, `formatInstant`, `toInstant` and `fromInstant`, plus optional `today` overrides. Shared
+  displays follow changes when called inside a computation. Civil dates/times retain their values; instant formatting converts to the effective zone.
+- Fixed TimePicker retaining an inherited zone after opening. Local zone choices persist until the configured zone changes. Omitted precision, step and
+  zone-label inputs now inherit shared defaults; DatePicker's omitted `allowNaturalLanguage` does likewise. These input signals now read as optional values;
+  consumers inspecting them should handle `undefined` or use `BxDateTimeConfigService.resolve()`. Explicit input bindings remain supported.
+- Regional formats now preserve separators, spacing, month/year order and day-period placement. Calendar cells, wheels and formatted values use localized digits
+  while canonical models stay ASCII. Week bounds and accessible date labels follow regional ordering. Typed period input and formatted zone suffixes round-trip
+  through the existing controls. Explicit patterns preserve legacy presentation where desired.
+- Corrected DST fold detection and chronological gap resolution, including non-hour transitions. `dateTimeToInstant` accepts an optional disambiguation policy;
+  service conversions use configured `localTimeDisambiguation`. `compatible` picks the earlier fold instant and moves forward across gaps; `reject` returns null
+  for both. Applications that relied on the previous incorrect resolution should review affected ambiguous/skipped timestamps.
+- Added `formatIsoDateTimePattern`, `formatDateTimeNumber`, `localeTimePattern` and `localeDateTimePattern`; `localeDatePattern` accepts optional Intl
+  date-field options.
+
+- Whole-hour serialization now clears minutes consistently in zoned conversions. Natural-language times with single-digit hours or minutes serialize canonically
+  instead of failing validation.
+
 ## Input types and composable fields
 
 - Unified clear, reveal, copy and picker action geometry and hover/pressed/focus/disabled states through shared `field-action` styling. Backings now have an
@@ -10,8 +52,6 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   Sass mixin remains a compatibility alias. Icon accepts `--bx-icon-size` with its `size` input as fallback.
 
 - Password visibility and copy glyphs use the same trailing inset as the label/content inset and SearchInput clear action, preserving touch target sizes.
-- PhoneInput now has its own interactive Examples view instead of falling through to the modal demonstration. Its catalog preview mapping is registered so
-  component-preview generation and builds include the new control.
 
 - InputField password controls have a configurable, translated show/hide action that preserves the editor, selection and model; reset and disabling conceal the
   value. Readonly values remain inspectable. Visibility/copy icons share the label/content inline inset, including larger touch targets. Native paste and
@@ -29,7 +69,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Added `PhoneInput`, canonical `IPhoneNumberValue`, optional country choices and `IPhoneNumberAdapter`, with `BX_PHONE_NUMBER_ADAPTER` application defaults.
   The bundled adapter checks international syntax and extensions; metadata-dependent national validation remains opt-in and adds no dependency to InputField.
 - InputField retains native date/time/search/color editors. Documentation recommends DatePicker, TimePicker and SearchInput explicitly when their richer Blocks
-  behavior is needed; changing `type` never swaps components or value formats. The Playground includes type presets, adornments and a PhoneInput entry.
+  behavior is needed; changing `type` never swaps components or value formats.
 
 ## Floating fields and picker focus
 
@@ -69,10 +109,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   icon size. Multiple visuals retain symmetric padding, and both sides of text-bearing rounded and extended floating actions respect the curvature minimum.
   Fixed capsules and icon circles keep their circular ends.
 - Menu and tab headers support independent inline and block padding while deriving both axes of their inner radii from the same layout values. Menu and option
-  highlights copy their target's corner shape. Inset card media and collapsible triggers follow their parent contours, and the Geometry Playground includes the
-  border in its interactive inset calculation.
-- The Button Playground keeps text visible when switching a labelled button to capsule shape. The Context Menu Playground accepts right-click across the live
-  preview and retains the keyboard and touch paths.
+  highlights copy their target's corner shape. Inset card media and collapsible triggers follow their parent contours.
 - Button radius now flows through `--bx-button-radius`. Its rendered value is unchanged: rounded rectangles stay `radius(md)`, while icon, floating, extended
   and capsule shapes stay pill. New local customization points are `--bx-button-padding-inline`, `--bx-button-min-block-size`, `--bx-button-content-block-size`,
   `--bx-button-icon-size` and `--bx-button-optical-correction`; set the correction to `0px` to keep symmetric padding.
@@ -89,8 +126,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Glass lighting
 
-- Refraction uses the shared rim lighting from nearby surfaces, images, and interaction. Enhanced quality reflects actual surrounding pixels, and the Appearance
-  article uses the same refraction profile as library surfaces.
+- Refraction uses the shared rim lighting from nearby surfaces, images, and interaction. Enhanced quality reflects actual surrounding pixels.
 - Replace fixed refractive glint and caustic CSS overrides with a scene light when supplying custom illumination. The shared `--bx-glass-rim-visibility` control
   still adjusts rim visibility.
 - Time wheels refract the moving digits near the selection band edges. The Stepper's clear, unblurred lens reveals the colored ink and backing of each marker
@@ -135,11 +171,10 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   Visible validation errors cast a soft danger reflection onto nearby glass in the same form. The invalid field retains its own danger contour and message.
   Adjacent controls no longer pick up one another's semantic fills as ambient light.
 - The shared CSS renderer follows the visible corner arcs and gives bright samples more weight. Separate diffuse reflections carry surrounding colors into the
-  face. Distance and obstruction attenuate nearby interaction light, and caps bound stacked contributions. Authored lights such as Orby's retain their colors.
-  Selected buttons retain a thinner inset contour.
+  face. Distance and obstruction attenuate nearby interaction light, and caps bound stacked contributions. Authored lights retain their colors. Selected buttons
+  retain a thinner inset contour.
 - Round radio controls use a continuous contour for hover and checked states so directional light can move across the rim smoothly.
-- SVG glass blurs the backdrop before bending it, preserving the visible lens shape in Chrome. The article preview uses slight backdrop magnification on its
-  search and navigation bars.
+- SVG glass blurs the backdrop before bending it, preserving the visible lens shape in Chrome.
 - Custom surfaces that intentionally cast colored interaction light can set `bxSurfaceEmissionSpill="color"` or runtime `emissionSpill: 'color'`. Use `none` to
   keep all interaction illumination on the emitting surface, or omit the option for neutral reflections.
 - Custom surfaces can opt into the tonal-button reflection with `bxSurfaceEmissionSpill="tinted"` or runtime `emissionSpill: 'tinted'`.
@@ -154,22 +189,19 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   link or compact Retry icon. A session position overrides the global Toastr position. Long filenames use ellipsis with a tooltip. Custom interfaces can bind
   `session.files()` to read per-file state and use file-bound pause, resume, retry, cancel, and remove controls.
 - Toast close controls have a larger hit area and follow the trailing corner in both reading directions, leaving room for content and icons in RTL.
-- Custom and simple toasts can take an owning `modal` reference so they appear above that dialog's backdrop and close with it. The Theme Studio setup wizard
-  uses this for its clipboard confirmation.
+- Custom and simple toasts can take an owning `modal` reference so they appear above that dialog's backdrop and close with it.
 
 - InputField, Select and MultiSelect inset projected `bxIconStart` and `bxIconEnd` visuals using the existing field adornment padding and gap in either text
   direction, fixing theme swatches and custom field icons against the control edges.
 
-- SidePanel adds optional `resizeInitialWidth` for a stable double-click/Enter reset and shrink reference when restoring saved widths. The Playground's
-  persisted panel sizes now reset to their original defaults across navigation and refresh.
+- SidePanel adds optional `resizeInitialWidth` for a stable double-click/Enter reset and shrink reference when restoring saved widths.
 - Vertical labelled dividers retain visible line segments around their label, including intrinsically sized containers.
 - Disabled collapsible and accordion-item triggers use the shared disabled foreground and opacity while readonly triggers retain enabled presentation.
 - Embedded bottom drawers remove their closed surface, reset gesture state when reopened, and no longer leave translated content in scrollable overflow.
 - Native sliders render themed tick marks above the custom rail when `showTickMarks` is enabled, independently of browser datalist painting.
 - Added promise-based `IndexedDbService` to `@filip.mazev/blocks/core` with typed `open`, request/transaction helpers,
   `get`/`getAll`/`put`/`delete`/`clear`/`count`, commit-aware transactions with rollback on operation failures, declarative `IIndexedDbStore` store/index
-  additions, shared per-name connections, and SSR-safe `supported` availability reporting. See the
-  [IndexedDB guide](../../../projects/playground/src/app/components/screens/utilities/components/indexed-db/README.md).
+  additions, shared per-name connections, and SSR-safe `supported` availability reporting.
 
 ## Shared row swipe actions
 
@@ -178,8 +210,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Successful actions display a checkmark during their existing closing/exit animation, with translated `swipeCompletedLabel` status feedback and no added dwell.
   Only returned promises show a loading spinner; synchronous Read/Unread updates remain immediate even while ongoing wheel input retains the row.
 - The primary control now translates at fixed dimensions with its rounded hover/active highlight intact. Added `--bx-swipe-content-gap` (default `spacing(2)`)
-  before the transparent action gutter. The examples remove per-row material borders and share their first message’s template/styles with the Playground. A blue
-  unread dot sits above the title and disappears for read messages without leaving a title indent.
+  before the transparent action gutter.
 
 - Added configurable successful completion: action `completion` overrides row `swipeCompletion` (`collapse` by default). `dismiss` animates the row out and
   collapses its space before hiding it and emitting `swipeDismissed` for application-owned collection removal. `restoreSwipeRow()` restores retained hidden
@@ -187,29 +218,20 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Full-swipe promise handlers keep the capsule fully stretched while pending, with the spinner replacing its icon. Rejection retains the expanded action with an
   explicit retry label/icon. Added action `retryLabel`/`retryIcon`, row `swipeRetryLabel`/`swipeLoadingLabel`, event `retry`, and pending/error/dismissal
   states. Pending requests resist outside closure and repeated activation. Stale completions and teardown cannot update a newer presentation.
-- Archive/Delete examples now simulate requests, failure/retry and animated row removal, with a switch for collapse-on-success and row restoration. Generated
-  Playground controls expose completion and translated retry/status text alongside gesture settings.
 
 - Trackpads invoke immediately when actual input crosses the full-swipe commit threshold, so momentum tails do not delay loading feedback. Remaining input is
   consumed without repeated invocation. Successful completion waits for an ongoing wheel burst to end before closing/removing the row. Pointer/touch holds
   continue to activate on release; reversing before commit cancels.
-- The configurable Swipe Actions Playground now renders a large mail-style row with editable sender, subject, preview, unread status and width. Example messages
-  implement Read/Unread actions with a blue unread dot and explicit status; those updates collapse the actions and preserve the message.
 - Extra trackpad resistance scales down for stretches wider than two measured action columns, bounding additional effort on long rows without accelerating
   movement beyond one-to-one. Reversals use the same continuous curve and ordinary reveal remains unresisted.
-- Archive uses the same strong resistance curve as Delete in the examples. The Playground now exposes individual resistance, plateau/end, arm/commit threshold,
-  enabled and ready-label controls, row presentation/width inputs, RTL and editable action arrays. Configuration field generation supports boolean/object unions
-  and preserves disabled state when editing a boolean configuration as an object.
-- MenuItems retain their rounded hover/active material on the moving primary control while actions are revealed; action gutters stay transparent. Example
-  toggles and buttons align using dynamic support sizing.
+- MenuItems retain their rounded hover/active material on the moving primary control while actions are revealed; action gutters stay transparent.
 - Disabled overflow arrows retain their hit area and preserve focus. Repeated clicks after reaching either end of the action carousel no longer collapse the
   row.
 
 - Trackpad content now follows input directly; the shared spring handles release rather than continuously chasing wheel events.
 - Added per-action `fullSwipeConfig` and trackpad `resistance`. Initial resistance is 1.25 for ordinary actions and 8 for destructive actions; default commit
   fractions are 0.78 and 0.94 respectively. Explicit per-action settings override row settings and role defaults. Pointer/touch travel stays one-to-one. Icon
-  travel and caption fade now complete at the resolved commit threshold. Equal-sized Archive/Delete examples share strong stretch resistance and demonstrate
-  their different commit thresholds. Applications requiring the former 0.9 commit fraction can preserve it with
+  travel and caption fade now complete at the resolved commit threshold. Applications requiring the former 0.9 commit fraction can preserve it with
   `[swipeFullAction]="{ commitThreshold: 0.9, resistance: 1 }"`.
 
 - Trackpad readiness follows visible action entrance completion and remains valid across continuation bursts. Exposed action strips retain hit testing during
@@ -228,7 +250,6 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Appearance uses a separate elastic spring for each entering capsule and caption, with visible growth, bounded overshoot and staggered starts. Opacity stays
   stable; live reduced motion snaps the sequence and closing cancels pending starts.
 
-- Added the dedicated `/components/swipe-actions` catalog page with configurable Playground, shared compact/large examples and generated documentation.
 - Added ordered spring appearance for capsules and captions, reversed in RTL and subtler for one action. Live reduced motion removes decorative deformation.
   Content now translates without resizing or reflow. A reverse gesture only collapses the exposed side; a fresh gesture immediately interrupts that collapse.
 - Added cancelable full pointer/touch and trackpad swipes, `swipeFullAction: boolean | ISwipeFullActionConfig`, action-level `fullSwipe`, and the `full-swipe`
@@ -253,17 +274,14 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   translated `ariaLabel`, `loading` and semantic `--bx-menu-item-color` customization.
 - Overflow paging uses circular, vertically centered controls in padded gutters, with directional mask fades. Its shared spring targets measured action anchors,
   retargets repeated clicks and yields to direct scrolling; exact scroll-padding-aware destinations and removal of competing CSS snapping prevent a second
-  adjustment after settling. Both compact and large constrained rows are demonstrated.
+  adjustment after settling.
 - Added optional `TooltipDirective.bxTooltipDwell` in milliseconds, defaulting to `0`; pending opening cancels on leave, focus loss, scroll, Escape and
   teardown. Compact swipe action names default to 400 ms through `swipeTooltipDwell`; large clipped-caption tooltips stay immediate, and neither presentation
-  enables touch tooltips. The Tooltip Playground exposes an adjustable dwell control.
+  enables touch tooltips.
 - Filled action controls opt out of shared menu-row background suppression through `data-bx-selection-exclude`, keeping semantic hover/active fills and their
   paired foregrounds intact, including accent actions inside constrained groups.
 - ContextMenuDirective supports `openFrom(origin, event)` for composed controls. Shared overlay theme inheritance now tracks nested popup ownership through
   `containsOverlayTarget`, keeping parent menu focus and interaction intact. Menu selection lighting excludes rows during an active swipe.
-- Menu and MenuItem Playground examples cover both gesture directions, ordinary rows, overflow, custom/nested/overlay contexts, RTL and asynchronous
-  failure/retry, including visible retry feedback for the same failed request and configurable row removal. Theme Studio persistence and layout changes remain
-  deferred. No existing API requires migration.
 
 ## Date and time controls
 
@@ -281,9 +299,8 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   placeholders and optional separate fields. Multiple selections commit immediately and appear as removable Tags with truncation and a `+N` tooltip.
 - Added configurable opening icons, optional translated Today/Now actions that select through normal guards, and independent control of today's calendar marker.
   Date opening icons toggle the active panel closed. Popovers share native scroll anchoring with selects; their tracker also handles selection and navigation
-  measurements without double-applying scroll offsets. Both shortcuts are off by default in the library and demos. Omitted shortcut labels render no action or
-  empty space. Calendar weekday headings default to narrow initials and month names to short names, with full accessible names and configurable localized
-  formats.
+  measurements without double-applying scroll offsets. Both shortcuts are off by default. Omitted shortcut labels render no action or empty space. Calendar
+  weekday headings default to narrow initials and month names to short names, with full accessible names and configurable localized formats.
 - Date presets work in every selection mode, support disabled items and translated descriptions/groups, and scroll independently. Restrictions include bounds,
   blocked dates/weekdays/intervals, filters, selection counts, inclusive range lengths and crossing policies. Reversed manually typed range endpoints produce
   specific field errors with formatted bounds.
@@ -457,8 +474,6 @@ navigation's reduced-motion and keyboard-focus behavior.
   backgrounds with marker/label hover feedback. Disabled steps are visibly muted; read-only presentation retains focus and progress with neutral markers.
 - Includes roving keyboard navigation, RTL support, accessible status descriptions, predictable wizard focus, and shared reduced-motion/transparency and
   forced-color behavior. Shared text defaults are configurable through `BX_STEPPER_DEFAULTS` and per-instance labels.
-- Added the `/components/stepper` playground with appearance controls, section navigation, form validation, asynchronous save failure/retry, controlled
-  confirmation and dynamic steps. Colocated guides and browser regression coverage document the supported integration patterns.
 
 See the [Stepper guide](../../../projects/blocks/navigation/components/stepper/README.md) for public imports, runnable examples, configuration, and
 accessibility.
@@ -467,8 +482,7 @@ accessibility.
 
 - Related nested contours now follow `inner radius = max(0px, outer radius - inset)`, including padding, intervening gaps and the parent's border width. The
   shared `nested-radius()` Sass helper applies this to menu and select options, autocomplete results, tab triggers/backings, card media, collapsible headings,
-  chip actions and numeric-field spinner groups. Independent controls and circular markers retain their own shapes. The rule is recorded in `AGENTS.md` for
-  future changes.
+  chip actions and numeric-field spinner groups. Independent controls and circular markers retain their own shapes.
 - Menu and option hover/focus surfaces now copy all four computed corners from their target, including asymmetric overrides. Menu, select, autocomplete and
   pill-tab surfaces expose documented radius overrides; their default inner corners track the containing surface's live radius and spacing tokens.
 - Stepper markers and connectors now receive the existing engine's directional and ambient light independently of their emission. Current filled indicators emit
@@ -495,8 +509,6 @@ accessibility.
   design tokens and theme scales remain intact; no dependency or competing lighting renderer was added.
 - Live reduced motion snaps travel/fills and removes deformation. Reduced transparency independently uses existing opaque fallbacks. Native semantics, disabled
   states, focus outlines, and committed selection remain authoritative. Motion controllers and observers stop on teardown.
-- Review `/components/stepper` and `/components/tabs`, including rapid selection, variable widths, overflow, dynamic tabs, guards, vertical layouts and the
-  independent accessibility settings in `/appearance`. The reviewed pilot direction also informs the shared rollout below.
 
 ## Shared visual transitions
 
@@ -519,7 +531,7 @@ accessibility.
 
 ## Shared motion rollout
 
-- Recorded the reviewed material and interaction principles in `AGENTS.md`. Segment steppers retain continuous, brighter fills; cards keep local feedback.
+- Segment steppers retain continuous, brighter fills; cards keep local feedback.
 - Sliders and range sliders now use bounded velocity stretch and pressure recovery while preserving immediate native values and pointer precision. Range
   deformation decreases as thumbs approach. Thumb and fill use the same received-light context. Held thumbs add clear local refraction over the magnified rail,
   without an accent wash; resting thumbs retain their opaque material.
@@ -539,7 +551,7 @@ accessibility.
   rendering and reduced motion remain immediate. Passive tags keep their established shape; their actions and pagination controls inherit button feedback.
   Existing side-navigation width/reveal behavior remains the reference for larger navigation surfaces.
 - Existing theme tokens, palette roles, async data ownership, guards, and public selection contracts are retained. Shared CSS curves live in the existing motion
-  Sass helper; no dependency or parallel lighting system was added. Relevant guides and existing Playground examples document the behavior and review controls.
+  Sass helper; no dependency or parallel lighting system was added.
 
 ### Interaction review refinements
 
@@ -586,7 +598,7 @@ accessibility.
   dragging restore the sheet without dismissing it; accepted release requests still use the modal close guard.
 - Shared surface pressure adapts to the input modality and preserves velocity through repeated presses. Reduced motion removes deformation and all CSS delays.
 - Menu and option selection surfaces use a clipped decorative layer so spring overshoot cannot create scrolling. Field, disclosure and panel feedback uses
-  shared motion curves. The runtime guide records interaction contracts and Playground review routes across component families.
+  shared motion curves.
 
 - Swipe actions keep pill-shaped commands while the configured group fits the area the row can reveal and use icon-only circles only when it does not, so the
   presentation follows the measured row width and action count rather than the viewport. Smaller paging gutters preserve keyboard access, named actions and

@@ -77,6 +77,10 @@ slot, preserving entry-point dependency boundaries.
 `showToday` controls only the current-day marker and accessible `aria-current`; it defaults to `true`. The playground exposes a Highlight today toggle
 independently of the Today shortcut. Week selection highlights all seven days and prevents choosing weeks with unavailable or out-of-bounds dates.
 
+Locale, calendar, zone and week rules inherit [Core's shared configuration](../../../core/README.md#shared-date-and-time-conventions), with instance inputs
+taking precedence. Application changes update mounted calendars and availability requests. The zone determines Today without converting stored civil dates. Day
+and period numbers use localized digits; accessible date labels follow regional field order while retaining the displayed calendar's components.
+
 ## Playground
 
 See `/components/calendar`.

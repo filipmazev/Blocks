@@ -287,8 +287,10 @@ export class DatePicker extends BxValueControl<DatePickerValue> {
   public readonly minimalDaysInFirstWeek: InputSignal<number | undefined> = input<number | undefined>(undefined);
   /** Optional display and input pattern; omission uses shared defaults. Optional. */
   public readonly dateFormat: InputSignal<string | undefined> = input<string | undefined>(undefined);
-  /** Whether typed input may resolve natural-language expressions. Defaults to `false`. */
-  public readonly allowNaturalLanguage: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
+  /** Whether typed input may resolve natural-language expressions. Omission inherits shared settings, falling back to `false`. */
+  public readonly allowNaturalLanguage: InputSignalWithTransform<boolean | undefined, unknown> = input<boolean | undefined, unknown>(undefined, {
+    transform: (value) => (value == null ? undefined : booleanAttribute(value))
+  });
   /** Whether the field accepts typed dates in addition to the panel. Defaults to `true`. */
   public readonly editable: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
   /** Overlay presentation; `'auto'` uses the bottom drawer below the mobile breakpoint and a popover otherwise. Defaults to `'auto'`. */
@@ -788,7 +790,7 @@ export class DatePicker extends BxValueControl<DatePickerValue> {
       const range = valueHighlightRange(this.mode(), date, this.settings().weekStartsOn);
 
       return range?.start && range.end
-        ? `${formatIsoDate(range.start, 'dd MMM', this.formatContext())} ${this.settings().rangeSeparator} ${formatIsoDate(range.end, 'dd MMM yyyy', this.formatContext())}`
+        ? `${formatIsoDate(range.start, pattern, this.formatContext())} ${this.settings().rangeSeparator} ${formatIsoDate(range.end, pattern, this.formatContext())}`
         : formatIsoDate(date, pattern, this.formatContext());
     }
 
@@ -1095,7 +1097,7 @@ export class DatePicker extends BxValueControl<DatePickerValue> {
   }
 
   private parseSingleDate(text: string): IsoDate | null {
-    if (this.allowNaturalLanguage()) {
+    if (this.settings().allowNaturalLanguage) {
       const natural = parseNaturalDate(text, {
         now: this.clock.now(),
         timeZone: this.settings().timeZone,
@@ -1111,7 +1113,7 @@ export class DatePicker extends BxValueControl<DatePickerValue> {
 
     if (this.modeInfo().period === 'week') {
       const parts = text.split(this.settings().rangeSeparator);
-      const endpoint = parts.length === 2 ? parseDateInput(parts[1].trim(), 'dd MMM yyyy', parseContext).value : null;
+      const endpoint = parts.length === 2 ? parseDateInput(parts[1].trim(), this.settings().dateFormat, parseContext).value : null;
       const anchor = endpoint ? periodBounds(endpoint, 'week', this.settings().weekStartsOn).start : null;
 
       if (anchor && this.formatEndpoint(anchor) === text.trim()) return anchor;
@@ -1124,7 +1126,7 @@ export class DatePicker extends BxValueControl<DatePickerValue> {
         : [this.settings().dateFormat, 'yyyy-MM-dd'];
 
     for (const pattern of patterns) {
-      const parsed = parseDateInput(text, pattern, parseContext);
+      const parsed = parseDateInput(text, pattern, parseContext, this.modeInfo().period ?? undefined);
 
       if (parsed.value) return this.modeInfo().period === 'week' ? periodBounds(parsed.value, 'week', this.settings().weekStartsOn).start : parsed.value;
     }

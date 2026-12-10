@@ -8,4 +8,6 @@ export interface IBxI18nAdapter {
   translate(key: string, params?: Record<string, unknown>): string;
   /** Reactive language revision; changing it invalidates text already rendered by Blocks. Optional. */
   version?: Signal<number>;
+  /** Optional reactive BCP 47 locale for date/time conventions. Explicit date/time configuration takes precedence; omission preserves runtime defaults. */
+  readonly locale?: Signal<string | undefined>;
 }

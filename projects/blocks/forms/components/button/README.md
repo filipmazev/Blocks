@@ -193,3 +193,90 @@ Open `/components/button-loading` for fake asynchronous actions with and without
 Project noninteractive elements marked `bxIconStart` or `bxIconEnd` to place logos or custom visuals beside the label. Import `IconContentDirective` from
 `@filip.mazev/blocks/primitives`. These slots take precedence over the built-in icons in the same positions. Keep the identifying label visible and mark
 decorative content appropriately. See the [shared slot guide](../../../primitives/directives/icon-content/README.md).
+
+## Copy and confirm types
+
+`buttonType` selects `default`, `copy` or `confirm` independently of `variant` and the native HTML `type`. Keep `type="button"` on action buttons inside forms.
+Copy and confirm own activation and prevent native navigation/submission and ordinary click handlers; bind `copied`, `copyFailed` or `confirmed` for application
+work. A default button retains its existing click and submit behavior.
+
+```html
+<button
+    bx-button
+    type="button"
+    buttonType="copy"
+    variant="tonal"
+    [copyConfig]="{ text: source(), resetAfterMs: 2000, iconPlacement: 'end', toast: { position: 'top-center', content: { key: 'clipboard.copied' } } }">
+    Copy code
+</button>
+<button
+    bx-button
+    type="button"
+    buttonType="confirm"
+    variant="tonal"
+    glassiness="auto"
+    [confirmConfig]="{ holdToConfirm: true, holdDurationMs: 1250, icon: 'save', holdingText: 'Keep holding to save', successText: 'Saved changes' }"
+    (confirmed)="save()">
+    Save theme
+</button>
+```
+
+All clipboard settings live in `ICopyButtonConfig`; confirmation uses `IConfirmButtonConfig`. Optional application defaults use
+`{ provide: BX_BUTTON_DEFAULTS, useValue: { copy: { toast: true }, confirm: { resetAfterMs: 2000 } } }`. Instance properties override shared settings, then
+library defaults apply. Partial toast objects retain unrelated shared toast properties. Explicit `false`, zero and empty text remain meaningful.
+
+| Property                   | Default                             | Behavior                                                                                                        |
+| -------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `text` (copy)              | `''`                                | Literal clipboard text, or a synchronous function called on activation. Never translated or included in events. |
+| `resetAfterMs`             | `1600`                              | Completion checkmark and disabled duration in milliseconds; zero allows reuse on the next turn.                 |
+| `icon`                     | `copy` / `shield-check`             | Idle Lucide glyph.                                                                                              |
+| `successIcon`              | `check`                             | Completion glyph in the same stable slot.                                                                       |
+| `showIcon`                 | `true`                              | Show the built-in glyph in both states; false removes the slot.                                                 |
+| `iconPlacement`            | `start`                             | Logical `start` or `end`; start is left in LTR.                                                                 |
+| `successLabel`             | `Copied to clipboard` / `Confirmed` | `ResolvableText` announcement that preserves the visible label and accessible name.                             |
+| `errorLabel` (copy)        | `Copy failed`                       | `ResolvableText` announcement after a failed write; no cooldown or success toast starts.                        |
+| `toast`                    | `false`                             | Enable the success toast with true or configure it with the object below.                                       |
+| `holdToConfirm` (confirm)  | `false`                             | Confirm automatically when a hold completes instead of on a click.                                              |
+| `holdDurationMs` (confirm) | `1000`                              | Required hold time in milliseconds; zero completes on the next animation frame.                                 |
+| `holdLabel` (confirm)      | `Hold to confirm`                   | Translated accessible hold instruction. Keep a visible hold instruction near important actions.                 |
+| `armedLabel` (confirm)     | `Activate again to confirm`         | Translated instruction for click-only assistive technology.                                                     |
+
+The optional `IButtonFeedbackConfig` toast accepts `position` (all six Toastr screen positions, default `bottom-right`), `content` (`ResolvableText`, defaulting
+to the completion label), `durationInMs` (default `2400`; zero persists with a close action), `icon` (default `check`), `showIcon` (default `true`) and
+`iconPlacement` (`start` by default). It uses the existing neutral glass toast, inherits live theme and translation changes, and belongs to the nearest modal.
+
+The glass stays hidden until a hold starts. Its moving front uses the Tabs local refraction renderer and lens rim, with a shallow optical band, restrained
+dispersion, and slight magnification, above the native ink while its material stays behind it. Global glassiness, quality, reduced transparency and reduced
+motion remain authoritative. `--bx-button-hold-refraction-strength`, `--bx-button-hold-refraction-dispersion`, `--bx-button-hold-refraction-depth` and
+`--bx-button-hold-refraction-magnification` customize the existing optical renderer (defaults `0.5`, `0.26`, `5px` and `1.08`, respectively). Chromatic
+separation follows the actual backdrop detail at the advancing rim. Browsers using the same CSS fallback as Tabs, including Safari in automatic glassiness,
+retain the material and rim lighting without SVG backdrop distortion or RGB separation.
+
+Filled variants use a distinct hold material resolved against the actual label and backing colors, retaining contrast headroom for received light.
+
+Hold confirmation fills an inset surface using the existing Blocks lighting renderer and a coordinated light at the advancing fill edge without scaling text,
+changing dimensions or adding scroll overflow. `--bx-button-hold-emission` customizes its light color and `--bx-button-hold-fill` overrides its semantic fill
+and `--bx-button-hold-inset` controls the inner gap (defaulting to the border width). Pointer/touch and Space/Enter holds share the same clock. The fluid and
+elastic runtime presets carry fill retraction and material squash/stretch; labels and hit targets remain stable. The fill accelerates and decelerates through
+the broad bell-shaped velocity curve while pressure and release use the shared springs. Confirmation fires immediately when `holdDurationMs` elapses. Before
+completion, release, leaving the button, pointer cancellation, lost capture, Escape, focus loss, hidden documents, disabled/loading changes and configuration
+changes cancel without emitting `confirmed`. Native touch scrolling and zoom remain available. Under reduced motion the direct hold progress remains visible,
+without an added decorative animation. Click-only assistive technology can activate twice within five seconds instead of holding. An ordinary pointer click
+never bypasses the hold.
+
+Completion indicates a clipboard write or committed confirmation intent. It does not imply a successful asynchronous save: the application owns `loading`,
+errors and completion of that work. Clipboard writes use Angular CDK Clipboard and require a browser user action. Use a native button for built-in keyboard
+semantics. Give icon-only actions an accessible name and avoid projecting a second copy/confirm icon unless intentional.
+
+Optional `holdingText` (confirm) and `successText` (copy or confirm) accept `ResolvableText`. The visible text changes only when supplied, and all configured
+labels share one reserved grid cell so the button keeps its maximum width and height across states. Inactive labels stay out of the accessibility tree.
+`activeText()` returns the resolved state text or undefined when projected content is active; keep an explicit `aria-label` in sync, or let visible text name a
+native button. Use the built-in `icon` or named `bxIconStart`/`bxIconEnd` slots alongside state labels.
+
+The hold glass grows from a small rounded volume with the fill. Its own shape deforms through the existing elastic spring; it does not enter from outside the
+button. Optical magnification bends content separately from chromatic dispersion, keeping the shallow rim readable. The configured hold duration remains the
+confirmation deadline regardless of the velocity curve. Explicit dimensions preserve the growing shape in WebKit without letting its height cap constrain the
+fill width. Completion text describes committed confirmation intent; applications still own asynchronous work.
+
+Completion cooldown uses `aria-disabled` and the same activation guards while retaining keyboard focus and a valid modal return target. Explicit `disabled` or
+`loading` still applies native disabling. Key auto-repeat cannot restart a copy/confirm action after its cooldown without a fresh press.

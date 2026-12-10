@@ -13,7 +13,6 @@ import { Stepper } from '@filip.mazev/blocks/navigation';
 import { Tab, Tabs } from '@filip.mazev/blocks/primitives';
 
 import { Code } from '@playground/components/shared/code/code';
-import { ClipboardFeedbackService } from '@playground/services/clipboard-feedback.service';
 import { ThemeStudioService } from '@playground/services/theme-studio.service';
 import {
   STUDIO_CLI_COMMANDS,
@@ -28,14 +27,11 @@ import { studioCreateCommand } from '@playground/shared/helpers/theme-studio-set
 @Component({
   selector: 'app-theme-studio-setup',
   imports: [Button, Icon, Code, Tabs, Tab, RouterLink, Stepper, ModalFooterDirective, ModalHeaderDirective],
-  providers: [ClipboardFeedbackService],
   templateUrl: './theme-studio-setup.html',
   styleUrl: './theme-studio-setup.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ThemeStudioSetup extends Modal<undefined, undefined> {
-  private readonly clipboardFeedbackService = inject(ClipboardFeedbackService);
-
   protected readonly themeStudioService = inject(ThemeStudioService);
 
   private readonly focusContent: WritableSignal<boolean> = signal(false);
@@ -108,9 +104,5 @@ export class ThemeStudioSetup extends Modal<undefined, undefined> {
     const step = STUDIO_SETUP_IDS[STUDIO_SETUP_IDS.indexOf(this.activeStep()) + direction];
 
     if (step) this.selectStep(step, true);
-  }
-
-  protected copy(text: string, label: string): void {
-    this.status.set(this.clipboardFeedbackService.copy(text) ? '' : `Copy failed. Select the ${label.toLowerCase()} code block and copy it manually.`);
   }
 }

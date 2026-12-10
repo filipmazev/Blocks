@@ -14,7 +14,7 @@ export function getButtonIconSide(label: Element, icon: Element): 'start' | 'end
   let node: Node | null = walker.nextNode();
 
   while (node) {
-    if (!icon.contains(node) && node.textContent?.trim() && isRenderedText(node, label)) {
+    if (!icon.contains(node) && node.textContent?.trim() && isRenderedButtonText(node, label)) {
       if (icon.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING) hasTextBefore = true;
       else hasTextAfter = true;
 
@@ -30,16 +30,18 @@ export function getButtonIconSide(label: Element, icon: Element): 'start' | 'end
 }
 
 /**
- * Check whether projected text participates in layout, including responsive labels suppressed with CSS.
+ * Check whether projected text is painted for optical classification, including responsive and reserved state labels.
  * @param node - Text node in the projected label.
  * @param label - Boundary for the ancestor check.
- * @returns Whether the projected text participates in layout inside the label.
+ * @returns Whether the projected text is visible inside the label boundary.
  */
-function isRenderedText(node: Node, label: Element): boolean {
+export function isRenderedButtonText(node: Node, label: Element): boolean {
   let ancestor = node.parentElement;
 
   while (ancestor && ancestor !== label) {
-    if (getComputedStyle(ancestor).display === 'none') return false;
+    const style = getComputedStyle(ancestor);
+
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
 
     ancestor = ancestor.parentElement;
   }

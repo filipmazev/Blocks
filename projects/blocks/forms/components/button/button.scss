@@ -437,3 +437,132 @@
     border-radius: var(--bx-glass-radius);
     corner-shape: round;
 }
+
+:host(.bx-btn-hold) {
+    --bx-button-hold-inset: var(--bx-border-width, 1px);
+    --bx-button-hold-emission: color-mix(in srgb, var(--btn-theme-base) 30%, white);
+    --bx-button-hold-surface: var(--bx-glass-surface);
+
+    position: relative;
+    isolation: isolate;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.bx-btn-hold-track {
+    position: absolute;
+    inset: var(--bx-button-hold-inset);
+    border-radius: concentric-radius(var(--bx-glass-radius), calc(var(--bx-border-width, 1px) + var(--bx-button-hold-inset)));
+    corner-shape: inherit;
+    overflow: clip;
+    pointer-events: none;
+    container-type: inline-size;
+}
+
+.bx-btn-hold-fill,
+.bx-btn-hold-lens {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    inline-size: calc(var(--bx-button-hold-progress, 0) * (1 + (var(--bx-button-hold-inline-scale, 1) - 1) * (1 - var(--bx-button-hold-progress, 0))) * 100%);
+
+    /* IMPORTANT: Explicit axes avoid WebKit transferring the height cap through aspect-ratio and clamping the advancing width. */
+    block-size: min(
+        calc(var(--bx-button-hold-progress, 0) * (1 + (var(--bx-button-hold-inline-scale, 1) - 1) * (1 - var(--bx-button-hold-progress, 0))) * 100cqi),
+        calc((1 + (var(--bx-button-hold-block-scale, 1) - 1) * (1 - var(--bx-button-hold-progress, 0))) * 100%)
+    );
+    translate: 0 -50%;
+    border: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+}
+
+.bx-btn-hold-fill {
+    background: var(--bx-button-hold-fill, color-mix(in srgb, var(--bx-button-hold-surface) 84%, var(--btn-theme-base)));
+
+    @media (forced-colors: active) {
+        background: Highlight;
+        opacity: 0.25;
+    }
+}
+
+.bx-btn-hold-lens-track {
+    z-index: 1;
+}
+
+.bx-btn-hold-lens {
+    --bx-glass-surface: transparent;
+    --bx-glass-opaque-surface: transparent;
+    --bx-glass-min-opacity: 0;
+    --bx-glass-opacity: 0;
+    --bx-glass-edge: transparent;
+    --bx-glass-shadow: none;
+    --bx-glass-radius: inherit;
+    --bx-glass-blur: 0px;
+    --bx-refraction-strength: var(--bx-button-hold-refraction-strength, 0.5);
+    --bx-refraction-dispersion: var(--bx-button-hold-refraction-dispersion, 0.26);
+    --bx-refraction-magnification: var(--bx-button-hold-refraction-magnification, 1.08);
+    --bx-refraction-band: 0.85;
+    --bx-refraction-min-depth: var(--bx-button-hold-refraction-depth, 5px);
+    --bx-refraction-depth-scale: 0.45;
+    --bx-refraction-layer-opacity: var(--bx-button-hold-lens-opacity, 0);
+    --bx-glass-rim-visibility: var(--bx-button-hold-lens-opacity, 0);
+    --bx-glass-decoration-opacity: var(--bx-button-hold-lens-opacity, 0);
+    --bx-refraction-material-opacity: 0;
+    --bx-refraction-min-blur: 0.18px;
+    --bx-refraction-saturation: 1;
+    --bx-refraction-contrast: 1;
+
+    visibility: var(--bx-button-hold-lens-visibility, hidden);
+    background: transparent;
+    backdrop-filter: none;
+
+    @media (forced-colors: active) {
+        display: none;
+    }
+}
+
+.bx-btn-action-icon {
+    flex: none;
+
+    --bx-icon-size: var(--bx-button-icon-size);
+}
+
+:host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined)) .bx-btn-hold-fill {
+    background: var(--bx-button-hold-fill, var(--bx-button-hold-resolved-fill, var(--btn-theme-active)));
+}
+
+.bx-btn-action-content,
+.bx-btn-default-content {
+    display: contents;
+}
+
+.bx-btn-action-content.has-state-texts {
+    display: inline-grid;
+    min-inline-size: 0;
+    align-items: center;
+    overflow-wrap: anywhere;
+
+    .bx-btn-default-content,
+    .bx-btn-state-text {
+        grid-area: 1 / 1;
+        min-inline-size: 0;
+    }
+
+    .bx-btn-default-content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: spacing(2);
+    }
+}
+
+.bx-btn-state-text,
+.is-state-hidden {
+    visibility: hidden;
+}
+
+.bx-btn-state-text.is-active {
+    visibility: visible;
+}

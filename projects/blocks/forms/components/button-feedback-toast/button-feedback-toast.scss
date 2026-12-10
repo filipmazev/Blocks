@@ -1,0 +1,20 @@
+@use '../../../core/styles/helpers' as *;
+
+.button-feedback {
+    display: flex;
+    align-items: center;
+    gap: spacing(2);
+    padding: spacing(3) spacing(4);
+    color: var(--bx-text-primary);
+    overflow-wrap: anywhere;
+
+    &.icon-end {
+        flex-direction: row-reverse;
+    }
+
+    bx-icon {
+        flex: none;
+
+        --bx-icon-size: #{geometry(icon-md)};
+    }
+}

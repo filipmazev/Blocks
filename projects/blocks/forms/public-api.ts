@@ -110,3 +110,11 @@ export * from '@forms/tokens/phone-number-adapter.token';
 export * from '@forms/constants/phone-number.constants';
 
 export * from '@forms/directives/field-action/field-action.directive';
+
+export * from '@forms/interfaces/ibutton-action-config.interface';
+export * from '@forms/interfaces/ibutton-feedback-config.interface';
+export * from '@forms/interfaces/ibutton-defaults.interface';
+export * from '@forms/interfaces/icopy-button-config.interface';
+export * from '@forms/interfaces/iconfirm-button-config.interface';
+export * from '@forms/tokens/button-defaults.token';
+export * from '@forms/types/button-action.types';

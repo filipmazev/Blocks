@@ -124,8 +124,16 @@
                 <bx-slide-toggle label="Icon background" [ngModel]="details().background" (ngModelChange)="customize({ background: $event })" />
                 <div class="code-heading">
                     <h3>Angular code</h3>
-                    <button bx-button type="button" variant="tonal" aria-label="Copy icon code" (click)="copyCode()">
-                        <bx-icon name="copy" size="16" /> Copy
+                    <button
+                        bx-button
+                        type="button"
+                        variant="tonal"
+                        aria-label="Copy icon code"
+                        buttonType="copy"
+                        [copyConfig]="{ text: selectedCode(), toast: true }"
+                        (copied)="copyStatus.set('')"
+                        (copyFailed)="copyStatus.set('Copy failed. Select the code and copy it manually.')">
+                        Copy
                     </button>
                 </div>
                 <pre

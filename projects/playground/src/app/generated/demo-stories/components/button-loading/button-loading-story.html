@@ -1,6 +1,7 @@
 <button
     type="button"
     bx-button
+    [buttonType]="args().buttonType"
     [variant]="args().variant"
     [shape]="args().shape"
     [color]="args().color"
@@ -11,6 +12,9 @@
     [interactive]="args().interactive"
     [surfaceEffects]="args().surfaceEffects"
     [glassiness]="args().glassiness"
+    (copied)="onAction('copied', $event)"
+    (copyFailed)="onAction('copyFailed', $event)"
+    (confirmed)="onAction('confirmed', $event)"
     (click)="onAction('click', $event)">
     {{ args().content }}
 </button>

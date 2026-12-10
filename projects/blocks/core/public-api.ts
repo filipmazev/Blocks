@@ -124,6 +124,7 @@ export * from '@core/types/date-availability.types';
 export * from '@core/types/date-availability-resolver.types';
 export * from '@core/types/time-availability.types';
 export * from '@core/types/date-time-config.types';
+export * from '@core/interfaces/ilocale-date-pattern-options.interface';
 export * from '@core/types/date-time-serialization.types';
 export * from '@core/types/calendar.types';
 

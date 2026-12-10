@@ -21,12 +21,36 @@ export class ButtonStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Button>,
-      'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
+      | 'buttonType'
+      | 'copyConfig'
+      | 'confirmConfig'
+      | 'variant'
+      | 'shape'
+      | 'color'
+      | 'outlined'
+      | 'elevated'
+      | 'disabled'
+      | 'loading'
+      | 'interactive'
+      | 'surfaceEffects'
+      | 'glassiness'
     > & { content: string; icon: 'save' | 'check' | 'plus' | undefined; customStartIcon: boolean; customEndIcon: boolean }
   > = input.required<
     Pick<
       DemoInputs<Button>,
-      'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
+      | 'buttonType'
+      | 'copyConfig'
+      | 'confirmConfig'
+      | 'variant'
+      | 'shape'
+      | 'color'
+      | 'outlined'
+      | 'elevated'
+      | 'disabled'
+      | 'loading'
+      | 'interactive'
+      | 'surfaceEffects'
+      | 'glassiness'
     > & { content: string; icon: 'save' | 'check' | 'plus' | undefined; customStartIcon: boolean; customEndIcon: boolean }
   >();
 

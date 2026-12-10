@@ -110,6 +110,9 @@ themes.
 
 ### Saved themes
 
+**Save Theme** and **Save Changes** use the Button confirm type: hold for 1.5 seconds until the fill completes. Early release or cancellation leaves the draft
+unchanged. Space/Enter support the same hold; click-only assistive technology can activate twice.
+
 **Save Theme** appears after token overrides or preset edits and names and persists the current draft as a custom theme. A palette switch alone does not show
 it. Saved themes appear in the Theme dropdown before the built-in palettes under **My Themes**, and survive refresh and browser restart through IndexedDB. Up to
 five custom themes can be saved per browser profile; built-in palettes do not count toward the limit. At the limit, Save Theme is disabled and the editor

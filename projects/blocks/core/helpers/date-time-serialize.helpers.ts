@@ -1,6 +1,6 @@
 import type { IDotNetDateValue } from '@core/interfaces/idot-net-date-value.interface';
 import type { ILegacyMicrosoftDate } from '@core/interfaces/ilegacy-microsoft-date.interface';
-import type { IDateTimeValue, IsoDate, IsoTime } from '@core/types/date-time.types';
+import type { IDateTimeValue, IsoDate, IsoTime, LocalTimeDisambiguation } from '@core/types/date-time.types';
 import type { DateTimeSerializationKind } from '@core/types/date-time-serialization.types';
 
 import { addDays, dayNumber, differenceInDays, parseIsoDate } from './civil-date.helpers';
@@ -35,8 +35,9 @@ export function isoDateFromLocalDate(date: Date): IsoDate {
  * @param date - Canonical local date.
  * @param time - Canonical local time of day.
  * @param timeZone - IANA time-zone identifier.
+ * @param disambiguation - DST gap/fold policy. Defaults to `'compatible'`; `'reject'` returns null for either case.
  */
-export function dateTimeToInstant(date: IsoDate, time: IsoTime, timeZone: string): Date | null {
+export function dateTimeToInstant(date: IsoDate, time: IsoTime, timeZone: string, disambiguation: LocalTimeDisambiguation = 'compatible'): Date | null {
   const dateParts = parseIsoDate(date);
   const timeParts = parseTimeParts(time);
 
@@ -52,7 +53,8 @@ export function dateTimeToInstant(date: IsoDate, time: IsoTime, timeZone: string
       second: timeParts.second,
       millisecond: timeParts.millisecond
     },
-    timeZone
+    timeZone,
+    disambiguation
   ).instant;
 }
 

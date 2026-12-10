@@ -76,7 +76,7 @@ export const UTILITY_EXAMPLES: readonly IUtilityExample[] = [
   {
     id: 'date-time',
     title: 'Date and time conversions',
-    description: 'Convert civil dates, zoned date-times, .NET/ISO values and Unix timestamps, and parse natural-language input deterministically.',
+    description: 'Share regional and time-zone settings, format instants, and convert civil dates, .NET/ISO values and Unix timestamps.',
     symbol: 'dateTimeToInstant(), parseDotNetDateValue()',
     icon: 'calendar-clock',
     readme: 'projects/playground/src/app/components/screens/utilities/components/date-time/README.md',

@@ -173,6 +173,55 @@
                                                     Without runtime effects
                                                 </button>
                                             </div>
+                                            <div class="demo-row" role="group" aria-label="Copy and confirmation actions">
+                                                <button
+                                                    bx-button
+                                                    type="button"
+                                                    variant="tonal"
+                                                    buttonType="copy"
+                                                    [copyConfig]="{ text: 'Copied from Blocks', toast: true }"
+                                                    (copied)="activate('Copied example')"
+                                                    (copyFailed)="activate('Copy failed')">
+                                                    Copy example
+                                                </button>
+                                                <button
+                                                    bx-button
+                                                    type="button"
+                                                    variant="tonal"
+                                                    buttonType="confirm"
+                                                    [confirmConfig]="{ toast: true }"
+                                                    (confirmed)="activate('Confirmed action')">
+                                                    Confirm action
+                                                </button>
+                                                <button
+                                                    bx-button
+                                                    type="button"
+                                                    variant="tonal"
+                                                    glassiness="auto"
+                                                    buttonType="confirm"
+                                                    [confirmConfig]="{ holdToConfirm: true, toast: true }"
+                                                    (confirmed)="activate('Confirmed hold')">
+                                                    Hold to confirm
+                                                </button>
+                                            </div>
+                                            <div class="demo-row">
+                                                <button
+                                                    bx-button
+                                                    type="button"
+                                                    variant="filled"
+                                                    buttonType="confirm"
+                                                    [confirmConfig]="{
+                                                        holdToConfirm: true,
+                                                        holdDurationMs: 1250,
+                                                        icon: 'save',
+                                                        holdingText: 'Keep holding to save',
+                                                        successText: 'Saved changes'
+                                                    }"
+                                                    (confirmed)="activate('Confirmed filled hold')">
+                                                    Hold to save
+                                                </button>
+                                            </div>
+                                            <p>Hold until filled to confirm. Space and Enter work too.</p>
                                             <div class="demo-row" role="group" aria-label="Status action contrast">
                                                 @for (status of statusColors; track status) {
                                                     <button type="button" bx-button variant="filled" [color]="status" (click)="activate(status + ' action')">

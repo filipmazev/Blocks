@@ -36,6 +36,12 @@ The shared [Forms foundation](../../README.md) also supports Reactive Forms, `ng
 Dates are canonical Gregorian civil strings (`YYYY-MM-DD`), independent of the displayed calendar and format. They carry no time or zone; do not convert them to
 UTC midnight. `null` represents an empty selection.
 
+`locale`, `timeZone`, calendar and format inputs inherit [Core's shared date/time configuration](../../../core/README.md#shared-date-and-time-conventions).
+Application `configure()` changes update mounted fields and calendars; an explicit instance input wins. An optional `IBxI18nAdapter.locale` signal supplies the
+regional default when no date/time locale is configured. Zone changes affect Today, relative presets and availability context without shifting stored dates.
+Month/year patterns follow regional ordering, week displays use the resolved date pattern for both bounds, and calendar numbers and accessible date labels use
+localized conventions. Typed month, quarter and year values can omit lower-order fields, which resolve to the first day of their period.
+
 | Modes                                                      | Nonempty value                                      | Commit behavior                                                       |
 | ---------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
 | `single`                                                   | `IsoDate`                                           | Selecting a date commits it.                                          |

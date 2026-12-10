@@ -1,6 +1,8 @@
 # Clipboard feedback
 
-The Playground code viewer and Theme Studio setup use the same neutral Blocks toast after a successful clipboard write.
+The Playground code viewer and Theme Studio setup now use `Button` with `buttonType="copy"` and one `copyConfig`, including its optional neutral toast.
+`ClipboardFeedbackService` remains available for older callers; new copy buttons use the library behavior described in the
+[Button guide](../../../../../../blocks/forms/components/button/README.md).
 
 ## Import
 

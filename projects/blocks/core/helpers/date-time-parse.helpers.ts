@@ -1,7 +1,7 @@
 import type { ICompiledPattern } from '@core/interfaces/icompiled-pattern.interface';
 import type { IDateParseContext } from '@core/interfaces/idate-parse-context.interface';
 import type { IParsedFields } from '@core/interfaces/iparsed-fields.interface';
-import type { IParseResult, IsoDate, IsoTime, TimePrecision } from '@core/types/date-time.types';
+import type { IParseResult, IsoDate, IsoTime, PeriodKind, TimePrecision } from '@core/types/date-time.types';
 
 import { DATE_PATTERN_TOKENS } from '@core/constants/date-time.constants';
 
@@ -16,8 +16,9 @@ import { dayPeriods, normalizeDigits, safeGregorianDate, serializeTime } from '.
  * @param text - User input to parse.
  * @param pattern - Pattern the input must match, using the same tokens as formatting.
  * @param context - Locale and calendar used to resolve names and displayed dates.
+ * @param period - Optional whole-period input mode; month/quarter/year patterns may omit the day, and year patterns may omit the month. Missing fields use 1.
  */
-export function parseDateInput(text: string, pattern: string, context: IDateParseContext): IParseResult<IsoDate> {
+export function parseDateInput(text: string, pattern: string, context: IDateParseContext, period?: PeriodKind): IParseResult<IsoDate> {
   const trimmed = text.trim();
 
   if (!trimmed) return failure('empty', 'The value is empty.');
@@ -26,12 +27,14 @@ export function parseDateInput(text: string, pattern: string, context: IDatePars
 
   if (!fields) return failure('format', `The value does not match the pattern '${pattern}'.`);
 
-  if (fields.year === undefined || fields.monthIndex === undefined || fields.day === undefined)
-    return failure('format', 'The value is missing a date component.');
+  const monthIndex = fields.monthIndex ?? (period === 'year' ? 0 : undefined);
+  const day = fields.day ?? (period && period !== 'week' ? 1 : undefined);
+
+  if (fields.year === undefined || monthIndex === undefined || day === undefined) return failure('format', 'The value is missing a date component.');
 
   const isoDate = context.calendar.isGregorian
-    ? safeGregorianDate(fields.year, fields.monthIndex + 1, fields.day)
-    : context.calendar.fromDateParts({ year: fields.year, monthIndex: fields.monthIndex, day: fields.day }, context.locale);
+    ? safeGregorianDate(fields.year, monthIndex + 1, day)
+    : context.calendar.fromDateParts({ year: fields.year, monthIndex, day }, context.locale);
 
   if (!isoDate) return failure('range', 'The value is not a valid calendar date.');
 
@@ -106,19 +109,23 @@ export function parseDateTimeInput(
 
   if (!trimmed) return failure('empty', 'The value is empty.');
 
-  const separator = indexOfTimeStart(trimmed, timePattern);
+  let timeFailure: IParseResult<{ date: IsoDate; time: IsoTime }> | undefined;
 
-  if (separator <= 0) return failure('format', 'The value must contain a date and a time.');
+  for (let index = 1; index < trimmed.length; index++) {
+    if (!/[\sT,]/.test(trimmed[index])) continue;
 
-  const date = parseDateInput(trimmed.slice(0, separator), datePattern, context);
+    const date = parseDateInput(trimmed.slice(0, index).trimEnd().replace(/,$/, ''), datePattern, context);
 
-  if (date.value === null) return { value: null, error: date.error, message: date.message };
+    if (date.value === null) continue;
 
-  const time = parseTimeInput(trimmed.slice(separator), timePattern, context.locale, precision);
+    const time = parseTimeInput(trimmed.slice(index + 1), timePattern, context.locale, precision);
 
-  if (time.value === null) return { value: null, error: time.error, message: time.message };
+    if (time.value !== null) return success({ date: date.value, time: time.value });
 
-  return success({ date: date.value, time: time.value });
+    timeFailure = { value: null, error: time.error, message: time.message };
+  }
+
+  return timeFailure ?? failure('format', 'The value must contain a date and a time matching the configured patterns.');
 }
 
 /**
@@ -193,14 +200,6 @@ function success<T>(value: T): IParseResult<T> {
 
 function failure<T>(error: IParseResult<T>['error'], message: string): IParseResult<T> {
   return { value: null, error, message };
-}
-
-function indexOfTimeStart(text: string, timePattern: string): number {
-  const wantsDayPeriod = /a/.test(timePattern);
-  const match = wantsDayPeriod ? /[T\s,]+(?=\d{1,2}:\d{2})/ : /\s+(?=\d{1,2}:\d{2})/;
-  const found = match.exec(text);
-
-  return found ? found.index + found[0].length : -1;
 }
 
 function compilePattern(pattern: string, context: IDateParseContext): ICompiledPattern {
@@ -396,7 +395,7 @@ function matchPattern(text: string, pattern: string, context: IDateParseContext)
     }
   });
 
-  if (fields.monthIndex !== undefined && fields.year !== undefined && fields.quarter !== undefined) {
+  if (fields.monthIndex === undefined && fields.quarter !== undefined) {
     fields.monthIndex = (fields.quarter - 1) * 3;
   }
 

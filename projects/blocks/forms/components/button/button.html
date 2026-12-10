@@ -1,4 +1,20 @@
-<span #contentWrapper class="bx-btn-content-wrapper" [class.has-icon]="hasProjectedIcon()">
+@if (buttonActionService.requiresHold()) {
+    <span class="bx-btn-hold-track" aria-hidden="true"><span #holdFill class="bx-btn-hold-fill"></span></span>
+    @if (surfaceEffects()) {
+        <span class="bx-btn-hold-track bx-btn-hold-lens-track" aria-hidden="true">
+            <span
+                #holdLens
+                class="bx-btn-hold-lens bx-glass-lens"
+                bxSurface
+                bxSurfaceLocalRefraction
+                [bxSurfaceGlassiness]="glassiness() ?? 'auto'"
+                [bxSurfaceInteractive]="false"
+                [bxSurfaceEmission]="false"
+                [bxSurfaceLightingTarget]="elementRef.nativeElement"></span>
+        </span>
+    }
+}
+<span #contentWrapper class="bx-btn-content-wrapper" [class.has-icon]="hasProjectedIcon() || showActionIcon()">
     <span class="bx-btn-spinner" aria-hidden="true" [style.left.px]="spinnerLeft()">
         <span class="bx-btn-spinner-visual" [bxVisualPresence]="loading()" (presenceHidden)="releaseSpinner()">
             @if (loading() || retainSpinner()) {
@@ -6,7 +22,54 @@
             }
         </span>
     </span>
-    <span #label class="bx-btn-label" [bxVisualPresence]="!loading() || hasProjectedIcon()" [bxVisualPresenceScale]="1"
-        ><ng-content select="[bxIconStart]" /><ng-content /><ng-content select="[bxIconEnd]"
-    /></span>
+    <span #label class="bx-btn-label" [bxVisualPresence]="!loading() || hasProjectedIcon() || showActionIcon()" [bxVisualPresenceScale]="1">
+        @if (showActionIcon() && buttonActionService.config().iconPlacement !== 'end') {
+            <bx-icon
+                #actionIcon
+                class="bx-btn-action-icon"
+                aria-hidden="true"
+                [name]="
+                    buttonActionService.succeeded()
+                        ? (buttonActionService.config().successIcon ?? 'check')
+                        : (buttonActionService.config().icon ?? (buttonActionService.buttonType() === 'copy' ? 'copy' : 'shield-check'))
+                " />
+        }
+        <ng-content select="[bxIconStart]" />
+        <span class="bx-btn-action-content" [class.has-state-texts]="hasStateTexts()">
+            <span
+                class="bx-btn-default-content"
+                [class.is-state-hidden]="activeText() !== undefined"
+                [attr.aria-hidden]="activeText() !== undefined ? true : null"
+                ><ng-content
+            /></span>
+            @if (holdingText() !== undefined) {
+                <span
+                    class="bx-btn-state-text"
+                    [class.is-active]="buttonActionService.holding() && !buttonActionService.succeeded()"
+                    [attr.aria-hidden]="buttonActionService.holding() && !buttonActionService.succeeded() ? null : true"
+                    >{{ holdingText() }}</span
+                >
+            }
+            @if (successText() !== undefined) {
+                <span
+                    class="bx-btn-state-text"
+                    [class.is-active]="buttonActionService.succeeded()"
+                    [attr.aria-hidden]="buttonActionService.succeeded() ? null : true"
+                    >{{ successText() }}</span
+                >
+            }
+        </span>
+        <ng-content select="[bxIconEnd]" />
+        @if (showActionIcon() && buttonActionService.config().iconPlacement === 'end') {
+            <bx-icon
+                #actionIcon
+                class="bx-btn-action-icon"
+                aria-hidden="true"
+                [name]="
+                    buttonActionService.succeeded()
+                        ? (buttonActionService.config().successIcon ?? 'check')
+                        : (buttonActionService.config().icon ?? (buttonActionService.buttonType() === 'copy' ? 'copy' : 'shield-check'))
+                " />
+        }
+    </span>
 </span>

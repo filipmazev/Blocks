@@ -117,7 +117,7 @@
                                                         @if (dayTemplate(); as cellTemplate) {
                                                             <ng-container [ngTemplateOutlet]="cellTemplate" [ngTemplateOutletContext]="dayContext(cell)" />
                                                         } @else {
-                                                            <span class="bx-calendar-day-number">{{ cell.day }}</span>
+                                                            <span class="bx-calendar-day-number">{{ dayNumber(cell.day) }}</span>
                                                             @if (cell.metadata?.badge) {
                                                                 <span class="bx-calendar-day-badge">{{ cell.metadata.badge }}</span>
                                                             }

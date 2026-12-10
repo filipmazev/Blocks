@@ -1,6 +1,5 @@
 import type { Signal, WritableSignal } from '@angular/core';
 
-import { Clipboard } from '@angular/cdk/clipboard';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -70,7 +69,6 @@ import { Highlight } from 'ngx-highlightjs';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class IconCatalog {
-  private readonly clipboard = inject(Clipboard);
   private readonly themeStudioService = inject(ThemeStudioService);
   private readonly iconCatalogPreferencesService = inject(IconCatalogPreferencesService);
   private readonly windowDimensionsService = inject(WindowDimensionsService);
@@ -226,10 +224,6 @@ export class IconCatalog {
     this.selectedStrokeWidth.set(ICON_CATALOG_DEFAULTS.strokeWidth);
     this.selectedCategories.set([]);
     this.resetScroll();
-  }
-
-  protected copyCode(): void {
-    this.copyStatus.set(this.clipboard.copy(this.selectedCode()) ? 'Copied icon code.' : 'Copy failed. Select the code and copy it manually.');
   }
 
   //#region Helpers

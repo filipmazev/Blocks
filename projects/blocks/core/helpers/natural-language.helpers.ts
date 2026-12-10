@@ -3,7 +3,7 @@ import type { INaturalLanguageContext } from '@core/interfaces/inatural-language
 import type { IParseResult, IsoDate, IsoTime } from '@core/types/date-time.types';
 
 import { addDays, addMonths, addYears, startOfWeek, weekday } from './civil-date.helpers';
-import { parseTimeParts, serializeTime } from './date-time-format.helpers';
+import { serializeTime } from './date-time-format.helpers';
 
 /**
  * Parse a natural-language date, optionally with a time of day.
@@ -162,12 +162,7 @@ function splitTimeExpression(text: string, _locale: string): { dateText: string;
     return { dateText, timeResult: { value: null, error: 'range', message: 'The hour is outside the valid range.' } };
   }
 
-  const key = `${hour24}:${minute}`;
-  const parsed = parseTimeParts(key);
-
-  if (!parsed) return { dateText, timeResult: { value: null, error: 'format', message: 'The time could not be parsed.' } };
-
-  return { dateText, timeResult: { value: serializeTime(parsed, 'minute'), error: null, message: null } };
+  return { dateText, timeResult: { value: serializeTime({ hour: hour24, minute }, 'minute'), error: null, message: null } };
 }
 
 function keywordsFor(text: string): INaturalKeywords {

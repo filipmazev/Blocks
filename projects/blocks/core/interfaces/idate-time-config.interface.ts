@@ -6,7 +6,7 @@ import type { CalendarSystemId, HourCycle, LocalTimeDisambiguation, TimePrecisio
  * Explicit component inputs take precedence over these application settings, which take precedence over library defaults.
  */
 export interface IDateTimeConfig {
-  /** BCP 47 locale used for month, weekday, number and preset labels. Defaults to the runtime locale. */
+  /** BCP 47 locale used for month, weekday, number and preset labels. Defaults to the optional i18n adapter locale, then the runtime locale. */
   readonly locale: string;
   /** Calendar system identifier passed to the calendar adapter. Defaults to `'gregory'`. */
   readonly calendar: CalendarSystemId;
@@ -18,17 +18,17 @@ export interface IDateTimeConfig {
   readonly minimalDaysInFirstWeek: number;
   /** Preferred clock cycle for time controls. Defaults to `24` for locales that use a 24-hour clock and `12` otherwise. */
   readonly hourCycle: HourCycle;
-  /** Display and input pattern for date-only values, using Blocks pattern tokens. Defaults to `'dd/MM/yyyy'`. */
+  /** Display and input pattern for date-only values, using Blocks pattern tokens. Defaults to the locale’s numeric date convention. */
   readonly dateFormat: string;
-  /** Display and input pattern for month selections. Defaults to `'MMMM yyyy'`. */
+  /** Display and input pattern for month selections. Defaults to the locale’s month/year convention. */
   readonly monthFormat: string;
-  /** Display and input pattern for quarter selections. Defaults to `'QQQ yyyy'`. */
+  /** Display and input pattern for quarter selections. Defaults to a quarter/year pattern ordered for the locale. */
   readonly quarterFormat: string;
-  /** Display and input pattern for year selections. Defaults to `'yyyy'`. */
+  /** Display and input pattern for year selections. Defaults to the locale’s year convention. */
   readonly yearFormat: string;
-  /** Display and input pattern for time-of-day values. Defaults to `'HH:mm'`. */
+  /** Display and input pattern for time-of-day values. Defaults to the locale’s time convention and configured precision. */
   readonly timeFormat: string;
-  /** Display and input pattern for date-time values. Defaults to `'dd/MM/yyyy HH:mm'`. */
+  /** Display and input pattern for date-time values. Defaults to the locale’s combined date/time convention. */
   readonly dateTimeFormat: string;
   /** Text placed between range endpoints in compact range fields. Defaults to `'–'`. */
   readonly rangeSeparator: string;

@@ -2,7 +2,8 @@ import type { Signal, WritableSignal } from '@angular/core';
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
-import type { CalendarNameForm, IParseResult, IsoDate, IsoTime, TimePrecision } from '@filip.mazev/blocks/core';
+import type { CalendarNameForm, DatePickerValue, IDateTimeConfig, IParseResult, IsoDate, IsoTime, TimePrecision } from '@filip.mazev/blocks/core';
+import type { IBxSelectOption } from '@filip.mazev/blocks/forms';
 
 import {
   BxDateTimeConfigService,
@@ -23,19 +24,34 @@ import {
   valueHighlightRange,
   wallClockMinutes
 } from '@filip.mazev/blocks/core';
-import { Button, InputField } from '@filip.mazev/blocks/forms';
+import { Button, DatePicker, InputField, Select, TimePicker } from '@filip.mazev/blocks/forms';
 import { Stack } from '@filip.mazev/blocks/primitives';
+
+import { DATE_TIME_DEMO_LOCALES, DATE_TIME_DEMO_ZONES } from '@playground/components/screens/utilities/constants/date-time-demo.constants';
 
 @Component({
   selector: 'app-date-time-utility',
-  imports: [Button, InputField, Stack],
+  imports: [Button, DatePicker, InputField, Select, Stack, TimePicker],
+  providers: [BxDateTimeConfigService],
   templateUrl: './date-time.html',
-  styleUrl: '../../utility-demo.scss',
+  styleUrls: ['../../utility-demo.scss', './date-time.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DateTimeUtility {
   private readonly bxDateTimeConfigService = inject(BxDateTimeConfigService);
 
+  protected readonly localeOptions: readonly IBxSelectOption<string>[] = DATE_TIME_DEMO_LOCALES;
+  protected readonly zoneOptions: readonly IBxSelectOption<string>[] = DATE_TIME_DEMO_ZONES;
+  protected readonly sampleInstant: Date = new Date('2026-11-23T23:30:45.123Z');
+
+  protected readonly sharedSettings: Signal<IDateTimeConfig> = computed(() => this.bxDateTimeConfigService.resolve());
+  protected readonly instantDisplay: Signal<string> = computed(() => this.bxDateTimeConfigService.formatInstant(this.sampleInstant));
+  protected readonly explicitDisplay: Signal<string> = computed(() =>
+    this.bxDateTimeConfigService.formatInstant(this.sampleInstant, { locale: 'en-US', timeZone: 'America/New_York' })
+  );
+
+  protected readonly sampleDate: WritableSignal<DatePickerValue> = signal<DatePickerValue>('2026-11-23');
+  protected readonly sampleTime: WritableSignal<IsoTime | null> = signal<IsoTime | null>('14:30');
   protected readonly nameForm: WritableSignal<CalendarNameForm> = signal<CalendarNameForm>('short');
 
   protected readonly displayCycle: WritableSignal<12 | 24> = signal<12 | 24>(24);
@@ -119,4 +135,12 @@ export class DateTimeUtility {
 
     return `Wall clock ${wallClockMinutes(start, end)} min · elapsed ${elapsedMinutes(start, end, 'Europe/Berlin')} min.`;
   });
+
+  protected setLocale(locale: string | null): void {
+    if (locale) this.bxDateTimeConfigService.configure({ locale });
+  }
+
+  protected setZone(timeZone: string | null): void {
+    if (timeZone) this.bxDateTimeConfigService.configure({ timeZone });
+  }
 }

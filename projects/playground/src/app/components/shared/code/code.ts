@@ -9,7 +9,6 @@ import { Icon } from '@filip.mazev/blocks/icons';
 import { DropdownDirective, Menu, MenuItem } from '@filip.mazev/blocks/primitives';
 
 import { CODE_SNIPPETS } from '@playground/generated/documentation';
-import { ClipboardFeedbackService } from '@playground/services/clipboard-feedback.service';
 import { DemoSourceFormatterService } from '@playground/services/demo-source-formatter.service';
 
 import { Highlight } from 'ngx-highlightjs';
@@ -23,7 +22,6 @@ import { Highlight } from 'ngx-highlightjs';
   styleUrl: './code.scss'
 })
 export class Code {
-  private readonly clipboardFeedbackService = inject(ClipboardFeedbackService);
   private readonly demoSourceFormatterService = inject(DemoSourceFormatterService);
 
   private readonly copyButton: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild('copyButton', { read: ElementRef });
@@ -67,12 +65,6 @@ export class Code {
 
       this.retryRequested.set(false);
     });
-  }
-
-  protected copy(file: ICodeFile): void {
-    if (this.formatSource() && !this.formattedContent.hasValue()) return;
-
-    this.copyStatus.set(this.clipboardFeedbackService.copy(this.codeContent(file)) ? '' : 'Copy failed. Select the code and copy it manually.');
   }
 
   protected select(file: ICodeFile): void {

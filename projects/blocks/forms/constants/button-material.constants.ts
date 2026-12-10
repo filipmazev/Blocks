@@ -13,3 +13,6 @@ export const BUTTON_EMISSION_EMPHASIS: Readonly<Record<ButtonColor, number>> = {
   danger: 1.1,
   grayscale: 0.35
 };
+
+/** Local light anchored to the hold fill's advancing edge; the existing renderer paints its face and rim. */
+export const BUTTON_HOLD_LIGHT = { z: 32, intensity: 1.2, radius: 152 } as const;

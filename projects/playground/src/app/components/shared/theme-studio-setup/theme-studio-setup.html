@@ -44,8 +44,11 @@
                         bx-button
                         type="button"
                         variant="tonal"
-                        (click)="copy(create(), 'Create command')">
-                        <bx-icon name="copy" size="16" />Copy create command
+                        buttonType="copy"
+                        [copyConfig]="{ text: create(), toast: true }"
+                        (copied)="status.set('')"
+                        (copyFailed)="status.set('Copy failed. Select the code and copy it manually.')">
+                        Copy create command
                     </button>
                 </div>
             }
@@ -57,8 +60,11 @@
                         bx-button
                         type="button"
                         variant="tonal"
-                        (click)="copy(command(), 'Setup command')">
-                        <bx-icon name="copy" size="16" />Copy command
+                        buttonType="copy"
+                        [copyConfig]="{ text: command(), toast: true }"
+                        (copied)="status.set('')"
+                        (copyFailed)="status.set('Copy failed. Select the code and copy it manually.')">
+                        Copy command
                     </button>
                 </div>
                 <p class="note">The next step applies your Studio customizations with the generated SCSS.</p>
@@ -68,8 +74,11 @@
                         bx-button
                         type="button"
                         variant="tonal"
-                        (click)="copy(manualCommand(), 'Install command')">
-                        <bx-icon name="copy" size="16" />Copy install command
+                        buttonType="copy"
+                        [copyConfig]="{ text: manualCommand(), toast: true }"
+                        (copied)="status.set('')"
+                        (copyFailed)="status.set('Copy failed. Select the code and copy it manually.')">
+                        Copy install command
                     </button>
                 </div>
                 <p>Add <code>@filip.mazev/blocks/effects/effects.css</code> to your global styles. The next step supplies the theme SCSS.</p>
@@ -86,8 +95,11 @@
                     bx-button
                     type="button"
                     variant="tonal"
-                    (click)="copy(themeStudioService.scss(), 'Theme SCSS')">
-                    <bx-icon name="copy" size="16" />Copy theme SCSS
+                    buttonType="copy"
+                    [copyConfig]="{ text: themeStudioService.scss(), toast: true }"
+                    (copied)="status.set('')"
+                    (copyFailed)="status.set('Copy failed. Select the code and copy it manually.')">
+                    Copy theme SCSS
                 </button>
             </div>
             <p>Set <code>data-theme="light"</code> or <code>data-theme="dark"</code> on the root. Keep your normal high-contrast theme installed.</p>

@@ -19,12 +19,12 @@ export class ButtonLoadingStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Button>,
-      'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
+      'buttonType' | 'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
     > & { content: string }
   > = input.required<
     Pick<
       DemoInputs<Button>,
-      'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
+      'buttonType' | 'variant' | 'shape' | 'color' | 'outlined' | 'elevated' | 'disabled' | 'loading' | 'interactive' | 'surfaceEffects' | 'glassiness'
     > & { content: string }
   >();
 

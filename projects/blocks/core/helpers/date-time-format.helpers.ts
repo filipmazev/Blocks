@@ -2,7 +2,7 @@ import type { IDateFormatContext } from '@core/interfaces/idate-format-context.i
 import type { IsoDate, IsoTime } from '@core/types/date-time.types';
 
 import { DATE_PATTERN_TOKENS } from '@core/constants/date-time.constants';
-import { DAY_PERIOD_CACHE } from '@core/constants/date-time-caches.constants';
+import { DATE_TIME_NUMBER_CACHE, DAY_PERIOD_CACHE } from '@core/constants/date-time-caches.constants';
 
 import { parseIsoDate, quarterOf, startOfWeek, toIsoDate, weekday, weekInfo } from './civil-date.helpers';
 
@@ -17,48 +17,9 @@ import { parseIsoDate, quarterOf, startOfWeek, toIsoDate, weekday, weekInfo } fr
  * @param context - Locale, calendar and week conventions used for localized output.
  */
 export function formatIsoDate(isoDate: IsoDate, pattern: string, context: IDateFormatContext): string {
-  const parts = context.calendar.getDateParts(isoDate, context.locale);
-  const longWeekdays = context.calendar.getWeekdayNames(context.locale, 'long');
-  const shortWeekdays = context.calendar.getWeekdayNames(context.locale, 'short');
-  const narrowWeekdays = context.calendar.getWeekdayNames(context.locale, 'narrow');
-  const numbering = weekInfo(isoDate, context.weekStartsOn, context.minimalDaysInFirstWeek);
+  if (!parseIsoDate(isoDate)) return '';
 
-  return formatPattern(pattern, (token) => {
-    switch (token) {
-      case 'yyyy':
-        return String(parts.year).padStart(4, '0');
-      case 'yy':
-        return String(parts.year).slice(-2).padStart(2, '0');
-      case 'MMMM':
-        return context.calendar.getMonthName(isoDate, context.locale, 'long');
-      case 'MMM':
-        return context.calendar.getMonthName(isoDate, context.locale, 'short');
-      case 'MM':
-        return pad(parts.monthIndex + 1);
-      case 'M':
-        return String(parts.monthIndex + 1);
-      case 'dd':
-        return pad(parts.day);
-      case 'd':
-        return String(parts.day);
-      case 'EEEE':
-        return longWeekdays[weekday(isoDate)] ?? '';
-      case 'EEE':
-        return shortWeekdays[weekday(isoDate)] ?? '';
-      case 'EEEEE':
-        return narrowWeekdays[weekday(isoDate)] ?? '';
-      case 'ww':
-        return pad(numbering.week);
-      case 'w':
-        return String(numbering.week);
-      case 'QQQ':
-        return `Q${quarterOf(isoDate) + 1}`;
-      case 'Q':
-        return String(quarterOf(isoDate) + 1);
-      default:
-        return null;
-    }
-  });
+  return formatPattern(pattern, dateTokenResolver(isoDate, context));
 }
 
 /**
@@ -71,40 +32,9 @@ export function formatIsoDate(isoDate: IsoDate, pattern: string, context: IDateF
  * @param locale - BCP 47 locale used for the localized day period.
  */
 export function formatIsoTime(time: IsoTime, pattern: string, locale: string): string {
-  const parts = parseTimeParts(time);
+  if (!parseTimeParts(time)) return '';
 
-  if (!parts) return '';
-
-  const hour24 = parts.hour;
-  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
-  const dayPeriod = dayPeriods(locale)[hour24 < 12 ? 0 : 1];
-
-  return formatPattern(pattern, (token) => {
-    switch (token) {
-      case 'HH':
-        return pad(hour24);
-      case 'H':
-        return String(hour24);
-      case 'hh':
-        return pad(hour12);
-      case 'h':
-        return String(hour12);
-      case 'mm':
-        return pad(parts.minute);
-      case 'm':
-        return String(parts.minute);
-      case 'ss':
-        return pad(parts.second);
-      case 's':
-        return String(parts.second);
-      case 'SSS':
-        return String(parts.millisecond).padStart(3, '0');
-      case 'a':
-        return dayPeriod;
-      default:
-        return null;
-    }
-  });
+  return formatPattern(pattern, timeTokenResolver(time, locale));
 }
 
 /**
@@ -118,6 +48,43 @@ export function formatIsoTime(time: IsoTime, pattern: string, locale: string): s
  */
 export function formatIsoDateTime(date: IsoDate, time: IsoTime, datePattern: string, timePattern: string, context: IDateFormatContext): string {
   return `${formatIsoDate(date, datePattern, context)} ${formatIsoTime(time, timePattern, context.locale)}`.trim();
+}
+
+/**
+ * Format civil date/time components with one combined pattern, including localized field ordering and literals.
+ *
+ * @param date - Canonical date; invalid components produce an empty string.
+ * @param time - Canonical time of day; no time-zone conversion is performed.
+ * @param pattern - Combined Blocks date/time pattern.
+ * @param context - Locale, calendar and week conventions.
+ */
+export function formatIsoDateTimePattern(date: IsoDate, time: IsoTime, pattern: string, context: IDateFormatContext): string {
+  if (!parseIsoDate(date) || !parseTimeParts(time)) return '';
+
+  const dateToken = dateTokenResolver(date, context);
+  const timeToken = timeTokenResolver(time, context.locale);
+
+  return formatPattern(pattern, (token) => dateToken(token) ?? timeToken(token));
+}
+
+/**
+ * Format a date/time display number with localized digits while keeping canonical model values unchanged.
+ *
+ * @param value - Integer to display.
+ * @param locale - BCP 47 locale and optional numbering-system extension.
+ * @param minimumIntegerDigits - Minimum displayed digit count, including leading zeroes. Defaults to 1.
+ */
+export function formatDateTimeNumber(value: number, locale: string, minimumIntegerDigits: number = 1): string {
+  const key = `${locale}|${minimumIntegerDigits}`;
+
+  let formatter = DATE_TIME_NUMBER_CACHE.get(key);
+
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { useGrouping: false, minimumIntegerDigits });
+    DATE_TIME_NUMBER_CACHE.set(key, formatter);
+  }
+
+  return formatter.format(value);
 }
 
 /**
@@ -150,9 +117,11 @@ export function serializeTime(
   parts: { hour: number; minute: number; second?: number; millisecond?: number },
   precision: 'hour' | 'minute' | 'second' | 'millisecond' = 'minute'
 ): IsoTime {
+  if (precision === 'hour') return `${pad(parts.hour)}:00`;
+
   const base = `${pad(parts.hour)}:${pad(parts.minute)}`;
 
-  if (precision === 'hour' || precision === 'minute') return base;
+  if (precision === 'minute') return base;
 
   if (precision === 'second') return `${base}:${pad(parts.second ?? 0)}`;
 
@@ -246,6 +215,88 @@ export function quarterLabel(isoDate: IsoDate, locale: string): string {
 }
 
 //#region Helpers
+
+function dateTokenResolver(isoDate: IsoDate, context: IDateFormatContext): (token: string) => string | null {
+  const parts = context.calendar.getDateParts(isoDate, context.locale);
+  const longWeekdays = context.calendar.getWeekdayNames(context.locale, 'long');
+  const shortWeekdays = context.calendar.getWeekdayNames(context.locale, 'short');
+  const narrowWeekdays = context.calendar.getWeekdayNames(context.locale, 'narrow');
+  const numbering = weekInfo(isoDate, context.weekStartsOn, context.minimalDaysInFirstWeek);
+
+  return (token) => {
+    switch (token) {
+      case 'yyyy':
+        return formatDateTimeNumber(parts.year, context.locale, 4);
+      case 'yy':
+        return formatDateTimeNumber(parts.year % 100, context.locale, 2);
+      case 'MMMM':
+        return context.calendar.getMonthName(isoDate, context.locale, 'long');
+      case 'MMM':
+        return context.calendar.getMonthName(isoDate, context.locale, 'short');
+      case 'MM':
+        return formatDateTimeNumber(parts.monthIndex + 1, context.locale, 2);
+      case 'M':
+        return formatDateTimeNumber(parts.monthIndex + 1, context.locale);
+      case 'dd':
+        return formatDateTimeNumber(parts.day, context.locale, 2);
+      case 'd':
+        return formatDateTimeNumber(parts.day, context.locale);
+      case 'EEEE':
+        return longWeekdays[weekday(isoDate)] ?? '';
+      case 'EEE':
+        return shortWeekdays[weekday(isoDate)] ?? '';
+      case 'EEEEE':
+        return narrowWeekdays[weekday(isoDate)] ?? '';
+      case 'ww':
+        return formatDateTimeNumber(numbering.week, context.locale, 2);
+      case 'w':
+        return formatDateTimeNumber(numbering.week, context.locale);
+      case 'QQQ':
+        return `Q${formatDateTimeNumber(quarterOf(isoDate) + 1, context.locale)}`;
+      case 'Q':
+        return formatDateTimeNumber(quarterOf(isoDate) + 1, context.locale);
+      default:
+        return null;
+    }
+  };
+}
+
+function timeTokenResolver(time: IsoTime, locale: string): (token: string) => string | null {
+  const parts = parseTimeParts(time);
+
+  if (!parts) return () => null;
+
+  const hour24 = parts.hour;
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  const dayPeriod = dayPeriods(locale)[hour24 < 12 ? 0 : 1];
+
+  return (token) => {
+    switch (token) {
+      case 'HH':
+        return formatDateTimeNumber(hour24, locale, 2);
+      case 'H':
+        return formatDateTimeNumber(hour24, locale);
+      case 'hh':
+        return formatDateTimeNumber(hour12, locale, 2);
+      case 'h':
+        return formatDateTimeNumber(hour12, locale);
+      case 'mm':
+        return formatDateTimeNumber(parts.minute, locale, 2);
+      case 'm':
+        return formatDateTimeNumber(parts.minute, locale);
+      case 'ss':
+        return formatDateTimeNumber(parts.second, locale, 2);
+      case 's':
+        return formatDateTimeNumber(parts.second, locale);
+      case 'SSS':
+        return formatDateTimeNumber(parts.millisecond, locale, 3);
+      case 'a':
+        return dayPeriod;
+      default:
+        return null;
+    }
+  };
+}
 
 function formatPattern(pattern: string, resolve: (token: string) => string | null): string {
   let result = '';

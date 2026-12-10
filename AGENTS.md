@@ -6,6 +6,8 @@ reorganizing unrelated code.
 
 ## Release notes
 
+- Only document Blocks library changes in release notes. Exclude Playground changes (including Theme Studio, demos and showcases) and repository-only tooling,
+  workflow or housekeeping changes, even when they accompany library changes.
 - Whenever changing the Blocks library itself, update the latest unpublished version's release notes in `documentation/releases/<version>/README.md` in the same
   change. Keep those notes current with the final behavior, public APIs, fixes, and any migration requirements.
 - Check the release's publication status before editing its notes. Once a version is published, its release notes are immutable; document subsequent changes

@@ -1,0 +1,6 @@
+<div class="button-feedback" [class.icon-end]="data()?.iconPlacement === 'end'">
+    @if (data()?.showIcon !== false) {
+        <bx-icon aria-hidden="true" [name]="data()?.icon ?? 'check'" />
+    }
+    <span role="status">{{ message() }}</span>
+</div>
