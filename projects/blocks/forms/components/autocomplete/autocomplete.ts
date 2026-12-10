@@ -266,7 +266,7 @@ export class Autocomplete extends BxValueControl<string> {
 
     this.overlayRef = overlay;
     this.opened.set(true);
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.anchor().nativeElement });
     this.disconnectTheme = this.ngZone.runOutsideAngular(() => inheritOverlayTheme(origin, overlay.overlayElement));
     this.disconnectLighting = inheritGlassLighting(overlay.overlayElement, origin);
     this.subscriptions.add(

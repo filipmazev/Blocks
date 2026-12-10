@@ -60,8 +60,10 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   }
 
   container.style.zIndex = '2';
-  centerClip.style.clipPath = 'ellipse(27% 27% at 50% 50%)';
-  rimClip.style.maskImage = 'radial-gradient(ellipse 27% 27% at 50% 50%, transparent calc(100% - 0.5px), black 100%)';
+  // Blend the sharp center and optical rim across the same annulus, preserving
+  // the independent semantic backing and avoiding a visible filter boundary.
+  centerClip.style.maskImage = 'radial-gradient(ellipse 36% 36% at 50% 50%, black 70%, transparent 100%)';
+  rimClip.style.maskImage = 'radial-gradient(ellipse 36% 36% at 50% 50%, transparent 70%, black 100%)';
 
   for (const element of [svg, rimSvg, backingSvg]) element.setAttribute('focusable', 'false');
 

@@ -34,10 +34,8 @@
 .glass-panel {
     --bx-card-radius: #{radius(xl)};
     --bx-card-background: var(--panel-color);
-    --bx-card-border: color-mix(in srgb, var(--panel-color) 45%, var(--bx-border-default));
+    --bx-card-border: transparent;
     --bx-card-shadow: #{shadow(sm)};
-    --bx-glass-min-opacity: 0.4;
-    --bx-refraction-min-opacity: 0.4;
 
     position: absolute;
     inset-block-start: 8%;

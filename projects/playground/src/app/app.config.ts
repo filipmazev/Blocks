@@ -6,8 +6,6 @@ import { provideNavigation } from '@filip.mazev/blocks/navigation';
 
 import { OverlayDemoI18nService } from '@playground/services/overlay-demo-i18n.service';
 
-import { provideHighlightOptions } from 'ngx-highlightjs';
-
 import { APP_NAVIGATION } from './app.navigation';
 import { ROUTES } from './app.routes';
 
@@ -54,20 +52,9 @@ export const APP_CONFIG: ApplicationConfig = {
       // Read the preference before the shared service initializes its library default.
       const themingService = inject(ThemingService);
 
-      if (!resolveThemeId(savedPalette)) themingService.setPalette('carbon-cobalt');
+      if (!resolveThemeId(savedPalette)) themingService.setPalette('cobalt-azure');
     }),
     provideRouter(ROUTES, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
-    provideNavigation(APP_NAVIGATION.config),
-    // provideNavigationI18n(),
-    provideHighlightOptions({
-      coreLibraryLoader: () => import('highlight.js/lib/core'),
-      languages: {
-        bash: () => import('highlight.js/lib/languages/bash'),
-        typescript: () => import('highlight.js/lib/languages/typescript'),
-        json: () => import('highlight.js/lib/languages/json'),
-        scss: () => import('highlight.js/lib/languages/scss'),
-        xml: () => import('highlight.js/lib/languages/xml') // for HTML
-      }
-    })
+    provideNavigation(APP_NAVIGATION.config)
   ]
 };

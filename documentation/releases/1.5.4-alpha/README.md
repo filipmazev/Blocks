@@ -2,6 +2,119 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Effects performance
+
+- Scene lighting uses frontmost-element occlusion checks instead of collecting every overlapping element. Open shadow roots, transparent overlay backdrops,
+  directional lighting and environmental color sampling retain their existing behavior.
+- Light-only scene updates with `reuseGeometry: true` now reuse refraction geometry as well as receiver bounds. Optical geometry refreshes before lighting paint
+  after layout/style invalidation, resizing or an explicit refresh, avoiding repeated size and style reads for animated lights. No consumer migration is
+  required.
+
+## Breaking change: Cobalt / Azure default palette
+
+- Replaced Carbon / Cobalt with **Cobalt / Azure**, using exact dark-mode action colors `#57aeff` primary and `#78b0de` accent. It is the default for
+  ThemingService, the installer and the Playground. Light mode uses `#2678c2` / `#407ba8` anchors with shared contrast resolution for readable foregrounds and
+  supporting text.
+- Migration: replace `carbon-cobalt` with `cobalt-azure` in `ThemingService.setPalette()`, saved palette settings and `ng add --theme`. Replace
+  `theme-carbon-cobalt` with `theme-cobalt-azure`, and Sass exports `$carbon-cobalt-light-theme` / `$carbon-cobalt-dark-theme` with `$cobalt-azure-light-theme`
+  / `$cobalt-azure-dark-theme`. Direct Sass imports use `themes/cobalt-azure-theme`. The old identifier and exports are removed; unrecognized saved selections
+  fall back to the new default.
+- The raw `cobalt` shade family now uses `#2678c2` at 500 and `#57aeff` at 300. The new `azure-accent` family uses `#407ba8` at 500 and `#78b0de` at 300; Azure
+  / Ember's existing `azure` family retains its colors. Standalone `carbon` shades remain available for neutral customization.
+
+## Popup scroll locking
+
+- Select, MultiSelect, autocomplete, date/time picker surfaces, dropdowns, menu triggers, context menus and popovers freeze their trigger's scrollable
+  ancestors, including nested page and dialog containers. Popup lists remain scrollable. Closing one popup releases only its own ancestor locks and preserves
+  any parent overlay lock. Custom popup owners can pass the trigger through `IScrollLockConfig.origin`; existing calls retain their behavior.
+
+## Shared opaque and glass materials
+
+- Tags and interactive chips now use the shared automatic glass renderer, softly tinted tonal backings, restrained semantic borders, directional rim highlights
+  and environmental light blending. Editable chips use semantic interaction lighting with tinted spill for non-neutral colors. Selection uses a check mark,
+  stronger border and backing without a doubled inset stroke; remove actions blend into the chip material at rest. Filled variants retain opaque semantic
+  backings and paired foregrounds. Existing palette, size, disabled, readonly and accessibility behavior is preserved.
+- Added chip CSS overrides `--bx-chip-selected-border`, `--bx-chip-selected-background` and `--bx-chip-shadow`. Tags and chips support their respective
+  `--bx-<component>-min-opacity`, `--bx-<component>-light-opacity` and `--bx-<component>-rim-opacity` overrides. Existing border/background overrides remain
+  authoritative; filled tags now default to full opacity (`--bx-tag-fill-opacity: 1`, previously `0.85`).
+
+- Filled buttons retain their semantic backing when backdrop sampling is empty, including inert catalog stills. Disabled buttons use readable muted ink over an
+  opaque neutral backing without fading the entire control; loading keeps its original material. Customize disabled presentation through
+  `--bx-button-disabled-background`, `--bx-button-disabled-color` and `--bx-button-disabled-border`.
+- Field/select triggers and tab headers use the shared control shadow for separation on similar surfaces. Override it with `--bx-field-shadow` and
+  `--bx-tabs-header-shadow` respectively, including `none`.
+- Tabs paint their selection lens above the header's decorative rim, allowing the container contour to refract without an undistorted rim over the result.
+- Added typed `itemIconColor` navigation configuration. SideNav leading item and section icons default to `primary`; instance configuration overrides shared
+  settings, while explicit icon colors take precedence. TopNav retains inherited text color unless configured.
+
+- Opaque and static cards retain ordinary semantic borders without resting sheen; glass cards use the shared fading contour. Explicit card/surface borders and
+  semantic selection/focus states remain customizable. Side navigation restores its content-facing separator and top navigation its bottom separator, through
+  `--bx-side-nav-border` and `--bx-top-nav-border` respectively (both default to `--bx-border-default`). Mounted environmental lighting remains active.
+- Selected cards use an 8% highlight tint over their own background and a matching highlight border instead of the strong neutral active fill. Explicit
+  background/border overrides remain supported. Set `--bx-card-selected-background: var(--bx-bg-element-active)` to retain the previous fill.
+- Side-navigation links and disclosure arrows use the same neutral `--bx-bg-neutral` with primary text. Active routes use `--bx-bg-neutral-hover` with no
+  border, keyboard focus remains visible, and horizontal top-navigation links retain their configured hover feedback.
+- Light-mode glass contours add a faint side reflection beneath dynamic lighting, configurable through `--bx-glass-contour-side-color` and
+  `--bx-glass-contour-side-opacity` (default `0.1`; dark `0`).
+- Structural panels receive visible image colors from adjacent nested preview scopes while retaining dialog, popover and overlay isolation.
+- Shared surface rims add a white top/bottom contour that fades toward corners and sides beneath dynamic lighting. Light themes use stronger white highlights
+  over off-white surface backings. Customize color and pole opacity through the shared `--bx-glass-contour-*` variables. Customize overall strength with
+  `--bx-glass-contour-highlight` (default `1`; `0` disables it). Fields and collapsible sections soften default uniform borders; explicit overrides and semantic
+  focus/error borders remain supported.
+- Corrected dark SlideToggle thumb contours and duplicate optical-pane borders. Slider thumbs retain their rounded poles at rest and while pressed, with a
+  smoother elliptical refraction profile. Stepper lenses use a narrower, smoothly fading optical rim and blended icon passes without changing their semantic
+  color backing. `--bx-stepper-lens-rim-width` now defaults to `0.3`; set `0.65` explicitly to retain the previous wider rim. Shared optical tint preserves
+  transparent vector artwork instead of filling its empty regions.
+
+- Side navigation, top navigation and side panels now receive softly dispersed colors from nearby visible content on their readable backing. They reuse the
+  shared environmental sampler without additional blur/refraction passes. `--bx-panel-environment-gain` (default `4`) and `--bx-panel-environment-spread`
+  customize reception. Opaque panels exclude the hidden canvas from their light budget. Overlapping colors use screen blending, and disappearing samples fade
+  out with stable geometry instead of being removed abruptly.
+
+- Structural panels distribute reception evenly along each edge, interpolating four samples with consistent inward falloff instead of concentrating color around
+  the midpoint. The existing sixteen-sample budget is retained.
+- Opaque panel lighting weights nearby content by its footprint and distance, gradually increasing and decreasing along the same curve as content approaches and
+  recedes. Faint distant contributions remain visible instead of switching on at a proximity threshold; increased shared reception makes the soft matte glow
+  more visible without changing its distance falloff or light budget.
+- Scrolling refreshes adjacent panel lighting in the frame-paced queue. Geometry-driven samples paint immediately and retain their previous lighting while
+  awaiting a fresh sample, preventing the fade-out/catch-up effect after scrolling.
+- Slider thumbs remove the dark resting border and held-lens base rim while retaining directional lighting, focus indicators and forced-color visibility.
+- Alert/banner surfaces now use shared refractive glass by default, with a `glassiness` input for opaque presentation and accessibility fallbacks.
+- Tabs remove a redundant blur layer so their header uses the shared optical material.
+- Standalone bottom drawers match modal glass: dimming stays outside the surface, page blur defaults to zero, and footers share the material unless overridden.
+- Refractive surfaces keep semantic borders above optical sampling, preventing distorted hover contours on tinted buttons and other rounded controls.
+- Refraction and sampled Fresnel reflections now share one backdrop capture. This removes the separate masked reflection layer, periodic repaint toggles and
+  screen-space overhang measurement that destabilized overlapping and rotated glass. Masks fade within their displacement region; replacement maps decode before
+  use. Colored materials tint both refraction and reflected light within the shared filter.
+- Cards, unfilled buttons, fields, popup panels and toasts share one legibility tint response: 72% at the clearest setting, about 80.8% at the default midpoint
+  and 89% at maximum. Filled actions preserve their opaque semantic base and paired foreground contrast, with sampled reflections composed over it. Resting
+  switch thumbs retain their opaque backing independently of their clear press lens. Explicit opacity overrides remain supported. The per-channel
+  dispersion-scale difference is capped at four CSS pixels to restrain rainbowing.
+- Centered modals fade their content independently of the glass, avoiding a new backdrop boundary during opening. Service-created modal backdrops no longer
+  pre-blur the page by default; `--bx-modal-backdrop-blur` remains available. Large surfaces scale their minimum optical depth with 8% of the shorter dimension,
+  bounded between 16px and 64px; an explicit `--bx-refraction-min-depth` overrides that automatic minimum. Displacement is independently capped at 96px. Side
+  modals and bottom drawers use the same optical renderer, preserving each physical corner radius, including square corners.
+- InputField, SearchInput, PhoneInput, Autocomplete, Select, MultiSelect, DatePicker and TimePicker expose `glassiness` for their field/trigger surface.
+  Defaults stay opaque. Set an instance to `'auto'`/`'on'`, or use `FormSettingsService.update({ glassiness: 'auto' })`; instance values take precedence and
+  mounted controls update live. Popup materials remain independent.
+
+- Glass surfaces now share optical-depth geometry independent of corner radius: a `16px` minimum depth, `1.5` depth scale and `0.85` curved band. Existing
+  surface-specific depth overrides remain authoritative. The shared renderer prevents a second host blur from flattening the refraction.
+
+- Shared surfaces now default to an opaque semantic backing. Content cards, form-field and select triggers, navigation bars and side panels no longer expose the
+  page through ordinary blur. Floating menus and picker panels retain their glass opt-in; buttons, tab headers, modal surfaces and drawers now opt into the
+  existing refraction renderer by default. Text buttons keep their unpainted treatment. Filled actions tint the complete glass material with their semantic
+  intent.
+- Refraction nesting now distinguishes opaque content from optical parents and respects top-layer popup boundaries. A dropdown inside a field or opaque panel
+  can refract its backdrop; ordinary nested glass still avoids redundant passes. Accessibility and browser capability fallbacks remain authoritative.
+- Added `glassiness` to Card and SidePanel, defaulting to `'off'`. Set it to `'auto'` for the shared glass renderer or `'on'` to explicitly request supported
+  refraction outside the automatic browser policy. Existing `bxSurfaceGlassiness` and runtime `glassiness` overrides remain available.
+- Toasts use the shared legibility backing, customizable through `--bx-toast-min-opacity`, while retaining semantic foregrounds and reduced-transparency
+  behavior.
+- Migration: custom `bxSurface` and `mountSurface()` usages that relied on implicit translucency should explicitly set `bxSurfaceGlassiness="auto"` or
+  `{ glassiness: 'auto' }`. Use `glassiness="off"` on buttons to request opaque presentation. Dense content should keep the opaque default and disable
+  `surfaceEffects` where no dynamic lighting is needed.
+
 ## Side navigation active route scope
 
 - SideNav now reveals the active item's containing level on initial load, refresh, and active-item changes, including browser history and delayed navigation
@@ -146,7 +259,8 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   face stays flat. Browser fallbacks retain frost, tint, and directional rim lighting. Opaque and accessibility preferences still apply.
 - Toasts move into view and collapse their stack space without fading the glass surface. Stacked toasts keep a stable reflection area as they slide into place,
   so the top rim no longer changes after they settle. Timed toast progress animates without measuring or resizing the bar on each frame.
-- Enhanced glass reuses reflection maps for matching surfaces and redraws its backdrop on scroll without remeasuring optical geometry on every scroll event.
+- Enhanced glass reuses reflection maps for matching surfaces. The browser updates the single backdrop capture during scrolling without periodic repaint
+  toggles.
 - Floating menus and pickers animate their material scale, keeping the backdrop available through opening, interruption, and dismissal. Reduced motion still
   opens and closes immediately.
 - Glass menus and other floating panels now detach after the visible closing motion, removing the pause while the spring settles.
@@ -158,7 +272,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Anchored glass menus start from their final overlay position and settle with a shorter, smaller spring.
 - Floating glass containers retain their transform compositing layer after opening and settle without scale overshoot, preventing a stronger chromatic rim from
   flashing as picker and menu entrances settle. DatePicker, TimePicker, Select, MultiSelect, Autocomplete, Popover, dropdowns and context menus share the
-  dropdown material, including its `0.28` color-separation default and `--bx-dropdown-refraction-dispersion` override. Responsive picker drawers retain a single
+  dropdown material, including its `0.26` color-separation default and `--bx-dropdown-refraction-dispersion` override. Responsive picker drawers retain a single
   material supplied by the drawer.
 - Slide-toggle thumbs lift into larger circular magnifiers for the full press. Clicks settle sooner, and drags favor the opposite endpoint after crossing the
   track. Held Slider and RangeSlider thumbs magnify the actual rail with a shallow bend, smooth texture, and a soft rim that responds to local glass lighting.
@@ -330,9 +444,8 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   the former validation gap.
 - Added reusable `Calendar`, `BottomDrawer`, `DatePresetList`, `PickerSurface` and `TimeWheel` building blocks, together with typed Core civil-date/time
   helpers, parsing/formatting, calendar adapters, clocks, restrictions, presets and explicit zone/serialization utilities.
-- Select and MultiSelect retain the shared Forms field height before and after opening. Dropdowns use the established blur-and-tint surface with a stronger
-  default backing; `--bx-dropdown-opacity` and `--bx-dropdown-min-opacity` customize it. Selects, menus, picker panels, modals and side panels do not gain SVG
-  refraction from this change.
+- Select and MultiSelect retain the shared Forms field height before and after opening. Dropdowns use the shared glass material; `--bx-dropdown-opacity` and
+  `--bx-dropdown-min-opacity` customize its legibility backing.
 
 See the [DatePicker guide](../../../projects/blocks/forms/components/date-picker/README.md),
 [TimePicker guide](../../../projects/blocks/forms/components/time-picker/README.md),

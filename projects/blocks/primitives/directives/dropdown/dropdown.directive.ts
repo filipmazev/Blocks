@@ -147,7 +147,7 @@ export class DropdownDirective {
 
     this._isOpen.set(true);
     this._state.set('opening');
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.elementRef.nativeElement });
 
     if (!this.overlayRef) this.attachOverlay();
 

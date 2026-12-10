@@ -100,6 +100,7 @@ export const createRefractionFilter = (defs: SVGSVGElement, id: string) => {
  * @param strength - Optical displacement multiplier from zero to one; defaults to one.
  * @param magnification - Backdrop magnification around the surface center; defaults to one (unchanged size).
  * @param dispersion - Optional relative separation of the red and blue samples at the rim. Defaults to zero.
+ * @param maxDisplacement - Optional maximum displacement scale in CSS pixels; defaults to unbounded for standalone helper callers.
  */
 export const layoutRefractionFilter = (
   filter: ReturnType<typeof createRefractionFilter>,
@@ -108,7 +109,8 @@ export const layoutRefractionFilter = (
   height: number,
   strength = 1,
   magnification = 1,
-  dispersion = 0
+  dispersion = 0,
+  maxDisplacement = Infinity
 ): void => {
   for (const field of [filter.magnifyFieldX, filter.magnifyFieldY]) {
     setAttr(field, 'width', width);
@@ -132,7 +134,7 @@ export const layoutRefractionFilter = (
   setAttr(filter.tiltRamp, 'height', height);
 
   const gain = tiltGain(map, width, height);
-  const scale = refractionScale(map, width, height) * strength;
+  const scale = Math.min(maxDisplacement, refractionScale(map, width, height)) * strength;
 
   setAttr(filter.tiltAdd, 'k3', gain);
   setAttr(filter.tiltAdd, 'k4', -gain / 2);
@@ -184,7 +186,7 @@ function createDispersion(filter: SVGFilterElement) {
     result: 'blue'
   });
   const redGreen = el(filter, 'feBlend', { in: 'red', in2: 'green', mode: 'screen', result: 'red-green' });
-  const rgb = el(filter, 'feBlend', { in: 'red-green', in2: 'blue', mode: 'screen' });
+  const rgb = el(filter, 'feBlend', { in: 'red-green', in2: 'blue', mode: 'screen', result: 'refracted' });
 
   return { red, blue, primitives: [red, blue, redChannel, greenChannel, blueChannel, redGreen, rgb] };
 }

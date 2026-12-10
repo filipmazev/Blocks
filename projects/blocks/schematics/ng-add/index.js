@@ -4,7 +4,7 @@ exports.ngAdd = ngAdd;
 function ngAdd(options) {
   return (tree, context) => {
     var _a;
-    const theme = (_a = options.theme) !== null && _a !== void 0 ? _a : 'carbon-cobalt';
+    const theme = (_a = options.theme) !== null && _a !== void 0 ? _a : 'cobalt-azure';
     injectStyles(tree, context, { theme });
     return tree;
   };
@@ -66,8 +66,8 @@ function injectStyles(tree, context, options) {
     context.logger.info('Blocks SCSS configuration already exists. Skipping style injection.');
     return;
   }
-  const lightThemeVar = `$${(_f = options.theme) !== null && _f !== void 0 ? _f : 'carbon-cobalt'}-light-theme`;
-  const darkThemeVar = `$${(_g = options.theme) !== null && _g !== void 0 ? _g : 'carbon-cobalt'}-dark-theme`;
+  const lightThemeVar = `$${(_f = options.theme) !== null && _f !== void 0 ? _f : 'cobalt-azure'}-light-theme`;
+  const darkThemeVar = `$${(_g = options.theme) !== null && _g !== void 0 ? _g : 'cobalt-azure'}-dark-theme`;
   const blocksThemeSnippet = `
 @use '@filip.mazev/blocks' as *;
 
@@ -83,6 +83,6 @@ function injectStyles(tree, context, options) {
 `;
   tree.overwrite(targetStylePath, blocksThemeSnippet + '\n' + content);
   context.logger.info(
-    `Successfully injected the ${(_h = options.theme) !== null && _h !== void 0 ? _h : 'carbon-cobalt'} Blocks theme configuration into ${targetStylePath}.`
+    `Successfully injected the ${(_h = options.theme) !== null && _h !== void 0 ? _h : 'cobalt-azure'} Blocks theme configuration into ${targetStylePath}.`
   );
 }

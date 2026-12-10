@@ -37,6 +37,7 @@
 }
 
 .panel-surface {
+    @include panel-environment;
     @include panel-frame;
     @include panel-surface;
     @include panel-square-corners;

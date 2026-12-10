@@ -34,7 +34,7 @@ export class BxSurfaceDirective implements AfterViewInit {
   public readonly bxSurfaceTranslucency: InputSignalWithTransform<number | undefined, unknown> = input<number | undefined, unknown>(undefined, {
     transform: optionalNumber
   });
-  /** Opt this surface into SVG refraction; omitted surfaces retain the existing material. Global Off and accessibility settings still win. */
+  /** Opt this surface into SVG refraction; omitted surfaces are opaque. Global Off and accessibility settings still win. */
   public readonly bxSurfaceGlassiness: InputSignal<GlassinessMode | undefined> = input<GlassinessMode | undefined>();
   /**
    * Allow this explicitly glassy surface to refract local content inside a parent material. Defaults to false. Intended for small lenses; application

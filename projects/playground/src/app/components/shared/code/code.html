@@ -40,6 +40,6 @@
         tabindex="0"
         [style.max-block-size]="maxHeight()"
         [attr.aria-busy]="formatSource() && formattedContent.isLoading()"
-        [attr.aria-label]="file.title"><code [highlight]="codeContent(file)" [language]="file.language"></code></pre>
+        [attr.aria-label]="file.title"><code [appCodeHighlight]="codeContent(file)" [language]="file.language"></code></pre>
 }
 <span class="copy-status" role="status">{{ copyStatus() }}</span>

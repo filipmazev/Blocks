@@ -104,7 +104,7 @@
             <pre
                 class="playground-code-block"
                 tabindex="0"
-                aria-label="Current form data as JSON"><code language="json" [highlight]="model() | json"></code></pre>
+                aria-label="Current form data as JSON"><code language="json" [appCodeHighlight]="model() | json"></code></pre>
             <ul>
                 @for (error of registration().errorSummary(); track $index) {
                     <li>{{ error.kind }}: {{ error.message || 'Uses the field message resolver' }}</li>

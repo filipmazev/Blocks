@@ -3,11 +3,13 @@
 :host {
     --bx-glass-surface: var(--bx-card-background, var(--bx-bg-surface));
     --bx-glass-edge: var(--bx-card-border, var(--bx-border-default));
+    --bx-glass-contour-material: 0;
     --bx-glass-text: var(--bx-card-color, var(--bx-text-primary));
     --bx-glass-radius: var(--bx-card-radius, #{radius(lg)});
     --bx-glass-shadow: var(--bx-card-shadow, none);
 
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -24,6 +26,11 @@
     font: inherit;
     text-align: start;
     appearance: none;
+}
+
+:host([data-bx-material='glass']) {
+    --bx-glass-edge: var(--bx-card-border, transparent);
+    --bx-glass-contour-material: 1;
 }
 
 :host([data-variant='elevated']) {
@@ -50,15 +57,17 @@
 }
 
 @media (hover: hover) {
-    :host([data-clickable='true']:hover:not(.is-disabled, .is-readonly)) {
+    :host([data-clickable='true']:hover:not(.is-disabled, .is-readonly, [data-selected='true'])) {
         --bx-glass-surface: var(--bx-card-hover-background, var(--bx-bg-element-hover));
-        --bx-glass-edge: var(--bx-border-strong);
     }
 }
 
 :host([data-selected='true']) {
-    --bx-glass-surface: var(--bx-card-selected-background, var(--bx-bg-element-active));
-    --bx-glass-edge: var(--bx-card-selected-border, var(--bx-card-border, var(--bx-border-brand)));
+    --bx-glass-surface: var(
+        --bx-card-selected-background,
+        color-mix(in srgb, var(--bx-card-highlight, var(--bx-primary)) 8%, var(--bx-card-background, var(--bx-bg-surface)))
+    );
+    --bx-glass-edge: var(--bx-card-selected-border, var(--bx-card-border, var(--bx-card-highlight, var(--bx-primary))));
 }
 
 :host(.is-disabled) {

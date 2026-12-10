@@ -3015,6 +3015,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -3397,6 +3408,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -3881,7 +3903,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'bxSurfaceGlassiness',
           kind: 'input',
           type: 'GlassinessMode | undefined',
-          description: 'Opt this surface into SVG refraction; omitted surfaces retain the existing material. Global Off and accessibility settings still win.',
+          description: 'Opt this surface into SVG refraction; omitted surfaces are opaque. Global Off and accessibility settings still win.',
           defaultExpression: 'undefined',
           options: ['auto', 'off', 'on'],
           editor: 'select',
@@ -9527,6 +9549,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: "Shared glass material policy. Defaults to 'auto'; 'off' uses an opaque surface. Reduced transparency always takes precedence.",
+          defaultExpression: "'auto'",
+          defaultValue: 'auto',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'title',
           binding: 'title',
           kind: 'input',
@@ -9702,6 +9738,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         title: 'Settings saved',
         message: 'Your workspace is ready.',
         tone: 'success',
+        glassiness: 'auto',
         dismissible: false,
         dismissLabel: 'Dismiss notification',
         emissive: true,
@@ -9714,7 +9751,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Warning', args: { tone: 'warning', title: 'Review settings' } }
       ],
       template:
-        '<bx-alert\n    [tone]="args().tone"\n    [title]="args().title"\n    [message]="args().message"\n    [dismissible]="args().dismissible"\n    [dismissLabel]="args().dismissLabel"\n    [emissive]="args().emissive"\n    [emissionColor]="args().emissionColor"\n    [emissionIntensity]="args().emissionIntensity"\n    [emissionRadius]="args().emissionRadius"\n    [visible]="args().visible"\n    [announcement]="args().announcement"\n    (dismissed)="onAction(\'dismissed\', $event)"\n    (visibleChange)="onAction(\'visibleChange\', $event)">\n    {{ args().content }}\n</bx-alert>\n',
+        '<bx-alert\n    [tone]="args().tone"\n    [glassiness]="args().glassiness"\n    [title]="args().title"\n    [message]="args().message"\n    [dismissible]="args().dismissible"\n    [dismissLabel]="args().dismissLabel"\n    [emissive]="args().emissive"\n    [emissionColor]="args().emissionColor"\n    [emissionIntensity]="args().emissionIntensity"\n    [emissionRadius]="args().emissionRadius"\n    [visible]="args().visible"\n    [announcement]="args().announcement"\n    (dismissed)="onAction(\'dismissed\', $event)"\n    (visibleChange)="onAction(\'visibleChange\', $event)">\n    {{ args().content }}\n</bx-alert>\n',
       componentType: 'Alert',
       hasActions: true,
       source:
@@ -9818,6 +9855,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: "Surface material defaults to opaque ('off'); opt selected showcase cards into shared refraction with 'auto' or 'on'.",
+          defaultExpression: "'off'",
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'opaque',
           binding: 'opaque',
           kind: 'input',
@@ -9912,7 +9963,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'highlightColor',
           binding: 'highlightColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: 'Optional semantic or palette token for selected, hover and focus lighting. Defaults to --bx-card-highlight, then primary.',
           defaultExpression: 'undefined',
           options: [
@@ -9960,6 +10011,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -10387,6 +10449,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         clickable: true,
         headingLevel: 3,
         variant: 'outlined',
+        glassiness: 'off',
         surfaceEffects: true,
         disabled: false,
         readonly: false,
@@ -10397,7 +10460,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Selected', args: { selected: true } }
       ],
       template:
-        '<bx-card\n    [title]="args().title"\n    [subtitle]="args().subtitle"\n    [headingLevel]="args().headingLevel"\n    [variant]="args().variant"\n    [opaque]="args().opaque"\n    [surfaceEffects]="args().surfaceEffects"\n    [clickable]="args().clickable"\n    [selected]="args().selected"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [highlightColor]="args().highlightColor"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    (activated)="onAction(\'activated\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-card>\n',
+        '<bx-card\n    [title]="args().title"\n    [subtitle]="args().subtitle"\n    [headingLevel]="args().headingLevel"\n    [variant]="args().variant"\n    [glassiness]="args().glassiness"\n    [opaque]="args().opaque"\n    [surfaceEffects]="args().surfaceEffects"\n    [clickable]="args().clickable"\n    [selected]="args().selected"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [highlightColor]="args().highlightColor"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    (activated)="onAction(\'activated\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-card>\n',
       componentType: 'Card',
       hasActions: true,
       source:
@@ -17379,7 +17442,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstTextColor',
           binding: 'firstTextColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: "Optional color revealed on the tab's label and icons by the selection lens. Omit to use its semantic color.",
           defaultExpression: 'undefined',
           options: [
@@ -17427,6 +17490,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -17763,7 +17837,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstHighlightColor',
           binding: 'firstHighlightColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: "Optional color token for focus, emitted light, and the reveal when no text color is supplied. Omit to use the tab's semantic color.",
           defaultExpression: 'undefined',
           options: [
@@ -17811,6 +17885,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -18147,7 +18232,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstContentColor',
           binding: 'firstContentColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: 'Optional foreground color override applied to the tab content panel. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
@@ -18195,6 +18280,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -23434,7 +23530,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondTextColor',
           binding: 'secondTextColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: "Optional color revealed on the tab's label and icons by the selection lens. Omit to use its semantic color.",
           defaultExpression: 'undefined',
           options: [
@@ -23482,6 +23578,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -23818,7 +23925,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondHighlightColor',
           binding: 'secondHighlightColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: "Optional color token for focus, emitted light, and the reveal when no text color is supplied. Omit to use the tab's semantic color.",
           defaultExpression: 'undefined',
           options: [
@@ -23866,6 +23973,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -24202,7 +24320,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondContentColor',
           binding: 'secondContentColor',
           kind: 'input',
-          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 356 more ... | undefined',
+          type: '"primary-50" | "primary-100" | "primary-200" | "primary-300" | "primary-400" | "primary-500" | "primary-600" | "primary-700" | "primary-800" | "primary-900" | "primary-1000" | ... 367 more ... | undefined',
           description: 'Optional foreground color override applied to the tab content panel. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
@@ -24250,6 +24368,17 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'cobalt-800',
             'cobalt-900',
             'cobalt-1000',
+            'azure-accent-50',
+            'azure-accent-100',
+            'azure-accent-200',
+            'azure-accent-300',
+            'azure-accent-400',
+            'azure-accent-500',
+            'azure-accent-600',
+            'azure-accent-700',
+            'azure-accent-800',
+            'azure-accent-900',
+            'azure-accent-1000',
             'ember-50',
             'ember-100',
             'ember-200',
@@ -35882,6 +36011,21 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description:
+            "Surface material defaults to opaque ('off'); 'auto' or 'on' opts into the shared refraction renderer, subject to accessibility preferences.",
+          defaultExpression: "'off'",
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'panelId',
           binding: 'panelId',
           kind: 'input',
@@ -36207,6 +36351,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         ariaLabel: 'Project details',
         layoutMode: 'push',
         width: 280,
+        glassiness: 'off',
         placement: 'right',
         resizable: false,
         resizeDisableShrink: true,
@@ -36223,7 +36368,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [open]="args().open"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
+        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [open]="args().open"\n        [glassiness]="args().glassiness"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
       styles: '.panel-scene-content {\n    display: grid;\n    gap: 1rem;\n    padding: 1rem;\n}\n',
       componentType: 'SidePanel',
       hasActions: true,
@@ -36807,8 +36952,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'glassiness',
           kind: 'input',
           type: 'GlassinessMode | undefined',
-          description: 'Opt this button into backdrop refraction. Omitted buttons retain the existing material and lighting.',
-          defaultExpression: 'undefined',
+          description: "Backdrop refraction defaults to 'auto'. Set 'off' for an opaque action; accessibility and browser capability take precedence.",
+          defaultExpression: "'auto'",
+          defaultValue: 'auto',
           options: ['auto', 'off', 'on'],
           editor: 'select',
           required: false,
@@ -36906,6 +37052,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         loading: false,
         interactive: true,
         surfaceEffects: true,
+        glassiness: 'auto',
         customStartIcon: false,
         customEndIcon: false
       },
@@ -37166,8 +37313,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'glassiness',
           kind: 'input',
           type: 'GlassinessMode | undefined',
-          description: 'Opt this button into backdrop refraction. Omitted buttons retain the existing material and lighting.',
-          defaultExpression: 'undefined',
+          description: "Backdrop refraction defaults to 'auto'. Set 'off' for an opaque action; accessibility and browser capability take precedence.",
+          defaultExpression: "'auto'",
+          defaultValue: 'auto',
           options: ['auto', 'off', 'on'],
           editor: 'select',
           required: false,
@@ -37225,7 +37373,8 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         elevated: false,
         disabled: false,
         interactive: true,
-        surfaceEffects: true
+        surfaceEffects: true,
+        glassiness: 'auto'
       },
       presets: [
         { name: 'Default', args: {} },
@@ -37579,6 +37728,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'Signal<FormFieldAppearance>',
           description: 'Effective form-field appearance after instance and shared settings are merged.',
           defaultExpression: '() => this.appearance() ?? this.formSettingsService.settings().appearance',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -38105,6 +38266,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -38225,7 +38400,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-form-field label="Notes">\n    <textarea\n        bxInput\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [name]="args().name"\n        [invalid]="args().invalid"\n        [pending]="args().pending"\n        [touched]="args().touched"\n        [dirty]="args().dirty"\n        [disabled]="args().disabled"\n        [readonly]="args().readonly"\n        [readOnly]="args().readOnly"\n        [hidden]="args().hidden"\n        [required]="args().required"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        (touch)="onAction(\'touch\', $event)"></textarea>\n</bx-form-field>\n',
+        '<bx-form-field label="Notes">\n    <textarea\n        bxInput\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [name]="args().name"\n        [invalid]="args().invalid"\n        [pending]="args().pending"\n        [touched]="args().touched"\n        [dirty]="args().dirty"\n        [disabled]="args().disabled"\n        [readonly]="args().readonly"\n        [readOnly]="args().readOnly"\n        [hidden]="args().hidden"\n        [required]="args().required"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [glassiness]="args().glassiness"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        (touch)="onAction(\'touch\', $event)"></textarea>\n</bx-form-field>\n',
       componentType: 'NativeControlDirective',
       hasActions: true,
       source:
@@ -38782,6 +38957,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -39302,6 +39489,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -39457,7 +39658,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<bx-input-field\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [autocapitalize]="args().autocapitalize"\n    [autocorrect]="args().autocorrect"\n    [enterkeyhint]="args().enterkeyhint"\n    [multiple]="args().multiple"\n    [passwordToggle]="args().passwordToggle"\n    [showPasswordLabel]="args().showPasswordLabel"\n    [hidePasswordLabel]="args().hidePasswordLabel"\n    [copyable]="args().copyable"\n    [copyLabel]="args().copyLabel"\n    [copiedLabel]="args().copiedLabel"\n    [copyErrorLabel]="args().copyErrorLabel"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (copyResult)="onAction(\'copyResult\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    @if (args().showTextAdornments) {\n        <span bxTextPrefix aria-hidden="true">#</span>\n    }\n    @if (args().showTextAdornments) {\n        <span bxTextSuffix aria-hidden="true">ID</span>\n    }\n</bx-input-field>\n',
+        '<bx-input-field\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [autocapitalize]="args().autocapitalize"\n    [autocorrect]="args().autocorrect"\n    [enterkeyhint]="args().enterkeyhint"\n    [multiple]="args().multiple"\n    [passwordToggle]="args().passwordToggle"\n    [showPasswordLabel]="args().showPasswordLabel"\n    [hidePasswordLabel]="args().hidePasswordLabel"\n    [copyable]="args().copyable"\n    [copyLabel]="args().copyLabel"\n    [copiedLabel]="args().copiedLabel"\n    [copyErrorLabel]="args().copyErrorLabel"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (copyResult)="onAction(\'copyResult\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    @if (args().showTextAdornments) {\n        <span bxTextPrefix aria-hidden="true">#</span>\n    }\n    @if (args().showTextAdornments) {\n        <span bxTextSuffix aria-hidden="true">ID</span>\n    }\n</bx-input-field>\n',
       componentType: 'InputField',
       hasActions: true,
       source:
@@ -39665,6 +39866,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -40185,6 +40398,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -40300,7 +40527,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Readonly', args: { readOnly: true, value: { e164: '+38970123456' } } }
       ],
       template:
-        '<bx-phone-input\n    [country]="args().country"\n    [countryLabel]="args().countryLabel"\n    [autocomplete]="args().autocomplete"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (countryChange)="onAction(\'countryChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-phone-input>\n',
+        '<bx-phone-input\n    [country]="args().country"\n    [countryLabel]="args().countryLabel"\n    [autocomplete]="args().autocomplete"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (countryChange)="onAction(\'countryChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-phone-input>\n',
       componentType: 'PhoneInput',
       hasActions: true,
       source:
@@ -43732,6 +43959,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -44252,6 +44491,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -44422,7 +44675,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Custom picker icon', args: { usePickerIconTemplate: true } }
       ],
       template:
-        '<ng-template #pickerVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<bx-date-picker\n    [mode]="args().mode"\n    [pickerIcon]="args().pickerIcon"\n    [openPickerLabel]="args().openPickerLabel"\n    [startAt]="args().startAt"\n    [startView]="args().startView"\n    [locale]="args().locale"\n    [calendarId]="args().calendarId"\n    [timeZone]="args().timeZone"\n    [weekStartsOn]="args().weekStartsOn"\n    [minimalDaysInFirstWeek]="args().minimalDaysInFirstWeek"\n    [dateFormat]="args().dateFormat"\n    [allowNaturalLanguage]="args().allowNaturalLanguage"\n    [editable]="args().editable"\n    [presentation]="args().presentation"\n    [weekdayNameFormat]="args().weekdayNameFormat"\n    [monthNameFormat]="args().monthNameFormat"\n    [months]="args().months"\n    [separateFields]="args().separateFields"\n    [commitPolicy]="args().commitPolicy"\n    [closeOnSelect]="args().closeOnSelect"\n    [clearable]="args().clearable"\n    [presetsPlacement]="args().presetsPlacement"\n    [min]="args().min"\n    [max]="args().max"\n    [crossingPolicy]="args().crossingPolicy"\n    [minRangeLength]="args().minRangeLength"\n    [maxRangeLength]="args().maxRangeLength"\n    [allowSameDay]="args().allowSameDay"\n    [selectionLimit]="args().selectionLimit"\n    [loadingLabel]="args().loadingLabel"\n    [retryLabel]="args().retryLabel"\n    [loadErrorMessage]="args().loadErrorMessage"\n    [invalidSelectionLabel]="args().invalidSelectionLabel"\n    [applyLabel]="args().applyLabel"\n    [cancelLabel]="args().cancelLabel"\n    [clearLabel]="args().clearLabel"\n    [todayLabel]="args().todayLabel"\n    [presetsLabel]="args().presetsLabel"\n    [showToday]="args().showToday"\n    [showTodayButton]="args().showTodayButton"\n    [startLabel]="args().startLabel"\n    [endLabel]="args().endLabel"\n    [moreDatesLabel]="args().moreDatesLabel"\n    [selectedDatesLabel]="args().selectedDatesLabel"\n    [clearTooltip]="args().clearTooltip"\n    [visibleTagCount]="args().visibleTagCount"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [pickerIconTemplate]="args().usePickerIconTemplate ? pickerVisual : undefined"\n    (viewChange)="onAction(\'viewChange\', $event)"\n    (monthSelected)="onAction(\'monthSelected\', $event)"\n    (yearSelected)="onAction(\'yearSelected\', $event)"\n    (valueCommit)="onAction(\'valueCommit\', $event)"\n    (draftChange)="onAction(\'draftChange\', $event)"\n    (openChange)="onAction(\'openChange\', $event)"\n    (visibleRangeChange)="onAction(\'visibleRangeChange\', $event)"\n    (request)="onAction(\'request\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (parseFailed)="onAction(\'parseFailed\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #pickerVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<bx-date-picker\n    [mode]="args().mode"\n    [pickerIcon]="args().pickerIcon"\n    [openPickerLabel]="args().openPickerLabel"\n    [startAt]="args().startAt"\n    [startView]="args().startView"\n    [locale]="args().locale"\n    [calendarId]="args().calendarId"\n    [timeZone]="args().timeZone"\n    [weekStartsOn]="args().weekStartsOn"\n    [minimalDaysInFirstWeek]="args().minimalDaysInFirstWeek"\n    [dateFormat]="args().dateFormat"\n    [allowNaturalLanguage]="args().allowNaturalLanguage"\n    [editable]="args().editable"\n    [presentation]="args().presentation"\n    [weekdayNameFormat]="args().weekdayNameFormat"\n    [monthNameFormat]="args().monthNameFormat"\n    [months]="args().months"\n    [separateFields]="args().separateFields"\n    [commitPolicy]="args().commitPolicy"\n    [closeOnSelect]="args().closeOnSelect"\n    [clearable]="args().clearable"\n    [presetsPlacement]="args().presetsPlacement"\n    [min]="args().min"\n    [max]="args().max"\n    [crossingPolicy]="args().crossingPolicy"\n    [minRangeLength]="args().minRangeLength"\n    [maxRangeLength]="args().maxRangeLength"\n    [allowSameDay]="args().allowSameDay"\n    [selectionLimit]="args().selectionLimit"\n    [loadingLabel]="args().loadingLabel"\n    [retryLabel]="args().retryLabel"\n    [loadErrorMessage]="args().loadErrorMessage"\n    [invalidSelectionLabel]="args().invalidSelectionLabel"\n    [applyLabel]="args().applyLabel"\n    [cancelLabel]="args().cancelLabel"\n    [clearLabel]="args().clearLabel"\n    [todayLabel]="args().todayLabel"\n    [presetsLabel]="args().presetsLabel"\n    [showToday]="args().showToday"\n    [showTodayButton]="args().showTodayButton"\n    [startLabel]="args().startLabel"\n    [endLabel]="args().endLabel"\n    [moreDatesLabel]="args().moreDatesLabel"\n    [selectedDatesLabel]="args().selectedDatesLabel"\n    [clearTooltip]="args().clearTooltip"\n    [visibleTagCount]="args().visibleTagCount"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [pickerIconTemplate]="args().usePickerIconTemplate ? pickerVisual : undefined"\n    (viewChange)="onAction(\'viewChange\', $event)"\n    (monthSelected)="onAction(\'monthSelected\', $event)"\n    (yearSelected)="onAction(\'yearSelected\', $event)"\n    (valueCommit)="onAction(\'valueCommit\', $event)"\n    (draftChange)="onAction(\'draftChange\', $event)"\n    (openChange)="onAction(\'openChange\', $event)"\n    (visibleRangeChange)="onAction(\'visibleRangeChange\', $event)"\n    (request)="onAction(\'request\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (parseFailed)="onAction(\'parseFailed\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'DatePicker',
       hasActions: true,
       source:
@@ -47623,6 +47876,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -48143,6 +48408,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -48303,7 +48582,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Custom picker icon', args: { usePickerIconTemplate: true } }
       ],
       template:
-        '<ng-template #pickerVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<bx-time-picker\n    [interval]="args().interval"\n    [pickerIcon]="args().pickerIcon"\n    [openPickerLabel]="args().openPickerLabel"\n    [timePresentation]="args().timePresentation"\n    [presentation]="args().presentation"\n    [locale]="args().locale"\n    [timeZone]="args().timeZone"\n    [hourCycle]="args().hourCycle"\n    [precision]="args().precision"\n    [minuteStep]="args().minuteStep"\n    [secondStep]="args().secondStep"\n    [millisecondStep]="args().millisecondStep"\n    [timeFormat]="args().timeFormat"\n    [loopColumns]="args().loopColumns"\n    [min]="args().min"\n    [max]="args().max"\n    [commitPolicy]="args().commitPolicy"\n    [closeOnSelect]="args().closeOnSelect"\n    [clearable]="args().clearable"\n    [showTimeZone]="args().showTimeZone"\n    [showTimeZoneLabel]="args().showTimeZoneLabel"\n    [loadingLabel]="args().loadingLabel"\n    [retryLabel]="args().retryLabel"\n    [applyLabel]="args().applyLabel"\n    [cancelLabel]="args().cancelLabel"\n    [clearLabel]="args().clearLabel"\n    [nowLabel]="args().nowLabel"\n    [clearTooltip]="args().clearTooltip"\n    [hourLabel]="args().hourLabel"\n    [minuteLabel]="args().minuteLabel"\n    [secondLabel]="args().secondLabel"\n    [millisecondLabel]="args().millisecondLabel"\n    [periodLabel]="args().periodLabel"\n    [timeZoneLabel]="args().timeZoneLabel"\n    [loadErrorMessage]="args().loadErrorMessage"\n    [invalidSelectionLabel]="args().invalidSelectionLabel"\n    [emptyLabel]="args().emptyLabel"\n    [errorWrap]="args().errorWrap"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [pickerIconTemplate]="args().usePickerIconTemplate ? pickerVisual : undefined"\n    (valueCommit)="onAction(\'valueCommit\', $event)"\n    (openChange)="onAction(\'openChange\', $event)"\n    (timeZoneChange)="onAction(\'timeZoneChange\', $event)"\n    (slotRequest)="onAction(\'slotRequest\', $event)"\n    (slotRetry)="onAction(\'slotRetry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #pickerVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<bx-time-picker\n    [interval]="args().interval"\n    [pickerIcon]="args().pickerIcon"\n    [openPickerLabel]="args().openPickerLabel"\n    [timePresentation]="args().timePresentation"\n    [presentation]="args().presentation"\n    [locale]="args().locale"\n    [timeZone]="args().timeZone"\n    [hourCycle]="args().hourCycle"\n    [precision]="args().precision"\n    [minuteStep]="args().minuteStep"\n    [secondStep]="args().secondStep"\n    [millisecondStep]="args().millisecondStep"\n    [timeFormat]="args().timeFormat"\n    [loopColumns]="args().loopColumns"\n    [min]="args().min"\n    [max]="args().max"\n    [commitPolicy]="args().commitPolicy"\n    [closeOnSelect]="args().closeOnSelect"\n    [clearable]="args().clearable"\n    [showTimeZone]="args().showTimeZone"\n    [showTimeZoneLabel]="args().showTimeZoneLabel"\n    [loadingLabel]="args().loadingLabel"\n    [retryLabel]="args().retryLabel"\n    [applyLabel]="args().applyLabel"\n    [cancelLabel]="args().cancelLabel"\n    [clearLabel]="args().clearLabel"\n    [nowLabel]="args().nowLabel"\n    [clearTooltip]="args().clearTooltip"\n    [hourLabel]="args().hourLabel"\n    [minuteLabel]="args().minuteLabel"\n    [secondLabel]="args().secondLabel"\n    [millisecondLabel]="args().millisecondLabel"\n    [periodLabel]="args().periodLabel"\n    [timeZoneLabel]="args().timeZoneLabel"\n    [loadErrorMessage]="args().loadErrorMessage"\n    [invalidSelectionLabel]="args().invalidSelectionLabel"\n    [emptyLabel]="args().emptyLabel"\n    [errorWrap]="args().errorWrap"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [pickerIconTemplate]="args().usePickerIconTemplate ? pickerVisual : undefined"\n    (valueCommit)="onAction(\'valueCommit\', $event)"\n    (openChange)="onAction(\'openChange\', $event)"\n    (timeZoneChange)="onAction(\'timeZoneChange\', $event)"\n    (slotRequest)="onAction(\'slotRequest\', $event)"\n    (slotRetry)="onAction(\'slotRetry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'TimePicker',
       hasActions: true,
       source:
@@ -48577,6 +48856,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -49097,6 +49388,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -49223,7 +49528,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-search-input\n    [clearLabel]="args().clearLabel"\n    [autocomplete]="args().autocomplete"\n    [loadError]="args().loadError"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [retryLabel]="args().retryLabel"\n    [compact]="args().compact"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (search)="onAction(\'search\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-search-input>\n',
+        '<bx-search-input\n    [clearLabel]="args().clearLabel"\n    [autocomplete]="args().autocomplete"\n    [loadError]="args().loadError"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [retryLabel]="args().retryLabel"\n    [compact]="args().compact"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (search)="onAction(\'search\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-search-input>\n',
       componentType: 'SearchInput',
       hasActions: true,
       source:
@@ -49488,6 +49793,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -50008,6 +50325,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -50133,7 +50464,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-checkbox\n    [indeterminate]="args().indeterminate"\n    [clickAction]="args().clickAction"\n    [emissive]="args().emissive"\n    [checked]="args().checked"\n    [labelPosition]="args().labelPosition"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (indeterminateChange)="onAction(\'indeterminateChange\', $event)"\n    (checkedChange)="onAction(\'checkedChange\', $event)">\n    {{ args().content }}\n</bx-checkbox>\n',
+        '<bx-checkbox\n    [indeterminate]="args().indeterminate"\n    [clickAction]="args().clickAction"\n    [emissive]="args().emissive"\n    [checked]="args().checked"\n    [labelPosition]="args().labelPosition"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (indeterminateChange)="onAction(\'indeterminateChange\', $event)"\n    (checkedChange)="onAction(\'checkedChange\', $event)">\n    {{ args().content }}\n</bx-checkbox>\n',
       componentType: 'Checkbox',
       hasActions: true,
       source:
@@ -50642,6 +50973,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -51162,6 +51505,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -51270,7 +51627,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-radio-group\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    <bx-radio label="Weekly" value="weekly" />\n    <bx-radio label="Monthly" value="monthly" />\n</bx-radio-group>\n',
+        '<bx-radio-group\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    <bx-radio label="Weekly" value="weekly" />\n    <bx-radio label="Monthly" value="monthly" />\n</bx-radio-group>\n',
       componentType: 'RadioGroup<unknown>',
       hasActions: true,
       source:
@@ -51398,6 +51755,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -51912,6 +52281,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: 'Instance form-field appearance; omission inherits shared form defaults.',
           defaultExpression: 'undefined',
           options: ['fill', 'outline'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -52040,7 +52423,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-slide-toggle\n    [checked]="args().checked"\n    [labelPosition]="args().labelPosition"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (checkedChange)="onAction(\'checkedChange\', $event)">\n    {{ args().content }}\n</bx-slide-toggle>\n',
+        '<bx-slide-toggle\n    [checked]="args().checked"\n    [labelPosition]="args().labelPosition"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (checkedChange)="onAction(\'checkedChange\', $event)">\n    {{ args().content }}\n</bx-slide-toggle>\n',
       componentType: 'SlideToggle',
       hasActions: true,
       source:
@@ -52399,6 +52782,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -52919,6 +53314,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -53045,7 +53454,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-range-slider\n    [min]="args().min"\n    [max]="args().max"\n    [step]="args().step"\n    [discrete]="args().discrete"\n    [showTickMarks]="args().showTickMarks"\n    [startLabel]="args().startLabel"\n    [endLabel]="args().endLabel"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-range-slider>\n',
+        '<bx-range-slider\n    [min]="args().min"\n    [max]="args().max"\n    [step]="args().step"\n    [discrete]="args().discrete"\n    [showTickMarks]="args().showTickMarks"\n    [startLabel]="args().startLabel"\n    [endLabel]="args().endLabel"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-range-slider>\n',
       componentType: 'RangeSlider',
       hasActions: true,
       source:
@@ -54071,6 +54480,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -54591,6 +55012,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -54765,7 +55200,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Loading', args: { loading: true } }
       ],
       template:
-        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-select\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-select\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'Select<unknown>',
       hasActions: true,
       source:
@@ -55528,6 +55963,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -56048,6 +56495,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -56226,7 +56687,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Readonly', args: { readOnly: true } }
       ],
       template:
-        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-multi-select\n    [allSelectedTooltip]="args().allSelectedTooltip"\n    [allSelectedText]="args().allSelectedText"\n    [selectedCountText]="args().selectedCountText"\n    [summaryThreshold]="args().summaryThreshold"\n    [showSelectAll]="args().showSelectAll"\n    [selectAllLabel]="args().selectAllLabel"\n    [selectionScope]="args().selectionScope"\n    [selectAll]="args().selectAll"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (selectAllIntentChange)="onAction(\'selectAllIntentChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (selectAllChange)="onAction(\'selectAllChange\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-multi-select\n    [allSelectedTooltip]="args().allSelectedTooltip"\n    [allSelectedText]="args().allSelectedText"\n    [selectedCountText]="args().selectedCountText"\n    [summaryThreshold]="args().summaryThreshold"\n    [showSelectAll]="args().showSelectAll"\n    [selectAllLabel]="args().selectAllLabel"\n    [selectionScope]="args().selectionScope"\n    [selectAll]="args().selectAll"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (selectAllIntentChange)="onAction(\'selectAllIntentChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (selectAllChange)="onAction(\'selectAllChange\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'MultiSelect<unknown>',
       hasActions: true,
       source:
@@ -56673,6 +57134,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -57193,6 +57666,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -57327,7 +57814,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-autocomplete\n    [options]="args().options"\n    [inlineCompletion]="args().inlineCompletion"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [externalFiltering]="args().externalFiltering"\n    [searching]="args().searching"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [emptyText]="args().emptyText"\n    [loadingText]="args().loadingText"\n    [autocomplete]="args().autocomplete"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (queryChange)="onAction(\'queryChange\', $event)"\n    (optionSelected)="onAction(\'optionSelected\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-autocomplete>\n',
+        '<bx-autocomplete\n    [options]="args().options"\n    [inlineCompletion]="args().inlineCompletion"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [externalFiltering]="args().externalFiltering"\n    [searching]="args().searching"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [emptyText]="args().emptyText"\n    [loadingText]="args().loadingText"\n    [autocomplete]="args().autocomplete"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (queryChange)="onAction(\'queryChange\', $event)"\n    (optionSelected)="onAction(\'optionSelected\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-autocomplete>\n',
       componentType: 'Autocomplete',
       hasActions: true,
       source:
@@ -57883,6 +58370,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'resolvedGlassiness',
+          binding: 'resolvedGlassiness',
+          kind: 'property',
+          type: 'Signal<GlassinessMode>',
+          description: 'Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently.',
+          defaultExpression: "() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off'",
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'resolvedFloatLabel',
           binding: 'resolvedFloatLabel',
           kind: 'property',
@@ -58403,6 +58902,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description:
+            "Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials.",
+          defaultExpression: 'undefined',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'floatLabel',
           binding: 'floatLabel',
           kind: 'input',
@@ -58517,7 +59030,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<form class="signal-form-scene">\n    <bx-input-field\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [autocapitalize]="args().autocapitalize"\n        [autocorrect]="args().autocorrect"\n        [enterkeyhint]="args().enterkeyhint"\n        [multiple]="args().multiple"\n        [passwordToggle]="args().passwordToggle"\n        [showPasswordLabel]="args().showPasswordLabel"\n        [hidePasswordLabel]="args().hidePasswordLabel"\n        [copyable]="args().copyable"\n        [copyLabel]="args().copyLabel"\n        [copiedLabel]="args().copiedLabel"\n        [copyErrorLabel]="args().copyErrorLabel"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (copyResult)="onAction(\'copyResult\', $event)"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
+        '<form class="signal-form-scene">\n    <bx-input-field\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [autocapitalize]="args().autocapitalize"\n        [autocorrect]="args().autocorrect"\n        [enterkeyhint]="args().enterkeyhint"\n        [multiple]="args().multiple"\n        [passwordToggle]="args().passwordToggle"\n        [showPasswordLabel]="args().showPasswordLabel"\n        [hidePasswordLabel]="args().hidePasswordLabel"\n        [copyable]="args().copyable"\n        [copyLabel]="args().copyLabel"\n        [copiedLabel]="args().copiedLabel"\n        [copyErrorLabel]="args().copyErrorLabel"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [glassiness]="args().glassiness"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (copyResult)="onAction(\'copyResult\', $event)"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
       styles: '.signal-form-scene {\n    display: grid;\n    gap: 1rem;\n    inline-size: min(100%, 32rem);\n}\n',
       componentType: 'InputField',
       hasActions: true,
@@ -61437,7 +61950,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_86
+          schema: schemas.DEMO_SCHEMA_91
         },
         {
           name: 'groups',
@@ -61729,6 +62242,23 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           path: ['config', 'searchable'],
+          group: 'Top navigation',
+          category: 'Configuration',
+          schema: schemas.DEMO_SCHEMA_37
+        },
+        {
+          name: 'config.itemIconColor',
+          binding: 'config.itemIconColor',
+          kind: 'input',
+          type: 'any',
+          description:
+            'Default leading item and section icon color using typed Blocks tokens or light/dark token pairs. SideNav defaults to primary; explicit icon colors take precedence. TopNav inherits text when omitted.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: true,
+          nullable: false,
+          optional: false,
+          path: ['config', 'itemIconColor'],
           group: 'Top navigation',
           category: 'Configuration',
           schema: schemas.DEMO_SCHEMA_37
@@ -62468,6 +62998,23 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           path: ['config', 'showItemIcons'],
           group: 'Side navigation',
           category: 'Configuration'
+        },
+        {
+          name: 'config.itemIconColor',
+          binding: 'config.itemIconColor',
+          kind: 'input',
+          type: 'ThemedColor | undefined',
+          description:
+            'Default leading item and section icon color using typed Blocks tokens or light/dark token pairs. SideNav defaults to primary; explicit icon colors take precedence. TopNav inherits text when omitted.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          path: ['config', 'itemIconColor'],
+          group: 'Side navigation',
+          category: 'Configuration',
+          schema: schemas.DEMO_SCHEMA_90
         },
         {
           name: 'config.showSectionIcons',
@@ -77037,9 +77584,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       ],
       args: {
         content: 'Workspace settings',
-        embedded: true,
-        modal: false,
-        open: true,
+        embedded: false,
+        modal: true,
+        open: false,
         title: 'Project details',
         animationDuration: 280,
         dismissible: true,

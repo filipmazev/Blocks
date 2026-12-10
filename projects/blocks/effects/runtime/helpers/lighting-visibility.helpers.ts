@@ -47,6 +47,7 @@ export function lightingVisibility(doc: Document, view: Window) {
   const ambientSourceBoundaries = new Map<Element, HTMLElement>();
   const materials = new Map<Element, Element | null>();
   const hitStacks = new Map<string, Element[]>();
+  const topHits = new Map<string, Element | null>();
   const exposure = new Map<HTMLElement, boolean>();
   const clippingBounds = new Map<Element, DOMRect>();
   const style = (element: Element) => {
@@ -85,8 +86,33 @@ export function lightingVisibility(doc: Document, view: Window) {
     const painted = elements.filter((element) => !element.matches('.cdk-overlay-transparent-backdrop') || Number(style(element).opacity) !== 0);
 
     hitStacks.set(key, painted);
+    topHits.set(key, painted[0] ?? null);
 
     return painted;
+  };
+
+  const topElementAt = (x: number, y: number): Element | null => {
+    const key = `${Math.round(x)},${Math.round(y)}`;
+
+    if (topHits.has(key)) return topHits.get(key) ?? null;
+
+    // Projection needs only the frontmost painted element. Asking for the full
+    // stack walks every overlapping surface, including their decorative layers.
+    let hit = doc.elementFromPoint(x, y);
+
+    while (hit?.shadowRoot) {
+      const inner = hit.shadowRoot.elementFromPoint(x, y);
+
+      if (!inner || inner === hit) break;
+
+      hit = inner;
+    }
+
+    if (hit?.matches('.cdk-overlay-transparent-backdrop') && Number(style(hit).opacity) === 0) hit = elementsAt(x, y)[0] ?? null;
+
+    topHits.set(key, hit);
+
+    return hit;
   };
 
   const ambientBoundary = (element: Element, inherit = true): HTMLElement => {
@@ -215,12 +241,12 @@ export function lightingVisibility(doc: Document, view: Window) {
         return exposed(origin as HTMLElement, rect.left + rect.width / 2, rect.top + rect.height / 2, rect);
       }
 
-      const behind = elementsAt(px, py)[0];
+      const behind = topElementAt(px, py);
 
       return !!behind && ambientBoundary(behind) === ambientBoundary(element);
     }
 
-    const hit = elementsAt(px, py)[0];
+    const hit = topElementAt(px, py);
 
     return !!hit && (hit === element || element.contains(hit));
   };

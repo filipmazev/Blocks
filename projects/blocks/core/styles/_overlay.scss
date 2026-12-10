@@ -55,8 +55,9 @@
 }
 
 .bx-drawer-backdrop {
-    background: var(--bx-modal-backdrop-fill, var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%)));
-    backdrop-filter: blur(var(--bx-modal-backdrop-blur, 8px));
+    /* IMPORTANT: The drawer paints dimming outside its contour so its glass does not sample a second dark material. */
+    background: transparent;
+    backdrop-filter: blur(var(--bx-modal-backdrop-blur, 0));
     animation: bx-drawer-backdrop-in 200ms ease-out;
 }
 

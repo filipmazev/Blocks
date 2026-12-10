@@ -10,12 +10,24 @@ import {
   TRUNCATION_LOGIC_EXAMPLE,
   TRUNCATION_PIPE_EXAMPLE
 } from '@playground/components/screens/library-components/truncation-examples/constants/truncation-examples.constants';
-
-import { Highlight } from 'ngx-highlightjs';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 
 @Component({
   selector: 'app-truncation-examples',
-  imports: [Highlight, Checkbox, InputField, MultiSelect, SearchInput, Select, Menu, MenuItem, Tag, TooltipDirective, TruncateDirective, TruncatedTextPipe],
+  imports: [
+    CodeHighlightDirective,
+    Checkbox,
+    InputField,
+    MultiSelect,
+    SearchInput,
+    Select,
+    Menu,
+    MenuItem,
+    Tag,
+    TooltipDirective,
+    TruncateDirective,
+    TruncatedTextPipe
+  ],
   templateUrl: './truncation-examples.html',
   styleUrl: './truncation-examples.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

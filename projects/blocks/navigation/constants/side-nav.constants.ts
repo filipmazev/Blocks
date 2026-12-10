@@ -4,6 +4,7 @@ import { NAVIGATION_VIEW_DEFAULTS } from './navigation-view.constants';
 
 export const SIDE_NAV_DEFAULTS = {
   ...NAVIGATION_VIEW_DEFAULTS,
+  itemIconColor: 'primary',
   position: 'fixed',
   width: '17rem',
   collapsedWidth: '4.5rem',

@@ -78,7 +78,7 @@
             [name]="item().icon?.name ?? item().data?.icon?.name ?? 'circle'"
             [contentTemplate]="item().icon?.template ?? item().data?.icon?.template"
             [size]="item().icon?.size ?? item().data?.icon?.size ?? '20'"
-            [color]="item().icon?.color ?? item().data?.icon?.color"
+            [color]="item().icon?.color ?? item().data?.icon?.color ?? navigationStateService.config().itemIconColor"
             [bgColor]="item().icon?.bgColor ?? item().data?.icon?.bgColor"
             [strokeWidth]="item().icon?.strokeWidth ?? item().data?.icon?.strokeWidth" />
     }

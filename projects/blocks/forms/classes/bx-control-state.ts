@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroupDirective, FormResetEvent, NgControl, NgForm, Validators } from '@angular/forms';
 import { DisabledReason, ValidationError, WithOptionalFieldTree } from '@angular/forms/signals';
 
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { ValidationMessage } from '@forms/types/validation.types';
 
 import { BX_I18N, ResolvableText, resolveText, uuidv4 } from '@filip.mazev/blocks/core';
@@ -70,6 +71,8 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
   public readonly resolvedPlaceholder: Signal<string> = computed(() => resolveText(this.placeholder(), this.textAdapter));
   /** Effective form-field appearance after instance and shared settings are merged. */
   public readonly resolvedAppearance: Signal<FormFieldAppearance> = computed(() => this.appearance() ?? this.formSettingsService.settings().appearance);
+  /** Resolved field material after instance and shared settings; defaults to opaque. Popup materials are configured independently. */
+  public readonly resolvedGlassiness: Signal<GlassinessMode> = computed(() => this.glassiness() ?? this.formSettingsService.settings().glassiness ?? 'off');
   /** Effective floating-label policy after instance and shared settings are merged. */
   public readonly resolvedFloatLabel: Signal<FloatLabel> = computed(() => this.floatLabel() ?? this.formSettingsService.settings().floatLabel);
   /** Whether the required marker is hidden after resolving instance and shared settings. */
@@ -212,6 +215,8 @@ export abstract class BxControlState implements IFormFieldControl, OnInit {
   public readonly errorMode: InputSignal<ErrorDisplayMode | undefined> = input<ErrorDisplayMode | undefined>(undefined);
   /** Instance form-field appearance; omission inherits shared form defaults. */
   public readonly appearance: InputSignal<FormFieldAppearance | undefined> = input<FormFieldAppearance | undefined>(undefined);
+  /** Material for input, search, phone, autocomplete, select, multiselect and date/time trigger surfaces. Omission inherits FormSettingsService, defaulting to 'off'; 'auto'/'on' request shared glass under accessibility and browser policy. Does not change popup materials. */
+  public readonly glassiness: InputSignal<GlassinessMode | undefined> = input<GlassinessMode>();
   /** Floating-label behavior; omission uses shared form defaults. */
   public readonly floatLabel: InputSignal<FloatLabel | undefined> = input<FloatLabel | undefined>(undefined);
   /** Whether the visible required marker is hidden; does not change required validation. Optional; omission leaves the value undefined. */

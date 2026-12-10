@@ -3,6 +3,11 @@
 Blocks components use glass through the existing theme system. The `BxSurfaceDirective` applies the same material to custom containers. Labels, inputs and icon
 paths retain their native rendering; decorative lighting and blur sit behind content.
 
+Surfaces use an opaque semantic backing by default. Opt into the shared refraction material with `bxSurfaceGlassiness="auto"` on `bxSurface`, or
+`{ glassiness: 'auto' }` with `mountSurface()`. Card and SidePanel expose `glassiness="auto"` for selected floating/showcase surfaces; both default to `'off'`.
+Buttons default to `'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain
+authoritative. Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
+
 ## Global configuration
 
 ```ts
@@ -47,7 +52,7 @@ opt in with `bxSurfaceInteractive`. Components can override the default border a
 | Input                       | Default                                                      | Local override                                                                              |
 | --------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `bxSurfaceTranslucency`     | Global translucency                                          | 0–1                                                                                         |
-| `bxSurfaceGlassiness`       | Off unless selected                                          | `auto`, `off`, or `on`; baseline and accessibility settings take precedence                 |
+| `bxSurfaceGlassiness`       | Opaque unless selected                                       | `auto`, `off`, or `on`; baseline and accessibility settings take precedence                 |
 | `bxSurfaceInteractive`      | Automatic control/action detection                           | Boolean; explicitly enables or disables interaction lighting and press deformation          |
 | `bxSurfaceEmission`         | Theme accent (error color in invalid fields)                 | CSS color override, or `false` to disable automatic emission while retaining press feedback |
 | `bxSurfaceEmissionSpill`    | `neutral`                                                    | `none`, `neutral`, `tinted`, or `color` for nearby interaction reflections                  |
@@ -73,23 +78,18 @@ Blocks checkbox that switches between the neutral default and colored spill.
 
 ## Glassiness and translucency
 
-Translucency controls tint and blur from 0 to 1, with a default of 0.5. Its material strength is `0.85 × (1.08 × value − 0.08 × value²)`. The slider retains its
-50% default, with a lighter backing of about 45.6% tint and 8.7px blur at that midpoint. The endpoints remain 6% and about 72.5% tint. Active refraction uses
-the stronger readability floor described below. The midpoint exposes about 35% more backdrop than the previous curve. Reduce transparency remains the explicit
-opaque presentation.
+Translucency controls the shared glass tint and blur from 0 to 1, with a default of 0.5. Material strength is `m = 0.85 × (1.08 × value − 0.08 × value²)`.
+Opted-in glass defaults to `0.72 + 0.2m` tint: 72% at the clearest setting, about 80.8% at the midpoint, and 89% at maximum. The tint preserves legibility,
+including on colored surfaces. Reduced transparency supplies fully opaque presentation.
 
-Navigation, SidePanel and modal surfaces follow the global material with 45 percentage points of extra opacity, bounded by a 52% readability minimum. Their
-default backing is about 90.6% opaque, retaining visible translucency. `--bx-side-nav-material-opacity`, `--bx-top-nav-material-opacity` and
-`--bx-panel-material-opacity` override those component floors. Modal nesting can require an even stronger backing.
-
-Dropdowns keep the classic blur-and-tint material. Their backing adds 18 percentage points to the shared material opacity, reaching about 63.6% at the default
-translucency. `--bx-dropdown-opacity` overrides that default and `--bx-dropdown-min-opacity` optionally sets a floor. Dropdowns, dialogs, drawers and side
-panels do not opt into SVG refraction; their existing disclosure animations are unchanged.
+Navigation and SidePanel surfaces are opaque by default. Card and SidePanel expose `glassiness` for explicit optical presentation. Modal surfaces, drawers,
+buttons, tab headers and dropdown panels use the shared refraction renderer. Field and select triggers default to opaque backgrounds and can opt into glass;
+their floating popups remain independent. Component-specific opacity properties remain available as explicit overrides, including `--bx-toast-min-opacity`.
 
 TimeWheel, held slider thumbs and the traveling circular Stepper selection use bounded local glass lenses. They reuse the shared renderer and honor global
 baseline, Off and accessibility preferences.
 
-Glassiness is an opt-in enhancement. Ordinary components keep the existing material. Select individual buttons or custom surfaces:
+Custom surfaces are opaque by default. Explicit glass uses the same refraction renderer as the built-in floating controls:
 
 ```html
 <button bx-button variant="icon" glassiness="auto" aria-label="Bookmark">…</button>
@@ -99,37 +99,32 @@ Glassiness is an opt-in enhancement. Ordinary components keep the existing mater
 `themingService.setAppearance({ glassiness: 'auto' })` sets the browser policy for selected elements; it never enables every surface. Automatic works on
 Chromium browsers and uses frosted, tinted material with rim lighting elsewhere. `off` is an application-wide switch. `on` bypasses automatic device hints and
 allows testing SVG backdrop support on another browser. Enhanced returns to Automatic when Glassiness is Off, and the Playground disables that option until
-glassiness is enabled. Baseline, opaque intent fills, nested-surface guards and accessibility preferences still win. Asymmetric or elliptical corners use the
-CSS material.
+glassiness is enabled. Baseline, nested-glass guards and accessibility preferences still win. Asymmetric or elliptical corners use the CSS material.
 
-Automatic rendering uses a cached displacement field with a flat face and curved rim. The rim bends the live backdrop inward using the material's refractive
-index, with optional bounded color separation. Enhanced also reflects surrounding pixels. Both qualities use the shared lighting engine for rim highlights from
-nearby content, authored lights, and interaction. The global baseline and device policy still apply to `bxSurfaceQuality="enhanced"`. The overview's three
-feature cards and the toast wrappers opt into Enhanced. Toasts default to four open notifications. Applications can choose `glassQuality: 'auto'` or
-`glassiness: 'off'` in toast settings. Hidden receivers suspend filter work, maps are shared by effective geometry, reflections reach at most 64 CSS pixels
-beyond a surface, and reflection invalidation is rate limited.
+Automatic rendering uses one backdrop capture for curved-rim refraction, bounded color separation and sampled Fresnel reflections. Enhanced uses the same
+material, subject to global baseline, device and accessibility policies. The SVG filter tints both optical branches with the semantic color, so colored glass
+retains its color around the rim. Filled actions preserve their opaque semantic base and compose sampled reflections over it. Geometry stays in local
+coordinates when the surface rotates; no independent reflection layer or periodic repaint timer is needed. Hidden receivers suspend filter work, and geometry
+maps are shared and decoded before replacement.
 
-Text, placeholders and icons retain their theme or component foreground colors as content moves underneath. Refraction uses a fixed readability backing instead
-of sampling the backdrop to change text color. At the clearest slider setting its default tint is at least 72%, with 0.5px blur. Blur follows the slider from
-0.5px through about 2.8px at the midpoint to 9.2px at maximum, preserving a sharper refractive appearance at low settings. Increasing translucency adds tint and
-blur; the default midpoint is about 80.8% tint and the maximum about 89%. Active, selected and open-popup controls use at least 90% tint for their semantic
-foregrounds. Component opacity constraints can request a stronger backing. Reduced transparency still supplies the fully opaque presentation.
+Text, placeholders and icons retain theme-owned foregrounds. The shared readability tint is preserved at the clearest setting. Glass blur ranges from 0.5px
+through about 2.8px at the midpoint to 9.2px at maximum. Interaction changes semantic tint and lighting without introducing a separate opacity floor.
 
-Customize `--bx-refraction-min-opacity` (0.72), `--bx-refraction-min-blur` (0.5px), or `--bx-refraction-blur` for application-specific materials. Custom
-backgrounds and foreground colors should preserve readability. Ambient edge lighting continues to sample the scene without changing text or icon colors.
+Customize `--bx-glass-opacity` to replace the shared tint response, or `--bx-refraction-min-opacity` (default `0`) to impose an additional floor.
+`--bx-refraction-min-blur` (0.5px) and `--bx-refraction-blur` customize blur. Background and foreground overrides should preserve readability.
 
-Additional surface variables include `--bx-refraction-blur`, `--bx-refraction-saturation` (1.15), `--bx-refraction-contrast` (0.94),
-`--bx-refraction-dispersion` (0–0.4, defaults to 0.26) and `--bx-refraction-reflection-opacity` (1). Dispersion makes high-contrast backdrop edges split into
-color at the curved rim. Set it to zero to use a single displacement pass. Existing `--bx-glass-blur`, `--bx-glass-surface`, `--bx-glass-opacity` and radius
-tokens still apply. CSS supplies the live backdrop; TypeScript assembles cached grayscale PNG displacement maps in SVG. The Nordify MIT notice is retained.
-Standard and WebKit declarations are supplied, with standard CSS for other engines.
+Additional variables include `--bx-refraction-saturation` (1.15), `--bx-refraction-contrast` (1), `--bx-refraction-dispersion` (0–0.4, default 0.26) and
+`--bx-refraction-reflection-opacity` (0–1, default 1). Color separation is capped at four CSS pixels of displacement-scale difference per channel so deeper
+surfaces do not produce exaggerated rainbow bands. Zero dispersion bypasses the extra color samples. The shared lighting engine continues to supply scene,
+authored and interaction highlights. CSS supplies the live backdrop; cached grayscale PNG maps drive SVG displacement. The Nordify MIT notice is retained.
 
 Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`).
 Strength adjusts edge displacement; magnification enlarges the actual backdrop around the surface center, affecting only content covered by the lens. The
 Stepper uses this to magnify icons and connecting lines during travel without scaling the source content. The default magnification bypasses the additional
 sampling stages. These settings do not opt a surface into refraction or override global appearance/accessibility policy. `--bx-refraction-depth-scale`
-independently multiplies the optical region's depth relative to the corner radius (default `1`, clamped to `0.25`–`4`). The region cannot exceed half the
-shorter surface dimension. This changes refraction coverage without changing the silhouette or reflection geometry.
+independently multiplies the optical region's depth relative to the corner radius (default `1.5`, clamped to `0.25`–`4`). The shared minimum depth is the
+greater of `16px` and 8% of the shorter surface dimension, capped at `64px`. An explicit `--bx-refraction-min-depth` replaces that automatic minimum. The
+optical region fits within half of each axis without changing the silhouette.
 
 The distributed `effects/effects.css` path is unchanged. Its source is `effects/effects.scss`; `npm run tools:build-effects` regenerates it, and normal build
 scripts run this automatically. Explore the selected controls and slider at `/appearance`.
@@ -209,3 +204,7 @@ contours stay independent of the row radius, including live zero-radius override
 Filled controls inside a shared selection menu use `data-bx-selection-exclude` to keep their own semantic hover/active backgrounds and paired foregrounds. The
 existing row selection mechanism ignores those controls instead of painting another backing. Overflow uses a directional mask over the same material; forced
 colors omit that mask. Paging reuses the exact shared spring and yields to native touch/trackpad scrolling.
+
+Shared optical depth uses `--bx-geometry-refraction-min-depth` (16px), `--bx-geometry-refraction-depth-scale` (1.5), and `--bx-geometry-refraction-band` (0.85).
+These keep the distortion visible inward from the contour even on surfaces with small corner radii. Per-surface `--bx-refraction-min-depth`,
+`--bx-refraction-depth-scale`, and `--bx-refraction-band` overrides take precedence. The runtime fits the resulting depth independently to each surface axis.

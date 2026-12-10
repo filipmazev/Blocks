@@ -2,10 +2,11 @@ import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
 import type { IGlassSurface, ISurfaceOptions } from '@effects/runtime/types/runtime.types';
 import type { SurfaceLayer } from '@effects/runtime/types/surface-layer.types';
 
-import { DetailedRefractiveSurface } from '@effects/runtime/classes/detailed-refractive-surface';
 import { RefractiveSurface } from '@effects/runtime/classes/refractive-surface';
 import { Spring } from '@effects/runtime/classes/spring';
+import { diffuseSamplesPerEdge } from '@effects/runtime/constants/ambient.constants';
 import { MOTION_PRESETS } from '@effects/runtime/constants/motion.constants';
+import { receivedLightBudget } from '@effects/runtime/constants/scene.constants';
 import { emissionPainters, mounted } from '@effects/runtime/constants/surface.constants';
 
 import type { ILightContribution, ILighting } from './scene.helpers';
@@ -14,7 +15,7 @@ import { inheritedAttribute } from './appearance-configuration.helpers';
 import { finiteClamp, rememberAttributes, rememberStyles } from './dom.helpers';
 import { subscribeFrame } from './frame-scheduler.helpers';
 import { lightColorEnergy } from './light-color.helpers';
-import { hasRefractionGeometry, supportsRefraction } from './refraction.helpers';
+import { hasGlassAncestor, hasRefractionGeometry, supportsRefraction } from './refraction.helpers';
 import { refreshGlassLighting, registerSurface } from './scene.helpers';
 import { isFieldSurface, isSurfaceInteractionBlocked } from './surface-interaction.helpers';
 import { rememberRenderedSurfaceStyles } from './surface-style.helpers';
@@ -65,6 +66,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   const restoreStyles = rememberStyles(element, ownProperties);
   const attributes = [
     'data-bx-surface',
+    'data-bx-material',
     'data-bx-reduced-transparency',
     'data-bx-reduced-motion',
     'data-bx-glass-renderer',
@@ -109,6 +111,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   const environmentLayers = new Map<number, string>();
   const environmentColors = new Map<number, string>();
   const environmentFaceColors = new Map<number, string>();
+  const environmentFaceLayers = new Map<number, string>();
+  const diffuseEdges = new Map<number, HTMLElement>();
 
   const ambient = doc.createElement('span');
 
@@ -129,9 +133,9 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   let unsubscribe: (() => void) | undefined;
   let reducedMotion = false;
   let unifiedLighting = false;
+  let diffuseEnvironment = false;
   let paintedPressure: string | undefined;
-  let refraction: RefractiveSurface | DetailedRefractiveSurface | undefined;
-  let detailedRefraction = false;
+  let refraction: RefractiveSurface | undefined;
   let visible = true;
 
   const interactive = () => (options.interactive ?? isActionSurface(element)) && !isSurfaceInteractionBlocked(element);
@@ -360,7 +364,9 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
 
       const side = slot < 8 ? Math.floor(slot / 2) : slot % 4;
 
-      if (contribution.strength > (faces.get(side)?.strength ?? 0)) faces.set(side, contribution);
+      const faceSlot = diffuseEnvironment ? slot : side;
+
+      if (contribution.strength > (faces.get(faceSlot)?.strength ?? 0)) faces.set(faceSlot, contribution);
 
       activeEnvironment.add(slot);
 
@@ -392,22 +398,61 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       environment.style.backgroundImage = ambientImage;
     }
 
-    const faceLayers: string[] = [];
+    if (diffuseEnvironment && !diffuseEdges.size) {
+      for (let edge = 0; edge < 4; edge++) {
+        const layer = doc.createElement('span');
 
-    for (let side = 0; side < 4; side++) {
-      const face = faces.get(side);
-      const property = `--bx-glass-environment-color-${side}`;
-      const color = face ? `color-mix(in srgb, ${face.color} ${(face.strength * 100).toFixed(2)}%, transparent)` : 'transparent';
-
-      if (environmentFaceColors.get(side) !== color) {
-        environmentFaceColors.set(side, color);
-        ambient.style.setProperty(property, color);
+        layer.className = 'bx-glass-diffuse-edge';
+        ambient.prepend(layer);
+        diffuseEdges.set(edge, layer);
       }
-
-      if (face) faceLayers.push(`radial-gradient(ellipse 75% 100% at ${face.x.toFixed(2)}% ${face.y.toFixed(2)}%, var(${property}), transparent)`);
     }
 
-    const faceImage = faceLayers.join(', ') || 'none';
+    for (const layer of diffuseEdges.values()) layer.hidden = !diffuseEnvironment;
+
+    for (let slot = 0; slot < 16; slot++) {
+      const face = faces.get(slot);
+      const property = `--bx-glass-environment-color-${slot}`;
+      // Interpolation replaces four overlapping spots with one continuous edge, preserving its received energy.
+      const strength = face ? (diffuseEnvironment ? Math.min(face.strength * diffuseSamplesPerEdge, receivedLightBudget.ambient.face) : face.strength) : 0;
+      const color = face
+        ? `color-mix(in srgb, ${face.color} calc(${(strength * 100).toFixed(2)}% * clamp(0, var(--bx-glass-environment-gain, 1), 4)), transparent)`
+        : 'transparent';
+      const layer = diffuseEnvironment ? (diffuseEdges.get(Math.floor(slot / diffuseSamplesPerEdge)) ?? ambient) : ambient;
+
+      if (environmentFaceColors.get(slot) !== color || layer.style.getPropertyValue(property) !== color) {
+        environmentFaceColors.set(slot, color);
+        layer.style.setProperty(property, color);
+      }
+
+      if (!diffuseEnvironment && face) {
+        environmentFaceLayers.set(slot, `radial-gradient(ellipse 75% 100% at ${face.x.toFixed(2)}% ${face.y.toFixed(2)}%, var(${property}), transparent)`);
+      }
+    }
+
+    if (diffuseEnvironment) {
+      for (const [edge, layer] of diffuseEdges) {
+        const slots = Array.from({ length: diffuseSamplesPerEdge }, (_, index) => edge * diffuseSamplesPerEdge + index);
+        const stops = slots.map((slot, index) => `var(--bx-glass-environment-color-${slot}) ${((index + 0.5) / diffuseSamplesPerEdge) * 100}%`);
+        const spread = Math.max(...slots.map((slot) => faces.get(slot)?.spread ?? 0));
+
+        layer.style.backgroundImage = `linear-gradient(${edge % 2 === 0 ? 'to right' : 'to bottom'}, ${stops.join(', ')})`;
+
+        // Keep the previous mask during fade-out, just as the rim retains inactive sample geometry.
+        if (spread > 0) {
+          const depth = `min(50%, calc(${spread}px * clamp(0.5, var(--bx-glass-environment-spread, 1), 3)))`;
+
+          layer.style.maskImage = `linear-gradient(${['to bottom', 'to left', 'to top', 'to right'][edge]}, black, rgb(0 0 0 / 56%) calc(${depth} * 0.25), rgb(0 0 0 / 25%) calc(${depth} * 0.5), rgb(0 0 0 / 6%) calc(${depth} * 0.75), transparent ${depth})`;
+        }
+      }
+    }
+
+    const faceImage = diffuseEnvironment
+      ? 'none'
+      : [...environmentFaceLayers]
+          .sort(([a], [b]) => a - b)
+          .map(([, layer]) => layer)
+          .join(', ') || 'none';
 
     if (faceImage !== environmentFaceImage) {
       environmentFaceImage = faceImage;
@@ -416,7 +461,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
 
     // Finish only environmental transitions when an already-lit element returns.
     // During motion, typed colors retarget continuously from their rendered value.
-    if (value.immediate || reducedMotion) for (const layer of [environment, ambient]) for (const animation of layer.getAnimations()) animation.finish();
+    if (value.immediate || reducedMotion)
+      for (const layer of [environment, ambient]) for (const animation of layer.getAnimations({ subtree: true })) animation.finish();
 
     const contributions = value.contributions.filter((contribution) => !contribution.ambient);
     const active = new Set(contributions.map((contribution) => contribution.key));
@@ -430,7 +476,6 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     decoration.style.setProperty('--bx-glass-reflection-strength', String(value.reflectionStrength));
     decoration.style.setProperty('--bx-glass-reflection-x', `${value.reflectionX.toFixed(2)}%`);
     decoration.style.setProperty('--bx-glass-reflection-y', `${value.reflectionY.toFixed(2)}%`);
-    refraction?.refresh();
     animate();
   };
 
@@ -473,9 +518,13 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     const style = view.getComputedStyle(element);
 
     unifiedLighting = style.getPropertyValue('--bx-glass-unified-lighting').trim() === '1';
+    diffuseEnvironment = style.getPropertyValue('--bx-glass-environment-diffuse').trim() === '1';
 
     const policy = (inheritedAttribute(element, 'data-bx-glassiness-mode') as GlassinessMode | null) ?? 'auto';
-    const optedIn = options.glassiness !== undefined && options.glassiness !== 'off';
+    const optedIn = policy !== 'off' && options.glassiness !== undefined && options.glassiness !== 'off';
+
+    element.setAttribute('data-bx-material', optedIn ? 'glass' : 'opaque');
+
     const refractionMode = policy === 'off' || options.glassiness === 'off' ? 'off' : policy === 'on' || options.glassiness === 'on' ? 'on' : 'auto';
     const opticalMaterial =
       optedIn &&
@@ -485,9 +534,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       !reducedTransparency &&
       !view.matchMedia('(prefers-contrast: more), (forced-colors: active)').matches &&
       !element.closest('.high-contrast, .bx-high-contrast-scope') &&
-      (options.localRefraction === true || !element.parentElement?.closest('[data-bx-surface]')) &&
-      !element.matches('.bx-btn-text') &&
-      parseFloat(style.getPropertyValue('--bx-glass-min-opacity')) !== 1;
+      (options.localRefraction === true || !hasGlassAncestor(element)) &&
+      !element.matches('.bx-btn-text');
     const refractionEnabled =
       opticalMaterial &&
       (!economical || applicationQuality === 'enhanced' || refractionMode === 'on') &&
@@ -498,17 +546,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     if (refractionEnabled) {
       element.setAttribute('data-bx-refraction', 'true');
 
-      const detailed = quality === 'enhanced';
-
-      if (refraction && detailed !== detailedRefraction) {
-        refraction.destroy();
-        refraction = undefined;
-      }
-
-      detailedRefraction = detailed;
-
       if (refraction) refraction.update();
-      else refraction = detailed ? new DetailedRefractiveSurface(element) : new RefractiveSurface(element);
+      else refraction = new RefractiveSurface(element);
 
       refraction.setVisible(visible);
     } else {
@@ -564,6 +603,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     },
     light: lighting,
     sync,
+    refreshGeometry: () => refraction?.refresh(),
     visibility(value) {
       visible = value;
       refraction?.setVisible(value);

@@ -62,13 +62,12 @@ import { IRegistrationData } from '@playground/components/screens/library-compon
 import { DemoI18nService } from '@playground/components/screens/library-components/form-examples/services/demo-i18n.service';
 import { MockFormsApi } from '@playground/components/screens/library-components/form-examples/services/mock-forms-api.service';
 import { MockOptionsStore } from '@playground/components/screens/library-components/form-examples/services/mock-options-store.service';
-
-import { Highlight } from 'ngx-highlightjs';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 
 @Component({
   selector: 'app-form-examples',
   imports: [
-    Highlight,
+    CodeHighlightDirective,
     JsonPipe,
     FormsModule,
     ReactiveFormsModule,

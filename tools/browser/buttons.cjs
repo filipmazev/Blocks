@@ -18,6 +18,7 @@ async function pageFor(t, mode = 'dark', reducedMotion = 'reduce') {
     assert.deepEqual(errors, []);
   });
   page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(30000);
   await page.goto(origin + '/appearance');
   await page.locator('.preview-icon-button[data-bx-surface]').first().waitFor();
   return page;
@@ -41,9 +42,15 @@ const alpha = (color) => {
   return match ? Number(match[1]) : 1;
 };
 const backgrounds = (page, selector) =>
-  page
-    .locator(selector)
-    .evaluateAll((elements) => elements.map((element) => getComputedStyle(element.querySelector(':scope > .bx-refraction-pane') || element).backgroundColor));
+  page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const background = getComputedStyle(element).backgroundColor;
+      const material = element.querySelector(':scope > .bx-refraction-defs feFlood[result="material-tint"]');
+
+      // Decoded optical panes paint their tint in SVG rather than as a CSS background; solid host backings remain authoritative.
+      return material && background === 'rgba(0, 0, 0, 0)' ? `rgba(0, 0, 0, ${getComputedStyle(material).floodOpacity})` : background;
+    })
+  );
 
 test('translucency updates every visible surface in the input frame with motion enabled', async (t) => {
   const page = await pageFor(t, 'dark', 'no-preference');
@@ -160,7 +167,11 @@ test('glass buttons respond across the scale with a readable refraction floor in
         const clone = button.cloneNode(false);
         for (const attribute of [...clone.attributes]) if (attribute.name.startsWith('data-bx-')) clone.removeAttribute(attribute.name);
         button.parentElement.append(clone);
-        const colors = [button, clone].map((element) => getComputedStyle(element.querySelector(':scope > .bx-refraction-pane') || element).backgroundColor);
+        const colors = [button, clone].map((element) => {
+          const material = element.querySelector(':scope > .bx-refraction-defs feFlood[result="material-tint"]');
+
+          return material ? `rgba(0, 0, 0, ${getComputedStyle(material).floodOpacity})` : getComputedStyle(element).backgroundColor;
+        });
         clone.remove();
         return colors;
       });
@@ -313,4 +324,39 @@ test('filled actions remain solid and text actions stay transparent at minimum t
   await page.locator('.demo-stage .bx-btn-filled[data-bx-surface]').first().waitFor();
   for (const color of await backgrounds(page, '.demo-stage .bx-btn-filled, .demo-stage .bx-btn-fab')) assert.equal(alpha(color), 1, color);
   for (const color of await backgrounds(page, '.demo-stage .bx-btn-text')) assert.equal(alpha(color), 0, color);
+});
+
+test('disabled and inert catalog actions retain readable foregrounds over their visible backing', async (t) => {
+  for (const mode of ['light', 'dark']) {
+    const page = await pageFor(t, mode);
+    await openExamples(page, 'button');
+
+    const disabled = page.locator('.demo-stage button:disabled').first();
+    const contrast = await disabled.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const luminance = (color) =>
+        color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number)
+          .map((channel) => {
+            const value = channel / 255;
+            return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          })
+          .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+      const foreground = luminance(style.color);
+      const background = luminance(style.backgroundColor);
+
+      return { ratio: (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05), opacity: style.opacity };
+    });
+
+    assert.ok(contrast.ratio >= 4.5, `${mode}: ${JSON.stringify(contrast)}`);
+    assert.equal(contrast.opacity, '1', 'disabled presentation must not erase backdrop sampling through whole-control opacity');
+
+    await page.goto(origin + '/components');
+    await page.locator('.catalog-filters input').first().fill('Button');
+    const save = page.locator('app-component-preview button.bx-btn-filled').first();
+    await save.scrollIntoViewIfNeeded();
+    assert.equal(alpha(await save.evaluate((element) => getComputedStyle(element).backgroundColor)), 1, `${mode}: inert preview keeps its semantic fill`);
+  }
 });

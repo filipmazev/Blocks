@@ -2,6 +2,9 @@
 
 A themed content surface with optional whole-card activation and controlled selection, using Blocks' shared lighting and accessibility preferences.
 
+Cards default to an opaque semantic backing. Set `glassiness="auto"` on selected showcase cards to use the shared glass renderer, or `"on"` to request
+refraction outside the automatic browser policy. Application glass quality and accessibility preferences remain authoritative.
+
 ## Public import
 
 ```typescript
@@ -60,12 +63,16 @@ selected. Use `[(selected)]` when each activation should toggle selection.
 | `focus(options?)`                   | —           | Focuses an enabled clickable card                                                                   |
 
 Set `[surfaceEffects]="false"` for dense static collections such as the token catalog. Theme variables, focus styling, content slots and actions remain
-available.
+available, including the ordinary border without lighting observers or backdrop effects.
 
 Slots: `bxCardMedia`, `bxCardHeader`, default body and `bxCardFooter`. Header content follows the optional generated title/subtitle. Empty sections take no
 space.
 
 ## Appearance and customization
+
+Opaque and static cards use an ordinary semantic border without a resting sheen. Cards explicitly using glass materials use the shared fading contour instead of
+a uniform border. Dynamic environmental and selection lighting remain available for mounted surfaces in both materials. Set `--bx-card-border` to customize the
+border, including `transparent` to remove it. Selected cards retain their semantic selected contour.
 
 Existing variables: `--bx-card-background`, `--bx-card-color`, `--bx-card-border`, `--bx-card-radius`, `--bx-card-shadow`, `--bx-card-padding` and
 `--bx-card-title-size`.
@@ -76,9 +83,11 @@ Rounded surfaces also use the shared `continuous-corners()` enhancement: `corner
 where the browser supports it, so the fallback stays the exact circular corner. Override `--bx-corner-smoothing` on one surface to change its argument;
 capsules, circles and markers keep their silhouette.
 
-Interactive variables: `--bx-card-highlight` (defaults to `--bx-primary`), `--bx-card-selected-background` (element active), `--bx-card-selected-border` (custom
-card border or semantic brand border), `--bx-card-hover-background` (element hover), `--bx-card-pressed-background` (element active), `--bx-card-focus-color`
-(highlight), and `--bx-card-disabled-opacity` (0.6).
+Interactive variables: `--bx-card-highlight` (defaults to `--bx-primary`), `--bx-card-selected-background` (8% highlight mixed into the card background),
+`--bx-card-selected-border` (custom card border or highlight), `--bx-card-hover-background` (element hover), `--bx-card-pressed-background` (element active),
+`--bx-card-focus-color` (highlight), and `--bx-card-disabled-opacity` (0.6).
+
+Set `--bx-card-selected-background: var(--bx-bg-element-active)` to retain the previous neutral selected fill.
 
 `highlightColor` overrides `--bx-card-highlight` with a typed Blocks token. Selected cards resolve their highlight in their own theme scope and emit the same
 persistent border light as selected Blocks controls, without adding a second selection outline. Keyboard focus retains its own visible ring. Colors follow the

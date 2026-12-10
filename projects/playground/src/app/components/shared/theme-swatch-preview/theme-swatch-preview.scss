@@ -13,7 +13,6 @@
     position: relative;
     isolation: isolate;
     overflow: clip;
-    border-radius: radius(lg);
 }
 
 .theme-swatches {
@@ -24,6 +23,7 @@
 
 .theme-swatch {
     --bx-glass-opacity: 1;
+    --bx-glass-contour-material: 0;
 
     position: relative;
     display: flex;
@@ -34,6 +34,8 @@
     padding: spacing(4);
     border: var(--bx-border-width) var(--bx-border-style) var(--bx-border-default);
     border-radius: radius(lg);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
 
     strong {
         padding-block-start: spacing(10);

@@ -74,11 +74,22 @@
 
 .mode-label bx-icon {
     flex: none;
+    padding: spacing(1);
+    border-radius: radius(pill);
     color: var(--bx-text-secondary);
 }
 
 .mode-choice[data-selected='true'] .mode-label bx-icon {
-    color: var(--bx-card-highlight, var(--bx-accent));
+    background: var(--bx-accent);
+    color: var(--bx-on-accent);
+}
+
+@media (forced-colors: active) {
+    .mode-choice[data-selected='true'] .mode-label bx-icon {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+    }
 }
 
 .mode-description,
@@ -91,8 +102,12 @@
     margin: 0;
 }
 
+.settings-section:first-child {
+    margin-block-start: 0;
+}
+
 .settings-section {
-    margin-block-start: spacing(10);
+    margin-block-start: spacing(8);
     padding-block-start: spacing(8);
     border-block-start: 1px solid var(--bx-border-default);
 }
@@ -108,15 +123,13 @@
 }
 
 .surface-layout {
-    --bx-container-padding: #{spacing(5)};
+    --bx-container-padding: 0;
 
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
     gap: spacing(6);
     align-items: start;
-    padding: spacing(5);
-    border: 1px solid var(--bx-border-default);
-    border-radius: radius(xl);
+    padding: 0;
 }
 
 .surface-introduction,
@@ -131,6 +144,10 @@
 }
 
 .preview-column {
+    --bx-glass-surface: var(--bx-bg-neutral);
+    --bx-glass-radius: #{radius(3xl)};
+
+    border: 0;
     display: flex;
     min-inline-size: 0;
     block-size: 32rem;
@@ -276,9 +293,7 @@ legend {
 
     > div {
         min-inline-size: 0;
-        padding: spacing(4);
-        border: 1px solid var(--bx-border-default);
-        border-radius: radius(lg);
+        padding: 0;
     }
 
     p {
@@ -335,15 +350,10 @@ legend {
         font-size: 0.8125rem;
     }
 
-    .settings-section {
-        margin-block-start: calc(#{spacing(6)} + #{spacing(1)});
-        padding-block-start: spacing(6);
-    }
-
     .surface-layout {
-        --bx-container-padding: #{spacing(4)};
+        --bx-container-padding: 0;
 
-        padding: spacing(4);
+        padding: 0;
     }
 
     .translucency-controls {

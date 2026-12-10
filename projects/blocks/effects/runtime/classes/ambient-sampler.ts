@@ -4,9 +4,18 @@ import type { IRasterSample } from '@effects/runtime/interfaces/iraster-sample.i
 import type { ISample } from '@effects/runtime/interfaces/isample.interface';
 import type { IVisualSource } from '@effects/runtime/interfaces/ivisual-source.interface';
 
-import { liveInterval, rasterSize, sampleInterval } from '@effects/runtime/constants/ambient.constants';
+import {
+  diffuseIntensity,
+  diffuseProbeDistances,
+  diffuseReach,
+  diffuseSamplesPerEdge,
+  liveInterval,
+  rasterSize,
+  sampleInterval
+} from '@effects/runtime/constants/ambient.constants';
 import { inheritedAttribute } from '@effects/runtime/helpers/appearance-configuration.helpers';
 import { projectContour, readContour } from '@effects/runtime/helpers/contour.helpers';
+import { diffuseReceptionWeight } from '@effects/runtime/helpers/diffuse-reception.helpers';
 import { subscribeFrame } from '@effects/runtime/helpers/frame-scheduler.helpers';
 import { lightingVisibility } from '@effects/runtime/helpers/lighting-visibility.helpers';
 
@@ -20,6 +29,7 @@ export class AmbientSampler {
   private dirty: Set<IAmbientReceiver> = new Set<IAmbientReceiver>();
   private pending: Set<IAmbientReceiver> = new Set<IAmbientReceiver>();
   private urgent: Set<IAmbientReceiver> = new Set<IAmbientReceiver>();
+  private priority: Set<IAmbientReceiver> = new Set<IAmbientReceiver>();
   private sources: Set<Element> = new Set<Element>();
   private initialized: boolean = false;
   private media: WeakMap<Element, IRasterSample> = new WeakMap<Element, IRasterSample>();
@@ -36,7 +46,7 @@ export class AmbientSampler {
   constructor(
     private doc: Document,
     private view: Window,
-    private changed: (entry: IAmbientReceiver) => void,
+    private changed: (entry: IAmbientReceiver, immediate?: boolean) => void,
     private observeRoot: (root: ShadowRoot) => void
   ) {
     this.sampleCanvas = doc.createElement('canvas');
@@ -64,6 +74,7 @@ export class AmbientSampler {
     this.dirty.delete(entry);
     this.pending.delete(entry);
     this.urgent.delete(entry);
+    this.priority.delete(entry);
     this.syncLive();
   }
 
@@ -85,19 +96,29 @@ export class AmbientSampler {
     return dx || dy ? sample.lights.map((light) => ({ ...light, x: light.x + dx, y: light.y + dy })) : sample.lights;
   }
 
-  public invalidate(entry?: IAmbientReceiver | IAmbientReceiver[], immediate = false): void {
+  /**
+   * Queue visible receivers for resampling through the shared, bounded frame scheduler.
+   * @param entry - Receiver or receivers to refresh; omitted refreshes all registered receivers.
+   * @param immediate - Bypass the visual-source cooldown for geometry changes; defaults to false.
+   * @param priority - Sample adjacent fixed chrome ahead of scrolling content; defaults to false and requires immediate sampling.
+   */
+  public invalidate(entry?: IAmbientReceiver | IAmbientReceiver[], immediate = false, priority = false): void {
     for (const receiver of entry ? (Array.isArray(entry) ? entry : [entry]) : this.samples.keys()) {
       if (!receiver.visible || !receiver.element.isConnected) continue;
 
       if (!this.pending.has(receiver)) this.dirty.add(receiver);
 
       if (immediate) this.urgent.add(receiver);
+
+      if (immediate && priority) this.priority.add(receiver);
     }
 
     this.resume();
   }
 
-  /** Viewport re-entry waits for a current sample before replacing the cached paint. */
+  /** Whether an urgent geometry sample is pending; receivers retain their cached paint until it completes.
+   * @param entry - Registered receiver whose sampling state is inspected.
+   */
   public isPending(entry: IAmbientReceiver): boolean {
     return this.urgent.has(entry);
   }
@@ -171,6 +192,7 @@ export class AmbientSampler {
     this.dirty.clear();
     this.pending.clear();
     this.urgent.clear();
+    this.priority.clear();
     this.sources.clear();
     this.media = new WeakMap();
     this.initialized = false;
@@ -202,13 +224,16 @@ export class AmbientSampler {
     const rects = new Map<Element, DOMRect>();
     const rasterSamples = new Map<Element, ImageData | null>();
     const sources = [...this.sources];
-    const completed: IAmbientReceiver[] = [];
+    const completed = new Map<IAmbientReceiver, boolean>();
 
     // Scroll receivers stay ahead of deferred work even while new scroll events
     // keep arriving. Set order rotates completed receivers behind waiting peers.
-    for (const entry of new Set([...this.urgent, ...this.pending])) {
+    for (const entry of new Set([...this.priority, ...this.urgent, ...this.pending])) {
+      const immediate = this.urgent.has(entry);
+
       this.pending.delete(entry);
       this.urgent.delete(entry);
+      this.priority.delete(entry);
 
       if (!entry.visible || !entry.element.isConnected || !this.samples.has(entry)) continue;
 
@@ -228,15 +253,15 @@ export class AmbientSampler {
       for (const source of this.dependencies) mediaRects.set(source, this.rectFor(source, rects));
 
       this.samples.set(entry, { bounds, lights, media: this.dependencies, rects: mediaRects });
-      completed.push(entry);
+      completed.set(entry, immediate);
 
       // A receiver is atomic. Yield between receivers rather than block a frame with a whole page.
-      if (completed.length >= 4 || this.view.performance.now() - start >= 4) break;
+      if (completed.size >= 4 || this.view.performance.now() - start >= 4) break;
     }
 
     this.dependencies = undefined;
 
-    for (const entry of completed) this.changed(entry);
+    for (const [entry, immediate] of completed) this.changed(entry, immediate);
 
     if (this.pending.size) return true;
 
@@ -419,33 +444,66 @@ export class AmbientSampler {
     )
       return [];
 
+    const receiverStyle = visibility.style(entry.element);
+    const diffuse = receiverStyle.getPropertyValue('--bx-glass-environment-diffuse').trim() === '1';
+    const opaqueDiffuse = diffuse && entry.element.getAttribute('data-bx-material') === 'opaque';
     const insetX = Math.min(3, bounds.width * 0.1);
     const insetY = Math.min(3, bounds.height * 0.1);
-    const points = [
-      { x: bounds.left + bounds.width * 0.24, y: bounds.top + insetY, side: 'inside' as const, edge: 0 },
-      { x: bounds.left + bounds.width * 0.76, y: bounds.top + insetY, side: 'inside' as const, edge: 0 },
-      { x: bounds.right - insetX, y: bounds.top + bounds.height * 0.24, side: 'inside' as const, edge: 1 },
-      { x: bounds.right - insetX, y: bounds.top + bounds.height * 0.76, side: 'inside' as const, edge: 1 },
-      { x: bounds.left + bounds.width * 0.76, y: bounds.bottom - insetY, side: 'inside' as const, edge: 2 },
-      { x: bounds.left + bounds.width * 0.24, y: bounds.bottom - insetY, side: 'inside' as const, edge: 2 },
-      { x: bounds.left + insetX, y: bounds.top + bounds.height * 0.76, side: 'inside' as const, edge: 3 },
-      { x: bounds.left + insetX, y: bounds.top + bounds.height * 0.24, side: 'inside' as const, edge: 3 },
-      ...[24, 96].flatMap((gap) => [
-        { x: bounds.left + bounds.width / 2, y: bounds.top - gap, side: 'outside' as const, edge: 0 },
-        { x: bounds.right + gap, y: bounds.top + bounds.height / 2, side: 'outside' as const, edge: 1 },
-        { x: bounds.left + bounds.width / 2, y: bounds.bottom + gap, side: 'outside' as const, edge: 2 },
-        { x: bounds.left - gap, y: bounds.top + bounds.height / 2, side: 'outside' as const, edge: 3 }
-      ])
-    ];
+    const points = diffuse
+      ? Array.from({ length: 4 }, (_, edge) =>
+          Array.from({ length: diffuseSamplesPerEdge }, (_, index) => {
+            const fraction = (index + 0.5) / diffuseSamplesPerEdge;
+            const gapX = opaqueDiffuse ? 24 : -insetX;
+            const gapY = opaqueDiffuse ? 24 : -insetY;
+
+            return {
+              x: edge === 1 ? bounds.right + gapX : edge === 3 ? bounds.left - gapX : bounds.left + bounds.width * fraction,
+              y: edge === 0 ? bounds.top - gapY : edge === 2 ? bounds.bottom + gapY : bounds.top + bounds.height * fraction,
+              side: opaqueDiffuse ? ('outside' as const) : ('inside' as const),
+              edge
+            };
+          })
+        ).flat()
+      : [
+          { x: bounds.left + bounds.width * 0.24, y: bounds.top + insetY, side: 'inside' as const, edge: 0 },
+          { x: bounds.left + bounds.width * 0.76, y: bounds.top + insetY, side: 'inside' as const, edge: 0 },
+          { x: bounds.right - insetX, y: bounds.top + bounds.height * 0.24, side: 'inside' as const, edge: 1 },
+          { x: bounds.right - insetX, y: bounds.top + bounds.height * 0.76, side: 'inside' as const, edge: 1 },
+          { x: bounds.left + bounds.width * 0.76, y: bounds.bottom - insetY, side: 'inside' as const, edge: 2 },
+          { x: bounds.left + bounds.width * 0.24, y: bounds.bottom - insetY, side: 'inside' as const, edge: 2 },
+          { x: bounds.left + insetX, y: bounds.top + bounds.height * 0.76, side: 'inside' as const, edge: 3 },
+          { x: bounds.left + insetX, y: bounds.top + bounds.height * 0.24, side: 'inside' as const, edge: 3 },
+          ...[24, 96].flatMap((gap) => [
+            { x: bounds.left + bounds.width / 2, y: bounds.top - gap, side: 'outside' as const, edge: 0 },
+            { x: bounds.right + gap, y: bounds.top + bounds.height / 2, side: 'outside' as const, edge: 1 },
+            { x: bounds.left + bounds.width / 2, y: bounds.bottom + gap, side: 'outside' as const, edge: 2 },
+            { x: bounds.left - gap, y: bounds.top + bounds.height / 2, side: 'outside' as const, edge: 3 }
+          ])
+        ];
     const visibleX = Math.max(1, Math.min(this.view.innerWidth - 1, bounds.left + bounds.width / 2));
     const visibleY = Math.max(1, Math.min(this.view.innerHeight - 1, bounds.top + bounds.height / 2));
 
     if (!visibility.exposed(entry.element, visibleX, visibleY, bounds)) return [];
 
     const targetBoundaries = new Set([visibility.ambientBoundary(entry.element), visibility.ambientBoundary(entry.element, false)]);
-    const receiverStyle = visibility.style(entry.element);
+
+    if (opaqueDiffuse) {
+      for (const source of rasterSources) {
+        const boundary = visibility.ambientBoundary(source, false);
+
+        let scope: HTMLElement = boundary;
+
+        while (scope.hasAttribute('data-bx-light-scope') && scope.parentElement) scope = visibility.ambientBoundary(scope.parentElement, false);
+
+        // Visible scenery may illuminate surrounding structural panels without exporting the scene's registered lights or crossing an overlay.
+        if (targetBoundaries.has(scope)) targetBoundaries.add(boundary);
+      }
+    }
+
     const radii = readContour(receiverStyle, bounds.width, bounds.height);
     const passiveTooltip = receiverStyle.pointerEvents === 'none' && !!entry.element.closest('bx-tooltip, [role="tooltip"]');
+
+    const receptionRange = opaqueDiffuse ? diffuseReach : 96;
 
     // Cull once per receiver, rather than walking every media element at every edge probe.
     rasterSources = rasterSources.filter((source) => {
@@ -454,10 +512,10 @@ export class AmbientSampler {
       return (
         rect.width > 0 &&
         rect.height > 0 &&
-        rect.right >= bounds.left - 96 &&
-        rect.left <= bounds.right + 96 &&
-        rect.bottom >= bounds.top - 96 &&
-        rect.top <= bounds.bottom + 96 &&
+        rect.right >= bounds.left - receptionRange &&
+        rect.left <= bounds.right + receptionRange &&
+        rect.bottom >= bounds.top - receptionRange &&
+        rect.top <= bounds.bottom + receptionRange &&
         this.isMaterialSource(source, entry.element, visibility) &&
         targetBoundaries.has(visibility.ambientBoundary(source, false))
       );
@@ -468,6 +526,67 @@ export class AmbientSampler {
     const colorsByEdge = new Map<number, Map<Element, Set<string>>>();
 
     points.forEach((point, index) => {
+      if (opaqueDiffuse) {
+        const sources = new Map<Element, IVisualSource>();
+        const counts = new Map<Element, number>();
+        const fraction = ((index % diffuseSamplesPerEdge) + 0.5) / diffuseSamplesPerEdge;
+
+        for (const distance of diffuseProbeDistances) {
+          const x = point.edge === 1 ? bounds.right + distance : point.edge === 3 ? bounds.left - distance : point.x;
+          const y = point.edge === 0 ? bounds.top - distance : point.edge === 2 ? bounds.bottom + distance : point.y;
+
+          if (x < 0 || y < 0 || x >= this.view.innerWidth || y >= this.view.innerHeight) continue;
+
+          const stack = visibility
+            .elementsAt(x, y)
+            .filter((element) => !element.closest('[data-bx-surface-interactive="true"], .bx-btn, [data-bx-field-invalid="true"]'));
+          const visibleRasterSources = rasterSources.filter((source) => stack[0] && (stack[0] === source || this.isInside(source, stack[0])));
+          const source =
+            this.findRasterSource(visibleRasterSources, entry, x, y, visibility, rasterSamples, rects, stack, -1, undefined, targetBoundaries) ??
+            this.findVisualSource(stack, entry, x, y, visibility, rasterSamples, rects, {
+              skipAncestors: true,
+              skipRoot: true,
+              boundaries: targetBoundaries
+            });
+
+          if (!source || !targetBoundaries.has(visibility.ambientBoundary(source.element, false))) continue;
+
+          const previous = sources.get(source.element);
+          const count = counts.get(source.element) ?? 0;
+          const color = previous ? `color-mix(in srgb, ${previous.color} ${((count / (count + 1)) * 100).toFixed(2)}%, ${source.color})` : source.color;
+
+          sources.set(source.element, { element: source.element, color });
+          counts.set(source.element, count + 1);
+        }
+
+        let color = 'transparent';
+        let weight = 0;
+
+        for (const source of sources.values()) {
+          const contribution = diffuseReceptionWeight(bounds, this.rectFor(source.element, rects), point.edge, fraction);
+
+          if (contribution <= 0) continue;
+
+          color = weight > 0 ? `color-mix(in srgb, ${color} ${((weight / (weight + contribution)) * 100).toFixed(2)}%, ${source.color})` : source.color;
+          weight += contribution;
+        }
+
+        if (weight > 0)
+          lights.push({
+            key: `environment:${entry.id}:${index}`,
+            ambient: true,
+            x: point.x,
+            y: point.y,
+            z: 52,
+            color,
+            intensity: diffuseIntensity * Math.min(1, weight),
+            radius: 240,
+            spread: Math.max(48, Math.min(240, (point.edge % 2 === 0 ? bounds.width : bounds.height) * 0.65))
+          });
+
+        return;
+      }
+
       if (point.side === 'inside') {
         const edge = projectContour(point.x - bounds.left, point.y - bounds.top, bounds.width, bounds.height, radii);
 
@@ -565,12 +684,12 @@ export class AmbientSampler {
 
       const edgeSources = sourcesByEdge.get(point.edge) ?? new Set<Element>();
 
-      if (point.side === 'outside' && edgeSources.has(source.element)) return;
+      if (!diffuse && point.side === 'outside' && edgeSources.has(source.element)) return;
 
       const edgeColors = colorsByEdge.get(point.edge) ?? new Map<Element, Set<string>>();
       const sourceColors = edgeColors.get(source.element) ?? new Set<string>();
 
-      if (point.side === 'outside' && sourceColors.has(source.color)) return;
+      if (!diffuse && point.side === 'outside' && sourceColors.has(source.color)) return;
 
       sourceColors.add(source.color);
       edgeColors.set(source.element, sourceColors);
@@ -614,7 +733,7 @@ export class AmbientSampler {
     visibility: ReturnType<typeof lightingVisibility>,
     rasterSamples: Map<Element, ImageData | null>,
     rects: Map<Element, DOMRect>,
-    options: { skipAncestors: boolean; skipRoot: boolean }
+    options: { skipAncestors: boolean; skipRoot: boolean; boundaries?: ReadonlySet<HTMLElement> }
   ): IVisualSource | undefined {
     for (const element of elements) {
       if (element === entry.element || this.isInside(element, entry.element)) continue;
@@ -628,7 +747,12 @@ export class AmbientSampler {
 
       const boundary = visibility.ambientBoundary(element, false);
 
-      if (boundary !== visibility.ambientBoundary(entry.element) && boundary !== visibility.ambientBoundary(entry.element, false)) continue;
+      if (
+        options.boundaries
+          ? !options.boundaries.has(boundary)
+          : boundary !== visibility.ambientBoundary(entry.element) && boundary !== visibility.ambientBoundary(entry.element, false)
+      )
+        continue;
 
       const color = this.visualColorAt(element, x, y, visibility, rasterSamples, rects);
 

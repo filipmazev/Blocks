@@ -3,6 +3,7 @@
 :host {
     --bx-modal-dimming-background: transparent;
     --bx-modal-backdrop-fill: transparent;
+    --bx-modal-backdrop-default-blur: 0px;
     --bx-modal-backdrop-tone: var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%));
 
     position: fixed;

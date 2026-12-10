@@ -1,3 +1,5 @@
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
+
 import { ErrorDisplayMode, ErrorDisplayPolicy, FloatLabel, FormFieldAppearance, SubscriptSizing, ValidationMessages } from '@forms/types/validation.types';
 
 /** Application-wide presentation defaults; instance inputs take precedence. */
@@ -10,6 +12,8 @@ export interface IFormFieldDefaults {
   errorMessages: ValidationMessages;
   /** Filled or outlined field container. Defaults to fill. */
   appearance: FormFieldAppearance;
+  /** Optional material for field and dropdown-trigger surfaces. Defaults to 'off'; instance glassiness overrides this setting, while accessibility and application glass policy remain authoritative. */
+  glassiness?: GlassinessMode;
   /** Floating label behavior. Defaults to auto. */
   floatLabel: FloatLabel;
   /** Whether required markers are hidden. Defaults to false. */

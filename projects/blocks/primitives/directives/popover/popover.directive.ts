@@ -148,7 +148,7 @@ export class PopoverDirective {
     });
 
     this.overlayRef = overlay;
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.nativeElement });
     this.opened.set(true);
 
     const pane = overlay.overlayElement;

@@ -8,15 +8,14 @@ import { Button } from '@filip.mazev/blocks/forms';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { DropdownDirective, Menu, MenuItem } from '@filip.mazev/blocks/primitives';
 
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 import { CODE_SNIPPETS } from '@playground/generated/documentation';
 import { DemoSourceFormatterService } from '@playground/services/demo-source-formatter.service';
-
-import { Highlight } from 'ngx-highlightjs';
 
 @Component({
   selector: 'app-code',
   host: { '[class.fill-height]': 'fillHeight()' },
-  imports: [Button, Icon, DropdownDirective, Menu, MenuItem, Highlight],
+  imports: [Button, Icon, DropdownDirective, Menu, MenuItem, CodeHighlightDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './code.html',
   styleUrl: './code.scss'
@@ -80,7 +79,7 @@ export class Code {
   }
 
   protected codeContent(file: ICodeFile): string {
-    return this.formatSource() ? (this.formattedContent.hasValue() ? this.formattedContent.value() : '') : this.sourceContent(file);
+    return this.formatSource() ? (this.formattedContent.hasValue() ? this.formattedContent.value() : this.sourceContent(file)) : this.sourceContent(file);
   }
 
   //#region Helpers

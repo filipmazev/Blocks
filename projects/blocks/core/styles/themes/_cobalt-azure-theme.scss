@@ -1,0 +1,4 @@
+@use '../theme-engine' as *;
+
+$cobalt-azure-light-theme: make-palette-theme('cobalt-azure');
+$cobalt-azure-dark-theme: make-palette-theme('cobalt-azure', true);

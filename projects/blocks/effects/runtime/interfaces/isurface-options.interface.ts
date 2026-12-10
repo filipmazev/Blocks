@@ -11,7 +11,7 @@ export interface ISurfaceOptions {
   quality?: GlassQuality;
   /** 0–1 translucency; omitted values inherit the application's balanced default. */
   translucency?: number;
-  /** Explicitly opt this surface into refraction. Omitted surfaces keep their existing material. 'auto' follows browser policy; 'on' allows other engines. */
+  /** Explicitly opt this surface into refraction. Omitted surfaces are opaque; use auto or on for the shared glass material. 'auto' follows browser policy; 'on' allows other engines. */
   glassiness?: GlassinessMode;
   /**
    * Allow an explicitly glassy lens to sample content inside a parent material. Defaults to false, which suppresses nested refraction passes. Use only for

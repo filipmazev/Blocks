@@ -4,6 +4,7 @@
     }
     <div class="release-controls">
         <bx-select
+            glassiness="auto"
             class="channel-select"
             label="Channel"
             [options]="channels"
@@ -11,6 +12,7 @@
             [clearable]="false"
             (selectionChange)="selectChannel($event.value)" />
         <bx-select
+            glassiness="auto"
             class="version-select"
             label="Version"
             placeholder="Choose a version"

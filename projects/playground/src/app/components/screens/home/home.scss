@@ -18,7 +18,7 @@
 }
 
 .hero h1 span {
-    color: var(--bx-text-accent);
+    color: var(--bx-primary);
 }
 
 .home-sections {
@@ -115,6 +115,8 @@
 }
 
 .design-library-preview {
+    --bx-glass-contour-material: 0;
+
     display: block;
     min-inline-size: 0;
     overflow: clip;

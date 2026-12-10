@@ -20,7 +20,7 @@ import { UTILITY_COLOR_TOKENS } from '@playground/components/screens/utilities/c
 })
 export class ColorTokens {
   protected readonly colorTokens: typeof UTILITY_COLOR_TOKENS = UTILITY_COLOR_TOKENS;
-  protected readonly restoredPalette: string = resolveThemeId('carbon-cobalt') ?? 'Unrecognized palette';
+  protected readonly restoredPalette: string = resolveThemeId('cobalt-azure') ?? 'Unrecognized palette';
   protected readonly unknownPalette: string = resolveThemeId('unknown-palette') ?? 'Unrecognized palette';
 
   protected readonly colorToken: WritableSignal<Color> = signal('primary');

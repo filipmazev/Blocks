@@ -134,12 +134,13 @@
     }
 }
 
-.centered-modal-content-wrapper.centered-modal-animate-in {
+/* IMPORTANT: Fading a filtered surface creates a backdrop root and hides the page from its optical pane until opacity reaches one. Fade only its content. */
+.centered-modal-content-wrapper.centered-modal-animate-in > .centered-modal-inner-content-container {
     opacity: 1;
     transition: opacity 175ms #{motion-easing(snappy)};
 }
 
-.centered-modal-content-wrapper.centered-modal-animate-out {
+.centered-modal-content-wrapper.centered-modal-animate-out > .centered-modal-inner-content-container {
     opacity: 0;
     transition: opacity 175ms linear;
 }
@@ -153,7 +154,7 @@
         }
     }
 
-    .centered-modal-content-wrapper.centered-modal-animate-in {
+    .centered-modal-content-wrapper.centered-modal-animate-in > .centered-modal-inner-content-container {
         opacity: 0;
     }
 }

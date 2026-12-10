@@ -2,7 +2,7 @@
 <div class="app-container">
     <app-sidenav #navigation title="Blocks" />
     <div class="app-main" [class.catalog-shell]="catalogRoute()">
-        <bx-top-nav class="app-toolbar" data-bx-light-scope [config]="toolbarConfig" [groups]="toolbarGroups">
+        <bx-top-nav class="app-toolbar" [config]="toolbarConfig" [groups]="toolbarGroups">
             <ng-template bxTopNavBrand>
                 @if (navigation.mobile()) {
                     <button
@@ -36,17 +36,15 @@
                             [color]="themeStudioService.preview() ? 'primary' : 'grayscale'"
                             [bxTooltip]="
                                 themeStudioService.preview()
-                                    ? 'Pause live preview to see the original theme. Your edits are kept.'
-                                    : 'Resume live preview to apply your Theme Studio edits.'
+                                    ? 'Pause live preview to see the original theme. Editing a value resumes it.'
+                                    : 'Resume live preview to apply your Theme Studio edits. Editing a value also resumes it.'
                             "
                             [attr.aria-pressed]="themeStudioService.preview()"
                             (click)="themeStudioService.setPreview(!themeStudioService.preview())">
                             <bx-icon size="20" [name]="themeStudioService.preview() ? 'eye' : 'eye-off'" />
                         </button>
                     }
-                    <div
-                        class="studio-button-frame"
-                        [appStudioAurora]="themeStudioService.overrideCount() > 0 && themeStudioService.preview() && !themeStudioService.suspended()">
+                    <div class="studio-button-frame" [appStudioAurora]="true">
                         <button
                             bx-button
                             type="button"

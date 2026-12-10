@@ -13,12 +13,11 @@ import { INavigationItem, ISideNavConfig, SideNav, SideNavFooterDirective, SideN
 import { navigationDemoGroups } from '@playground/components/screens/library-components/shared/navigation-examples/helpers/navigation-examples.helpers';
 import { SIDE_NAV_ROUTE_EXAMPLE } from '@playground/components/screens/library-components/side-nav-examples/constants/side-nav-examples.constants';
 import { SideNavDemoI18nService } from '@playground/components/screens/library-components/side-nav-examples/services/side-nav-demo-i18n.service';
-
-import { Highlight } from 'ngx-highlightjs';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 
 @Component({
   selector: 'app-side-nav-examples',
-  imports: [Highlight, SideNav, SideNavHeaderDirective, SideNavFooterDirective, Button, Checkbox, InputField, Select, Icon],
+  imports: [CodeHighlightDirective, SideNav, SideNavHeaderDirective, SideNavFooterDirective, Button, Checkbox, InputField, Select, Icon],
   providers: [SideNavDemoI18nService, { provide: BX_I18N, useExisting: SideNavDemoI18nService }],
   templateUrl: './side-nav-examples.html',
   styleUrl: './side-nav-examples.scss',

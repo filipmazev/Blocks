@@ -22,9 +22,21 @@ app-component-demo .component-sections > .bx-tab-panels > .bx-tab-panel:not([hid
     flex: 1 0 auto;
 }
 
-/* IMPORTANT: The page owns these actions outside Tabs. Reserve only tablist space, keeping the content panels at full width. */
-app-component-demo .component-workspace.has-workbench-actions > .component-sections > [role='tablist'] {
-    max-inline-size: calc(100% - var(--workbench-actions-width) - #{spacing(3)});
+/* IMPORTANT: Flatten only the page's Tabs host so the header and sibling actions share one intrinsically sized grid row. */
+app-component-demo .component-workspace > .component-sections {
+    display: contents;
+}
+
+app-component-demo .component-workspace > .component-sections > [role='tablist'] {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+}
+
+app-component-demo .component-workspace > .component-sections > .bx-tab-panels {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-inline-size: 0;
 }
 
 /* IMPORTANT: Reserve the entire results area for either tab; scrolling belongs to the snippet or event log, leaving the code toolbar visible. */

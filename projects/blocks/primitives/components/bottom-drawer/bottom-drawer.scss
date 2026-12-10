@@ -11,6 +11,8 @@
     );
 
     --bx-glass-edge: var(--bx-border-default);
+    --bx-glass-shadow: #{shadow(modal)}, 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
+    --bx-glass-min-opacity: max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0));
 
     position: relative;
     display: flex;
@@ -22,6 +24,7 @@
     max-block-size: var(--bx-drawer-max-height, 92dvh);
     margin-inline: auto;
     border-radius: radius(3xl) radius(3xl) 0 0;
+    box-shadow: var(--bx-glass-shadow);
     overflow: hidden;
     outline: none;
     transform: translateY(var(--bx-drawer-offset, 0));
@@ -30,6 +33,10 @@
     padding-block-end: env(safe-area-inset-bottom, 0);
     isolation: isolate;
     pointer-events: auto;
+
+    &.has-backdrop {
+        --bx-modal-dimming-background: var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%));
+    }
 
     &.is-dragging {
         transition: none;
@@ -63,7 +70,7 @@
         inline-size: 100%;
         max-inline-size: none;
         margin: 0;
-        box-shadow: none;
+        box-shadow: 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
         border: 0;
     }
 
@@ -218,7 +225,7 @@
     flex-shrink: 0;
     padding: spacing(4) spacing(5);
     border-block-start: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-drawer-footer-border-color, var(--bx-border-subtle));
-    background: var(--bx-drawer-footer-background, var(--bx-bg-surface));
+    background: var(--bx-drawer-footer-background, transparent);
 
     &:empty {
         display: none;
@@ -244,6 +251,10 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .bx-drawer.has-backdrop {
+        --bx-modal-dimming-background: transparent;
+    }
+
     .bx-drawer {
         background: var(--bx-bg-surface);
         backdrop-filter: none;

@@ -139,7 +139,7 @@
                 <pre
                     class="playground-code-block"
                     tabindex="0"
-                    aria-label="Selected icon Angular example"><code language="xml" [highlight]="selectedCode()"></code></pre>
+                    aria-label="Selected icon Angular example"><code language="xml" [appCodeHighlight]="selectedCode()"></code></pre>
                 <p class="copy-status" role="status">{{ copyStatus() }}</p>
                 <dl class="icon-metadata">
                     <dt>Identifier</dt>
@@ -156,11 +156,14 @@
 
     <div #catalogRegion class="catalog-region" tabindex="-1">
         <div #catalogScroll class="catalog-scroll" tabindex="-1">
-            <bx-page-container pageDescription="Browse Lucide icons, filter official categories, and customize an Angular example.">
-                <bx-collapsible class="catalog-documentation" title="Icon API and catalog guide" [headingLevel]="2" [contentTemplate]="documentation" />
-                <ng-template #documentation><app-readme path="projects/playground/src/app/components/screens/icon-catalog/README.md" /></ng-template>
+            <bx-page-container>
+                <bx-page-header pageDescription="Browse Lucide icons, filter official categories, and customize an Angular example.">
+                    <bx-collapsible class="catalog-documentation" title="Icon API and catalog guide" [headingLevel]="2" [contentTemplate]="documentation" />
+                    <ng-template #documentation><app-readme path="projects/playground/src/app/components/screens/icon-catalog/README.md" /></ng-template>
 
-                <div class="filter-bar">
+                    <p class="catalog-summary" role="status">Showing {{ visibleIcons().length }} of {{ filteredIcons().length }} icons</p>
+                </bx-page-header>
+                <div class="filter-bar catalog-toolbar">
                     <button
                         bx-button
                         type="button"
@@ -172,14 +175,13 @@
                         <bx-icon name="sliders-horizontal" size="20" /> Filters
                     </button>
                     <bx-search-input
+                        glassiness="auto"
                         ariaLabel="Search icons"
                         placeholder="Search icons by name…"
                         subscriptSizing="dynamic"
                         [ngModel]="searchTerm()"
                         (ngModelChange)="search($event ?? '')" />
                 </div>
-                <p class="catalog-summary" role="status">Showing {{ visibleIcons().length }} of {{ filteredIcons().length }} icons</p>
-
                 <div
                     #results
                     tabindex="-1"

@@ -20,6 +20,7 @@ export class AlertStory {
     Pick<
       DemoInputs<Alert>,
       | 'tone'
+      | 'glassiness'
       | 'title'
       | 'message'
       | 'dismissible'
@@ -35,6 +36,7 @@ export class AlertStory {
     Pick<
       DemoInputs<Alert>,
       | 'tone'
+      | 'glassiness'
       | 'title'
       | 'message'
       | 'dismissible'

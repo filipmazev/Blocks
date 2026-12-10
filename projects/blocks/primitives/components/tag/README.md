@@ -45,14 +45,17 @@ public `TruncateDirective`, `TruncatedTextPipe` (`bxTruncatedText`), and `trunca
 
 ## Appearance
 
-Uses Blocks semantic theme colors and the shared glass surface. Tags inherit application translucency, receive surrounding emitted light, and follow
-opaque/reduced-transparency preferences. They have no hover illumination or press effect because they are informational. Tooltip motion follows `BxA11yService`.
+Uses Blocks semantic theme colors and the shared automatic glass renderer, with a softly tinted tonal backing, restrained semantic borders and directional rim
+highlights. Tags inherit application translucency, receive surrounding emitted light, and follow opaque/reduced-transparency preferences. They have no hover
+illumination or press effect because they are informational. Tooltip motion follows `BxA11yService`.
 
-Text tags use small rounded corners. A single number without text or icons uses a circle that grows for longer counts. Override `--bx-tag-background`,
+Text tags use small continuous corners. A single number without text or icons uses a circle that grows for longer counts. Override `--bx-tag-background`,
 `--bx-tag-color`, `--bx-tag-border`, `--bx-tag-radius`, `--bx-tag-padding`, `--bx-tag-gap`, `--bx-tag-font-size`, `--bx-tag-shadow`,
 `--bx-tag-counter-background`, `--bx-tag-counter-radius`, and `--bx-tag-disabled-opacity` as needed. `--bx-tag-number-size` and `--bx-tag-number-padding`
 configure the minimum diameter and horizontal padding of number-only circles; vertical padding is zero so line height does not stretch them into ovals;
-`--bx-tag-fill-opacity` and `--bx-tag-outline-opacity` tune the variant tints. Forced colors retain a visible boundary.
+`--bx-tag-fill-opacity` and `--bx-tag-outline-opacity` tune the variant tints. Filled tags default to an opaque semantic fill with paired on-fill text.
+`--bx-tag-min-opacity` defaults to 0; `--bx-tag-light-opacity` and `--bx-tag-rim-opacity` each default to 1 and control decorative lighting and rim visibility.
+Forced colors and increased contrast retain a visible semantic boundary.
 
 ## Accessibility and translations
 

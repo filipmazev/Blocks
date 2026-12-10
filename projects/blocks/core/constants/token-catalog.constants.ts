@@ -9,7 +9,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['#356fe8'],
+    defaults: ['#407ba8'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -34,7 +34,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(14.1333333333%, 29.6%, 61.8666666667%)'],
+    defaults: ['rgb(17.0666666667%, 32.8%, 44.8%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/button/button.scss']
@@ -47,7 +47,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(17.6666666667%, 37%, 77.3333333333%)'],
+    defaults: ['rgb(21.3333333333%, 41%, 56%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/radio-button/radio-button.scss']
@@ -60,7 +60,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(90.4941176471%, 93.2235294118%, 98.9176470588%)'],
+    defaults: ['rgb(91.0117647059%, 93.7882352941%, 95.9058823529%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -192,7 +192,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.2'],
+    fallbacks: ['0'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/alert/alert.scss']
   },
@@ -526,6 +526,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/progress-bar/progress-bar.scss',
@@ -555,6 +556,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/search-input/search-input.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/menu-item/menu-item.scss',
@@ -814,19 +816,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['#fafafa'],
+    defaults: ['#f5f5f5'],
     fallbacks: ['Canvas'],
     selectors: ['.blocks-catalog-theme'],
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/radio-button/radio-button.scss',
       'projects/blocks/forms/components/select/select.scss',
-      'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/modal/components/views/side/modal-side.scss',
@@ -858,7 +860,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['#fafafa'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
-    sources: ['global', 'projects/blocks/forms/components/button/button.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss'
+    ]
   },
   {
     name: '--bx-bg-warn',
@@ -938,7 +945,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(9.9764705882%, 20.8941176471%, 43.6705882353%)'],
+    defaults: ['rgb(12.0470588235%, 23.1529411765%, 31.6235294118%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -967,7 +974,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(7.7176470588%, 7.9058823529%, 8.4705882353%)'],
+    defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: ['Highlight', 'currentColor'],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -1118,7 +1125,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
-      'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss',
       'projects/blocks/primitives/constants/tag.constants.ts'
     ]
@@ -1182,11 +1188,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'theme',
     themeEditable: true,
     defaults: ['#e5e5e5'],
-    fallbacks: ['GrayText'],
+    fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
       'global',
-      'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/date-preset-list/date-preset-list.scss',
@@ -1451,6 +1456,45 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['var(--bx-button-content-block-size, max(1lh, var(--bx-button-icon-size)))'],
     fallbacks: [],
     selectors: [':host'],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-disabled-background',
+    reference: 'var(--bx-button-disabled-background)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-bg-element)'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-disabled-border',
+    reference: 'var(--bx-button-disabled-border)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-border-default)'],
+    selectors: [],
+    sources: ['projects/blocks/forms/components/button/button.scss']
+  },
+  {
+    name: '--bx-button-disabled-color',
+    reference: 'var(--bx-button-disabled-color)',
+    category: 'components',
+    group: 'Component \u00B7 button',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-text-secondary)'],
+    selectors: [],
     sources: ['projects/blocks/forms/components/button/button.scss']
   },
   {
@@ -1906,7 +1950,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-border-brand)', 'var(--bx-border-default)'],
+    fallbacks: ['transparent', 'var(--bx-border-default)', 'var(--bx-card-highlight, var(--bx-primary))'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/card/card.scss']
   },
@@ -1958,7 +2002,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-border-brand)'],
+    fallbacks: ['var(--bx-border-brand)', 'var(--bx-primary)'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/card/card.scss', 'projects/blocks/primitives/components/card/card.ts']
   },
@@ -2023,7 +2067,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-bg-element-active)'],
+    fallbacks: ['color-mix(in srgb, var(--bx-card-highlight, var(--bx-primary)) 8%, var(--bx-card-background, var(--bx-bg-surface)))'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/card/card.scss']
   },
@@ -2036,7 +2080,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-card-border, var(--bx-border-brand))'],
+    fallbacks: ['var(--bx-card-border, var(--bx-card-highlight, var(--bx-primary)))'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/card/card.scss']
   },
@@ -2101,7 +2145,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-bg-surface)', 'var(--bx-chip-role-background)', 'var(--bx-chip-role-fill)'],
+    fallbacks: [
+      'color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-chip-role-fill))',
+      'color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface))',
+      'var(--bx-bg-surface)',
+      'var(--bx-chip-role-fill)'
+    ],
     selectors: [],
     sources: ['projects/blocks/primitives/components/chip/chip.scss']
   },
@@ -2114,7 +2163,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-chip-role-border)'],
+    fallbacks: [
+      'color-mix(in srgb, var(--bx-chip-role-border) 18%, transparent)',
+      'color-mix(in srgb, var(--bx-chip-role-border) 36%, transparent)',
+      'var(--bx-chip-role-border)'
+    ],
     selectors: [],
     sources: ['projects/blocks/primitives/components/chip/chip.scss']
   },
@@ -2153,7 +2206,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['color-mix(in srgb, currentcolor 10%, transparent)', 'transparent'],
+    fallbacks: ['var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
+    name: '--bx-chip-light-opacity',
+    reference: 'var(--bx-chip-light-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/chip/chip.scss']
   },
@@ -2167,6 +2233,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [],
     fallbacks: ['var(--bx-space-10, 2.5rem)', 'var(--bx-space-8, 2rem)'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
+    name: '--bx-chip-min-opacity',
+    reference: 'var(--bx-chip-min-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/chip/chip.scss']
   },
@@ -2192,7 +2271,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-glass-surface)'],
+    fallbacks: ['transparent'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
+    name: '--bx-chip-rim-opacity',
+    reference: 'var(--bx-chip-rim-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/chip/chip.scss']
   },
@@ -2207,7 +2299,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: [],
     selectors: [],
-    sources: ['projects/blocks/primitives/components/chip/chip.scss', 'projects/blocks/primitives/components/chip/chip.ts']
+    sources: ['projects/blocks/primitives/components/chip/chip.ts']
   },
   {
     name: '--bx-chip-role-border',
@@ -2262,6 +2354,45 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/chip/chip.scss', 'projects/blocks/primitives/components/chip/chip.ts']
   },
   {
+    name: '--bx-chip-selected-background',
+    reference: 'var(--bx-chip-selected-background)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
+    name: '--bx-chip-selected-border',
+    reference: 'var(--bx-chip-selected-border)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 36%, transparent))'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
+    name: '--bx-chip-shadow',
+    reference: 'var(--bx-chip-shadow)',
+    category: 'components',
+    group: 'Component \u00B7 chip',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08))'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/chip/chip.scss']
+  },
+  {
     name: '--bx-collapsible-background',
     reference: 'var(--bx-collapsible-background)',
     category: 'components',
@@ -2283,7 +2414,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-border-default)'],
+    fallbacks: ['color-mix(in srgb, var(--bx-border-default) 35%, transparent)'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/collapsible/collapsible.scss']
   },
@@ -2347,7 +2478,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(90.4941176471%, 93.2235294118%, 98.9176470588%)'],
+    defaults: ['rgb(91.0117647059%, 93.7882352941%, 95.9058823529%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -2364,7 +2495,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(1.662745098%, 3.4823529412%, 7.2784313725%)'],
+    defaults: ['rgb(2.0078431373%, 3.8588235294%, 5.2705882353%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2377,7 +2508,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#abc5ff'],
+    defaults: ['#b0d1eb'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2390,7 +2521,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#6d9aff'],
+    defaults: ['#78b0de'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2403,7 +2534,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#4c82f2'],
+    defaults: ['#5c96c3'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2416,7 +2547,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(96.831372549%, 97.7411764706%, 99.6392156863%)'],
+    defaults: ['rgb(97.0039215686%, 97.9294117647%, 98.6352941176%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -2434,7 +2565,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#356fe8'],
+    defaults: ['#407ba8'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2447,7 +2578,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(17.6666666667%, 37%, 77.3333333333%)'],
+    defaults: ['rgb(21.3333333333%, 41%, 56%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2460,7 +2591,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(14.1333333333%, 29.6%, 61.8666666667%)'],
+    defaults: ['rgb(17.0666666667%, 32.8%, 44.8%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2473,7 +2604,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(9.9764705882%, 20.8941176471%, 43.6705882353%)'],
+    defaults: ['rgb(12.0470588235%, 23.1529411765%, 31.6235294118%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2486,7 +2617,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(4.9882352941%, 10.4470588235%, 21.8352941176%)'],
+    defaults: ['rgb(6.0235294118%, 11.5764705882%, 15.8117647059%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -2630,6 +2761,149 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'global',
     themeEditable: false,
     defaults: ['#16386f'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-100',
+    reference: 'var(--bx-color-azure-accent-100)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(91.0117647059%, 93.7882352941%, 95.9058823529%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-1000',
+    reference: 'var(--bx-color-azure-accent-1000)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(2.0078431373%, 3.8588235294%, 5.2705882353%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-200',
+    reference: 'var(--bx-color-azure-accent-200)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['#b0d1eb'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-300',
+    reference: 'var(--bx-color-azure-accent-300)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['#78b0de'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-400',
+    reference: 'var(--bx-color-azure-accent-400)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['#5c96c3'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-50',
+    reference: 'var(--bx-color-azure-accent-50)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(97.0039215686%, 97.9294117647%, 98.6352941176%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-500',
+    reference: 'var(--bx-color-azure-accent-500)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['#407ba8'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-600',
+    reference: 'var(--bx-color-azure-accent-600)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(21.3333333333%, 41%, 56%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-700',
+    reference: 'var(--bx-color-azure-accent-700)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(17.0666666667%, 32.8%, 44.8%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-800',
+    reference: 'var(--bx-color-azure-accent-800)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(12.0470588235%, 23.1529411765%, 31.6235294118%)'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-color-azure-accent-900',
+    reference: 'var(--bx-color-azure-accent-900)',
+    category: 'colors',
+    group: 'Palette \u00B7 azure-accent',
+    kind: 'color',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['rgb(6.0235294118%, 11.5764705882%, 15.8117647059%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3071,7 +3345,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(90.4941176471%, 93.2235294118%, 98.9176470588%)'],
+    defaults: ['rgb(89.7882352941%, 93.6470588235%, 97.1294117647%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3084,7 +3358,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(1.662745098%, 3.4823529412%, 7.2784313725%)'],
+    defaults: ['rgb(1.1921568627%, 3.7647058824%, 6.0862745098%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3097,7 +3371,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['#abc5ff'],
+    defaults: ['#a4d3ff'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3110,7 +3384,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['#6d9aff'],
+    defaults: ['#57aeff'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3123,7 +3397,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['#4c82f2'],
+    defaults: ['#3f93e1'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3136,7 +3410,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(96.831372549%, 97.7411764706%, 99.6392156863%)'],
+    defaults: ['rgb(96.5960784314%, 97.8823529412%, 99.0431372549%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3149,7 +3423,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['#356fe8'],
+    defaults: ['#2678c2'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3162,7 +3436,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(17.6666666667%, 37%, 77.3333333333%)'],
+    defaults: ['rgb(12.6666666667%, 40%, 64.6666666667%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3175,7 +3449,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(14.1333333333%, 29.6%, 61.8666666667%)'],
+    defaults: ['rgb(10.1333333333%, 32%, 51.7333333333%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3188,7 +3462,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(9.9764705882%, 20.8941176471%, 43.6705882353%)'],
+    defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -3201,7 +3475,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'global',
     themeEditable: false,
-    defaults: ['rgb(4.9882352941%, 10.4470588235%, 21.8352941176%)'],
+    defaults: ['rgb(3.5764705882%, 11.2941176471%, 18.2588235294%)'],
     fallbacks: [],
     selectors: [':root'],
     sources: ['global']
@@ -4930,7 +5204,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#f7f7f5'],
+    defaults: ['rgb(89.7882352941%, 93.6470588235%, 97.1294117647%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -4943,7 +5217,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(1.2862745098%, 1.3176470588%, 1.4117647059%)'],
+    defaults: ['rgb(1.1921568627%, 3.7647058824%, 6.0862745098%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -4956,7 +5230,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#efefed'],
+    defaults: ['#a4d3ff'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -4969,7 +5243,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#e2e2e0'],
+    defaults: ['#57aeff'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -4982,7 +5256,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#77797d'],
+    defaults: ['#3f93e1'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -4995,7 +5269,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#fdfdfc'],
+    defaults: ['rgb(96.5960784314%, 97.8823529412%, 99.0431372549%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -5008,7 +5282,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['#292a2d'],
+    defaults: ['#2678c2'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -5021,7 +5295,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(13.6666666667%, 14%, 15%)'],
+    defaults: ['rgb(12.6666666667%, 40%, 64.6666666667%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -5034,7 +5308,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(10.9333333333%, 11.2%, 12%)'],
+    defaults: ['rgb(10.1333333333%, 32%, 51.7333333333%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -5047,7 +5321,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(7.7176470588%, 7.9058823529%, 8.4705882353%)'],
+    defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -5060,7 +5334,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['rgb(3.8588235294%, 3.9529411765%, 4.2352941176%)'],
+    defaults: ['rgb(3.5764705882%, 11.2941176471%, 18.2588235294%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global']
@@ -6128,6 +6402,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss',
+      'projects/blocks/primitives/components/tag/tag.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss',
       'projects/blocks/toastr/components/views/simple-toast/simple-toast.scss'
     ]
@@ -6330,7 +6605,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-bg-surface)'],
+    fallbacks: ['transparent'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
@@ -6464,7 +6739,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['min(1, var(--bx-glass-material-opacity, 0.5) + 0.18)'],
+    fallbacks: ['var(--bx-glass-material-opacity, 0.4)'],
     selectors: [],
     sources: [
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
@@ -6485,7 +6760,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.28'],
+    fallbacks: ['0.26'],
     selectors: [],
     sources: [
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
@@ -6506,7 +6781,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.72'],
+    fallbacks: ['0'],
     selectors: [],
     sources: [
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
@@ -6527,7 +6802,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.9'],
+    fallbacks: ['1'],
     selectors: [],
     sources: [
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
@@ -6678,6 +6953,28 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/input-field/input-field.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss'
+    ]
+  },
+  {
+    name: '--bx-field-shadow',
+    reference: 'var(--bx-field-shadow)',
+    category: 'components',
+    group: 'Component \u00B7 field',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08))'],
+    selectors: [],
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss'
     ]
   },
   {
@@ -6950,6 +7247,71 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['global', 'projects/blocks/forms/components/button/button.scss']
   },
   {
+    name: '--bx-geometry-refraction-band',
+    reference: 'var(--bx-geometry-refraction-band)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['0.85'],
+    fallbacks: ['0.85'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-geometry-refraction-depth-fraction',
+    reference: 'var(--bx-geometry-refraction-depth-fraction)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['0.08'],
+    fallbacks: ['0.08'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-geometry-refraction-depth-scale',
+    reference: 'var(--bx-geometry-refraction-depth-scale)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['1.5'],
+    fallbacks: ['1.5'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-geometry-refraction-max-displacement',
+    reference: 'var(--bx-geometry-refraction-max-displacement)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['96px'],
+    fallbacks: ['96px'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-geometry-refraction-min-depth',
+    reference: 'var(--bx-geometry-refraction-min-depth)',
+    category: 'geometry',
+    group: 'Geometry and shape',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: false,
+    defaults: ['16px'],
+    fallbacks: ['16px'],
+    selectors: [':root'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
     name: '--bx-geometry-smoothing-control',
     reference: 'var(--bx-geometry-smoothing-control)',
     category: 'geometry',
@@ -7034,6 +7396,102 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-glass-contour-bottom-opacity',
+    reference: 'var(--bx-glass-contour-bottom-opacity)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'theme',
+    themeEditable: false,
+    defaults: ['0.5'],
+    fallbacks: ['0.16'],
+    selectors: ['.blocks-catalog-theme'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-glass-contour-color',
+    reference: 'var(--bx-glass-contour-color)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'theme',
+    themeEditable: false,
+    defaults: ['#ffffff'],
+    fallbacks: ['white'],
+    selectors: ['.blocks-catalog-theme'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-glass-contour-highlight',
+    reference: 'var(--bx-glass-contour-highlight)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
+    selectors: [],
+    sources: ['projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-glass-contour-material',
+    reference: 'var(--bx-glass-contour-material)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['0', '1'],
+    fallbacks: ['1'],
+    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', ':host', ':host([data-bx-material=glass])', ':where([data-bx-surface])'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/card/card.scss'
+    ]
+  },
+  {
+    name: '--bx-glass-contour-side-color',
+    reference: 'var(--bx-glass-contour-side-color)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-text-primary, CanvasText)'],
+    selectors: [],
+    sources: ['projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-glass-contour-side-opacity',
+    reference: 'var(--bx-glass-contour-side-opacity)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'theme',
+    themeEditable: false,
+    defaults: ['0.1'],
+    fallbacks: ['0'],
+    selectors: ['.blocks-catalog-theme'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
+    name: '--bx-glass-contour-top-opacity',
+    reference: 'var(--bx-glass-contour-top-opacity)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'theme',
+    themeEditable: false,
+    defaults: ['0.85'],
+    fallbacks: ['0.28'],
+    selectors: ['.blocks-catalog-theme'],
+    sources: ['global', 'projects/blocks/effects/effects.scss']
+  },
+  {
     name: '--bx-glass-decoration-opacity',
     reference: 'var(--bx-glass-decoration-opacity)',
     category: 'effects',
@@ -7041,18 +7499,29 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0', '0.5', '0.55', '1', 'var(--bx-alert-light-opacity, 0.32)', 'var(--bx-button-hold-lens-opacity, 0)'],
+    defaults: [
+      '0',
+      '0.5',
+      '0.55',
+      '1',
+      'var(--bx-alert-light-opacity, 0.32)',
+      'var(--bx-button-hold-lens-opacity, 0)',
+      'var(--bx-chip-light-opacity, 1)',
+      'var(--bx-tag-light-opacity, 1)'
+    ],
     fallbacks: ['1'],
     selectors: [
       '.bx-alert',
       '.bx-breadcrumb-menu-item',
       '.bx-btn-hold-lens',
+      '.bx-chip',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content.is-drawer',
       '.bx-menu-item-btn',
       '.bx-slider-optic',
       '.bx-tab-selection',
       '.bx-tab-trigger',
+      '.bx-tag',
       '.bx-time-panel-content.is-drawer',
       '.bx-tooltip-surface[data-bx-surface]',
       '.bx-wheel-band',
@@ -7080,9 +7549,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
+      'projects/blocks/primitives/components/chip/chip.scss',
       'projects/blocks/primitives/components/collapsible/collapsible.scss',
       'projects/blocks/primitives/components/menu-item/menu-item.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss',
+      'projects/blocks/primitives/components/tag/tag.scss',
       'projects/blocks/primitives/components/tooltip/tooltip.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
     ]
@@ -7098,6 +7569,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [
       'color-mix(\n      in srgb,\n      var(--bx-toggle-thumb-edge, color-mix(in srgb, var(--bx-text-primary) 18%, transparent)) calc((1 - var(--bx-toggle-lift)) * 100%),\n      transparent\n  )',
       'color-mix(in srgb, var(--btn-theme-tonal-text) 28%, var(--btn-theme-border))',
+      'color-mix(in srgb, var(--bx-border-default) 35%, transparent)',
       'color-mix(in srgb, var(--bx-glass-text) 55%, var(--bx-border-default))',
       'color-mix(in srgb, var(--bx-text-danger) 40%, var(--bx-border-default))',
       'color-mix(in srgb, var(--bx-text-primary) 18%, transparent)',
@@ -7116,18 +7588,23 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-border-default)',
       'var(--bx-border-strong)',
       'var(--bx-border-subtle)',
+      'var(--bx-button-disabled-border, var(--bx-border-default))',
+      'var(--bx-card-border, transparent)',
       'var(--bx-card-border, var(--bx-border-default))',
-      'var(--bx-card-selected-border, var(--bx-card-border, var(--bx-border-brand)))',
+      'var(--bx-card-selected-border, var(--bx-card-border, var(--bx-card-highlight, var(--bx-primary))))',
+      'var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 18%, transparent))',
       'var(--bx-chip-border, var(--bx-chip-role-border))',
-      'var(--bx-collapsible-border, var(--bx-border-default))',
+      'var(--bx-chip-selected-border, var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 36%, transparent)))',
+      'var(--bx-collapsible-border, color-mix(in srgb, var(--bx-border-default) 35%, transparent))',
       'var(--bx-glass-text)',
       'var(--bx-popover-border, var(--bx-border-default))',
+      'var(--bx-tag-border, color-mix(in srgb, var(--bx-tag-role-border) 18%, transparent))',
       'var(--bx-tag-border, var(--bx-tag-role-border))',
       'var(--bx-text-primary)',
       'var(--step-state-border)',
       'var(--step-state-color)'
     ],
-    fallbacks: ['var(--bx-border-default)', 'var(--bx-border-strong)', 'var(--bx-border-subtle, GrayText)'],
+    fallbacks: ['transparent', 'var(--bx-border-default)', 'var(--bx-border-strong)'],
     selectors: [
       '.blocks-catalog-theme',
       '.bx-alert',
@@ -7137,6 +7614,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-checkbox-box[data-bx-surface].is-checked',
       '.bx-checkbox-box[data-bx-surface].is-invalid',
       '.bx-chip',
+      '.bx-chip.is-selected',
+      '.bx-chip:has(.bx-chip-action:hover:not(:disabled, [aria-disabled=true]))',
       '.bx-collapsible',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content[data-bx-surface]',
@@ -7164,6 +7643,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-input-wrapper[data-bx-surface]:focus-within:not(.is-disabled, :disabled, .is-readonly, [readonly], [aria-readonly=true], :has([readonly], [aria-readonly=true]))',
       '.bx-input-wrapper[data-bx-surface]:has(.bx-readonly.is-keyboard-focused):focus-within',
       '.bx-menu-wrapper',
+      '.bx-nav-panel',
       '.bx-popover-surface',
       '.bx-radio-circle[data-bx-surface]',
       '.bx-radio-circle[data-bx-surface].is-checked',
@@ -7202,6 +7682,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-time-trigger[data-bx-surface]:focus-within:not(.is-disabled, :disabled, .is-readonly, [readonly], [aria-readonly=true], :has([readonly], [aria-readonly=true]))',
       '.bx-time-trigger[data-bx-surface]:has(.bx-readonly.is-keyboard-focused):focus-within',
       '.bx-tooltip-surface[data-bx-surface]',
+      '.bx-top-nav-bar',
       '.bx-wheel-band',
       '.bx-wheel.is-disabled .bx-wheel-band',
       '.is-awaiting-confirmation .marker',
@@ -7212,6 +7693,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.marker',
       '.marker-lens',
       '.marker:has(> .marker-lens[data-bx-refraction=true])',
+      '.panel-surface',
       '.step-body',
       '.step-connector',
       '.step-connector-fill',
@@ -7228,10 +7710,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host(:hover:not(.bx-btn-text, .bx-btn-non-interactive, :disabled, [aria-disabled=true]))',
       ':host(:is([aria-pressed=true],\n  [aria-selected=true],\n  [aria-expanded=true][aria-haspopup]:not([aria-haspopup=false]),\n  [aria-current]:not([aria-current=false], [aria-current=""])):not(.bx-btn-non-interactive, [aria-disabled=true]))',
       ':host(:is([aria-pressed=true],\n[aria-selected=true],\n[aria-expanded=true][aria-haspopup]:not([aria-haspopup=false]),\n[aria-current]:not([aria-current=false], [aria-current=""])):not(.bx-btn-non-interactive, [aria-disabled=true]))',
+      ':host(:is([disabled], [aria-disabled=true]):not([aria-busy=true]))',
       ':host(:not(.bx-tabs-has-selection)) .bx-tab-trigger.is-selected',
       ':host(:not([data-bx-surface]))',
+      ':host([data-bx-material=glass])',
       ':host([data-bx-surface])',
-      ':host([data-clickable=true]:hover:not(.is-disabled, .is-readonly))',
       ':host([data-selected=true])',
       ':host([data-variant=cards]) .step-body',
       ':host([data-variant=cards]) button.step-body:hover:not(:disabled, [aria-disabled=true])',
@@ -7257,7 +7740,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/card/card.scss',
@@ -7480,17 +7965,75 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/effects/effects.scss']
   },
   {
+    name: '--bx-glass-environment-diffuse',
+    reference: 'var(--bx-glass-environment-diffuse)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['0', '1'],
+    fallbacks: [],
+    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/classes/ambient-sampler.ts',
+      'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
+    name: '--bx-glass-environment-gain',
+    reference: 'var(--bx-glass-environment-gain)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['1', 'var(--bx-panel-environment-gain, 4)'],
+    fallbacks: [],
+    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
+    name: '--bx-glass-environment-spread',
+    reference: 'var(--bx-glass-environment-spread)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['1', 'var(--bx-panel-environment-spread, 1.5)'],
+    fallbacks: [],
+    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
     name: '--bx-glass-light-color',
     reference: 'var(--bx-glass-light-color)',
     category: 'effects',
     group: 'Glass and appearance',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: [],
+    fallbacks: ['transparent'],
     selectors: [],
-    sources: ['projects/blocks/effects/runtime/helpers/surface.helpers.ts']
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/surface.helpers.ts']
   },
   {
     name: '--bx-glass-light-strength',
@@ -7498,12 +8041,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     category: 'effects',
     group: 'Glass and appearance',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: [],
+    fallbacks: ['0'],
     selectors: [],
-    sources: ['projects/blocks/effects/runtime/helpers/surface.helpers.ts']
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/surface.helpers.ts']
   },
   {
     name: '--bx-glass-light-x',
@@ -7607,7 +8150,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['calc(4px + 24px * var(--bx-glass-material-strength) * var(--bx-glass-material-strength))'],
     fallbacks: ['10px'],
     selectors: ['.bx-btn', '[data-bx-surface]'],
-    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    sources: ['projects/blocks/effects/effects.scss']
   },
   {
     name: '--bx-glass-material-opacity',
@@ -7618,27 +8161,27 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [
-      'calc(\n      0.06 + 1.02 * var(--bx-glass-material-strength) - 0.28 * var(--bx-glass-material-strength) * var(--bx-glass-material-strength)\n  )'
+      'calc(\n      0.06 + 1.02 * var(--bx-glass-material-strength) - 0.28 * var(--bx-glass-material-strength) * var(--bx-glass-material-strength)\n  )',
+      'clamp(0, 0.72 + 0.2 * var(--bx-glass-material-strength, 0.442), 1)'
     ],
-    fallbacks: ['0.4561', '0.5'],
-    selectors: ['.bx-btn', '[data-bx-surface]'],
+    fallbacks: ['0.4', '0.4561', '0.5'],
+    selectors: ['.bx-btn', '[data-bx-surface]', '[data-bx-surface][data-bx-material=glass]'],
     sources: [
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
-      'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss',
-      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+      'projects/blocks/primitives/components/tabs/tabs.scss',
+      'projects/blocks/primitives/components/tag/tag.scss'
     ]
   },
   {
@@ -7663,9 +8206,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: ['calc(0.85 * var(--bx-glass-material-position))'],
-    fallbacks: ['0.1469', '0.442'],
+    fallbacks: ['0.442'],
     selectors: ['.bx-btn', '[data-bx-surface]'],
-    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    sources: ['projects/blocks/effects/effects.scss']
   },
   {
     name: '--bx-glass-min-opacity',
@@ -7677,19 +8220,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [
       '0',
-      '0.45',
       '0.65',
-      '0.8',
       '1',
       'calc(0.65 + var(--bx-toggle-preview, var(--bx-toggle-selected)) * 0.35)',
-      'max(\n      var(--bx-panel-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1)),\n      var(--bx-modal-material-opacity, 0)\n  )',
       'max(var(--bx-dropdown-min-opacity, 0), var(--bx-refraction-min-opacity))',
-      'var(--bx-alert-min-opacity, 0.2)',
+      'max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0))',
+      'var(--bx-alert-min-opacity, 0)',
       'var(--bx-chip-fill-opacity, 1)',
+      'var(--bx-chip-min-opacity, 0)',
       'var(--bx-dropdown-min-opacity, 0)',
-      'var(--bx-panel-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1))',
+      'var(--bx-panel-material-opacity, 0)',
       'var(--bx-side-nav-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1))',
-      'var(--bx-tag-fill-opacity, 0.85)',
+      'var(--bx-tag-fill-opacity, 1)',
+      'var(--bx-tag-min-opacity, 0)',
+      'var(--bx-toast-min-opacity, 0)',
       'var(--bx-top-nav-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1))'
     ],
     fallbacks: ['0'],
@@ -7700,6 +8244,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-btn-hold-lens',
       '.bx-checkbox-box[data-bx-surface]',
       '.bx-checkbox-box[data-bx-surface].is-checked',
+      '.bx-chip',
       '.bx-chip.is-filled',
       '.bx-date-panel-content[data-bx-surface]',
       '.bx-date-panel-content[data-bx-surface][data-bx-refraction=fallback]',
@@ -7730,6 +8275,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-tab-header',
       '.bx-tab-selection',
       '.bx-tab-trigger',
+      '.bx-tag',
       '.bx-tag.is-filled',
       '.bx-time-panel-content[data-bx-surface]',
       '.bx-time-panel-content[data-bx-surface][data-bx-refraction=fallback]',
@@ -7757,7 +8303,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
-      'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
@@ -7803,16 +8348,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '0.8',
       '1',
       'calc(0.08 - 0.055 * var(--bx-tab-lens-opacity, 0))',
-      'calc(0.1 + 0.25 * var(--bx-glass-material-strength, 0.1469))',
       'calc(0.78 - var(--bx-toggle-lift) * 0.34)',
       'calc(1 - var(--bx-toggle-lift) * 0.9)',
-      'var(--bx-dropdown-opacity, min(1, var(--bx-glass-material-opacity, 0.5) + 0.18))',
+      'var(--bx-dropdown-opacity, var(--bx-glass-material-opacity, 0.4))',
       'var(--bx-glass-material-opacity)',
       'var(--bx-refraction-material-opacity)',
-      'var(--bx-tag-outline-opacity, 0.12)',
+      'var(--bx-tag-outline-opacity, var(--bx-glass-material-opacity, 0.5))',
       'var(--bx-wheel-band-opacity, 0.12)'
     ],
-    fallbacks: ['0', 'var(--bx-glass-material-opacity, 0.5)'],
+    fallbacks: ['0', 'var(--bx-glass-material-opacity, 0.4)', 'var(--bx-glass-material-opacity, 0.5)'],
     selectors: [
       '.bx-autocomplete-panel',
       '.bx-btn-hold-lens',
@@ -7944,7 +8488,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0'],
     fallbacks: ['0.6'],
-    selectors: [':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined))'],
+    selectors: [
+      ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined))',
+      ':host(:is([disabled], [aria-disabled=true]):not([aria-busy=true]))'
+    ],
     sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/forms/components/button/button.scss']
   },
   {
@@ -8150,13 +8697,16 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'calc(var(--bx-toggle-lift) * 0.6)',
       'calc(var(--step-rim-interaction, 0.8) * var(--step-rim-semantic, 1))',
       'var(--bx-alert-rim-opacity, 0.8)',
-      'var(--bx-button-hold-lens-opacity, 0)'
+      'var(--bx-button-hold-lens-opacity, 0)',
+      'var(--bx-chip-rim-opacity, 1)',
+      'var(--bx-tag-rim-opacity, 1)'
     ],
     fallbacks: ['1'],
     selectors: [
       '.bx-alert',
       '.bx-breadcrumb-menu-item',
       '.bx-btn-hold-lens',
+      '.bx-chip',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content.is-drawer',
       '.bx-menu-item-btn',
@@ -8166,6 +8716,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-slider-optic',
       '.bx-tab-selection',
       '.bx-tab-trigger',
+      '.bx-tag',
       '.bx-time-panel-content.is-drawer',
       '.bx-tooltip-surface[data-bx-surface]',
       '.bx-wheel-band',
@@ -8194,9 +8745,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
+      'projects/blocks/primitives/components/chip/chip.scss',
       'projects/blocks/primitives/components/collapsible/collapsible.scss',
       'projects/blocks/primitives/components/menu-item/menu-item.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss',
+      'projects/blocks/primitives/components/tag/tag.scss',
       'projects/blocks/primitives/components/tooltip/tooltip.scss'
     ]
   },
@@ -8219,16 +8772,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-button-press-shadow, inset 0 2px 4px var(--bx-border-default))',
       'var(--bx-card-shadow, none)',
       'var(--bx-card-shadow, var(--bx-shadow-md, 0 4px 8px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.12)))',
+      'var(--bx-chip-shadow, var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08)))',
+      'var(--bx-field-shadow, var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08)))',
       'var(--bx-popover-shadow, var(--bx-shadow-lg, 0 12px 20px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1)))',
       'var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08))',
       'var(--bx-shadow-lg, 0 12px 20px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1))',
       'var(--bx-shadow-md, 0 4px 8px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.12))',
       'var(--bx-shadow-modal, 0 8px 20px rgba(0, 0, 0, 0.12))',
+      'var(--bx-shadow-modal, 0 8px 20px rgba(0, 0, 0, 0.12)), 0 0 0 100vmax var(--bx-modal-dimming-background, transparent)',
       'var(--bx-shadow-sm)',
       'var(--bx-shadow-sm, 0 2px 4px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1))',
       'var(--bx-shadow-toast, 0 4px 12px rgba(0, 0, 0, 0.15))',
       'var(--bx-shadow-toast, 0 4px 12px rgba(0, 0, 0, 0.15)), 0 8px 24px -16px color-mix(in srgb, var(--bx-toast-emission) 55%, transparent)',
-      'var(--bx-tag-shadow, none)'
+      'var(--bx-tabs-header-shadow, var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08)))',
+      'var(--bx-tag-shadow, var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08)))'
     ],
     fallbacks: ['var(--bx-shadow-surface, 0 2px 6px rgba(0, 0, 0, 0.08))'],
     selectors: [
@@ -8380,6 +8937,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'color-mix(in srgb, var(--btn-theme-tonal-text) 24%, var(--bx-bg-neutral-hover))',
       'color-mix(in srgb, var(--bx-accent) var(--bx-toggle-tint), var(--bx-toggle-rail-neutral, var(--bx-bg-neutral)))',
       'transparent',
+      'var(\n        --bx-chip-hover-background,\n        var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))\n    )',
+      'var(\n      --bx-card-selected-background,\n      color-mix(in srgb, var(--bx-card-highlight, var(--bx-primary)) 8%, var(--bx-card-background, var(--bx-bg-surface)))\n  )',
+      'var(\n      --bx-chip-selected-background,\n      var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))\n  )',
       'var(--btn-selected-surface, var(--bx-bg-neutral-active))',
       'var(--btn-theme-active)',
       'var(--btn-theme-base)',
@@ -8400,13 +8960,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-bg-surface-alt)',
       'var(--bx-border-default)',
       'var(--bx-border-strong)',
+      'var(--bx-button-disabled-background, var(--bx-bg-element))',
       'var(--bx-card-background, var(--bx-bg-element))',
       'var(--bx-card-background, var(--bx-bg-surface))',
       'var(--bx-card-hover-background, var(--bx-bg-element-hover))',
       'var(--bx-card-pressed-background, var(--bx-bg-element-active))',
-      'var(--bx-card-selected-background, var(--bx-bg-element-active))',
+      'var(--bx-chip-background, color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-chip-role-fill)))',
       'var(--bx-chip-background, var(--bx-bg-surface))',
-      'var(--bx-chip-background, var(--bx-chip-role-background))',
       'var(--bx-chip-background, var(--bx-chip-role-fill))',
       'var(--bx-collapsible-background, var(--bx-bg-surface))',
       'var(--bx-color-neutral-200)',
@@ -8416,9 +8976,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-select-panel-background, var(--bx-bg-surface))',
       'var(--bx-selection-surface, var(--bx-selection-row-surface, var(--bx-bg-element-hover)))',
       'var(--bx-stepper-card-background, var(--bx-bg-surface))',
+      'var(--bx-tag-background, color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-tag-role-fill)))',
       'var(--bx-tag-background, var(--bx-bg-surface))',
       'var(--bx-tag-background, var(--bx-tag-role-fill))',
-      'var(--bx-tag-background, var(--bx-tag-role-tonal))',
       'var(--bx-text-primary)',
       'var(--bx-toast-bg, var(--bx-bg-surface))',
       'var(--bx-wheel-band-background, var(--bx-bg-element))',
@@ -8439,6 +8999,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-chip',
       '.bx-chip.is-filled',
       '.bx-chip.is-outlined',
+      '.bx-chip.is-selected:not(.is-filled)',
+      '.bx-chip:has(.bx-chip-action:hover:not(:disabled, [aria-disabled=true])):not(.is-filled)',
       '.bx-collapsible',
       '.bx-collapsible-trigger',
       '.bx-collapsible-trigger:hover:not(:disabled, [aria-disabled=true])',
@@ -8514,11 +9076,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined)):active:not(.bx-btn-non-interactive, [aria-disabled=true])',
       ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined)):hover:not(.bx-btn-non-interactive, [aria-disabled=true])',
       ':host(:is([aria-pressed=true],\n[aria-selected=true],\n[aria-expanded=true][aria-haspopup]:not([aria-haspopup=false]),\n[aria-current]:not([aria-current=false], [aria-current=""])):not(.bx-btn-non-interactive, [aria-disabled=true]))',
+      ':host(:is([disabled], [aria-disabled=true]):not([aria-busy=true]))',
       ':host(:not(.bx-tabs-has-selection)) .bx-tab-trigger.is-selected',
       ':host(:not([data-bx-surface]))',
       ':host([data-bx-surface])',
       ':host([data-clickable=true]):is(:active, .is-keyboard-pressed):not(.is-disabled, .is-readonly)',
-      ':host([data-clickable=true]:hover:not(.is-disabled, .is-readonly))',
+      ':host([data-clickable=true]:hover:not(.is-disabled, .is-readonly, [data-selected=true]))',
       ':host([data-selected=true])',
       ':host([data-variant=cards]) .step-body',
       ':host([data-variant=filled])',
@@ -8536,6 +9099,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/checkbox-indicator/checkbox-indicator.scss',
@@ -8582,6 +9146,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--btn-theme-text)',
       'var(--btn-theme-tonal-text, var(--bx-text-primary))',
       'var(--bx-alert-color, var(--bx-alert-role-color))',
+      'var(--bx-button-disabled-color, var(--bx-text-secondary))',
       'var(--bx-card-color, var(--bx-text-primary))',
       'var(--bx-chip-color, var(--bx-chip-role-on-fill))',
       'var(--bx-chip-color, var(--bx-chip-role-text))',
@@ -8655,6 +9220,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined))',
       ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined)):active:not(.bx-btn-non-interactive, [aria-disabled=true])',
       ':host(:is(.bx-btn-filled, .bx-btn-fab, .bx-btn-mini-fab, .bx-btn-extended-fab):not(.bx-btn-is-outlined)):hover:not(.bx-btn-non-interactive, [aria-disabled=true])',
+      ':host(:is([disabled], [aria-disabled=true]):not([aria-busy=true]))',
       ':host(:not(.bx-tabs-has-selection)) .bx-tab-trigger.is-selected',
       ':host(:not([data-bx-surface]))',
       ':host(:not([data-bx-surface])).bx-btn-color-danger',
@@ -8862,18 +9428,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'color-mix(in srgb, white 76%, var(--bx-glass-surface))',
       'white'
     ],
-    fallbacks: ['white'],
+    fallbacks: [],
     selectors: [
       '.bx-slide-toggle-thumb',
       '.bx-slide-toggle-track > .bx-slide-toggle-thumb[data-bx-refraction=fallback]',
       '.marker-lens',
       '.step-selection.is-lens'
     ],
-    sources: [
-      'projects/blocks/effects/effects.scss',
-      'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
-      'projects/blocks/navigation/components/stepper/stepper.scss'
-    ]
+    sources: ['projects/blocks/forms/components/slide-toggle/slide-toggle.scss', 'projects/blocks/navigation/components/stepper/stepper.scss']
   },
   {
     name: '--bx-lens-rim-width',
@@ -8884,13 +9446,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: ['0.8px', '1.25px'],
-    fallbacks: ['1px'],
+    fallbacks: [],
     selectors: ['.bx-slide-toggle-thumb', '.marker-lens', '.step-selection.is-lens'],
-    sources: [
-      'projects/blocks/effects/effects.scss',
-      'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
-      'projects/blocks/navigation/components/stepper/stepper.scss'
-    ]
+    sources: ['projects/blocks/forms/components/slide-toggle/slide-toggle.scss', 'projects/blocks/navigation/components/stepper/stepper.scss']
   },
   {
     name: '--bx-load-more-padding',
@@ -9081,10 +9639,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['rgb(0 0 0 / 32%)', 'rgb(0 0 0 / 50%)', 'rgba(0, 0, 0, 0.32)'],
     selectors: ['.bx-nav-backdrop'],
     sources: [
-      'global',
       'projects/blocks/modal/components/modal-core/modal-core.scss',
       'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -9097,9 +9655,22 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['8px'],
+    fallbacks: ['0', 'var(--bx-modal-backdrop-default-blur, 8px)'],
     selectors: [],
     sources: ['global', 'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss']
+  },
+  {
+    name: '--bx-modal-backdrop-default-blur',
+    reference: 'var(--bx-modal-backdrop-default-blur)',
+    category: 'components',
+    group: 'Component \u00B7 modal',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['0px'],
+    fallbacks: ['8px'],
+    selectors: [':host'],
+    sources: ['projects/blocks/modal/components/modal-core/modal-core.scss', 'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss']
   },
   {
     name: '--bx-modal-backdrop-fill',
@@ -9183,13 +9754,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['transparent', 'var(--bx-modal-backdrop-tone)'],
+    defaults: ['transparent', 'var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%))', 'var(--bx-modal-backdrop-tone)'],
     fallbacks: ['transparent'],
-    selectors: [':host', ':host(.has-backdrop)', ':host(.has-backdrop.is-nested)', ':host-context([data-bx-reduced-transparency=true])'],
+    selectors: [
+      '.bx-drawer.has-backdrop',
+      ':host',
+      ':host(.has-backdrop)',
+      ':host(.has-backdrop.is-nested)',
+      ':host-context([data-bx-reduced-transparency=true])'
+    ],
     sources: [
       'projects/blocks/modal/components/modal-core/modal-core.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss'
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
     ]
   },
   {
@@ -9201,12 +9779,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0', '0.52'],
+    fallbacks: ['0'],
     selectors: [],
     sources: [
       'projects/blocks/modal/components/modal-core/modal-core.ts',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss'
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
     ]
   },
   {
@@ -9305,6 +9884,38 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss', 'projects/blocks/navigation/components/top-nav/top-nav.scss']
   },
   {
+    name: '--bx-nav-item-active-border',
+    reference: 'var(--bx-nav-item-active-border)',
+    category: 'components',
+    group: 'Component \u00B7 nav',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['transparent'],
+    fallbacks: ['var(--bx-border-accent)'],
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss'
+    ]
+  },
+  {
+    name: '--bx-nav-item-active-color',
+    reference: 'var(--bx-nav-item-active-color)',
+    category: 'components',
+    group: 'Component \u00B7 nav',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-text-primary)'],
+    fallbacks: ['var(--bx-text-accent)'],
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss'
+    ]
+  },
+  {
     name: '--bx-nav-item-background',
     reference: 'var(--bx-nav-item-background)',
     category: 'components',
@@ -9345,6 +9956,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['var(--bx-side-nav-item-hover-background, var(--bx-accent-subtle))'],
     selectors: [':host'],
     sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss', 'projects/blocks/navigation/components/top-nav/top-nav.scss']
+  },
+  {
+    name: '--bx-nav-item-hover-color',
+    reference: 'var(--bx-nav-item-hover-color)',
+    category: 'components',
+    group: 'Component \u00B7 nav',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-side-nav-item-hover-color, var(--bx-text-accent))'],
+    selectors: [],
+    sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss']
   },
   {
     name: '--bx-nav-item-icon-size',
@@ -9405,7 +10029,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['var(--bx-top-nav-item-radius, var(--bx-rounded-md, 0.5rem))'],
     fallbacks: ['var(--bx-side-nav-item-radius, var(--bx-rounded-md, 0.5rem))'],
     selectors: [':host'],
-    sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss', 'projects/blocks/navigation/components/top-nav/top-nav.scss']
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss'
+    ]
   },
   {
     name: '--bx-nav-level-header-padding-block',
@@ -9977,6 +10605,40 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/side-panel/side-panel.scss', 'projects/blocks/primitives/components/side-panel/side-panel.ts']
   },
   {
+    name: '--bx-panel-environment-gain',
+    reference: 'var(--bx-panel-environment-gain)',
+    category: 'components',
+    group: 'Component \u00B7 panel',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['4'],
+    selectors: [],
+    sources: [
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
+    name: '--bx-panel-environment-spread',
+    reference: 'var(--bx-panel-environment-spread)',
+    category: 'components',
+    group: 'Component \u00B7 panel',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1.5'],
+    selectors: [],
+    sources: [
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
     name: '--bx-panel-gap',
     reference: 'var(--bx-panel-gap)',
     category: 'components',
@@ -9998,7 +10660,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1)'],
+    fallbacks: ['0'],
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
@@ -10202,7 +10864,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['#292a2d'],
+    defaults: ['#2678c2'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -10216,6 +10878,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
+      'projects/blocks/primitives/components/card/card.scss',
       'projects/blocks/primitives/components/card/card.ts',
       'projects/blocks/primitives/constants/tag.constants.ts'
     ]
@@ -10228,7 +10891,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(10.9333333333%, 11.2%, 12%)'],
+    defaults: ['rgb(10.1333333333%, 32%, 51.7333333333%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/button/button.scss']
@@ -10241,7 +10904,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(13.6666666667%, 14%, 15%)'],
+    defaults: ['rgb(12.6666666667%, 40%, 64.6666666667%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/button/button.scss']
@@ -10254,14 +10917,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['#f7f7f5'],
+    defaults: ['rgb(89.7882352941%, 93.6470588235%, 97.1294117647%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
       'global',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/search-input/search-input.scss',
-      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/constants/tag.constants.ts'
     ]
   },
@@ -10397,12 +11059,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['blur(var(--bx-refraction-blur)) saturate(var(--bx-refraction-saturation, 1.15)) contrast(var(--bx-refraction-contrast, 0.94))'],
+    defaults: ['blur(var(--bx-refraction-blur)) saturate(var(--bx-refraction-saturation, 1.15)) contrast(var(--bx-refraction-contrast, 1))'],
     fallbacks: [],
     selectors: ['[data-bx-refraction]'],
     sources: [
       'projects/blocks/effects/effects.scss',
-      'projects/blocks/effects/runtime/classes/detailed-refractive-surface.ts',
       'projects/blocks/effects/runtime/classes/refractive-surface.ts',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss'
     ]
@@ -10415,12 +11076,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0.85'],
+    defaults: ['0.85', '1'],
     fallbacks: [],
-    selectors: ['.bx-btn-hold-lens', '.bx-tab-selection'],
+    selectors: ['.bx-btn-hold-lens', '.bx-slider-optic', '.bx-tab-selection', '.marker-lens', '.step-selection.is-lens'],
     sources: [
+      'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
       'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss'
     ]
   },
@@ -10448,7 +11111,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: ['1'],
-    fallbacks: ['0.94'],
+    fallbacks: ['1'],
     selectors: [
       '.bx-btn-hold-lens',
       '.bx-slide-toggle-thumb',
@@ -10469,6 +11132,71 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-refraction-default-band',
+    reference: 'var(--bx-refraction-default-band)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-refraction-band, 0.85)'],
+    fallbacks: [],
+    selectors: [':where([data-bx-surface])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/refraction.helpers.ts']
+  },
+  {
+    name: '--bx-refraction-default-depth-fraction',
+    reference: 'var(--bx-refraction-default-depth-fraction)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-refraction-depth-fraction, 0.08)'],
+    fallbacks: [],
+    selectors: [':where([data-bx-surface])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/refraction.helpers.ts']
+  },
+  {
+    name: '--bx-refraction-default-depth-scale',
+    reference: 'var(--bx-refraction-default-depth-scale)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-refraction-depth-scale, 1.5)'],
+    fallbacks: [],
+    selectors: [':where([data-bx-surface])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/refraction.helpers.ts']
+  },
+  {
+    name: '--bx-refraction-default-max-displacement',
+    reference: 'var(--bx-refraction-default-max-displacement)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-refraction-max-displacement, 96px)'],
+    fallbacks: [],
+    selectors: [':where([data-bx-surface])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/classes/refractive-surface.ts']
+  },
+  {
+    name: '--bx-refraction-default-min-depth',
+    reference: 'var(--bx-refraction-default-min-depth)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-geometry-refraction-min-depth, 16px)'],
+    fallbacks: [],
+    selectors: [':where([data-bx-surface])'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/refraction.helpers.ts']
+  },
+  {
     name: '--bx-refraction-depth-scale',
     reference: 'var(--bx-refraction-depth-scale)',
     category: 'effects',
@@ -10478,9 +11206,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [
       '0.45',
-      '0.75',
       '0.82',
-      'var(--bx-stepper-lens-rim-width, 0.65)',
+      '1',
+      'var(--bx-stepper-lens-rim-width, 0.3)',
       'var(--bx-tabs-refraction-depth-scale, 1.2)',
       'var(--bx-wheel-refraction-depth-scale, 1.5)'
     ],
@@ -10514,11 +11242,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [
       'var(--bx-button-hold-refraction-dispersion, 0.26)',
-      'var(--bx-dropdown-refraction-dispersion, 0.28)',
+      'var(--bx-dropdown-refraction-dispersion, 0.26)',
       'var(--bx-slider-refraction-dispersion, 0)',
       'var(--bx-stepper-lens-refraction-dispersion, 0.035)',
       'var(--bx-tabs-refraction-dispersion, 0.16)',
-      'var(--bx-toast-refraction-dispersion, 0.3)',
+      'var(--bx-toast-refraction-dispersion, 0.26)',
       'var(--bx-toggle-refraction-dispersion, 0)',
       'var(--bx-wheel-refraction-dispersion, 0.22)'
     ],
@@ -10626,9 +11354,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '0',
       '0.04',
       'calc(0.04 + 0.22 * var(--bx-stepper-lens-coverage, 1))',
-      'clamp(0, var(--bx-refraction-min-opacity, 0.72) + 0.2 * var(--bx-glass-material-strength, 0.442), 1)'
+      'clamp(\n      0,\n      max(var(--bx-refraction-min-opacity, 0), var(--bx-glass-min-opacity, 0), var(--bx-glass-opacity, var(--bx-glass-material-opacity, 0.4))),\n      1\n  )'
     ],
-    fallbacks: ['0.72'],
+    fallbacks: [],
     selectors: [
       '.bx-btn-hold-lens',
       '.bx-slide-toggle-thumb',
@@ -10645,6 +11373,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss'
     ]
+  },
+  {
+    name: '--bx-refraction-max-displacement',
+    reference: 'var(--bx-refraction-max-displacement)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/effects/runtime/classes/refractive-surface.ts']
   },
   {
     name: '--bx-refraction-min-blur',
@@ -10684,12 +11425,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-button-hold-refraction-depth, 5px)', 'var(--bx-tabs-refraction-min-depth, 16px)'],
+    defaults: ['0px', 'var(--bx-button-hold-refraction-depth, 5px)', 'var(--bx-tabs-refraction-min-depth, 16px)'],
     fallbacks: [],
-    selectors: ['.bx-btn-hold-lens', '.bx-tab-selection'],
+    selectors: ['.bx-btn-hold-lens', '.bx-slider-optic', '.bx-tab-selection', '.marker-lens', '.step-selection.is-lens'],
     sources: [
+      'global',
       'projects/blocks/effects/runtime/helpers/refraction.helpers.ts',
       'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss'
     ]
   },
@@ -10704,11 +11447,12 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [
       '0',
       'calc(1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.94)',
-      'max(0.72, var(--bx-modal-material-opacity, 0.52))',
-      'var(--bx-dropdown-refraction-opacity, 0.72)',
+      'var(--bx-dropdown-refraction-opacity, 0)',
+      'var(--bx-modal-material-opacity, 0)',
+      'var(--bx-toast-min-opacity, 0)',
       'var(--bx-wheel-band-opacity, 0.12)'
     ],
-    fallbacks: ['0.72'],
+    fallbacks: ['0'],
     selectors: [
       '.bx-autocomplete-panel',
       '.bx-date-panel-content[data-bx-surface]',
@@ -10720,6 +11464,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-wheel-band',
       '.marker-lens',
       '.step-selection.is-lens',
+      '.toast-wrapper[data-bx-surface]',
       '[data-bx-surface]'
     ],
     sources: [
@@ -10735,7 +11480,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
-      'projects/blocks/primitives/components/popover/popover.scss'
+      'projects/blocks/primitives/components/popover/popover.scss',
+      'projects/blocks/toastr/components/toast-core/toast-core.scss'
     ]
   },
   {
@@ -10749,7 +11495,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: [],
     selectors: [],
-    sources: ['projects/blocks/effects/runtime/classes/detailed-refractive-surface.ts', 'projects/blocks/effects/runtime/classes/refractive-surface.ts']
+    sources: ['projects/blocks/effects/runtime/classes/refractive-surface.ts']
   },
   {
     name: '--bx-refraction-reflection-opacity',
@@ -10760,9 +11506,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: ['0', '0.35'],
-    fallbacks: ['1'],
-    selectors: ['.bx-slider-optic', '.toast-wrapper[data-bx-surface]'],
-    sources: ['global', 'projects/blocks/effects/effects.scss', 'projects/blocks/toastr/components/toast-core/toast-core.scss']
+    fallbacks: [],
+    selectors: ['.bx-slider-optic', '.marker-lens', '.step-selection.is-lens', '.toast-wrapper[data-bx-surface]'],
+    sources: [
+      'global',
+      'projects/blocks/effects/runtime/classes/refractive-surface.ts',
+      'projects/blocks/navigation/components/stepper/stepper.scss',
+      'projects/blocks/toastr/components/toast-core/toast-core.scss'
+    ]
   },
   {
     name: '--bx-refraction-reflection-overhang',
@@ -10772,14 +11523,23 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['auto', 'var(--bx-space-4, 1rem)'],
+    defaults: ['var(--bx-space-4, 1rem)'],
     fallbacks: [],
     selectors: ['.toast-wrapper[data-bx-surface]'],
-    sources: [
-      'projects/blocks/effects/effects.scss',
-      'projects/blocks/effects/runtime/classes/detailed-refractive-surface.ts',
-      'projects/blocks/toastr/components/toast-core/toast-core.scss'
-    ]
+    sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss']
+  },
+  {
+    name: '--bx-refraction-sampling-blur',
+    reference: 'var(--bx-refraction-sampling-blur)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-slider-lens-blur, 0.4px)'],
+    fallbacks: [],
+    selectors: ['.bx-slider-optic'],
+    sources: ['global', 'projects/blocks/effects/runtime/classes/refractive-surface.ts']
   },
   {
     name: '--bx-refraction-saturation',
@@ -10810,21 +11570,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
-    name: '--bx-refraction-state-opacity',
-    reference: 'var(--bx-refraction-state-opacity)',
-    category: 'effects',
-    group: 'Refraction',
-    kind: 'value',
-    scope: 'local',
-    themeEditable: false,
-    defaults: ['0.9'],
-    fallbacks: ['0'],
-    selectors: [
-      '[data-bx-refraction=true]:is(:active[data-bx-surface-interactive=true],\n[aria-pressed=true],\n[aria-selected=true],\n[aria-checked=true],\n[aria-expanded=true][aria-haspopup]:not([aria-haspopup=false]))'
-    ],
-    sources: ['projects/blocks/effects/effects.scss']
-  },
-  {
     name: '--bx-refraction-strength',
     reference: 'var(--bx-refraction-strength)',
     category: 'effects',
@@ -10834,7 +11579,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [
       'var(--bx-button-hold-refraction-strength, 0.5)',
-      'var(--bx-dropdown-refraction-strength, 0.9)',
+      'var(--bx-dropdown-refraction-strength, 1)',
       'var(--bx-slider-refraction-strength, 0.22)',
       'var(--bx-stepper-lens-refraction-strength, 0.22)',
       'var(--bx-tabs-refraction-strength, 0.5)',
@@ -10888,7 +11633,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: ['transparent'],
     selectors: [],
-    sources: ['projects/blocks/effects/effects.scss']
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts']
+  },
+  {
+    name: '--bx-refraction-tint-opacity',
+    reference: 'var(--bx-refraction-tint-opacity)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['max(var(--bx-refraction-material-opacity), var(--bx-glass-min-opacity, 0), var(--bx-glass-opacity, 0))'],
+    fallbacks: [],
+    selectors: ['[data-bx-refraction]'],
+    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts']
   },
   {
     name: '--bx-resize-grip-background',
@@ -11165,7 +11923,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(10.9333333333%, 11.2%, 12%)'],
+    defaults: ['rgb(10.1333333333%, 32%, 51.7333333333%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/multi-select/multi-select.scss', 'projects/blocks/forms/components/select/select.scss']
@@ -11178,7 +11936,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(7.7176470588%, 7.9058823529%, 8.4705882353%)'],
+    defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: ['global', 'projects/blocks/forms/components/multi-select/multi-select.scss', 'projects/blocks/forms/components/select/select.scss']
@@ -11358,7 +12116,20 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['0 2px 4px rgba(0, 0, 0, 0.08)'],
     fallbacks: ['0 2px 4px rgba(0, 0, 0, 0.08)'],
     selectors: [':root'],
-    sources: ['global', 'projects/blocks/forms/components/button/button.scss']
+    sources: [
+      'global',
+      'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/forms/components/date-picker/date-picker.scss',
+      'projects/blocks/forms/components/input-field/input-field.scss',
+      'projects/blocks/forms/components/multi-select/multi-select.scss',
+      'projects/blocks/forms/components/search-input/search-input.scss',
+      'projects/blocks/forms/components/select/select.scss',
+      'projects/blocks/forms/components/time-picker/time-picker.scss',
+      'projects/blocks/primitives/components/chip/chip.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss',
+      'projects/blocks/primitives/components/tag/tag.scss'
+    ]
   },
   {
     name: '--bx-shadow-lg',
@@ -11497,6 +12268,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/navigation/components/side-nav/side-nav.scss']
   },
   {
+    name: '--bx-side-nav-border',
+    reference: 'var(--bx-side-nav-border)',
+    category: 'components',
+    group: 'Component \u00B7 side',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-border-default)'],
+    selectors: [],
+    sources: ['projects/blocks/navigation/components/side-nav/side-nav.scss']
+  },
+  {
     name: '--bx-side-nav-collapsed-width',
     reference: 'var(--bx-side-nav-collapsed-width)',
     category: 'components',
@@ -11595,10 +12379,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: [],
+    defaults: ['color-mix(in srgb, var(--bx-bg-surface-alt) 75%, var(--bx-bg-element-active))'],
     fallbacks: ['var(--bx-accent-subtle)'],
-    selectors: [],
-    sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss']
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss'
+    ]
   },
   {
     name: '--bx-side-nav-item-background',
@@ -11637,10 +12424,29 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: [],
+    defaults: ['color-mix(in srgb, var(--bx-bg-surface-alt) 50%, var(--bx-bg-element))'],
     fallbacks: ['var(--bx-accent-subtle)'],
-    selectors: [],
-    sources: ['projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss']
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss'
+    ]
+  },
+  {
+    name: '--bx-side-nav-item-hover-color',
+    reference: 'var(--bx-side-nav-item-hover-color)',
+    category: 'components',
+    group: 'Component \u00B7 side',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['var(--bx-text-primary)'],
+    fallbacks: ['var(--bx-text-accent)'],
+    selectors: [':host'],
+    sources: [
+      'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss'
+    ]
   },
   {
     name: '--bx-side-nav-item-radius',
@@ -12228,7 +13034,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0px'],
     fallbacks: ['1px'],
-    selectors: ['.bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction=true]:not([hidden]))'],
+    selectors: ['.bx-slider-thumb', '.bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction=true]:not([hidden]))'],
     sources: ['global']
   },
   {
@@ -12903,7 +13709,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.65'],
+    fallbacks: ['0.3'],
     selectors: [],
     sources: ['projects/blocks/navigation/components/stepper/stepper.scss']
   },
@@ -13421,6 +14227,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
   },
   {
+    name: '--bx-tabs-header-shadow',
+    reference: 'var(--bx-tabs-header-shadow)',
+    category: 'components',
+    group: 'Component \u00B7 tabs',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08))'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tabs/tabs.scss']
+  },
+  {
     name: '--bx-tabs-inner-radius',
     reference: 'var(--bx-tabs-inner-radius)',
     category: 'components',
@@ -13574,7 +14393,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-bg-surface)', 'var(--bx-tag-role-fill)', 'var(--bx-tag-role-tonal)'],
+    fallbacks: ['color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-tag-role-fill))', 'var(--bx-bg-surface)', 'var(--bx-tag-role-fill)'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13587,7 +14406,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-tag-role-border)'],
+    fallbacks: ['color-mix(in srgb, var(--bx-tag-role-border) 18%, transparent)', 'var(--bx-tag-role-border)'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13652,7 +14471,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.85'],
+    fallbacks: ['1'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13679,6 +14498,32 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [],
     fallbacks: ['var(--bx-space-1, 0.25rem)'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tag/tag.scss']
+  },
+  {
+    name: '--bx-tag-light-opacity',
+    reference: 'var(--bx-tag-light-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 tag',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tag/tag.scss']
+  },
+  {
+    name: '--bx-tag-min-opacity',
+    reference: 'var(--bx-tag-min-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 tag',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13717,7 +14562,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.12'],
+    fallbacks: ['var(--bx-glass-material-opacity, 0.5)'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13744,6 +14589,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [],
     fallbacks: ['var(--bx-rounded-sm, 0.25rem)'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/tag/tag.scss']
+  },
+  {
+    name: '--bx-tag-rim-opacity',
+    reference: 'var(--bx-tag-rim-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 tag',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13810,7 +14668,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: [],
     selectors: [],
-    sources: ['projects/blocks/primitives/components/tag/tag.scss', 'projects/blocks/primitives/components/tag/tag.ts']
+    sources: ['projects/blocks/primitives/components/tag/tag.ts']
   },
   {
     name: '--bx-tag-shadow',
@@ -13821,7 +14679,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['none'],
+    fallbacks: ['var(--bx-shadow-control, 0 2px 4px rgba(0, 0, 0, 0.08))'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/tag/tag.scss']
   },
@@ -13833,7 +14691,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(9.9764705882%, 20.8941176471%, 43.6705882353%)'],
+    defaults: ['rgb(12.0470588235%, 23.1529411765%, 31.6235294118%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -13864,7 +14722,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'color',
     scope: 'theme',
     themeEditable: true,
-    defaults: ['rgb(7.7176470588%, 7.9058823529%, 8.4705882353%)'],
+    defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
     sources: [
@@ -13873,7 +14731,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/file-upload/file-upload.scss',
       'projects/blocks/forms/components/form-field/form-field.scss',
       'projects/blocks/forms/constants/swipe-actions.constants.ts',
-      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/components/page-header/page-header.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss',
       'projects/blocks/primitives/constants/tag.constants.ts'
@@ -14102,6 +14959,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
+      'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-picker/date-picker.scss',
       'projects/blocks/forms/components/date-preset-list/date-preset-list.scss',
       'projects/blocks/forms/components/file-upload-toast/file-upload-toast.scss',
@@ -14262,6 +15120,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss']
   },
   {
+    name: '--bx-toast-min-opacity',
+    reference: 'var(--bx-toast-min-opacity)',
+    category: 'components',
+    group: 'Component \u00B7 toast',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
+    selectors: [],
+    sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss']
+  },
+  {
     name: '--bx-toast-progress',
     reference: 'var(--bx-toast-progress)',
     category: 'components',
@@ -14283,7 +15154,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.3'],
+    fallbacks: ['0.26'],
     selectors: [],
     sources: ['projects/blocks/toastr/components/toast-core/toast-core.scss']
   },
@@ -14593,6 +15464,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [],
     fallbacks: ['calc(100dvh - var(--bx-space-4, 1rem))'],
+    selectors: [],
+    sources: ['projects/blocks/navigation/components/top-nav/top-nav.scss']
+  },
+  {
+    name: '--bx-top-nav-border',
+    reference: 'var(--bx-top-nav-border)',
+    category: 'components',
+    group: 'Component \u00B7 top',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-border-default)'],
     selectors: [],
     sources: ['projects/blocks/navigation/components/top-nav/top-nav.scss']
   },

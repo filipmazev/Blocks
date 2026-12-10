@@ -144,6 +144,11 @@ custom trees. Service-generated groups retain the existing route visibility/acce
 
 ## Appearance and customization
 
+The strongly tinted backing receives soft, dispersed color from nearby visible content through the shared lighting sampler. This does not enable backdrop
+refraction or add a full-size blur pass. `--bx-panel-environment-gain` defaults to `4` (clamped to `0–4`; `0` disables this reception), and
+`--bx-panel-environment-spread` defaults to `1.5` (clamped to `0.5–3`) to control how far sampled light spreads inward. Foregrounds keep their semantic colors;
+forced colors and high contrast suppress decorative reception. Explicit lighting scopes and modal boundaries remain isolated.
+
 The bar uses the shared Blocks surface. Its panel is an opaque menu surface with semantic colors and theme inheritance. It intentionally uses no nested backdrop
 filter. Keep the component outside another `bxSurface` when demonstrating bar blur, since Blocks suppresses nested glass passes.
 
@@ -212,3 +217,6 @@ apply to this component and its open panel.
 The playground application's own toolbar also uses `TopNav`: it supplies an empty `groups` array and disables search to retain the existing sidenav as the sole
 primary navigation. The sidenav trigger lives in the brand slot; Appearance, palette, and theme-mode controls live in the actions slot. Their dropdowns retain
 the existing overlay context.
+
+The bar uses an ordinary bottom separator (`--bx-top-nav-border`, falling back to `--bx-border-default`) without a resting contour sheen. Dynamic environmental
+lighting remains available.

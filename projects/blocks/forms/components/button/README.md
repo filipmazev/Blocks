@@ -34,10 +34,11 @@ Playground uses these settings for its text-bearing capsule.
 `--bx-button-capsule-radius` defaults to the shared pill radius locally, preventing an ancestor row radius from flattening its material.
 [Shared swipe actions](../../directives/swipe-actions/README.md) uses this shape with captions underneath.
 
-`glassiness` is an explicit per-button opt-in: omitted buttons keep their existing material. Set `glassiness="auto"` for supported browsers, or `"on"` to test
-other engines. Application-wide Off, baseline quality, opaque intent fills and accessibility still take precedence. Automatic rendering uses one SVG backdrop
-pass; Enhanced adds the full reflection/bevel treatment. Text and icons keep their semantic theme colors; active refraction maintains a minimum tint and blur
-even at the clearest translucency setting.
+`glassiness` defaults to `'auto'`; use `'off'` for an opaque button. Set `glassiness="auto"` for supported browsers, or `"on"` to test other engines.
+Application-wide Off, baseline quality and accessibility still take precedence. Filled actions retain their opaque semantic fill and paired foreground contrast.
+The shared optical filter composes tinted backdrop reflections over that fill, so dark surroundings do not darken the entire action. Other glass button variants
+use the common legibility tint. Refraction and sampled reflections share one backdrop capture, including under Enhanced. Text and icons retain their theme
+colors.
 
 ```html
 <button bx-button variant="icon" glassiness="auto" aria-label="Bookmark">
@@ -78,6 +79,10 @@ Filled buttons retain their semantic background and paired foreground color acro
 Filled actions use an opaque palette fill and a foreground matched to each interaction state. Surface lighting remains active; tonal and outlined actions retain
 translucency. Text buttons have no background, border, shadow or backdrop blur; hover underlines the label and keyboard focus retains a visible outline. Tonal
 and outlined buttons keep their glass backing.
+
+Disabled actions use an opaque `--bx-bg-element` backing, `--bx-text-secondary` ink and `--bx-border-default` contour without whole-control opacity. Customize
+these with `--bx-button-disabled-background`, `--bx-button-disabled-color` and `--bx-button-disabled-border`. Loading retains the normal action's material and
+accessible name. Solid semantic backings stay painted even when an inert catalog or nested compositor provides empty backdrop pixels.
 
 ### Geometry and optical padding
 

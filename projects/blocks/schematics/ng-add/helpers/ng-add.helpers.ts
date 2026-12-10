@@ -12,7 +12,7 @@ export type { INgAddOptions as NgAddOptions } from '@blocks/schematics/ng-add/in
  */
 export function ngAdd(options: INgAddOptions): Rule {
   return (tree: Tree, context: SchematicContext) => {
-    const theme = options.theme ?? 'carbon-cobalt';
+    const theme = options.theme ?? 'cobalt-azure';
 
     injectStyles(tree, context, { theme });
 
@@ -99,8 +99,8 @@ function injectStyles(tree: Tree, context: SchematicContext, options: INgAddOpti
     return;
   }
 
-  const lightThemeVar = `$${options.theme ?? 'carbon-cobalt'}-light-theme`;
-  const darkThemeVar = `$${options.theme ?? 'carbon-cobalt'}-dark-theme`;
+  const lightThemeVar = `$${options.theme ?? 'cobalt-azure'}-light-theme`;
+  const darkThemeVar = `$${options.theme ?? 'cobalt-azure'}-dark-theme`;
 
   const blocksThemeSnippet = `
 @use '@filip.mazev/blocks' as *;
@@ -117,5 +117,5 @@ function injectStyles(tree: Tree, context: SchematicContext, options: INgAddOpti
 `;
 
   tree.overwrite(targetStylePath, blocksThemeSnippet + '\n' + content);
-  context.logger.info(`Successfully injected the ${options.theme ?? 'carbon-cobalt'} Blocks theme configuration into ${targetStylePath}.`);
+  context.logger.info(`Successfully injected the ${options.theme ?? 'cobalt-azure'} Blocks theme configuration into ${targetStylePath}.`);
 }

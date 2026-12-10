@@ -20,7 +20,7 @@ import { BX_CHIP_DEFAULTS } from '@primitives/tokens/chip-defaults.token';
   styleUrl: './chip.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[style.--bx-chip-role-text]': 'palette().text',
+    '[style.--bx-chip-role-text]': 'palette().readableText ?? palette().text',
     '[style.--bx-chip-role-background]': 'palette().tonal',
     '[style.--bx-chip-role-border]': 'palette().border',
     '[style.--bx-chip-role-fill]': 'palette().fill',

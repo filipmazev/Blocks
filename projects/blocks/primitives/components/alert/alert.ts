@@ -18,6 +18,7 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IconName } from '@filip.mazev/blocks/icons';
 import type { ITagPalette } from '@primitives/interfaces/itag-palette.interface';
 
@@ -65,6 +66,8 @@ export class Alert {
 
   /** Semantic intent of the inline alert, affecting its icon, colors, and presentation. Defaults to `'default'`. */
   public readonly tone: InputSignal<AlertTone> = input<AlertTone>('default');
+  /** Shared glass material policy. Defaults to 'auto'; 'off' uses an opaque surface. Reduced transparency always takes precedence. */
+  public readonly glassiness: InputSignal<GlassinessMode> = input<GlassinessMode>('auto');
   /** Optional alert heading, resolved through the shared translation adapter. Optional; omission leaves the value undefined. */
   public readonly title: InputSignal<ResolvableText | undefined> = input<ResolvableText | undefined>(undefined);
   /** Visible alert message; plain strings and shared translation keys are supported. Optional; omission leaves the value undefined. */

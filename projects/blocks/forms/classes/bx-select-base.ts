@@ -301,7 +301,7 @@ export abstract class BxSelectBase<TValue, TOption> extends BxValueControl<TValu
     this.isOpen.set(true);
     this.openedChange.emit(true);
     this.isPanelAttached.set(true);
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.originRef()?.nativeElement });
 
     const pane = this.connectedOverlay()?.overlayRef?.overlayElement;
 

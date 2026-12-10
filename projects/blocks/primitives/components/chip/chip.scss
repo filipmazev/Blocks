@@ -7,11 +7,14 @@
 }
 
 .bx-chip {
-    --bx-glass-surface: var(--bx-chip-background, var(--bx-chip-role-background));
+    --bx-glass-surface: var(--bx-chip-background, color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-chip-role-fill)));
     --bx-glass-text: var(--bx-chip-color, var(--bx-chip-role-text));
-    --bx-glass-edge: var(--bx-chip-border, var(--bx-chip-role-border));
+    --bx-glass-edge: var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 18%, transparent));
     --bx-glass-radius: var(--bx-chip-radius, #{radius(pill)});
-    --bx-glass-shadow: none;
+    --bx-glass-shadow: var(--bx-chip-shadow, #{shadow(control)});
+    --bx-glass-min-opacity: var(--bx-chip-min-opacity, 0);
+    --bx-glass-decoration-opacity: var(--bx-chip-light-opacity, 1);
+    --bx-glass-rim-visibility: var(--bx-chip-rim-opacity, 1);
     --bx-chip-action-size: var(--bx-chip-min-height, #{spacing(10)});
 
     position: relative;
@@ -28,11 +31,6 @@
         --bx-glass-min-opacity: var(--bx-chip-fill-opacity, 1);
         --bx-glass-surface: var(--bx-chip-background, var(--bx-chip-role-fill));
         --bx-glass-text: var(--bx-chip-color, var(--bx-chip-role-on-fill));
-
-        .bx-chip-action:hover:not(:disabled, [aria-disabled='true'])::before {
-            background: var(--bx-chip-hover-background, transparent);
-            box-shadow: inset 0 0 0 1px currentcolor;
-        }
     }
 
     &.is-outlined {
@@ -40,8 +38,14 @@
     }
 
     &.is-selected {
-        border-color: currentcolor;
-        box-shadow: inset 0 0 0 1px currentcolor;
+        --bx-glass-edge: var(--bx-chip-selected-border, var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 36%, transparent)));
+
+        &:not(.is-filled) {
+            --bx-glass-surface: var(
+                --bx-chip-selected-background,
+                var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))
+            );
+        }
     }
 
     &.is-disabled {
@@ -93,20 +97,8 @@ button {
 .bx-chip-action {
     position: static;
     flex: 1 1 auto;
-    border-radius: nested-radius(var(--bx-chip-radius, #{radius(pill)}), var(--bx-border-width, 1px));
+    border-radius: concentric-radius(var(--bx-chip-radius, #{radius(pill)}), var(--bx-border-width, 1px));
     text-align: center;
-
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-    }
-
-    &:hover:not(:disabled, [aria-disabled='true'])::before {
-        background: var(--bx-chip-hover-background, color-mix(in srgb, currentcolor 10%, transparent));
-    }
 
     > * {
         position: relative;
@@ -126,15 +118,16 @@ button {
     inline-size: var(--bx-chip-action-size);
     block-size: var(--bx-chip-action-size);
     min-inline-size: var(--bx-chip-action-size);
-    margin: -1px;
+    margin: calc(-1 * var(--bx-border-width, 1px));
     margin-inline-start: 0;
     padding: 0;
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
+    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) transparent;
     border-radius: 50%;
-    background: var(--bx-chip-remove-background, var(--bx-glass-surface));
+    background: var(--bx-chip-remove-background, transparent);
 
     &:hover:not(:disabled, [aria-disabled='true']) {
-        background: color-mix(in srgb, currentcolor 10%, var(--bx-chip-remove-background, var(--bx-glass-surface)));
+        border-color: var(--bx-glass-edge);
+        background: color-mix(in srgb, currentcolor 10%, var(--bx-chip-remove-background, transparent));
     }
 }
 
@@ -146,5 +139,24 @@ button {
     .bx-chip.is-disabled {
         color: GrayText;
         opacity: 1;
+    }
+}
+
+@media (hover: hover) {
+    .bx-chip:has(.bx-chip-action:hover:not(:disabled, [aria-disabled='true'])) {
+        --bx-glass-edge: var(--bx-chip-selected-border, var(--bx-chip-border, color-mix(in srgb, var(--bx-chip-role-border) 36%, transparent)));
+
+        &:not(.is-filled) {
+            --bx-glass-surface: var(
+                --bx-chip-hover-background,
+                var(--bx-chip-background, color-mix(in srgb, var(--bx-chip-role-fill) 12%, var(--bx-bg-surface)))
+            );
+        }
+    }
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+    .bx-chip {
+        --bx-glass-edge: var(--bx-chip-border, var(--bx-chip-role-border));
     }
 }

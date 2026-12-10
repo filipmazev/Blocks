@@ -1,38 +1,40 @@
-<bx-page-container pageDescription="Configure the shared theme, palette, surfaces, and effects used throughout the playground.">
-    <div class="mode-picker" role="group" aria-label="Appearance mode">
-        @for (mode of modes(); track mode.value) {
-            <bx-card
-                class="mode-choice"
-                highlightColor="accent"
-                [clickable]="true"
-                [selected]="selectedMode() === mode.value"
-                [ariaLabel]="mode.label"
-                (activated)="setMode(mode.value)">
-                <span class="mode-content"
-                    ><span class="mode-visual" [class.is-auto]="mode.value === 'auto'">
-                        @if (mode.value === 'auto') {
-                            <app-appearance-mode-preview mode="light" />
-                            <app-appearance-mode-preview mode="dark" />
-                        } @else {
-                            <app-appearance-mode-preview [mode]="mode.value" />
-                        }
-                    </span>
-                    <span class="mode-caption"
-                        ><span class="mode-label"
-                            >{{ mode.label }}<bx-icon size="20" [name]="selectedMode() === mode.value ? 'circle-check' : 'circle'" /></span></span
-                ></span>
-            </bx-card>
-        }
-        @if (compactModes()) {
-            <bx-slide-toggle
-                class="mode-auto"
-                label="Automatic"
-                labelPosition="before"
-                subscriptSizing="dynamic"
-                [ngModel]="themingService.applicationTheme() === null"
-                (ngModelChange)="setAutomaticMode($event)" />
-        }
-    </div>
+<bx-page-container>
+    <bx-page-header pageDescription="Configure the shared theme, palette, surfaces, and effects used throughout the playground.">
+        <div class="mode-picker" role="group" aria-label="Appearance mode">
+            @for (mode of modes(); track mode.value) {
+                <bx-card
+                    class="mode-choice"
+                    highlightColor="accent"
+                    [clickable]="true"
+                    [selected]="selectedMode() === mode.value"
+                    [ariaLabel]="mode.label"
+                    (activated)="setMode(mode.value)">
+                    <span class="mode-content"
+                        ><span class="mode-visual" [class.is-auto]="mode.value === 'auto'">
+                            @if (mode.value === 'auto') {
+                                <app-appearance-mode-preview mode="light" />
+                                <app-appearance-mode-preview mode="dark" />
+                            } @else {
+                                <app-appearance-mode-preview [mode]="mode.value" />
+                            }
+                        </span>
+                        <span class="mode-caption"
+                            ><span class="mode-label"
+                                >{{ mode.label }}<bx-icon size="20" [name]="selectedMode() === mode.value ? 'check' : 'circle'" /></span></span
+                    ></span>
+                </bx-card>
+            }
+            @if (compactModes()) {
+                <bx-slide-toggle
+                    class="mode-auto"
+                    label="Automatic"
+                    labelPosition="before"
+                    subscriptSizing="dynamic"
+                    [ngModel]="themingService.applicationTheme() === null"
+                    (ngModelChange)="setAutomaticMode($event)" />
+            }
+        </div>
+    </bx-page-header>
 
     <section class="settings-section surfaces-section" aria-labelledby="surfaces-title">
         <header class="section-heading">
@@ -48,7 +50,7 @@
                 </div>
             </div>
             <div class="surface-demo-column">
-                <div class="preview-column"><app-appearance-preview /></div>
+                <div class="preview-column" bxSurface><app-appearance-preview /></div>
                 <div class="translucency-controls-container">
                     <section
                         class="translucency-controls"
@@ -196,7 +198,7 @@
             <pre
                 class="playground-code-block"
                 tabindex="0"
-                aria-label="TypeScript appearance configuration"><code language="typescript" [highlight]="codeExample"></code></pre>
+                aria-label="TypeScript appearance configuration"><code language="typescript" [appCodeHighlight]="codeExample"></code></pre>
         </div>
         <app-readme path="projects/playground/src/app/components/screens/appearance/README.md" />
     </ng-template>

@@ -219,9 +219,10 @@
     --bx-glass-surface: var(--bx-toast-bg, var(--bx-bg-surface));
     --bx-glass-text: var(--bx-toast-text, var(--bx-text-primary));
     --bx-glass-shadow: #{shadow(toast)};
-    --bx-glass-min-opacity: 0.8;
+    --bx-glass-min-opacity: var(--bx-toast-min-opacity, 0);
+    --bx-refraction-min-opacity: var(--bx-toast-min-opacity, 0);
     --bx-refraction-strength: var(--bx-toast-refraction-strength, 0.88);
-    --bx-refraction-dispersion: var(--bx-toast-refraction-dispersion, 0.3);
+    --bx-refraction-dispersion: var(--bx-toast-refraction-dispersion, 0.26);
     --bx-refraction-reflection-opacity: 0.35;
     --bx-refraction-reflection-overhang: #{spacing(4)};
 

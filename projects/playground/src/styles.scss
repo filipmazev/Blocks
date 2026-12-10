@@ -4,7 +4,7 @@
 @use './styles/component-workbench';
 
 :root {
-    @include bx-theme($carbon-cobalt-light-theme);
+    @include bx-theme($cobalt-azure-light-theme);
 
     --mobile-header-height: 60px;
 
@@ -12,7 +12,7 @@
 }
 
 [data-theme='dark'] {
-    @include bx-theme($carbon-cobalt-dark-theme);
+    @include bx-theme($cobalt-azure-dark-theme);
 
     color-scheme: dark;
 }
@@ -289,4 +289,17 @@ input[type='range'] {
         min-inline-size: 0;
         width: 100%;
     }
+}
+
+.playground-content-section {
+    min-inline-size: 0;
+}
+
+.catalog-toolbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: z(sticky);
+    padding-block: spacing(3);
+    margin-block-end: spacing(4);
+    min-inline-size: 0;
 }

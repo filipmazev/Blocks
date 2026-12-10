@@ -1,6 +1,7 @@
 @use 'core/styles/helpers' as *;
 
 :host {
+    isolation: isolate;
     display: block;
     min-height: 100dvh;
 }
@@ -89,8 +90,6 @@
     --bx-top-nav-height: 4rem;
     --bx-top-nav-padding-inline: clamp(0.5rem, #{spacing(6)}, 1.5rem);
     --bx-top-nav-gap: clamp(0.25rem, #{spacing(4)}, 1rem);
-
-    border-block-end: 1px solid var(--bx-border-default);
 }
 
 .navigation-toggle {

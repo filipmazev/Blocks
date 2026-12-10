@@ -132,8 +132,8 @@ examples and the `$static: true` Sass compatibility option.
 Spacing and radius scales follow their numeric/source scale order. Geometry entries list the shared control sizes, icon sizes, optical coefficients, and corner
 smoothing arguments used by `continuous-corners()` and `optical-padding()`. Color tiles stay compact; other tiles have wider columns and more padding. Radius
 samples are large enough to distinguish the larger corners. Shadow samples use a light neutral preview canvas in both themes so the actual shadow remains
-visible. Responsive Sass snippets use the playground code wrapper. Palette shades and companions are grouped together by their registered theme, such as Carbon
-/ Cobalt; primary/accent aliases use the short Primary / Accent heading, and remaining standalone palettes stay available separately. Trailing tags identify the
+visible. Responsive Sass snippets use the playground code wrapper. Palette shades and companions are grouped together by their registered theme, such as Cobalt
+/ Azure; primary/accent aliases use the short Primary / Accent heading, and remaining standalone palettes stay available separately. Trailing tags identify the
 current theme, palette sections, and companion sections without long title prefixes.
 
 ## Behavior and accessibility

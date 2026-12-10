@@ -209,10 +209,14 @@ export class SceneRuntime {
     this.ambient = new AmbientSampler(
       doc,
       view,
-      (entry) => {
-        if (this.entries.get(entry.element) !== entry) return;
+      (entry, immediate) => {
+        const receiver = this.entries.get(entry.element);
 
-        this.queue.add(entry as IEntry);
+        if (receiver !== entry) return;
+
+        if (immediate) receiver.immediate = true;
+
+        this.queue.add(receiver);
         this.schedule();
       },
       (root) => this.observeState(root)
@@ -237,6 +241,7 @@ export class SceneRuntime {
 
             if (entry.visible) {
               entry.bounds = undefined;
+              entry.geometryDirty = true;
               this.queue.add(entry);
             }
           }
@@ -316,6 +321,7 @@ export class SceneRuntime {
         if (visualChanged) {
           for (const entry of this.entries.values()) {
             entry.bounds = undefined;
+            entry.geometryDirty = true;
             entry.lastLighting = undefined;
           }
 
@@ -335,7 +341,7 @@ export class SceneRuntime {
   public register(element: HTMLElement, hooks: ISurfaceHooks): () => void {
     this.connect();
 
-    const entry: IEntry = { id: this.nextId++, element, hooks, visible: true };
+    const entry: IEntry = { id: this.nextId++, element, hooks, visible: true, geometryDirty: true };
     const overlay = lightingVisibility(this.doc, this.view).boundary(element) !== this.doc.documentElement;
 
     this.entries.set(element, entry);
@@ -391,6 +397,7 @@ export class SceneRuntime {
 
       this.ambient.invalidate(entry, true);
       entry.bounds = undefined;
+      entry.geometryDirty = true;
       entry.lastLighting = undefined;
       this.queue.add(entry);
       this.schedule();
@@ -443,23 +450,24 @@ export class SceneRuntime {
     const area = root.getBoundingClientRect();
     const nearby: IEntry[] = [];
 
-    this.refreshEntries(
-      [...this.entries.values()].filter((entry) => {
-        if (!entry.visible) return false;
+    const overlapping = [...this.entries.values()].filter((entry) => {
+      if (!entry.visible) return false;
 
-        if (root.contains(entry.element)) return true;
+      if (root.contains(entry.element)) return true;
 
-        const bounds = (entry.bounds ??= entry.element.getBoundingClientRect());
+      const bounds = (entry.bounds ??= entry.element.getBoundingClientRect());
 
-        if (bounds.right > area.left && bounds.left < area.right && bounds.bottom > area.top && bounds.top < area.bottom) return true;
+      if (bounds.right > area.left && bounds.left < area.right && bounds.bottom > area.top && bounds.top < area.bottom) return true;
 
-        if (bounds.right >= area.left - 160 && bounds.left <= area.right + 160 && bounds.bottom >= area.top - 160 && bounds.top <= area.bottom + 160)
-          nearby.push(entry);
+      if (bounds.right >= area.left - 160 && bounds.left <= area.right + 160 && bounds.bottom >= area.top - 160 && bounds.top <= area.bottom + 160)
+        nearby.push(entry);
 
-        return false;
-      })
-    );
-    this.ambient.invalidate(nearby);
+      return false;
+    });
+
+    // Adjacent chrome follows the same scroll frame as content, ahead of the larger content queue.
+    this.refreshEntries([...nearby, ...overlapping]);
+    this.ambient.invalidate(nearby, true, true);
   }
 
   private refreshEntries(entries: IEntry[], immediate = false): void {
@@ -469,6 +477,7 @@ export class SceneRuntime {
 
     for (const entry of entries) {
       entry.bounds = undefined;
+      entry.geometryDirty = true;
 
       if (immediate) entry.immediate = true;
 
@@ -614,6 +623,7 @@ export class SceneRuntime {
 
       if (measure) {
         entry.bounds = undefined;
+        entry.geometryDirty = true;
         entry.lastLighting = undefined;
       }
 
@@ -734,6 +744,16 @@ export class SceneRuntime {
       this.projections.clear();
 
       const batch = Array.from(this.queue).slice(0, 24);
+
+      // Optical geometry follows layout/style invalidation, not animated light
+      // positions. Reconcile it before any lighting writes can force style reads.
+      for (const entry of batch) {
+        if (!entry.geometryDirty || !entry.visible || !entry.element.isConnected) continue;
+
+        entry.hooks.refreshGeometry?.();
+        entry.geometryDirty = false;
+      }
+
       const visibility = lightingVisibility(this.doc, this.view);
       const activeLights = [...this.emitting].flatMap(([emitter, emission]) => {
         const { color, spill, strength, tint } = emission;
@@ -1065,7 +1085,8 @@ export class SceneRuntime {
       const localX = projection.localX ?? 50;
       const localY = projection.localY ?? 50;
 
-      if (edgeWeight <= 0.01 && weight <= 0.001) continue;
+      // Preserve the low-energy tail of environmental light as sources approach and recede.
+      if (light.ambient ? Math.max(edgeWeight, weight) <= 0.000001 : edgeWeight <= 0.01 && weight <= 0.001) continue;
 
       const edgeStrength = edgeWeight * 0.54;
       const faceStrength = light.ambient ? edgeStrength * 0.34 : weight * 0.29;

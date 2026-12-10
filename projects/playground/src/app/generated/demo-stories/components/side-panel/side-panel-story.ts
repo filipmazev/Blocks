@@ -22,6 +22,7 @@ export class SidePanelStory {
     Pick<
       DemoInputs<SidePanel>,
       | 'open'
+      | 'glassiness'
       | 'placement'
       | 'width'
       | 'resizable'
@@ -47,6 +48,7 @@ export class SidePanelStory {
     Pick<
       DemoInputs<SidePanel>,
       | 'open'
+      | 'glassiness'
       | 'placement'
       | 'width'
       | 'resizable'

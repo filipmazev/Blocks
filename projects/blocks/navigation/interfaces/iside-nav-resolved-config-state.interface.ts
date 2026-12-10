@@ -1,4 +1,4 @@
-import type { ResolvableText } from '@filip.mazev/blocks/core';
+import type { ResolvableText, ThemedColor } from '@filip.mazev/blocks/core';
 import type { IBreadcrumbTrailConfig } from '@filip.mazev/blocks/primitives';
 import type { NavigationSide } from '@navigation/types/navigation-view.types';
 
@@ -34,6 +34,8 @@ export interface ISideNavResolvedConfigState {
   searchable: boolean;
   /** Whether show Item Icons is enabled in the resolved state. */
   showItemIcons: boolean;
+  /** Default leading item and section icon color after instance/application/default resolution. Defaults to primary; explicit per-icon colors take precedence. */
+  itemIconColor: ThemedColor;
   /** Whether show Section Icons is enabled in the resolved state. */
   showSectionIcons: boolean;
   /** Whether show Search Guide is enabled in the resolved state. */

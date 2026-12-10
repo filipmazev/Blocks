@@ -3,10 +3,11 @@
 Internal item presentation shared by [SideNav](../../side-nav/README.md) and [TopNav](../../top-nav/README.md). Consumers configure the public owners rather
 than importing this implementation component.
 
-A native page link and a separate disclosure retain independent hover/focus surfaces. Expanded lists select only the most specific active route. The compact
-side rail highlights the root of its retained browsing branch, falling back to the active route's root when no branch is retained. Only the exact current page
-receives `aria-current="page"`; a collapsed branch does not claim its submenu is expanded. Top-level horizontal disclosures point down/up; vertical levels use a
-forward arrow. The scoped navigation state coordinates all requests through the owner's one submenu panel.
+A native page link and a separate disclosure retain independent focus indicators and hover surfaces. Side-navigation links and disclosure arrows use the same
+neutral element hover surface and primary text. Horizontal top-navigation links retain their configured hover feedback. Expanded lists select only the most
+specific active route. The compact side rail highlights the root of its retained browsing branch, falling back to the active route's root when no branch is
+retained. Only the exact current page receives `aria-current="page"`; a collapsed branch does not claim its submenu is expanded. Top-level horizontal
+disclosures point down/up; vertical levels use a forward arrow. The scoped navigation state coordinates all requests through the owner's one submenu panel.
 
 Search results always retain their muted parent path, including custom templates. Iconless results use ordinary text padding even in mixed results. Paths align
 with their result label and remain descriptive inside its native page link. Their labels and horizontal ellipsis never intercept clicks; hidden ancestors are

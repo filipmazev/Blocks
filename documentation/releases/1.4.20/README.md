@@ -22,7 +22,7 @@ commit. Features added after that endpoint are covered by the [1.5.0 Beta change
 
 - Reworked theming around semantic roles for backgrounds, text, borders, primary and accent colors, and status feedback.
 - Added typed color contracts, including `SemanticColorToken`, palette shade tokens and light/dark `ThemedColor` configurations.
-- Introduced seven duo-tone palettes: Carbon / Cobalt, Azure / Ember, Violet / Teal, Tangerine / Indigo, Brick Rose / Cyan, Lime / Violet and Cyberpunk.
+- Introduced seven duo-tone palettes: Cobalt / Azure, Azure / Ember, Violet / Teal, Tangerine / Indigo, Brick Rose / Cyan, Lime / Violet and Cyberpunk.
 - Expanded `ThemingService` with runtime palette selection, high-contrast controls, appearance configuration and persisted preferences.
 - Added shared styling utilities and component CSS variables for more consistent customization of spacing, typography, surfaces and interaction states.
 - Preserved the connection between responsive Sass mixins and `WindowDimensionsService` breakpoints.

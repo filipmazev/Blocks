@@ -4,6 +4,9 @@
 bounds, optional scoped backdrops, and projected header, footer, banner, and body content. It uses no modal service, focus trap, inert page content, or scroll
 lock.
 
+Side panels default to an opaque semantic backing. Set `glassiness="auto"` for a floating glass panel, or `"on"` to request refraction outside the automatic
+browser policy. Application glass quality and accessibility preferences remain authoritative.
+
 ## Import
 
 ```typescript
@@ -126,6 +129,11 @@ independently; header and footer stay reachable. The component has no imperative
 contract.
 
 ## Appearance and customization
+
+The strongly tinted backing receives soft, dispersed color from nearby visible content through the shared lighting sampler. This does not enable backdrop
+refraction or add a full-size blur pass. `--bx-panel-environment-gain` defaults to `4` (clamped to `0–4`; `0` disables this reception), and
+`--bx-panel-environment-spread` defaults to `1.5` (clamped to `0.5–3`) to control how far sampled light spreads inward. Foregrounds keep their semantic colors;
+forced colors and high contrast suppress decorative reception. Explicit lighting scopes and modal boundaries remain isolated.
 
 The panel shares surface material, square corners, frame, header/footer, banner, and close-control presentation with Modal Side. Its `bxSurface` material
 follows the existing `ThemingService`, lighting, transparency, contrast, and theme inheritance helpers. Existing modal lifecycle and presentation APIs remain

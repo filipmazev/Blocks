@@ -1,4 +1,4 @@
-import type { ResolvableText } from '@filip.mazev/blocks/core';
+import type { ResolvableText, ThemedColor } from '@filip.mazev/blocks/core';
 import type { IBreadcrumbTrailConfig } from '@filip.mazev/blocks/primitives';
 
 import { WindowDimensionsService } from '@filip.mazev/blocks/core';
@@ -9,6 +9,8 @@ export interface ITopNavResolvedConfigState {
   breadcrumbConfig?: IBreadcrumbTrailConfig;
   /** Whether show Item Icons is enabled in the resolved state. */
   showItemIcons: boolean;
+  /** Optional default leading icon color after shared and instance configuration are merged; omission preserves the inherited row foreground. */
+  itemIconColor?: ThemedColor;
   /** Whether show Section Icons is enabled in the resolved state. */
   showSectionIcons: boolean;
   /** Resolved position value. */

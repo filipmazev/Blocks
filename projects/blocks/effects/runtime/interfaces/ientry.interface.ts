@@ -14,6 +14,8 @@ export interface IEntry {
   visible: boolean;
   /** Last measured bounds in viewport CSS pixels; omitted until measurement is available. */
   bounds?: DOMRect;
+  /** Whether local optical geometry must be reconciled before the next paint; initially true and reset by geometry/style invalidation. */
+  geometryDirty?: boolean;
   /** Most recently applied lighting state, retained for incremental updates. Optional. */
   lastLighting?: ILighting;
   /** Whether this entry is resuming after becoming visible. Optional. */

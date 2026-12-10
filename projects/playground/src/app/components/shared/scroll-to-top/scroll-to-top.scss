@@ -5,6 +5,8 @@
 }
 
 .scroll-top-position {
+    --bx-button-capsule-width: #{spacing(10)};
+
     position: absolute;
     right: 0;
     inset-block-end: spacing(4);

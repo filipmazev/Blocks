@@ -8,11 +8,14 @@
 }
 
 .bx-tag {
-    --bx-glass-surface: var(--bx-tag-background, var(--bx-tag-role-tonal));
+    --bx-glass-surface: var(--bx-tag-background, color-mix(in srgb, var(--bx-bg-surface) 92%, var(--bx-tag-role-fill)));
     --bx-glass-text: var(--bx-tag-color, var(--bx-tag-role-text));
-    --bx-glass-edge: var(--bx-tag-border, var(--bx-tag-role-border));
+    --bx-glass-edge: var(--bx-tag-border, color-mix(in srgb, var(--bx-tag-role-border) 18%, transparent));
     --bx-glass-radius: var(--bx-tag-radius, #{radius(sm)});
-    --bx-glass-shadow: var(--bx-tag-shadow, none);
+    --bx-glass-shadow: var(--bx-tag-shadow, #{shadow(control)});
+    --bx-glass-min-opacity: var(--bx-tag-min-opacity, 0);
+    --bx-glass-decoration-opacity: var(--bx-tag-light-opacity, 1);
+    --bx-glass-rim-visibility: var(--bx-tag-rim-opacity, 1);
 
     position: relative;
     display: inline-flex;
@@ -32,15 +35,19 @@
     line-height: 1.4;
     white-space: nowrap;
 
+    &:not(.is-number-only) {
+        @include continuous-corners(geometry(smoothing-item, true));
+    }
+
     &.is-filled {
         --bx-glass-surface: var(--bx-tag-background, var(--bx-tag-role-fill));
         --bx-glass-text: var(--bx-tag-color, var(--bx-tag-role-on-fill));
-        --bx-glass-min-opacity: var(--bx-tag-fill-opacity, 0.85);
+        --bx-glass-min-opacity: var(--bx-tag-fill-opacity, 1);
     }
 
     &.is-outlined {
         --bx-glass-surface: var(--bx-tag-background, var(--bx-bg-surface));
-        --bx-glass-opacity: var(--bx-tag-outline-opacity, 0.12);
+        --bx-glass-opacity: var(--bx-tag-outline-opacity, var(--bx-glass-material-opacity, 0.5));
     }
 
     &.is-small {
@@ -94,5 +101,11 @@
         color: GrayText;
         border-color: GrayText;
         opacity: 1;
+    }
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+    .bx-tag {
+        --bx-glass-edge: var(--bx-tag-border, var(--bx-tag-role-border));
     }
 }

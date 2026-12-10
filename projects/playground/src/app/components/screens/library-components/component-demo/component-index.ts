@@ -11,9 +11,8 @@ import type { AppNavigationSection } from '@playground/app.navigation';
 import type { ComponentExample } from '@playground/components/screens/library-components/component-demo/component-catalog';
 import type { IComponentCatalogGroup } from '@playground/components/screens/library-components/component-demo/interfaces/icomponent-catalog-group.interface';
 
-import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Button, MultiSelect, SearchInput } from '@filip.mazev/blocks/forms';
-import { Card, Divider, InfiniteScrollDirective, PageContainer, PageHeader } from '@filip.mazev/blocks/primitives';
+import { Card, InfiniteScrollDirective, PageContainer, PageHeader } from '@filip.mazev/blocks/primitives';
 
 import { COMPONENT_EXAMPLES } from '@playground/components/screens/library-components/component-demo/component-catalog';
 import { ComponentPreview } from '@playground/components/screens/library-components/component-demo/components/component-preview/component-preview';
@@ -25,21 +24,7 @@ import { FIGMA_LIBRARY_URL } from '@playground/shared/constants/figma-library.co
 
 @Component({
   selector: 'app-component-index',
-  imports: [
-    PageContainer,
-    PageHeader,
-    RouterLink,
-    BxSurfaceDirective,
-    FormsModule,
-    SearchInput,
-    MultiSelect,
-    Button,
-    Card,
-    Divider,
-    InfiniteScrollDirective,
-    ScrollToTop,
-    ComponentPreview
-  ],
+  imports: [PageContainer, PageHeader, RouterLink, FormsModule, SearchInput, MultiSelect, Button, Card, InfiniteScrollDirective, ScrollToTop, ComponentPreview],
   templateUrl: './component-index.html',
   styleUrl: './component-index.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

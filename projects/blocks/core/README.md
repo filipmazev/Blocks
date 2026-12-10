@@ -168,7 +168,10 @@ one another. Repeated acquisition with the same ID updates that owner without ad
 
 The lock blocks scroll input — wheel, touch, and offset changes caused by scrollbar drags or keyboard scrolling — instead of hiding page overflow, so the page
 keeps its native scrollbar, width, and layout while locked. Wheel and touch stay usable inside nested scroll containers such as an open option panel, a dialog
-body, or a drawer list. WebKit on iOS ignores overflow-based locking, so the service applies its fixed-body presentation there for the duration of the lock.
+body, or a drawer list. Popup owners pass their trigger as `origin` so all scrollable ancestors, including nested page and dialog bodies, freeze while the popup
+is open. The popup's own scrolling remains available; releasing it restores the parent overlay's independent lock. Custom popup owners can use
+`disableScroll(lockId, { origin: trigger, handleTouchInput: true })`. WebKit on iOS ignores overflow-based locking, so the service applies its fixed-body
+presentation there for the duration of the lock.
 
 ```ts
 const scrollLockService = inject(ScrollLockService);

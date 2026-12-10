@@ -191,11 +191,19 @@ $carbon-palette: map.merge(
     )
 ) !default;
 $cobalt-palette: map.merge(
-    _tonal-palette(#356fe8),
+    _tonal-palette(#2678c2),
     (
-        200: #abc5ff,
-        300: #6d9aff,
-        400: #4c82f2
+        200: #a4d3ff,
+        300: #57aeff,
+        400: #3f93e1
+    )
+) !default;
+$azure-accent-palette: map.merge(
+    _tonal-palette(#407ba8),
+    (
+        200: #b0d1eb,
+        300: #78b0de,
+        400: #5c96c3
     )
 ) !default;
 $ember-palette: map.merge(
@@ -237,6 +245,7 @@ $cool-violet-palette: _tonal-palette(#6842a6) !default;
 $all-palettes: (
     'carbon': $carbon-palette,
     'cobalt': $cobalt-palette,
+    'azure-accent': $azure-accent-palette,
     'ember': $ember-palette,
     'brick-rose': $brick-rose-palette,
     'azure': $azure-palette,

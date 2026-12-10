@@ -1,19 +1,38 @@
 <div #tokenRegion class="token-region" tabindex="-1">
     <div #tokenScroll class="token-scroll" tabindex="-1">
-        <bx-page-container pageDescription="Browse the semantic tokens, palette colors, spacing, shapes, and motion values that power Blocks.">
-            <bx-collapsible class="catalog-documentation" title="Using and extending Blocks tokens" [headingLevel]="2" [contentTemplate]="documentation" />
-            <ng-template #documentation>
-                <app-readme path="projects/playground/src/app/components/screens/token-catalog/README.md" />
-            </ng-template>
+        <bx-page-container>
+            <bx-page-header pageDescription="Browse the semantic tokens, palette colors, spacing, shapes, and motion values that power Blocks.">
+                <bx-collapsible class="catalog-documentation" title="Using and extending Blocks tokens" [headingLevel]="2" [contentTemplate]="documentation" />
+                <ng-template #documentation>
+                    <app-readme path="projects/playground/src/app/components/screens/token-catalog/README.md" />
+                </ng-template>
 
-            <div class="catalog-filters">
+                <bx-slide-toggle
+                    class="theme-filter"
+                    label="Theme controls only"
+                    hint="Show shared colors, borders, corners, shadows, and spacing for creating themes. Turn off to browse component hooks, effects, and other advanced tokens."
+                    subscriptSizing="dynamic"
+                    [checked]="themeOnly()"
+                    (checkedChange)="updateThemeOnly($event)" />
+                <div class="catalog-summary">
+                    <p role="status">{{ filteredEntries().length }} results in {{ groups().length }} groups · {{ variableCount }} CSS variables</p>
+                    <p>{{ themingService.paletteLabel() }} · {{ themingService.activeTheme() }}</p>
+                </div>
+                <p id="token-copy-help" class="catalog-note">
+                    Right-click a card or touch and hold to choose a copy format. or focus a card and press Shift + F10. Colors follow the current theme.
+                </p>
+                <p class="copy-status" role="status">{{ copyStatus() }}</p>
+            </bx-page-header>
+            <div class="catalog-filters catalog-toolbar">
                 <bx-search-input
+                    glassiness="auto"
                     ariaLabel="Search tokens"
                     placeholder="Search names, palettes, roles, or values…"
                     subscriptSizing="dynamic"
                     [ngModel]="searchTerm()"
                     (ngModelChange)="updateSearch($event)" />
                 <bx-multi-select
+                    glassiness="auto"
                     label="Categories"
                     placeholder="All categories"
                     floatLabel="always"
@@ -26,24 +45,7 @@
                     [ngModel]="selectedCategories()"
                     (ngModelChange)="updateCategories($event)" />
                 <button bx-button type="button" variant="tonal" color="grayscale" [disabled]="!groups().length" (click)="collapseAll()">Collapse all</button>
-                <bx-slide-toggle
-                    class="theme-filter"
-                    label="Theme controls only"
-                    hint="Show shared colors, borders, corners, shadows, and spacing for creating themes. Turn off to browse component hooks, effects, and other advanced tokens."
-                    subscriptSizing="dynamic"
-                    [checked]="themeOnly()"
-                    (checkedChange)="updateThemeOnly($event)" />
             </div>
-
-            <div class="catalog-summary">
-                <p role="status">{{ filteredEntries().length }} results in {{ groups().length }} groups · {{ variableCount }} CSS variables</p>
-                <p>{{ themingService.paletteLabel() }} · {{ themingService.activeTheme() }}</p>
-            </div>
-            <p id="token-copy-help" class="catalog-note">
-                Right-click a card or touch and hold to choose a copy format. or focus a card and press Shift + F10. Colors follow the current theme.
-            </p>
-            <p class="copy-status" role="status">{{ copyStatus() }}</p>
-
             <div #tokenResults tabindex="-1" class="token-results">
                 <bx-accordion class="catalog-groups" [multiple]="true">
                     @for (group of groups(); track group.id; let index = $index) {
@@ -153,7 +155,7 @@
                                                             <pre
                                                                 class="playground-code-block token-code"
                                                                 tabindex="0"
-                                                                aria-label="Responsive Sass example"><code language="scss" [highlight]="entry.reference"></code></pre>
+                                                                aria-label="Responsive Sass example"><code language="scss" [appCodeHighlight]="entry.reference"></code></pre>
                                                         } @else {
                                                             <code class="token-reference">{{ entry.reference }}</code>
                                                         }

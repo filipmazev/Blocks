@@ -387,8 +387,10 @@ The circular lens magnifies the live backdrop, connectors, and marker icons. Nat
 refractive rim, with a smaller color split. Live spinners and custom HTML markers use the backdrop magnification. `--bx-stepper-magnification` defaults to
 `1.22`, leaving clearance around the icons. Decorative copies are hidden from assistive technology, and the original controls retain focus, semantics and hit
 targets. The lens extends 6px beyond the marker through `--bx-stepper-lens-gap`. Customize its outline with `--bx-stepper-lens-border` or tune its rim with
-`--bx-stepper-lens-refraction-strength` (default `0.22`) and `--bx-stepper-lens-refraction-dispersion` (default `0.035`). The lens uses zero blur.
-`--bx-stepper-lens-rim-width` scales the optical rim independently of the circle's size and defaults to `0.65`.
+`--bx-stepper-lens-refraction-strength` (default `0.22`) and `--bx-stepper-lens-refraction-dispersion` (default `0.035`). The lens uses zero blur and
+transmission without sampled reflections, keeping the marker artwork clear. `--bx-stepper-lens-rim-width` scales the optical rim independently of the circle's
+size and defaults to `0.3`. The bend fades smoothly to zero before reaching the central artwork. The sharp and refracted icon passes crossfade without changing
+the semantic color backing.
 
 While refraction is active, the backing markers omit decorative borders, rims and shadows so those details cannot be refracted into artifacts. Ordinary and
 accessibility fallback indicators retain their state contours. Refraction remains subject to `glassiness`, global baseline/Off, browser support and

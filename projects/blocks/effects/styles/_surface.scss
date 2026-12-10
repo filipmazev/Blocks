@@ -1,9 +1,22 @@
+@use '../../core/styles/helpers' as *;
+
 :where([data-bx-surface]) {
+    /* IMPORTANT: Resolve material locally so plain parent cards do not suppress nested glass controls. */
+    --bx-glass-contour-material: 1;
+    --bx-glass-environment-diffuse: 0;
+    --bx-glass-environment-gain: 1;
+    --bx-glass-environment-spread: 1;
+
     /* IMPORTANT: Resolve the opaque material locally; nested surfaces must not inherit a parent's fallback color. */
     --bx-glass-opaque-surface: var(--bx-glass-surface, var(--bx-bg-surface, Canvas));
+    --bx-refraction-default-max-displacement: #{geometry(refraction-max-displacement)};
+    --bx-refraction-default-min-depth: #{geometry(refraction-min-depth)};
+    --bx-refraction-default-depth-fraction: #{geometry(refraction-depth-fraction)};
+    --bx-refraction-default-depth-scale: #{geometry(refraction-depth-scale)};
+    --bx-refraction-default-band: #{geometry(refraction-band)};
 
     position: relative;
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge, var(--bx-border-subtle, GrayText));
+    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge, transparent);
     border-radius: var(--bx-glass-radius, var(--bx-rounded-lg, 0));
 }
 
@@ -16,7 +29,7 @@
     backdrop-filter: blur(var(--bx-glass-blur, var(--bx-glass-material-blur, 10px))) saturate(1.15);
     box-shadow: var(--bx-glass-shadow, var(--bx-shadow-surface, 0 2px 6px rgb(0 0 0 / 8%)));
     color: var(--bx-glass-text, var(--bx-text-primary, CanvasText));
-    border-color: var(--bx-glass-edge, var(--bx-border-subtle, GrayText));
+    border-color: var(--bx-glass-edge, transparent);
 }
 
 [data-bx-surface],
@@ -27,6 +40,10 @@
     --bx-glass-material-opacity: calc(
         0.06 + 1.02 * var(--bx-glass-material-strength) - 0.28 * var(--bx-glass-material-strength) * var(--bx-glass-material-strength)
     );
+}
+
+[data-bx-surface][data-bx-material='glass'] {
+    --bx-glass-material-opacity: clamp(0, 0.72 + 0.2 * var(--bx-glass-material-strength, 0.442), 1);
 }
 
 .bx-glass-decoration {
@@ -73,11 +90,16 @@
     pointer-events: none;
     border-radius: inherit;
     corner-shape: inherit;
-    opacity: 0.03;
-    background: radial-gradient(ellipse at 25% 0%, white, transparent 68%);
+    opacity: calc(0.03 * var(--bx-glass-light-strength, 0));
+    background: radial-gradient(
+        ellipse at var(--bx-glass-light-x, 50%) var(--bx-glass-light-y, 50%),
+        var(--bx-glass-light-color, transparent),
+        transparent 68%
+    );
 }
 
 .bx-glass-ambient,
+.bx-glass-diffuse-edge,
 .bx-glass-pressure,
 .bx-glass-contribution {
     position: absolute;
@@ -88,11 +110,39 @@
 }
 
 .bx-glass-ambient {
+    isolation: isolate;
+}
+
+.bx-glass-diffuse-edge {
+    mix-blend-mode: screen;
+}
+
+.bx-glass-ambient,
+.bx-glass-diffuse-edge {
+    /* IMPORTANT: Screen blending combines received colors without one sample painting over another; it stays confined to this decorative backing. */
+    background-blend-mode: screen;
     transition:
         --bx-glass-environment-color-0 64ms linear,
         --bx-glass-environment-color-1 64ms linear,
         --bx-glass-environment-color-2 64ms linear,
-        --bx-glass-environment-color-3 64ms linear;
+        --bx-glass-environment-color-3 64ms linear,
+        --bx-glass-environment-color-4 64ms linear,
+        --bx-glass-environment-color-5 64ms linear,
+        --bx-glass-environment-color-6 64ms linear,
+        --bx-glass-environment-color-7 64ms linear,
+        --bx-glass-environment-color-8 64ms linear,
+        --bx-glass-environment-color-9 64ms linear,
+        --bx-glass-environment-color-10 64ms linear,
+        --bx-glass-environment-color-11 64ms linear,
+        --bx-glass-environment-color-12 64ms linear,
+        --bx-glass-environment-color-13 64ms linear,
+        --bx-glass-environment-color-14 64ms linear,
+        --bx-glass-environment-color-15 64ms linear;
+}
+
+.high-contrast .bx-glass-ambient,
+.bx-high-contrast-scope .bx-glass-ambient {
+    display: none;
 }
 
 .bx-glass-pressure {
@@ -217,7 +267,8 @@
 }
 
 [data-bx-reduced-motion='true'] > .bx-glass-rim > .bx-glass-environment,
-[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient {
+[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient,
+[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient > .bx-glass-diffuse-edge {
     transition: none;
 }
 
@@ -228,34 +279,72 @@
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
-    padding: 1px;
+    padding: var(--bx-border-width, 1px);
     box-sizing: border-box;
     display: none;
-    opacity: var(--bx-glass-rim-visibility, 1);
-}
+    background:
+        radial-gradient(
+            ellipse 60% 65% at 50% 0%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-color, white)
+                    calc(100% * var(--bx-glass-contour-top-opacity, 0.28) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 60% 65% at 50% 100%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-color, white)
+                    calc(100% * var(--bx-glass-contour-bottom-opacity, 0.16) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 65% 60% at 0% 50%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-side-color, var(--bx-text-primary, CanvasText))
+                    calc(100% * var(--bx-glass-contour-side-opacity, 0) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 65% 60% at 100% 50%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-side-color, var(--bx-text-primary, CanvasText))
+                    calc(100% * var(--bx-glass-contour-side-opacity, 0) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        );
 
-@supports (-webkit-mask-composite: xor) {
-    .bx-glass-rim {
+    @supports (-webkit-mask-composite: xor) {
         display: block;
-        mask:
-            linear-gradient(#ffffff 0 0) content-box,
-            linear-gradient(#ffffff 0 0);
+
+        /* IMPORTANT: Older WebKit needs the prefixed masks to cut out the face instead of painting over content. */
+        /* stylelint-disable-next-line property-no-vendor-prefix */
         -webkit-mask:
             linear-gradient(#ffffff 0 0) content-box,
             linear-gradient(#ffffff 0 0);
-        mask-composite: xor;
+        /* stylelint-disable-next-line property-no-vendor-prefix */
         -webkit-mask-composite: xor;
     }
-}
 
-@supports (mask-composite: exclude) {
-    .bx-glass-rim {
+    @supports (mask-composite: exclude) {
         display: block;
         mask:
             linear-gradient(#ffffff 0 0) content-box,
             linear-gradient(#ffffff 0 0);
         mask-composite: exclude;
     }
+
+    opacity: var(--bx-glass-rim-visibility, 1);
 }
 
 [data-bx-glass-renderer='enhanced'] > .bx-glass-decoration::before,
@@ -294,10 +383,17 @@
     outline-offset: -2px;
 }
 
+/* IMPORTANT: Opaque content and field surfaces do not create a backdrop root, so their floating controls can refract local content. */
+[data-bx-surface][data-bx-material='opaque'] {
+    background: var(--bx-glass-opaque-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
 [data-bx-surface][data-bx-reduced-transparency='true'] {
     background: var(--bx-glass-opaque-surface) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
 [data-bx-reduced-transparency='true'] > .bx-glass-decoration::before,
@@ -318,8 +414,8 @@
 @media (prefers-reduced-transparency: reduce) {
     [data-bx-surface]:not([data-bx-reduced-transparency='false']) {
         background: var(--bx-glass-opaque-surface) !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 }
 
@@ -344,8 +440,8 @@
 
     [data-bx-surface] {
         background: var(--bx-glass-opaque-surface) !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 
     .bx-glass-rim,
@@ -365,10 +461,10 @@
         box-shadow: none;
     }
 
-    [data-bx-surface] {
+    [data-bx-surface][data-bx-material] {
         background: Canvas !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 
     .bx-glass-rim,

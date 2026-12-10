@@ -1,7 +1,7 @@
 @use 'core/styles/helpers' as *;
 
 @mixin card-base {
-    background: color-mix(in srgb, var(--bx-bg-surface) 86%, transparent);
+    background: var(--bx-bg-surface);
     border-radius: radius(lg);
     box-shadow: shadow(sm);
     border: 1px solid var(--bx-border-default);

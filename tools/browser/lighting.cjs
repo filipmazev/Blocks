@@ -27,8 +27,8 @@ before(async () => {
       #backdrop { position:absolute; inset:0; width:1000px; height:600px; pointer-events:none; }
     </style><script type="module">
       import * as runtime from '/runtime.js'; window.runtime = runtime;
-      window.metrics = { pixels:0, hits:0, rects:0, lights:0 };
-      for (const [prototype, name, metric] of [[CanvasRenderingContext2D.prototype,'getImageData','pixels'],[Document.prototype,'elementsFromPoint','hits'],[Element.prototype,'getBoundingClientRect','rects']]) {
+      window.metrics = { pixels:0, hits:0, topHits:0, rects:0, lights:0 };
+      for (const [prototype, name, metric] of [[CanvasRenderingContext2D.prototype,'getImageData','pixels'],[Document.prototype,'elementsFromPoint','hits'],[Document.prototype,'elementFromPoint','topHits'],[Element.prototype,'getBoundingClientRect','rects']]) {
         const original = prototype[name]; prototype[name] = function(...args) { metrics[metric]++; return original.apply(this,args); };
       }
       window.fixture = (canvas = false, mount = false) => {
@@ -135,6 +135,36 @@ test('a curved rim bends and separates colors from a neutral backdrop while the 
   assert.ok(channelSeparation(neutral, 1, 14) <= 5, 'zero dispersion leaves the displaced rim neutral');
 });
 
+test('the optical filter preserves empty space in reused vector magnifiers', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t, false, true);
+  await page.evaluate(() => {
+    document.querySelectorAll('.source').forEach((element) => element.remove());
+    receiver.style.cssText = '--bx-glass-surface: rgb(30,110,220); --bx-glass-opacity: 0.6;';
+    handles[0].update({ glassiness: 'on' });
+  });
+  await page.locator('#receiver .bx-refraction-pane[data-bx-optics-ready]').waitFor();
+  await page.evaluate(() => {
+    const artwork = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    artwork.id = 'vector-magnifier';
+    artwork.setAttribute('width', '320');
+    artwork.setAttribute('height', '180');
+    artwork.style.cssText = 'position:absolute; left:660px; top:180px;';
+    artwork.innerHTML = '<circle cx="160" cy="90" r="8" fill="white"/>';
+    document.body.append(artwork);
+  });
+
+  const clip = { x: 700, y: 260, width: 8, height: 8 };
+  const empty = await page.screenshot({ clip });
+  await page.evaluate(() => {
+    document.getElementById('vector-magnifier').style.filter = `url(#${receiver.querySelector('filter').id})`;
+  });
+  const filtered = await page.screenshot({ clip });
+
+  assert.deepEqual(filtered, empty, 'semantic tint must not paint an opaque disk into transparent vector artwork');
+});
+
 test('the optical fallback keeps frost and source-driven rim light while honoring live transparency preferences', async (t) => {
   const page = await pageFor(t, false, true);
   const result = await page.evaluate(() => {
@@ -155,7 +185,7 @@ test('the optical fallback keeps frost and source-driven rim light while honorin
 
   assert.equal(result.mode, 'fallback');
   assert.match(result.filter, /^blur\(.*saturate\(.*contrast\(/);
-  assert.equal(result.fixedRim, 'none');
+  assert.match(result.fixedRim, /radial-gradient\(/, 'the resting contour remains beneath source-driven lighting');
   assert.match(result.litRim, /radial-gradient\(/);
   assert.equal(result.opaque, 'true');
   assert.equal(result.modeAfter, undefined);
@@ -1247,4 +1277,79 @@ test('light-only updates can reuse receiver geometry and skip identical paints w
   const moved = await page.evaluate(() => ({ ...metrics }));
   await page.evaluate(() => scene.update({ ...options, reuseGeometry: false }));
   await page.waitForFunction((before) => metrics.rects > before.rects && metrics.lights > before.lights, moved);
+});
+
+test('animated scene projection uses frontmost hit tests while retaining shadow and overlay occlusion', async (t) => {
+  const page = await pageFor(t);
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    receiver.style.cssText = 'position:absolute;left:300px;top:180px;width:320px;height:180px;border-radius:20px';
+    host.attachShadow({ mode: 'open' }).append(receiver);
+    window.scene = runtime.mountGlassScene(receiver, { reuseGeometry: true, lights: [{ x: 460, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
+    handles.push(scene);
+  });
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.color === '#ff00ff'));
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => ({ ...metrics }));
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 8; frame++) {
+      scene.update({ reuseGeometry: true, lights: [{ x: 460 + frame, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  const after = await page.evaluate(() => ({ ...metrics }));
+  assert.equal(after.hits, before.hits, JSON.stringify({ before, after }));
+  assert.ok(after.topHits > before.topHits, JSON.stringify({ before, after }));
+  await page.evaluate(() => {
+    const cover = document.createElement('div');
+    cover.className = 'cdk-overlay-transparent-backdrop';
+    cover.style.cssText = 'position:fixed;inset:0;z-index:99;opacity:0';
+    document.body.append(cover);
+    window.cover = cover;
+  });
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.color === '#ff00ff'));
+  await page.evaluate(() => {
+    cover.style.opacity = '1';
+    cover.style.background = '#000';
+    scene.refresh();
+  });
+  await page.waitForFunction(() => lighting.contributions.every((light) => light.color !== '#ff00ff'));
+});
+
+test('moving lights do not remeasure refraction and live optical geometry still refreshes', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t, false, true);
+  await page.evaluate(() => handles[0].update({ glassiness: 'on' }));
+  await page.locator('#receiver [data-bx-optics-ready]').waitFor();
+  await page.evaluate(() => {
+    window.scene = runtime.mountGlassScene(document.body, { reuseGeometry: true, lights: [{ x: 460, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
+    handles.push(scene);
+  });
+  await page.waitForTimeout(350);
+  const reads = await page.evaluate(async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    let reads = 0;
+    Object.defineProperty(receiver, 'offsetWidth', {
+      configurable: true,
+      get() {
+        reads++;
+        return descriptor.get.call(this);
+      }
+    });
+    for (let frame = 0; frame < 8; frame++) {
+      scene.update({ reuseGeometry: true, lights: [{ x: 460 + frame * 4, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
+      await new Promise(requestAnimationFrame);
+    }
+    await new Promise(requestAnimationFrame);
+    delete receiver.offsetWidth;
+    return reads;
+  });
+  assert.equal(reads, 0);
+  await page.evaluate(() => (receiver.style.borderRadius = '36px'));
+  await page.waitForFunction(() => receiver.style.getPropertyValue('--bx-refraction-r') === '36px');
+  const filterWidth = Number(await page.locator('#receiver .bx-refraction-defs filter').getAttribute('width'));
+  await page.evaluate(() => (receiver.style.width = '400px'));
+  await page.waitForFunction((width) => Number(receiver.querySelector('.bx-refraction-defs filter').getAttribute('width')) > width, filterWidth);
 });

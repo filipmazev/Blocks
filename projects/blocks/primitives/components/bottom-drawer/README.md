@@ -74,7 +74,9 @@ Slots: default content renders in the scrollable body; `[bxDrawerHeader]` adds h
 ## Appearance and customization
 
 The drawer uses the shared panel surface material (`panel-surface` mixin), semantic background, text, border and shadow tokens, and the Blocks lighting engine
-through `bxSurface`. CSS variables:
+through `bxSurface`. Standalone modal drawers dim only outside their contour and default to no page-wide blur, matching service-created modals. The footer
+shares the glass backing; set `--bx-drawer-footer-background` for an explicit fill. `--bx-modal-backdrop-blur` remains available for opt-in page blur. CSS
+variables:
 
 - `--bx-drawer-width`: surface width, default `min(100%, 34rem)`.
 - `--bx-drawer-max-height`, `--bx-drawer-min-height`: viewport constraints.

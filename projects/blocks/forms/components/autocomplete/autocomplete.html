@@ -12,6 +12,7 @@
         #anchor
         class="bx-input-wrapper bx-autocomplete-control"
         bxSurface
+        [bxSurfaceGlassiness]="resolvedGlassiness()"
         [class.is-invalid]="showError()"
         [class.is-disabled]="effectiveDisabled()"
         [class.is-readonly]="isReadonly()"

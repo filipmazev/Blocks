@@ -20,8 +20,6 @@ import { ThemeStudio } from '@playground/components/shared/theme-studio/theme-st
 import { StudioAuroraDirective } from '@playground/directives/studio-aurora/studio-aurora.directive';
 import { ThemeStudioService } from '@playground/services/theme-studio.service';
 
-import { HighlightLoader } from 'ngx-highlightjs';
-
 @Component({
   selector: 'app-root',
   imports: [
@@ -49,7 +47,6 @@ import { HighlightLoader } from 'ngx-highlightjs';
 export class App {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
-  private readonly highlightLoader = inject(HighlightLoader);
   private readonly scrollLockService = inject(ScrollLockService);
 
   protected readonly themingService = inject(ThemingService);
@@ -90,8 +87,6 @@ export class App {
       const dark = this.isDarkMode();
 
       this.document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-
-      if (this.document.defaultView) this.highlightLoader.setTheme(dark ? 'assets/styles/vs2015.css' : 'assets/styles/github.css');
     });
 
     effect(() => {

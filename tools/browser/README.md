@@ -5,7 +5,9 @@ test runner. It covers spatial colors, proximity, ambient/semantic layering, che
 coalescing, source removal, overlay boundaries, teardown, reduced motion, failed readbacks, image positioning and shadow-root media. Scrolling checks cover
 prompt resampling, interpolated image pixels, continuously changing canvases, short environmental color blends and retained lighting on viewport re-entry.
 Material shielding checks cover glass and solid containers, external CSS and passive canvas colors, retained local sources, reparenting and inherited portals.
-Optical checks compare rendered backdrop pixels at the rim and center, and verify frost, rim lighting, and preference changes on the CSS fallback.
+Optical checks compare rendered backdrop pixels at the rim and center, and verify frost, rim lighting, and preference changes on the CSS fallback. Performance
+regressions count frontmost versus full-stack hit tests during moving-light updates, including open shadow roots and transparent overlay backdrops. They also
+verify that moving lights reuse optical geometry while live radius changes and resizing still refresh the rendered filter.
 
 Use an existing Playwright installation (the repository does not add a browser dependency):
 

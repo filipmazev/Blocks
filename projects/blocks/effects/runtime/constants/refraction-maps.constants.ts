@@ -18,7 +18,7 @@ export const CORNERS = ['tl', 'tr', 'br', 'bl'] as const;
 
 export const EDGES = ['top', 'right', 'bottom', 'left'] as const;
 
-export const CORNER_TEX = 32;
+export const CORNER_TEX = 64;
 
 export const LINE_TEX = 128;
 
@@ -95,7 +95,7 @@ export const RIM_SPAN = 2;
  *  curved surface would. 0 is a flat mirror. */
 export const REFL_CURVE = 1.3;
 
-export const REFL_FLOOR = 0.3;
+export const REFL_FLOOR = 0;
 
 export const REFL_INNER = 0.35;
 
@@ -113,5 +113,3 @@ export const REFL_BLUR_PER_STEP = 1.4;
 export const WEDGES = 24;
 
 export const CSTOPS = 28;
-
-export const RSTOPS = 48;

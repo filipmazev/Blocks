@@ -2536,34 +2536,6 @@ export const DEMO_SCHEMA_83: DemoValueSchema = { kind: 'enum', values: ['sm', 'm
 export const DEMO_SCHEMA_84: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_83, DEMO_SCHEMA_0] };
 export const DEMO_SCHEMA_85: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_18] };
 export const DEMO_SCHEMA_86: DemoValueSchema = {
-  kind: 'object',
-  properties: {
-    showItemIcons: DEMO_SCHEMA_12,
-    showSectionIcons: DEMO_SCHEMA_12,
-    position: DEMO_SCHEMA_82,
-    top: DEMO_SCHEMA_52,
-    compactBreakpoint: DEMO_SCHEMA_84,
-    compact: DEMO_SCHEMA_12,
-    panelWidth: DEMO_SCHEMA_52,
-    panelMaxHeight: DEMO_SCHEMA_52,
-    breadcrumbConfig: DEMO_SCHEMA_85,
-    searchable: DEMO_SCHEMA_12,
-    showSearchGuide: DEMO_SCHEMA_12,
-    backLabel: DEMO_SCHEMA_10,
-    pathLabel: DEMO_SCHEMA_10,
-    ariaLabel: DEMO_SCHEMA_10,
-    searchPlaceholder: DEMO_SCHEMA_10,
-    searchLabel: DEMO_SCHEMA_10,
-    clearSearchLabel: DEMO_SCHEMA_10,
-    emptyText: DEMO_SCHEMA_10,
-    openLabel: DEMO_SCHEMA_10,
-    closeLabel: DEMO_SCHEMA_10,
-    submenuLabel: DEMO_SCHEMA_10,
-    resultLabel: DEMO_SCHEMA_10
-  },
-  required: []
-};
-export const DEMO_SCHEMA_87: DemoValueSchema = {
   kind: 'enum',
   values: [
     'primary-50',
@@ -2610,6 +2582,17 @@ export const DEMO_SCHEMA_87: DemoValueSchema = {
     'cobalt-800',
     'cobalt-900',
     'cobalt-1000',
+    'azure-accent-50',
+    'azure-accent-100',
+    'azure-accent-200',
+    'azure-accent-300',
+    'azure-accent-400',
+    'azure-accent-500',
+    'azure-accent-600',
+    'azure-accent-700',
+    'azure-accent-800',
+    'azure-accent-900',
+    'azure-accent-1000',
     'ember-50',
     'ember-100',
     'ember-200',
@@ -2935,10 +2918,39 @@ export const DEMO_SCHEMA_87: DemoValueSchema = {
     'scroll-thumb-hover'
   ]
 };
-export const DEMO_SCHEMA_88: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_87] };
-export const DEMO_SCHEMA_89: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_87, DEMO_SCHEMA_0] };
-export const DEMO_SCHEMA_90: DemoValueSchema = { kind: 'object', properties: { light: DEMO_SCHEMA_88, dark: DEMO_SCHEMA_89 }, required: ['light'] };
-export const DEMO_SCHEMA_91: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_87, DEMO_SCHEMA_0, DEMO_SCHEMA_90] };
+export const DEMO_SCHEMA_87: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_86] };
+export const DEMO_SCHEMA_88: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_86, DEMO_SCHEMA_0] };
+export const DEMO_SCHEMA_89: DemoValueSchema = { kind: 'object', properties: { light: DEMO_SCHEMA_87, dark: DEMO_SCHEMA_88 }, required: ['light'] };
+export const DEMO_SCHEMA_90: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_86, DEMO_SCHEMA_0, DEMO_SCHEMA_89] };
+export const DEMO_SCHEMA_91: DemoValueSchema = {
+  kind: 'object',
+  properties: {
+    showItemIcons: DEMO_SCHEMA_12,
+    showSectionIcons: DEMO_SCHEMA_12,
+    position: DEMO_SCHEMA_82,
+    top: DEMO_SCHEMA_52,
+    compactBreakpoint: DEMO_SCHEMA_84,
+    compact: DEMO_SCHEMA_12,
+    panelWidth: DEMO_SCHEMA_52,
+    panelMaxHeight: DEMO_SCHEMA_52,
+    breadcrumbConfig: DEMO_SCHEMA_85,
+    searchable: DEMO_SCHEMA_12,
+    itemIconColor: DEMO_SCHEMA_90,
+    showSearchGuide: DEMO_SCHEMA_12,
+    backLabel: DEMO_SCHEMA_10,
+    pathLabel: DEMO_SCHEMA_10,
+    ariaLabel: DEMO_SCHEMA_10,
+    searchPlaceholder: DEMO_SCHEMA_10,
+    searchLabel: DEMO_SCHEMA_10,
+    clearSearchLabel: DEMO_SCHEMA_10,
+    emptyText: DEMO_SCHEMA_10,
+    openLabel: DEMO_SCHEMA_10,
+    closeLabel: DEMO_SCHEMA_10,
+    submenuLabel: DEMO_SCHEMA_10,
+    resultLabel: DEMO_SCHEMA_10
+  },
+  required: []
+};
 export const DEMO_SCHEMA_92: DemoValueSchema = {
   kind: 'enum',
   values: [
@@ -2986,6 +2998,17 @@ export const DEMO_SCHEMA_92: DemoValueSchema = {
     'cobalt-800',
     'cobalt-900',
     'cobalt-1000',
+    'azure-accent-50',
+    'azure-accent-100',
+    'azure-accent-200',
+    'azure-accent-300',
+    'azure-accent-400',
+    'azure-accent-500',
+    'azure-accent-600',
+    'azure-accent-700',
+    'azure-accent-800',
+    'azure-accent-900',
+    'azure-accent-1000',
     'ember-50',
     'ember-100',
     'ember-200',
@@ -3312,7 +3335,7 @@ export const DEMO_SCHEMA_92: DemoValueSchema = {
     'auto'
   ]
 };
-export const DEMO_SCHEMA_93: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_92, DEMO_SCHEMA_0, DEMO_SCHEMA_90] };
+export const DEMO_SCHEMA_93: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_92, DEMO_SCHEMA_0, DEMO_SCHEMA_89] };
 export const DEMO_SCHEMA_94: DemoValueSchema = {
   kind: 'object',
   properties: {
@@ -3320,7 +3343,7 @@ export const DEMO_SCHEMA_94: DemoValueSchema = {
     template: DEMO_SCHEMA_22,
     size: DEMO_SCHEMA_67,
     strokeWidth: DEMO_SCHEMA_28,
-    color: DEMO_SCHEMA_91,
+    color: DEMO_SCHEMA_90,
     bgColor: DEMO_SCHEMA_93
   },
   required: []
@@ -3408,6 +3431,7 @@ export const DEMO_SCHEMA_115: DemoValueSchema = {
     side: DEMO_SCHEMA_114,
     searchable: DEMO_SCHEMA_12,
     showItemIcons: DEMO_SCHEMA_12,
+    itemIconColor: DEMO_SCHEMA_90,
     showSectionIcons: DEMO_SCHEMA_12,
     showSearchGuide: DEMO_SCHEMA_12,
     backLabel: DEMO_SCHEMA_10,

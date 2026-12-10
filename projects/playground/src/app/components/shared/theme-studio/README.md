@@ -31,7 +31,9 @@ Merge an existing Blocks import instead of loading global styles twice. Keep the
 
 Undo, Redo and Randomize stay in the fixed panel header while the editor scrolls, with the undo-2, redo-2 and dices icons. Closing the panel preserves the
 draft. Live preview is available in the footer and in the toolbar while the draft has overrides. Turning it off restores owned inline styles. Its setting is
-shared between both controls and survives a reload. Feedback occupies a fixed-height region above Live preview in the footer.
+shared between both controls and survives a reload. Editing a value, applying a preset, resetting, importing, randomizing, or undoing/redoing automatically
+resumes preview so changes are visible. High contrast and forced colors still suspend overrides. Feedback occupies a fixed-height region above Live preview in
+the footer.
 
 ## API
 
@@ -127,7 +129,7 @@ separate copy. **Save Theme** saves a customized built-in theme as a new custom 
 
 Open the ellipsis at the end of a saved-theme row for Download, Rename and Delete. Right-click and Shift+F10 open the same commands. A rightward swipe reveals
 Download and Rename; a leftward swipe reveals Delete. Download writes that theme's persisted JSON snapshot without activating it. Rename changes its name.
-Delete asks for confirmation. Deleting the active theme returns the editor to Carbon / Cobalt.
+Delete asks for confirmation. Deleting the active theme returns the editor to Cobalt / Azure.
 
 Storage failures leave the existing editor functional and report the error instead of falsely indicating success. Persisted records are schema-versioned and
 validated before use. The selected custom theme ID is remembered alongside the built-in palette preference and restored after IndexedDB loads. A missing or

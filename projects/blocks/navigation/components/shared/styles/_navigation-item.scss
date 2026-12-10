@@ -8,13 +8,13 @@
 
     &:not(.is-disabled, :disabled, [aria-disabled='true']):is(:hover, :focus-visible) {
         background: var(--bx-nav-item-hover-background, var(--bx-side-nav-item-hover-background, var(--bx-accent-subtle)));
-        color: var(--bx-text-accent);
+        color: var(--bx-nav-item-hover-color, var(--bx-side-nav-item-hover-color, var(--bx-text-accent)));
     }
 
     &.is-active:not(.is-disabled) {
         background: var(--bx-nav-item-active-background, var(--bx-side-nav-item-active-background, var(--bx-accent-subtle)));
-        border-color: var(--bx-border-accent);
-        color: var(--bx-text-accent);
+        border-color: var(--bx-nav-item-active-border, var(--bx-border-accent));
+        color: var(--bx-nav-item-active-color, var(--bx-text-accent));
     }
 
     &:has(:focus-visible),

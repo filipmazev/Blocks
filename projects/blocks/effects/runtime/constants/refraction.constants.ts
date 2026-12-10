@@ -1,10 +1,7 @@
 import type { ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
-export const BAKE_SLACK_DOWN = 12;
-export const BAKE_SLACK_UP = 3;
-export const BAKE_SETTLE_MS = 650;
-export const AVAIL_STEP = 8;
 export const REGION = 2;
+export const DECODED_OPTICAL_MAPS = new WeakMap<ReflectionMap | RefractionMap, Promise<void>>();
 export const REFLECTION_CACHE = new Map<string, ReflectionMap | null>();
 export const REFRACTION_CACHE = new Map<string, RefractionMap>();
 
@@ -12,7 +9,7 @@ export const DEFAULT_REFRACTION_DISPERSION = 0.26;
 export const MAX_REFRACTION_DISPERSION = 0.4;
 
 /** Maximum change in SVG displacement scale per color channel, in CSS pixels. */
-export const MAX_REFRACTION_DISPERSION_SPREAD = 10;
+export const MAX_REFRACTION_DISPERSION_SPREAD = 4;
 
 /** Inward coordinate ramps used to magnify the backdrop around a surface's center. */
 export const REFRACTION_MAGNIFICATION_MAPS = {

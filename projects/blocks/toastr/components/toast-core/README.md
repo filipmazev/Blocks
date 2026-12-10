@@ -14,10 +14,13 @@ Animated notifications slide in with their live backdrop. Dismissal collapses th
 around each toast, using the same spacing token as the distance from the viewport edge. This keeps the rim stable while the stack closes its gap. The wrapper's
 optical defaults are `0.88` for `--bx-toast-refraction-strength` and `0.3` for `--bx-toast-refraction-dispersion`.
 
+`--bx-toast-min-opacity` defaults to `0`, adding no extra floor above the shared glass tint. Increase it to explicitly request denser material. Reduced
+transparency and high contrast still use an opaque backing; `glassiness: 'off'` also selects an opaque surface while retaining shared lighting.
+
 ```ts
 const toastrGlobalSettingsService = inject(ToastrGlobalSettingsService);
 toastrGlobalSettingsService.update({ glassQuality: 'auto' }); // One refraction pass for selected toasts.
-toastrGlobalSettingsService.update({ glassiness: 'off' }); // Existing material and lighting.
+toastrGlobalSettingsService.update({ glassiness: 'off' }); // Opaque material with shared lighting.
 ```
 
 ## Import

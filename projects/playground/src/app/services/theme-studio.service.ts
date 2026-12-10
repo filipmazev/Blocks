@@ -426,6 +426,8 @@ export class ThemeStudioService implements OnDestroy {
 
     if (!previous) return;
 
+    if (!this.preview()) this.setPreview(true);
+
     this.setHistory(this.past().slice(0, -1), [...this.future(), this.snapshot()]);
     this.restore(previous);
     this.status.set('Theme change undone.');
@@ -437,6 +439,8 @@ export class ThemeStudioService implements OnDestroy {
     const next = this.future().at(-1);
 
     if (!next) return;
+
+    if (!this.preview()) this.setPreview(true);
 
     this.setHistory([...this.past(), this.snapshot()], this.future().slice(0, -1));
     this.restore(next);
@@ -589,8 +593,8 @@ export class ThemeStudioService implements OnDestroy {
       await this.savedThemesStorageService.remove(id);
 
       if (this.selectedSavedThemeId() === id) {
-        this.selectBuiltIn('carbon-cobalt');
-        this.status.set('Deleted the active theme and returned to Carbon / Cobalt.');
+        this.selectBuiltIn('cobalt-azure');
+        this.status.set('Deleted the active theme and returned to Cobalt / Azure.');
       } else this.status.set('Deleted saved theme.');
     } catch (error) {
       this.status.set(this.failureMessage(error, 'The theme could not be deleted.'));
@@ -701,6 +705,8 @@ export class ThemeStudioService implements OnDestroy {
   }
 
   private recordChange(): void {
+    if (!this.preview()) this.setPreview(true);
+
     if (!this.transaction()) {
       this.setHistory([...this.past(), this.snapshot()], []);
     }

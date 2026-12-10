@@ -1,7 +1,10 @@
 import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
+
+import { Icon } from '@filip.mazev/blocks/icons';
 
 import { INavigationTreeGroup } from '@navigation/interfaces/inavigation-tree-group.interface';
 import { NavigationStateService } from '@navigation/services/navigation-state.service';
@@ -52,6 +55,26 @@ describe('SideNav active route scope', () => {
   });
 
   afterEach(() => fixture?.destroy());
+
+  it('applies shared and live instance icon colors while retaining explicit per-icon colors', async () => {
+    const defaults = TestBed.inject(NAVIGATION_CONFIG);
+
+    defaults.sideNav = { ...defaults.sideNav, itemIconColor: 'accent' };
+    groups[0].items[1].icon = { name: 'house', color: 'text-danger' };
+    fixture = TestBed.createComponent(SideNav);
+    fixture.componentRef.setInput('groups', groups);
+    await fixture.whenStable();
+
+    const projectIcon = fixture.debugElement.query(By.css('[data-nav-id="projects"] .bx-nav-icon')).componentInstance as Icon;
+    const homeIcon = fixture.debugElement.query(By.css('[data-nav-id="home"] .bx-nav-icon')).componentInstance as Icon;
+
+    expect(projectIcon.color()).toBe('accent');
+    expect(homeIcon.color()).toBe('text-danger');
+    fixture.componentRef.setInput('config', { itemIconColor: { light: 'primary', dark: 'text-success' } });
+    await fixture.whenStable();
+    expect(projectIcon.color()).toEqual({ light: 'primary', dark: 'text-success' });
+    expect(homeIcon.color()).toBe('text-danger');
+  });
 
   it('reveals a deeply nested active item when mounted after initial navigation without taking focus', async () => {
     await router.navigateByUrl('/tokens?theme=dark#palette');

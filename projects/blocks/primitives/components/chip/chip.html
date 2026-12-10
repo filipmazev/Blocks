@@ -1,7 +1,10 @@
 <span
     class="bx-chip"
     bxSurface
-    [bxSurfaceInteractive]="false"
+    bxSurfaceGlassiness="auto"
+    [bxSurfaceEmission]="disabled() || isReadonly() ? false : 'var(--bx-chip-role-border)'"
+    [bxSurfaceEmissionSpill]="settings().color === 'neutral' ? 'neutral' : 'tinted'"
+    [bxSurfaceInteractive]="!disabled() && !isReadonly()"
     [class.is-selected]="selected()"
     [class.is-disabled]="disabled()"
     [class.is-filled]="settings().variant === 'filled'"

@@ -3,6 +3,11 @@
 Framework independent glass surfaces, spatial lighting and overlay transitions. Native DOM content keeps its layout, semantics and text rendering. This entry
 point imports no Angular code; it is bundled inside Blocks alongside the Angular adapter and application-wide theme controls.
 
+Surfaces use an opaque semantic backing by default. Opt into the shared refraction material with `bxSurfaceGlassiness="auto"` on `bxSurface`, or
+`{ glassiness: 'auto' }` with `mountSurface()`. Card and SidePanel expose `glassiness="auto"` for selected floating/showcase surfaces; both default to `'off'`.
+Buttons default to `'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain
+authoritative. Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
+
 ## Install and use
 
 ```sh
@@ -46,6 +51,10 @@ is selected. A previously requested `'off'` remains off and continues to prevent
 
 ## Global material and theme contract
 
+Refractive panes inherit their host’s corner shape and follow its border-box bounds. The host paints its semantic contour once; the optical pane does not repeat
+the border. Material tint preserves transparent pixels when the same filter renders vector magnifiers. Curved refraction fades into the flat face with zero
+first and second derivatives at the transition.
+
 Per-surface `emissionOrigin` optionally names a descendant selector for the visible light source. `emissionStrength` is a local 0–2 multiplier, defaulting to
 the historical strength of 1. It affects the emitted rim and neighboring illumination while leaving environmental reception and pressure feedback unchanged.
 Registered descendant origins paint their local highlights through the existing surface controller. Unregistered origins supply bounds while the host paints its
@@ -55,15 +64,16 @@ argument preserves smooth lighting updates.
 The renderer defines no brand palette or spacing system. It uses the existing Blocks semantic tokens and preserves each component's border radius, size and
 layout. Load the glass CSS once after your theme CSS, and set border radius on your native element when using the package outside Blocks.
 
-Live radius and border-width token changes refresh both refraction renderers, even when the surface dimensions stay fixed. Optical maps retain their caches
-until geometry changes; border-only changes update layer insets. Theme controls use Core's
+Live radius and border-width token changes refresh the optical renderer, even when the surface dimensions stay fixed. Optical maps retain their caches until
+geometry changes; border-only changes update layer insets. Theme controls use Core's
 [curated token contract](../../core/README.md#theme-token-audit-and-customization-contract); optical and animation properties remain advanced runtime state.
 
-`mountSurface(element)` includes a default token-based border. Buttons, links, native field surfaces and actionable ARIA roles automatically illuminate their
-own material on interaction or an active ARIA state. Decorative containers receive nearby light without their own hover effect, even when they contain a single
-input such as a slider. Only wrappers within `bx-form-field` infer interactivity from their input; other custom wrappers can opt in with `interactive: true`.
-The default color is the theme accent, or the error color inside an invalid Blocks form field. Override `emission`/`focusEmission` for a different semantic
-color; `interactive` explicitly overrides automatic control/action detection.
+`mountSurface(element)` reserves a transparent border and uses the shared contour rim by default. Set `--bx-glass-edge` for an explicit uniform border. Buttons,
+links, native field surfaces and actionable ARIA roles automatically illuminate their own material on interaction or an active ARIA state. Decorative containers
+receive nearby light without their own hover effect, even when they contain a single input such as a slider. Only wrappers within `bx-form-field` infer
+interactivity from their input; other custom wrappers can opt in with `interactive: true`. The default color is the theme accent, or the error color inside an
+invalid Blocks form field. Override `emission`/`focusEmission` for a different semantic color; `interactive` explicitly overrides automatic control/action
+detection.
 
 | Setting               | Values                         | Inherited CSS property                                                        |
 | --------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -73,37 +83,42 @@ color; `interactive` explicitly overrides automatic control/action detection.
 | `reducedTransparency` | boolean                        | root `data-bx-reduced-transparency`                                           |
 | `reducedMotion`       | boolean                        | root `data-bx-reduced-motion`                                                 |
 
-Translucency controls tint and blur together. Material strength is `m = 0.85 × (1.08 × translucency − 0.08 × translucency²)`. Tint is `0.06 + 1.02m − 0.28m²`,
-existing-material blur is `4 + 24m²` px, and glassiness blur is `0.5 + 12m²` px. The default remains 0.5 (50% of the slider), now providing about 45.6% classic
-tint and 8.7px blur. Both endpoints stay unchanged, and maximum classic tint is about 72.5%. Navigation, panels and modals add 45 opacity points to that global
-material, with a 52% readability minimum and about 90.6% opacity at the default. Reduced transparency provides opaque surfaces without losing the preference.
+Translucency controls tint and blur together. Material strength is `m = 0.85 × (1.08 × translucency − 0.08 × translucency²)`. Opted-in glass defaults to
+`0.72 + 0.2m` tint, retaining 72% tint at the clearest setting and about 80.8% at the default midpoint. Colored glass uses the same response with its semantic
+color. Navigation and panels stay opaque by default; reduced transparency makes opted-in glass opaque without losing the preference.
 
-Opt in per element with `mountSurface(element, { glassiness: 'auto' })`. Omitted surfaces keep their existing material.
+Opt in per element with `mountSurface(element, { glassiness: 'auto' })`. Omitted surfaces use an opaque semantic backing.
 `configureAppearance(root, { glassiness: 'auto' })` is a browser policy for selected surfaces. Automatic uses a curved-rim displacement field on eligible
 Chromium browsers. Eligible surfaces on other browsers retain frost, tint, and rim lighting through CSS. `on` permits testing another engine, while `off`
-disables selected enhancements. Local `quality: 'enhanced'` adds reflections from the surrounding backdrop, subject to application baseline and device policy.
-Rim highlights follow the existing scene, authored light, and interaction contributions across renderer qualities.
+disables selected enhancements. Automatic desktop rendering combines refraction and Fresnel reflections from a single backdrop capture. Local
+`quality: 'enhanced'` requests that detail explicitly, subject to application baseline and accessibility policy. Rim highlights follow the existing scene,
+authored light, and interaction contributions across renderer qualities.
 
 Nested surfaces suppress additional refraction passes by default. Small optical overlays may explicitly use `localRefraction: true` together with
 `glassiness: 'auto'` to sample content within their parent material. This is intended for local lenses such as TimeWheel selection bands, and preserves global
 quality, browser and accessibility guards. The lens owns no additional lighting system.
 
-Foreground colors stay theme-owned. The default refraction tint floor is 72%; the dropdown family and local lenses set their own floors. Blur ranges from 0.5px
-at the clearest setting to about 2.8px at the midpoint and 9.2px at maximum. The backdrop is softened, saturated, and slightly flattened in contrast before
-displacement, with `--bx-refraction-contrast` defaulting to `0.94`. The existing shared sampler continues to supply decorative ambient edge lighting. See
+Foreground colors stay theme-owned. Fields, panels, toasts and unfilled buttons share the same readability tint unless explicitly customized. Filled buttons
+retain an opaque semantic base for contrast; sampled reflections use the common tint over that base. Both branches are composed inside one optical filter,
+without a second backdrop layer or a repaint timer. Rotation does not change local optical geometry. Maps decode before replacement; the initial loading
+material retains the same tint and frost. Blur ranges from 0.5px at the clearest setting to about 2.8px at the midpoint and 9.2px at maximum.
+`--bx-refraction-contrast` defaults to `1`. The existing scene sampler remains responsible for environmental lighting. See
 [appearance effects](../README.md#glassiness-and-translucency) for material variables and browser/accessibility fallbacks.
 
 Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`).
 Strength adjusts edge displacement; magnification enlarges the actual backdrop around the surface center using cached coordinate fields, affecting only content
 covered by the lens. The default magnification bypasses the additional sampling stages. The Stepper uses a native vector magnifier for its sharp center and the
 shared optical renderer around the rim. These settings do not opt a surface into refraction or override global appearance/accessibility policy.
-`--bx-refraction-depth-scale` independently multiplies the optical region's depth relative to the corner radius (default `1`, clamped to `0.25`–`4`). The region
-cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette or reflection geometry. Set
-`--bx-refraction-band` from `0.1` to `1` to change the fraction of that depth occupied by the curved profile (default `0.56`). Tabs broaden this profile to bend
-the backdrop farther inward at native scale. `--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to `0.26`. It separates the red and blue backdrop
-samples at the curved rim while keeping the flat center together. The color grows more visible over high-contrast edges. Zero uses a single displacement pass.
-`--bx-refraction-layer-opacity` (default `1`) fades the decorative optical layers together. `--bx-refraction-layer-visibility` inherits the surface visibility
-by default and can hide those layers after the fade. Tabs use these controls to hand off to a tinted backing and render sharp native text at rest.
+`--bx-refraction-depth-scale` independently multiplies the optical region's depth relative to the corner radius (default `1.5`, clamped to `0.25`–`4`). The
+shared minimum depth is the greater of `16px` and 8% of the shorter local dimension, capped at `64px`. An explicit `--bx-refraction-min-depth` replaces this
+automatic minimum. The region cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette. Each
+corner retains its own physical radius, including rounded-top, square-bottom drawers. Displacement is bounded by `--bx-refraction-max-displacement` (default
+`96px`), independently of coverage depth. Set `--bx-refraction-band` from `0.1` to `1` to change the fraction of that depth occupied by the curved profile
+(default `0.85`). Tabs tune this profile to bend the backdrop farther inward at native scale. `--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to
+`0.26`. It separates the red and blue backdrop samples at the curved rim while keeping the flat center together. The per-channel displacement-scale difference
+is capped at four CSS pixels to restrain rainbowing on deeper surfaces. Zero uses a single displacement pass. `--bx-refraction-layer-opacity` (default `1`)
+fades the decorative optical layers together. `--bx-refraction-layer-visibility` inherits the surface visibility by default and can hide those layers after the
+fade. Tabs use these controls to hand off to a tinted backing and render sharp native text at rest.
 
 Local color aliases preserve component intent:
 
@@ -112,7 +127,7 @@ Local color aliases preserve component intent:
 | `--bx-glass-surface`        | `--bx-bg-surface`          |
 | `--bx-glass-opaque-surface` | local `--bx-glass-surface` |
 | `--bx-glass-text`           | `--bx-text-primary`        |
-| `--bx-glass-edge`           | `--bx-border-subtle`       |
+| `--bx-glass-edge`           | `transparent`              |
 | `--bx-glass-accent`         | `--bx-primary`             |
 
 For example, a success toast can set `--bx-glass-surface: var(--bx-bg-success)` and retain its established semantic appearance. Outside Blocks, system colors
@@ -140,7 +155,36 @@ Reduced-transparency state review covers these shared patterns:
 Transparent foreground hit targets, hover washes and lighting over an opaque parent are intentional composition, not translucent windows into page content. When
 customizing a state color with alpha, define its opaque counterpart and check selected, hovered, focused, disabled and readonly states in both themes.
 
+Glass surfaces share backdrop-derived reflection and environmental lighting, including buttons and field triggers. Automatic quality uses the shared optical
+renderer on capable desktop devices; baseline and economical device policies retain their existing fallback. Reflected backdrop pixels and
+registered/environmental light sources determine dynamic highlights. A white contour adds top/bottom separation, fading toward corners and sides. It uses the
+existing masked rim underneath received/emitted light, inherits the live corner shape, and adds no backdrop pass. Set `--bx-glass-contour-highlight` to `0` to
+suppress this resting contour or adjust its strength (default `1`). Fields and collapsible sections soften their default uniform border while preserving
+explicit border overrides, focus and invalid states. The shared theme supplies stronger white contours in light mode against off-white surfaces.
+`--bx-glass-contour-color`, `--bx-glass-contour-top-opacity` and `--bx-glass-contour-bottom-opacity` customize the contour color and pole strengths. Light
+themes also add a restrained side reflection using `--bx-glass-contour-side-color` (primary text) and `--bx-glass-contour-side-opacity` (0.1 in light mode, 0 in
+dark). It fades towards the corners and remains beneath dynamic light contributions. Opaque/static cards and structural navigation use ordinary semantic borders
+without this resting sheen, while retaining mounted dynamic lighting. Reduced transparency and forced colors retain their opaque fallbacks.
+
 ## Spatial lighting and reflections
+
+Structural panels can use the shared `panel-environment` Sass helper to opt into dispersed environmental reception. It interpolates four evenly spaced color
+samples along each edge with a consistent inward falloff, rather than concentrating reception at edge midpoints. The existing sampling cadence, visibility
+handling and total light budget are retained; no new observers, animation loops or backdrop passes are introduced. Surface-local
+`--bx-glass-environment-diffuse: 1` enables the profile; `--bx-glass-environment-gain` scales the budgeted color strength (clamped to `0–4`), and
+`--bx-glass-environment-spread` scales its sampled spread (clamped to `0.5–3`). Nested surfaces reset these properties, so controls do not inherit a containing
+panel's reception profile. Face samples use screen blending so overlapping colors do not obscure one another. Opaque panels receive visible adjacent scenery
+without sampling the hidden canvas behind their backing. Inactive samples retain their geometry until their typed colors fade to transparent, matching the
+environmental rim's transition behavior. Each interpolated sample remains capped by the shared face-light budget, even when neighboring samples are empty. The
+inward fade is limited to half the live panel thickness, including during collapse and resize.
+
+Opaque structural panels discover nearby sources through four bounded depth probes per edge sample, then weight each source's visible rectangular footprint with
+a smooth distance falloff over 160 CSS pixels. Repeated probes of the same source average its color without multiplying its energy. Low-energy reception
+produces a soft matte glow at close range, while preserving faint contributions farther away. Approach and retreat use the same spatial curve, with no delayed
+fade after scrolling stops. The renderer retains sixteen output samples and a soft, diminishing inward fade.
+
+Visible image scenery inside nested light scopes can illuminate adjacent structural panels. This does not export registered scene lights or cross dialog,
+popover or overlay boundaries. Image sampling retains the shared raster cache, object-fit mapping and visible paint-order checks.
 
 `getGlassLightRoot(element)` resolves the existing overlay or `data-bx-light-scope` boundary for passive emitters. Angular integrations can register and update
 their emitters through `BxGlassLightingService`.
@@ -175,7 +219,9 @@ beneath local interaction and explicit scene lights. The runtime samples nearby 
 including `pointer-events: none` backdrops. Hit-test order and stacking layers distinguish foreground from background; depth and distance reduce the
 contribution. CSS gradients are approximated from their color stops. If the browser blocks pixel access to cross-origin or tainted media, the runtime falls back
 to the element's computed CSS colors. Asset loads, layout/scroll changes, and visual class/style changes refresh the samples; call
-`refreshGlassLighting(element)` after application-driven changes to a custom surface's surroundings.
+`refreshGlassLighting(element)` after application-driven changes to a custom surface's surroundings. Scroll-driven samples, including adjacent navigation and
+panels, use the frame-paced queue and paint without a color transition. Pending geometry samples retain their previous paint until current sampling completes;
+ordinary visual-source changes keep their short crossfade.
 
 Containing surfaces shield their nested receivers from raw environmental colors outside that material. The outer surface receives the backdrop lighting and the
 browser displays its blurred, translucent backing; children sample the containing material and sources inside it. This applies to glass and solid containers,
@@ -224,6 +270,11 @@ applies static pressure feedback immediately and removes it on release.
 
 - One lazy animation clock and delegated press, hover-boundary and focus handling per document. Moving the pointer within an element does not change lighting.
   Settled scenes schedule no animation frames.
+- Scene occlusion checks query only the frontmost element, descending into open shadow roots. Environmental sampling and transparent overlay backdrops retain
+  full paint-stack queries where underlying content is needed; both paths share batch-local hit caches.
+- Refraction geometry refreshes before lighting paint after layout, style, viewport or explicit invalidation. Light-only scene updates with
+  `reuseGeometry: true` reuse optical geometry as well as receiver bounds, avoiding repeated computed-style and size reads while lights animate. Resize
+  observation remains active.
 - Each receiver evaluates at most four explicit scene lights, chosen from all registered sources by visible contribution after exclusions, intensity and
   distance falloff. Registration order does not discard nearby sources. Each scene retains a maximum of four reflectors, and at most 24 visible surfaces update
   per frame. Interaction and active-state emitters share one delegated event stream and semantic-attribute observer; there is no observer per control.
@@ -237,7 +288,7 @@ applies static pressure feedback immediately and removes it on release.
   frames.
 - Nested surfaces retain their tint and reflection but skip additional backdrop filters.
 - `baseline` uses one backdrop pass and a dynamic highlight. Supported `enhanced` rendering adds a narrow specular edge and colored reflection overlay; active
-  refraction adds SVG backdrop passes for refraction and rim reflection. `auto` chooses baseline for coarse pointers, data saving or low reported CPU
+  refraction combines displacement and rim reflection within one SVG backdrop pass. `auto` chooses baseline for coarse pointers, data saving or low reported CPU
   concurrency; capability checks guard enhancements. Hardware hints are conservative defaults, not measured frame-rate guarantees.
 - Operating-system reduced motion/transparency, increased contrast and forced colors receive simpler rendering. A global `reducedTransparency: false` leaves the
   OS transparency preference enabled; local surface options cannot turn off an owning or OS transparency preference. An explicit reduced-motion setting takes
@@ -431,3 +482,7 @@ state.
 `mountSurface(element, { lightingTarget })` can check visibility against a containing hit area for an inert visual, such as a preview underneath a whole-card
 link. Omission checks the surface itself. Updating this option does not change the receiver's geometry or make it interactive; it reuses the scene's existing
 visibility path. Angular exposes the same option as `bxSurfaceLightingTarget`.
+
+Shared optical depth uses `--bx-geometry-refraction-min-depth` (16px), `--bx-geometry-refraction-depth-scale` (1.5), and `--bx-geometry-refraction-band` (0.85).
+These keep the distortion visible inward from the contour even on surfaces with small corner radii. Per-surface `--bx-refraction-min-depth`,
+`--bx-refraction-depth-scale`, and `--bx-refraction-band` overrides take precedence. The runtime fits the resulting depth independently to each surface axis.

@@ -3,6 +3,19 @@
 Blocks fields use Angular 22 native signal control contracts and support Signal Forms, Reactive Forms, Template-driven Forms and standalone models. The library
 supplies presentation, interaction and accessible feedback; Angular owns validation and submission.
 
+## Field materials
+
+InputField (including multiline), SearchInput, PhoneInput, Autocomplete, Select, MultiSelect, DatePicker and TimePicker keep opaque field/trigger surfaces by
+default. Set `glassiness="auto"` on an individual control to use the shared refractive material, sheen and lighting. `'on'` explicitly requests supported
+refraction; `'off'` restores the opaque material. Popup menus keep their independent glass treatment. Accessibility and application rendering policy always
+remain authoritative.
+
+Field and select-trigger surfaces use the shared control shadow for separation from similar light backgrounds. Override `--bx-field-shadow` (including `none`)
+to customize their resting shadow; focus and invalid-state treatments remain authoritative.
+
+Use `inject(FormSettingsService).update({ glassiness: 'auto' })` for application defaults; explicit inputs take precedence, including `'off'`. Updates affect
+mounted controls. For custom native controls inside `bx-form-field`, apply `bxSurface bxSurfaceGlassiness="auto"` to the control's material wrapper.
+
 ## Import and basic usage
 
 ```ts

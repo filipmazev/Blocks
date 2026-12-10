@@ -25,6 +25,7 @@ import {
   Menu,
   MenuItem,
   PageContainer,
+  PageHeader,
   Tag,
   TooltipDirective,
   VirtualCollection,
@@ -41,14 +42,14 @@ import { formatCatalogColor } from '@playground/components/screens/token-catalog
 import { TokenCatalogPreferencesService } from '@playground/components/screens/token-catalog/services/token-catalog-preferences.service';
 import { Readme } from '@playground/components/shared/readme/readme';
 import { ScrollToTop } from '@playground/components/shared/scroll-to-top/scroll-to-top';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 import { ThemeStudioService } from '@playground/services/theme-studio.service';
-
-import { Highlight } from 'ngx-highlightjs';
 
 @Component({
   selector: 'app-token-catalog',
   imports: [
     PageContainer,
+    PageHeader,
     FormsModule,
     Button,
     MultiSelect,
@@ -59,7 +60,7 @@ import { Highlight } from 'ngx-highlightjs';
     Card,
     Collapsible,
     Readme,
-    Highlight,
+    CodeHighlightDirective,
     VirtualCollection,
     VirtualItemDirective,
     ScrollToTop,

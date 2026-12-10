@@ -189,7 +189,7 @@ export class MenuTriggerDirective {
       menu.setAttribute('aria-label', this.menuLabel() || this.nativeElement.getAttribute('aria-label') || this.nativeElement.textContent?.trim() || '');
 
     this.trap = this.focusTrapFactory.create(overlay.overlayElement);
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.nativeElement });
 
     const tracker = this.ngZone.runOutsideAngular(() =>
       trackOverlayOrigin(overlay, origin, {

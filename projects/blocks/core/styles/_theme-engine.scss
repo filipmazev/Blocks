@@ -7,10 +7,10 @@
 @use 'token-config' as tokens;
 
 $theme-palettes: (
-    'carbon-cobalt': (
-        'label': 'Carbon / Cobalt',
-        'brand': 'carbon',
-        'accent': 'cobalt'
+    'cobalt-azure': (
+        'label': 'Cobalt / Azure',
+        'brand': 'cobalt',
+        'accent': 'azure-accent'
     ),
     'azure-ember': (
         'label': 'Azure / Ember',
@@ -381,7 +381,7 @@ $semantic-pairs: (
 @function _make-theme($brand, $accent, $dark, $overrides) {
     $base: (
         'bg-canvas': _mode($dark, #ffffff, #000000),
-        'bg-surface': get-color-from-palette('neutral', _mode($dark, 50, 1000)),
+        'bg-surface': get-color-from-palette('neutral', _mode($dark, 100, 1000)),
         'bg-surface-alt': get-color-from-palette('neutral', _mode($dark, 50, 900)),
         'bg-element': get-color-from-palette('neutral', _mode($dark, 100, 800)),
         'bg-element-hover': get-color-from-palette('neutral', _mode($dark, 200, 700)),
@@ -475,10 +475,15 @@ $semantic-pairs: (
 
 @mixin bx-theme($config) {
     $prefix: '--#{tokens.$token-prefix}#{tokens.$token-delimiter}';
+    $dark-surface: _luminance(map.get($config, 'bg-surface')) < 0.5;
 
     #{$prefix}glass-surface: var(#{$prefix}bg-surface);
     #{$prefix}glass-text: var(#{$prefix}text-primary);
-    #{$prefix}glass-edge: var(#{$prefix}border-default);
+    #{$prefix}glass-edge: transparent;
+    #{$prefix}glass-contour-color: #ffffff;
+    #{$prefix}glass-contour-top-opacity: #{_mode($dark-surface, 0.85, 0.28)};
+    #{$prefix}glass-contour-bottom-opacity: #{_mode($dark-surface, 0.5, 0.16)};
+    #{$prefix}glass-contour-side-opacity: #{_mode($dark-surface, 0.1, 0)};
     #{$prefix}glass-accent: var(#{$prefix}primary);
 
     @each $key, $value in $config {

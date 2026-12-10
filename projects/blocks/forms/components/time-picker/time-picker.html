@@ -12,6 +12,7 @@
         <div
             bxSurface
             class="bx-time-trigger is-editable"
+            [bxSurfaceGlassiness]="resolvedGlassiness()"
             [class.has-label]="!!label()"
             [class.is-open]="isOpen()"
             [class.is-floating]="isFloating()"

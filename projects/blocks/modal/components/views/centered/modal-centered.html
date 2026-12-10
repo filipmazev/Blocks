@@ -8,7 +8,7 @@
                 class="centered-modal-frame"
                 [class.centered-modal-animate-in]="modalClasses()['centered-modal-animate-in']"
                 [class.centered-modal-animate-out]="modalClasses()['centered-modal-animate-out']">
-                <div bxSurface data-bx-light-scope [ngClass]="modalClasses()">
+                <div bxSurface bxSurfaceGlassiness="auto" data-bx-light-scope [ngClass]="modalClasses()">
                     <div
                         [class]="'centered-modal-inner-content-container ' + (config()?.style?.wrapperClasses ?? '')"
                         [style]="config()?.style?.wrapperStyles ?? ''">

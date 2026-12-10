@@ -5,6 +5,7 @@
         "types": ["jasmine"]
     },
     "include": [
+        "core/services/scroll-lock.service.spec.ts",
         "navigation/components/side-nav/**/*.spec.ts",
         "navigation/components/stepper/**/*.spec.ts",
         "navigation/components/step/**/*.spec.ts",

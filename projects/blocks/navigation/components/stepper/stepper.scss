@@ -729,7 +729,10 @@ button.step-body {
 .step-selection.is-lens {
     --bx-refraction-strength: var(--bx-stepper-lens-refraction-strength, 0.22);
     --bx-refraction-dispersion: var(--bx-stepper-lens-refraction-dispersion, 0.035);
-    --bx-refraction-depth-scale: var(--bx-stepper-lens-rim-width, 0.65);
+    --bx-refraction-depth-scale: var(--bx-stepper-lens-rim-width, 0.3);
+    --bx-refraction-min-depth: 0px;
+    --bx-refraction-band: 1;
+    --bx-refraction-reflection-opacity: 0;
     --bx-refraction-magnification: var(--bx-stepper-magnification, 1.22);
     --bx-refraction-saturation: 1;
     --bx-refraction-contrast: 1;

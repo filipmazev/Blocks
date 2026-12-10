@@ -2,6 +2,8 @@ import type { InputSignal, InputSignalWithTransform, OutputEmitterRef, Signal, W
 
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, output, signal } from '@angular/core';
 
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
+
 import { BX_I18N, Color, ResolvableText, resolveText, resolveTokenToCssVar } from '@filip.mazev/blocks/core';
 import { injectComponentSurface } from '@filip.mazev/blocks/effects';
 
@@ -74,6 +76,8 @@ export class Card {
   public readonly headingLevel: InputSignal<number> = input(3);
   /** Card material/presentation variant using the shared Blocks semantic styles. Defaults to `'outlined'`. */
   public readonly variant: InputSignal<CardVariant> = input<CardVariant>('outlined');
+  /** Surface material defaults to opaque ('off'); opt selected showcase cards into shared refraction with 'auto' or 'on'. */
+  public readonly glassiness: InputSignal<GlassinessMode> = input<GlassinessMode>('off');
   /** Optional opaque presentation. Absent follows global appearance; false cannot override an active global or operating-system reduced-transparency preference. */
   public readonly opaque: InputSignal<boolean | undefined> = input<boolean | undefined>(undefined);
   /** Whether the card mounts shared decorative surface effects. Defaults to true; false preserves the themed card styling for dense static collections. */
@@ -107,6 +111,7 @@ export class Card {
       () => ({
         interactive: this.isClickable() && !this.disabled() && !this.isReadonly(),
         reducedTransparency: this.opaque(),
+        glassiness: this.glassiness(),
         emission: this.isClickable() ? 'var(--bx-card-highlight, var(--bx-primary))' : undefined
       }),
       () => this.surfaceEffects()

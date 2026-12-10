@@ -11,7 +11,7 @@
     --bx-glass-text: var(--bx-alert-color, var(--bx-alert-role-color));
     --bx-glass-radius: var(--bx-alert-radius, #{radius(lg)});
     --bx-glass-shadow: var(--bx-alert-shadow, #{shadow(sm)});
-    --bx-glass-min-opacity: var(--bx-alert-min-opacity, 0.2);
+    --bx-glass-min-opacity: var(--bx-alert-min-opacity, 0);
     --bx-glass-decoration-opacity: var(--bx-alert-light-opacity, 0.32);
     --bx-glass-rim-visibility: var(--bx-alert-rim-opacity, 0.8);
 
@@ -40,6 +40,7 @@
         inset: 0;
         z-index: -1;
         border-radius: inherit;
+        corner-shape: inherit;
         pointer-events: none;
         background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--bx-alert-emission) 6.4%, transparent), transparent 70%);
     }

@@ -1,16 +1,18 @@
-<bx-page-container pageDescription="Explore viewport signals, device detection, scroll locking, and shared helpers through focused examples.">
+<bx-page-container>
+    <bx-page-header pageDescription="Explore viewport signals, device detection, scroll locking, and shared helpers through focused examples.">
+    </bx-page-header>
+    <bx-stack class="catalog-toolbar" direction="responsive" align="center" justify="between" [gap]="3">
+        <bx-search-input
+            glassiness="auto"
+            class="utility-search"
+            ariaLabel="Search utilities"
+            placeholder="Search utilities or API names…"
+            subscriptSizing="dynamic"
+            [value]="query()"
+            (valueChange)="query.set($event ?? '')" />
+        <p class="result-count" role="status">{{ examples().length }} utilities</p>
+    </bx-stack>
     <bx-stack [gap]="6">
-        <bx-stack direction="responsive" align="center" justify="between" [gap]="3">
-            <bx-search-input
-                class="utility-search"
-                ariaLabel="Search utilities"
-                placeholder="Search utilities or API names…"
-                subscriptSizing="dynamic"
-                [value]="query()"
-                (valueChange)="query.set($event ?? '')" />
-            <p class="result-count" role="status">{{ examples().length }} utilities</p>
-        </bx-stack>
-
         <bx-grid minColumnWidth="20rem" [gap]="4">
             @for (entry of examples(); track entry.id) {
                 <bx-card class="utility-card" [title]="entry.title" [headingLevel]="2">
@@ -37,12 +39,12 @@
             title="Explore the foundations"
             message="All examples follow your active Blocks theme. Each utility has a dedicated demo and guide in the Utilities navigation." />
 
-        <section aria-labelledby="utility-scroll-heading">
+        <section class="playground-content-section" aria-labelledby="utility-scroll-heading">
             <h2 id="utility-scroll-heading">Scroll boundaries and progressive rendering</h2>
             <app-infinite-scroll-examples />
         </section>
 
-        <section aria-labelledby="utility-popup-heading">
+        <section class="playground-content-section" aria-labelledby="utility-popup-heading">
             <h2 id="utility-popup-heading">Owned popup interactions</h2>
             <p>The shared containsOverlayTarget helper keeps nested context surfaces owned by their parent menu.</p>
             <a bx-button variant="tonal" routerLink="/components/menu-item">Explore nested menu actions</a>

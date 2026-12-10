@@ -56,7 +56,7 @@
     min-inline-size: 0;
     min-block-size: 12rem;
     box-sizing: border-box;
-    border: 1px solid var(--bx-border-default);
+    border: 1px solid var(--bx-glass-edge, transparent);
     border-radius: radius(lg);
     background: linear-gradient(135deg, var(--bx-bg-surface), var(--bx-bg-surface-alt));
     overflow: clip;

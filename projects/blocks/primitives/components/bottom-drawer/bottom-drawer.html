@@ -2,6 +2,7 @@
     <div
         #surface
         bxSurface
+        bxSurfaceGlassiness="auto"
         data-bx-light-scope
         class="bx-drawer"
         [ngClass]="[sizeClass(), panelClass()]"
@@ -14,6 +15,7 @@
         [class.is-entering]="isEntering()"
         [class.is-closing]="isClosing()"
         [class.is-embedded]="embedded()"
+        [class.has-backdrop]="modal() && showBackdrop() && !embedded()"
         [class.is-busy]="busy()"
         [class.is-disabled]="disabled()"
         [attr.role]="modal() && !embedded() ? 'dialog' : null"

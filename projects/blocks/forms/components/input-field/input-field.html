@@ -10,6 +10,7 @@
     <div
         class="bx-input-wrapper"
         bxSurface
+        [bxSurfaceGlassiness]="resolvedGlassiness()"
         [class.is-invalid]="showError()"
         [class.is-outline]="resolvedAppearance() === 'outline'"
         [class.is-disabled]="effectiveDisabled()"

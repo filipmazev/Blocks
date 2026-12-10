@@ -2,10 +2,10 @@
 import type { IThemingServicePalettesState } from '@core/interfaces/itheming-service-palettes-state.interface';
 export const THEME_PALETTES: readonly IThemingServicePalettesState[] = [
   {
-    id: 'carbon-cobalt',
-    label: 'Carbon / Cobalt',
-    className: 'theme-carbon-cobalt',
-    colors: ['#292a2d', '#356fe8']
+    id: 'cobalt-azure',
+    label: 'Cobalt / Azure',
+    className: 'theme-cobalt-azure',
+    colors: ['#2678c2', '#407ba8']
   },
   {
     id: 'azure-ember',

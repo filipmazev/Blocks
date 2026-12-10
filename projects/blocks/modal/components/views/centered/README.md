@@ -62,3 +62,6 @@ rather than counting from the close request. Live reduced motion removes the tra
 ## Playground
 
 Open `/components/modal-centered` for a working example and its current value or action result.
+
+The opening/closing fade affects content rather than the optical surface, so glass can sample the page throughout the zoom. Large dialogs use the shared
+size-aware optical depth. Service-created dialogs do not pre-blur the whole page by default; `--bx-modal-backdrop-blur` remains an explicit override.

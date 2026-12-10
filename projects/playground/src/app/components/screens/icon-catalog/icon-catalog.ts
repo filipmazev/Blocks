@@ -15,6 +15,7 @@ import {
   Collapsible,
   InfiniteScrollDirective,
   PageContainer,
+  PageHeader,
   SidePanel,
   SidePanelFooterDirective,
   SidePanelHeaderDirective,
@@ -34,15 +35,15 @@ import {
 import { IconCatalogPreferencesService } from '@playground/components/screens/icon-catalog/services/icon-catalog-preferences.service';
 import { Readme } from '@playground/components/shared/readme/readme';
 import { ScrollToTop } from '@playground/components/shared/scroll-to-top/scroll-to-top';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 import { ThemeStudioService } from '@playground/services/theme-studio.service';
-
-import { Highlight } from 'ngx-highlightjs';
 
 @Component({
   selector: 'app-icon-catalog',
   imports: [
     PageContainer,
-    Highlight,
+    PageHeader,
+    CodeHighlightDirective,
     Icon,
     FormsModule,
     SearchInput,

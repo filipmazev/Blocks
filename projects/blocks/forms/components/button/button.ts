@@ -157,8 +157,8 @@ export class Button {
   public readonly interactive: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(true, { transform: booleanAttribute });
   /** Enable runtime glass lighting and deformation; defaults to true. Disable for dense collections while retaining button styling and semantics. */
   public readonly surfaceEffects: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(true, { transform: booleanAttribute });
-  /** Opt this button into backdrop refraction. Omitted buttons retain the existing material and lighting. */
-  public readonly glassiness: InputSignal<GlassinessMode | undefined> = input<GlassinessMode | undefined>();
+  /** Backdrop refraction defaults to 'auto'. Set 'off' for an opaque action; accessibility and browser capability take precedence. */
+  public readonly glassiness: InputSignal<GlassinessMode | undefined> = input<GlassinessMode | undefined>('auto');
 
   /** Emitted after a successful clipboard write; never includes clipboard contents. */
   public readonly copied: OutputEmitterRef<undefined> = output<undefined>();

@@ -18,6 +18,7 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IIconData } from '@filip.mazev/blocks/icons';
 import type { IBxOverlayContext } from '@primitives/interfaces/ibx-overlay-context.interface';
 import type { IResizeHandleEvent } from '@primitives/interfaces/iresize-handle-event.interface';
@@ -121,6 +122,8 @@ export class SidePanel {
   /** Open state, initially false. Two-way binding also receives Escape, close-control, and configured backdrop dismissal. Content stays mounted. */
   public readonly open: ModelSignal<boolean> = model(false);
 
+  /** Surface material defaults to opaque ('off'); 'auto' or 'on' opts into the shared refraction renderer, subject to accessibility preferences. */
+  public readonly glassiness: InputSignal<GlassinessMode> = input<GlassinessMode>('off');
   /** Stable surface ID for aria-controls integration. Defaults to an automatically generated unique identifier. */
   public readonly panelId: InputSignal<string> = input(`bx-side-panel-${uuidv4()}`);
   /** Physical entrance edge. Defaults to right; changes update an already-mounted panel. */

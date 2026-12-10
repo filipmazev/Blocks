@@ -422,7 +422,9 @@
             <bx-stack class="preview-stack" [gap]="2"><bx-card>Design</bx-card><bx-card>Engineering</bx-card><bx-card>Research</bx-card></bx-stack>
         }
         @case ('stepper') {
-            <bx-stepper mode="wizard" selectionMode="internal" readOnly="true" [steps]="gallerySteps" [linear]="false" />
+            <app-preview-frame [width]="480" [height]="220">
+                <bx-stepper mode="wizard" selectionMode="internal" readOnly="true" [steps]="gallerySteps" [linear]="false" />
+            </app-preview-frame>
         }
         @case ('suffix') {
             <bx-input-field label="Weight" value="12">
@@ -433,11 +435,13 @@
             <app-surface-preview />
         }
         @case ('tabs') {
-            <bx-tabs selectedValue="overview" [dragSelection]="false">
-                <bx-tab label="Overview" value="overview"><p>Project overview</p></bx-tab>
-                <bx-tab label="Activity" value="activity"><p>Recent activity</p></bx-tab>
-                <bx-tab label="Settings" value="settings"><p>Project settings</p></bx-tab>
-            </bx-tabs>
+            <app-preview-frame [width]="360" [height]="144">
+                <bx-tabs selectedValue="overview" [dragSelection]="false">
+                    <bx-tab label="Overview" value="overview"><p>Project overview</p></bx-tab>
+                    <bx-tab label="Activity" value="activity"><p>Recent activity</p></bx-tab>
+                    <bx-tab label="Settings" value="settings"><p>Project settings</p></bx-tab>
+                </bx-tabs>
+            </app-preview-frame>
         }
         @case ('tags') {
             <div class="preview-chip-row">

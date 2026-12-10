@@ -7,14 +7,14 @@
         "theme": {
             "type": "string",
             "description": "Select a Blocks palette for your UI.",
-            "enum": ["carbon-cobalt", "azure-ember", "violet-teal", "tangerine-indigo", "brick-rose-cyan", "lime-violet", "cyberpunk"],
+            "enum": ["cobalt-azure", "azure-ember", "violet-teal", "tangerine-indigo", "brick-rose-cyan", "lime-violet", "cyberpunk"],
             "x-prompt": {
                 "message": "Which palette would you like to use?",
                 "type": "list",
                 "items": [
                     {
-                        "value": "carbon-cobalt",
-                        "label": "Carbon / Cobalt"
+                        "value": "cobalt-azure",
+                        "label": "Cobalt / Azure"
                     },
                     {
                         "value": "azure-ember",
@@ -42,7 +42,7 @@
                     }
                 ]
             },
-            "default": "carbon-cobalt"
+            "default": "cobalt-azure"
         }
     }
 }

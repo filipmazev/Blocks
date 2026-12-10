@@ -15,7 +15,11 @@
 </bx-side-nav>
 <ng-template #navigationItem let-item let-compact="collapsed">
     @if (compact || item.children?.length || rootItemIds().has(item.id)) {
-        <bx-icon class="navigation-icon" size="20" [name]="item.icon?.name ?? 'folder'" />
+        <bx-icon
+            class="navigation-icon"
+            size="20"
+            [name]="item.icon?.name ?? 'folder'"
+            [color]="item.icon?.color ?? item.data?.icon?.color ?? config.itemIconColor" />
     }
     @if (!compact) {
         <span class="navigation-label">{{ item.label }}</span>

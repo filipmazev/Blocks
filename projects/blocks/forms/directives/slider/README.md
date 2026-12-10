@@ -24,11 +24,12 @@ The held thumb refracts the actual rail with a pressure-driven semantic tint. Th
 `glassiness` optionally overrides its default `auto` policy. Global Off, baseline and accessibility preferences still win. The resting thumb stays opaque.
 
 The held glass thumb magnifies the rail beneath it with a light tint and slight blur. A subtle contour follows the theme, and its highlight follows the local
-glass lighting. Its resting border and shadow return on release. Set `--bx-slider-magnification` to adjust the enlargement from its default `1.65`, and
+glass lighting. Its resting fill and shadow return on release. Set `--bx-slider-magnification` to adjust the enlargement from its default `1.65`, and
 `--bx-slider-lens-blur` to adjust blur from `0.4px`. It uses the current rail colors and value, including RTL. `--bx-slider-refraction-strength` (default
 `0.22`) and `--bx-slider-refraction-dispersion` (default `0`) tune the rim on Slider and RangeSlider. The held optic uses a single live transmission layer with
-a shallower bend for a smoother rail edge. With backdrop blur and no SVG refraction, a frosted CSS magnifier uses a neutral highlight and keeps the selected and
-unselected rail joined inside the thumb. Reduced transparency and increased contrast use an opaque thumb. Forced colors retains the native thumb.
+a continuous elliptical bend that fades smoothly toward the center. With backdrop blur and no SVG refraction, a frosted CSS magnifier uses a neutral highlight
+and keeps the selected and unselected rail joined inside the thumb. Reduced transparency and increased contrast use an opaque thumb. Forced colors retains the
+native thumb.
 
 The held thumb scales past its resting silhouette. That overflow is clipped on the slider's own shell, so a slider inside a scrolling panel never grows a scroll
 container; `--bx-slider-overflow-clip-margin` extends the painted region beyond the shell from its default `0.75rem`, which also keeps the focus ring and any
@@ -36,8 +37,8 @@ enlarged decoration visible.
 
 The control permanently reserves vertical room for its enlarged thumb, including custom `--bx-slider-thumb-size` values, so pressing does not change layout.
 `--bx-slider-vertical-padding` defaults to shared spacing 2 on each side, in addition to the larger of spacing 10 or 1.25 times the thumb diameter. RangeSlider
-uses the same height and rail center. The held thumb has no border width, avoiding an inner rounded-overflow clip that flattened its upper and lower edges in
-Chrome at enlarged zoom. The resting border returns after the pressure spring settles.
+uses the same height and rail center. The thumb has no border width, and the held optical pane owns its rounded clip. This avoids duplicate clipping that
+flattened its upper and lower edges in Chrome at enlarged zoom. The resting fill and shadow return after the pressure spring settles.
 
 ## Labels and ticks
 

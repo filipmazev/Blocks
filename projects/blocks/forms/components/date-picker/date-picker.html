@@ -15,6 +15,7 @@
                     <div
                         bxSurface
                         class="bx-date-trigger is-range-endpoint has-label"
+                        [bxSurfaceGlassiness]="resolvedGlassiness()"
                         [class.is-open]="isOpen()"
                         [class.is-floating]="editable() ? isFloating() : endpoint === 'start' ? !!displayStart() : !!displayEnd()"
                         [class.is-invalid]="showError() || !!parseError()"
@@ -84,6 +85,7 @@
             <div
                 bxSurface
                 class="bx-date-trigger is-editable is-range"
+                [bxSurfaceGlassiness]="resolvedGlassiness()"
                 [class.has-label]="!!label()"
                 [class.is-open]="isOpen()"
                 [class.is-floating]="isFloating()"
@@ -168,6 +170,7 @@
             <div
                 bxSurface
                 class="bx-date-trigger is-editable"
+                [bxSurfaceGlassiness]="resolvedGlassiness()"
                 [class.has-label]="!!label()"
                 [class.is-open]="isOpen()"
                 [class.is-floating]="isFloating()"
@@ -232,6 +235,7 @@
                 type="button"
                 bxSurface
                 class="bx-date-trigger"
+                [bxSurfaceGlassiness]="resolvedGlassiness()"
                 [class.has-label]="!!label()"
                 [class.is-open]="isOpen()"
                 [class.is-floating]="isFloating()"

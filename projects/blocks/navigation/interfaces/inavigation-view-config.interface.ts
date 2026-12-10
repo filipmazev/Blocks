@@ -1,6 +1,6 @@
 import type { IBreadcrumbTrailConfig } from '@filip.mazev/blocks/primitives';
 
-import { ResolvableText } from '@filip.mazev/blocks/core';
+import { ResolvableText, ThemedColor } from '@filip.mazev/blocks/core';
 
 import { NavigationSide } from '@navigation/types/navigation-view.types';
 
@@ -14,6 +14,8 @@ export interface INavigationViewConfig {
   searchable?: boolean;
   /** Show leading icons in expanded item rows. Defaults to true; compact rows always retain an icon. */
   showItemIcons?: boolean;
+  /** Default leading item and section icon color using typed Blocks tokens or light/dark token pairs. SideNav defaults to primary; explicit icon colors take precedence. TopNav inherits text when omitted. */
+  itemIconColor?: ThemedColor;
   /** Show icons beside expanded section headings. Defaults to true; compact section triggers always retain an icon. */
   showSectionIcons?: boolean;
   /** Whether the navigation search guide is shown. Optional. */

@@ -1,9 +1,27 @@
 /* Generated from effects.scss by tools/build-effects-styles.mjs. */
+/* stylelint-disable-next-line scss/at-function-pattern -- The underscore keeps this Sass helper private. */
+/* IMPORTANT: Geometry is a design-system concern shared by every component. Keep semantic radius, rendered radius, shape type,
+   corner smoothing and content clearance separate; never substitute one for another.
+   `geometry()` reads a `--bx-geometry-*` token; `concentric-radius()` clamps an inner radius at zero; `corner-depth()`,
+   `smoothing-exponent()`, `radius-compensation()` and `compensated-radius()` describe superellipse corner depth; `curvature-inset()`
+   and `capsule-inset()` return the inset that keeps content clear of a curved boundary; `optical-correction()` and `optical-padding()`
+   return the bounded icon-side padding; `curvature-clearance()` and `continuous-corners()` emit the live custom properties and the
+   progressive `corner-shape` enhancement. Public contracts are documented in the geometry guide. */
 :where([data-bx-surface]) {
+    /* IMPORTANT: Resolve material locally so plain parent cards do not suppress nested glass controls. */
+    --bx-glass-contour-material: 1;
+    --bx-glass-environment-diffuse: 0;
+    --bx-glass-environment-gain: 1;
+    --bx-glass-environment-spread: 1;
     /* IMPORTANT: Resolve the opaque material locally; nested surfaces must not inherit a parent's fallback color. */
     --bx-glass-opaque-surface: var(--bx-glass-surface, var(--bx-bg-surface, Canvas));
+    --bx-refraction-default-max-displacement: var(--bx-geometry-refraction-max-displacement, 96px);
+    --bx-refraction-default-min-depth: var(--bx-geometry-refraction-min-depth, 16px);
+    --bx-refraction-default-depth-fraction: var(--bx-geometry-refraction-depth-fraction, 0.08);
+    --bx-refraction-default-depth-scale: var(--bx-geometry-refraction-depth-scale, 1.5);
+    --bx-refraction-default-band: var(--bx-geometry-refraction-band, 0.85);
     position: relative;
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge, var(--bx-border-subtle, GrayText));
+    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge, transparent);
     border-radius: var(--bx-glass-radius, var(--bx-rounded-lg, 0));
 }
 
@@ -15,7 +33,7 @@
     backdrop-filter: blur(var(--bx-glass-blur, var(--bx-glass-material-blur, 10px))) saturate(1.15);
     box-shadow: var(--bx-glass-shadow, var(--bx-shadow-surface, 0 2px 6px rgba(0, 0, 0, 0.08)));
     color: var(--bx-glass-text, var(--bx-text-primary, CanvasText));
-    border-color: var(--bx-glass-edge, var(--bx-border-subtle, GrayText));
+    border-color: var(--bx-glass-edge, transparent);
 }
 
 [data-bx-surface],
@@ -26,6 +44,10 @@
     --bx-glass-material-opacity: calc(
         0.06 + 1.02 * var(--bx-glass-material-strength) - 0.28 * var(--bx-glass-material-strength) * var(--bx-glass-material-strength)
     );
+}
+
+[data-bx-surface][data-bx-material='glass'] {
+    --bx-glass-material-opacity: clamp(0, 0.72 + 0.2 * var(--bx-glass-material-strength, 0.442), 1);
 }
 
 .bx-glass-decoration {
@@ -71,11 +93,16 @@
     pointer-events: none;
     border-radius: inherit;
     corner-shape: inherit;
-    opacity: 0.03;
-    background: radial-gradient(ellipse at 25% 0%, white, transparent 68%);
+    opacity: calc(0.03 * var(--bx-glass-light-strength, 0));
+    background: radial-gradient(
+        ellipse at var(--bx-glass-light-x, 50%) var(--bx-glass-light-y, 50%),
+        var(--bx-glass-light-color, transparent),
+        transparent 68%
+    );
 }
 
 .bx-glass-ambient,
+.bx-glass-diffuse-edge,
 .bx-glass-pressure,
 .bx-glass-contribution {
     position: absolute;
@@ -86,11 +113,39 @@
 }
 
 .bx-glass-ambient {
+    isolation: isolate;
+}
+
+.bx-glass-diffuse-edge {
+    mix-blend-mode: screen;
+}
+
+.bx-glass-ambient,
+.bx-glass-diffuse-edge {
+    /* IMPORTANT: Screen blending combines received colors without one sample painting over another; it stays confined to this decorative backing. */
+    background-blend-mode: screen;
     transition:
         --bx-glass-environment-color-0 64ms linear,
         --bx-glass-environment-color-1 64ms linear,
         --bx-glass-environment-color-2 64ms linear,
-        --bx-glass-environment-color-3 64ms linear;
+        --bx-glass-environment-color-3 64ms linear,
+        --bx-glass-environment-color-4 64ms linear,
+        --bx-glass-environment-color-5 64ms linear,
+        --bx-glass-environment-color-6 64ms linear,
+        --bx-glass-environment-color-7 64ms linear,
+        --bx-glass-environment-color-8 64ms linear,
+        --bx-glass-environment-color-9 64ms linear,
+        --bx-glass-environment-color-10 64ms linear,
+        --bx-glass-environment-color-11 64ms linear,
+        --bx-glass-environment-color-12 64ms linear,
+        --bx-glass-environment-color-13 64ms linear,
+        --bx-glass-environment-color-14 64ms linear,
+        --bx-glass-environment-color-15 64ms linear;
+}
+
+.high-contrast .bx-glass-ambient,
+.bx-high-contrast-scope .bx-glass-ambient {
+    display: none;
 }
 
 .bx-glass-pressure {
@@ -199,7 +254,8 @@
 }
 
 [data-bx-reduced-motion='true'] > .bx-glass-rim > .bx-glass-environment,
-[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient {
+[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient,
+[data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-ambient > .bx-glass-diffuse-edge {
     transition: none;
 }
 
@@ -210,22 +266,60 @@
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
-    padding: 1px;
+    padding: var(--bx-border-width, 1px);
     box-sizing: border-box;
     display: none;
-    opacity: var(--bx-glass-rim-visibility, 1);
+    background:
+        radial-gradient(
+            ellipse 60% 65% at 50% 0%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-color, white)
+                    calc(100% * var(--bx-glass-contour-top-opacity, 0.28) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 60% 65% at 50% 100%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-color, white)
+                    calc(100% * var(--bx-glass-contour-bottom-opacity, 0.16) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 65% 60% at 0% 50%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-side-color, var(--bx-text-primary, CanvasText))
+                    calc(100% * var(--bx-glass-contour-side-opacity, 0) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        ),
+        radial-gradient(
+            ellipse 65% 60% at 100% 50%,
+            color-mix(
+                in srgb,
+                var(--bx-glass-contour-side-color, var(--bx-text-primary, CanvasText))
+                    calc(100% * var(--bx-glass-contour-side-opacity, 0) * var(--bx-glass-contour-highlight, 1) * var(--bx-glass-contour-material, 1)),
+                transparent
+            ),
+            transparent 90%
+        );
 }
-
 @supports (-webkit-mask-composite: xor) {
     .bx-glass-rim {
         display: block;
-        mask:
-            linear-gradient(#ffffff 0 0) content-box,
-            linear-gradient(#ffffff 0 0);
+        /* IMPORTANT: Older WebKit needs the prefixed masks to cut out the face instead of painting over content. */
+        /* stylelint-disable-next-line property-no-vendor-prefix */
         -webkit-mask:
             linear-gradient(#ffffff 0 0) content-box,
             linear-gradient(#ffffff 0 0);
-        mask-composite: xor;
+        /* stylelint-disable-next-line property-no-vendor-prefix */
         -webkit-mask-composite: xor;
     }
 }
@@ -238,6 +332,10 @@
         mask-composite: exclude;
     }
 }
+.bx-glass-rim {
+    opacity: var(--bx-glass-rim-visibility, 1);
+}
+
 [data-bx-glass-renderer='enhanced'] > .bx-glass-decoration::before,
 [data-bx-glass-renderer='enhanced']:not([data-bx-refraction]) > .bx-glass-decoration::after {
     content: '';
@@ -273,10 +371,17 @@
     outline-offset: -2px;
 }
 
+/* IMPORTANT: Opaque content and field surfaces do not create a backdrop root, so their floating controls can refract local content. */
+[data-bx-surface][data-bx-material='opaque'] {
+    background: var(--bx-glass-opaque-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
 [data-bx-surface][data-bx-reduced-transparency='true'] {
     background: var(--bx-glass-opaque-surface) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
 [data-bx-reduced-transparency='true'] > .bx-glass-decoration::before,
@@ -296,8 +401,8 @@
 @media (prefers-reduced-transparency: reduce) {
     [data-bx-surface]:not([data-bx-reduced-transparency='false']) {
         background: var(--bx-glass-opaque-surface) !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
 }
 [data-bx-reduced-motion='true'] > .bx-glass-decoration > .bx-glass-light,
@@ -319,8 +424,8 @@
     }
     [data-bx-surface] {
         background: var(--bx-glass-opaque-surface) !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
     .bx-glass-rim,
     .bx-glass-light,
@@ -337,10 +442,10 @@
         border: 1px solid ButtonText;
         box-shadow: none;
     }
-    [data-bx-surface] {
+    [data-bx-surface][data-bx-material] {
         background: Canvas !important;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
     .bx-glass-rim,
     .bx-glass-light,
@@ -353,40 +458,35 @@
 }
 /* IMPORTANT: SVG displacement and reflection masks adapted from Nordify (MIT). Imported once through effects.scss; component styles must not emit these rules. Preferences override the material even before the runtime's change listener runs. */
 [data-bx-refraction] {
-    --bx-refraction-material-opacity: clamp(0, var(--bx-refraction-min-opacity, 0.72) + 0.2 * var(--bx-glass-material-strength, 0.442), 1);
+    --bx-refraction-material-opacity: clamp(
+        0,
+        max(var(--bx-refraction-min-opacity, 0), var(--bx-glass-min-opacity, 0), var(--bx-glass-opacity, var(--bx-glass-material-opacity, 0.4))),
+        1
+    );
+    --bx-refraction-tint-opacity: max(var(--bx-refraction-material-opacity), var(--bx-glass-min-opacity, 0), var(--bx-glass-opacity, 0));
     --bx-refraction-blur: max(
         var(--bx-refraction-min-blur, 0.5px),
         var(--bx-glass-blur, calc(0.5px + 12px * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442)))
     );
-    --bx-refraction-backdrop: blur(var(--bx-refraction-blur)) saturate(var(--bx-refraction-saturation, 1.15)) contrast(var(--bx-refraction-contrast, 0.94));
+    --bx-refraction-backdrop: blur(var(--bx-refraction-blur)) saturate(var(--bx-refraction-saturation, 1.15)) contrast(var(--bx-refraction-contrast, 1));
 }
 
 [data-bx-refraction='true'] {
     background: transparent !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
-[data-bx-refraction='fallback']:where(:not([data-bx-surface] [data-bx-surface])) {
+/* IMPORTANT: Visibility suspension must keep a readable backing until the optical pane resumes after scrolling. */
+[data-bx-refraction='true']:where(:has(> .bx-refraction-pane[hidden])) {
+    background: var(--bx-glass-opaque-surface) !important;
+}
+
+[data-bx-surface][data-bx-refraction='fallback'] {
     -webkit-backdrop-filter: var(--bx-refraction-backdrop);
     backdrop-filter: var(--bx-refraction-backdrop);
 }
 
-[data-bx-refraction='true']:is(
-    :active[data-bx-surface-interactive='true'],
-    [aria-pressed='true'],
-    [aria-selected='true'],
-    [aria-checked='true'],
-    [aria-expanded='true'][aria-haspopup]:not([aria-haspopup='false'])
-) {
-    --bx-refraction-state-opacity: 0.9;
-}
-
-@property --bx-refraction-reflection-overhang {
-    syntax: 'auto | <length>';
-    inherits: false;
-    initial-value: auto;
-}
 .bx-refraction-layer {
     position: absolute;
     inset: 0;
@@ -397,17 +497,6 @@
     visibility: var(--bx-refraction-layer-visibility, inherit);
 }
 
-.bx-refraction-tick {
-    pointer-events: none;
-    visibility: var(--bx-refraction-layer-visibility, inherit);
-    opacity: var(--bx-refraction-layer-opacity, 1);
-    background: rgba(128, 128, 128, 0.004);
-}
-
-.bx-refraction-tick[data-tick] {
-    background: rgba(128, 128, 128, 0.008);
-}
-
 .bx-refraction-defs {
     position: absolute;
     width: 0;
@@ -416,59 +505,28 @@
     pointer-events: none;
 }
 
-.bx-refraction-reflect {
-    z-index: -1;
-    border-radius: 0;
-    mask-repeat: no-repeat;
-    -webkit-mask-repeat: no-repeat;
-    opacity: calc(var(--bx-refraction-reflection-opacity, 1) * var(--bx-refraction-layer-opacity, 1));
-}
-
 .bx-refraction-pane {
-    transform: translateZ(0);
+    box-sizing: border-box;
     opacity: var(--bx-refraction-layer-opacity, 1);
-    background-image: linear-gradient(var(--bx-refraction-tint, transparent), var(--bx-refraction-tint, transparent));
-    background-color: color-mix(
-        in srgb,
-        var(--bx-glass-surface, var(--bx-bg-surface, Canvas))
-            calc(
-                max(
-                        var(--bx-glass-min-opacity, 0),
-                        var(--bx-glass-opacity, 0),
-                        var(--bx-refraction-state-opacity, 0),
-                        var(--bx-refraction-material-opacity, 0.72)
-                    ) *
-                    100%
-            ),
-        transparent
-    );
 }
 
-.bx-glass-lens[data-bx-refraction] > .bx-glass-rim {
-    padding: var(--bx-lens-rim-width, 1px);
-    background: linear-gradient(
-        to bottom right,
-        color-mix(in srgb, var(--bx-lens-rim-color, white) 75%, transparent),
-        color-mix(in srgb, var(--bx-lens-rim-color, white) 20%, transparent) 38%,
-        transparent 57%,
-        color-mix(in srgb, var(--bx-lens-rim-color, white) 50%, transparent)
-    );
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-    .bx-glass-lens[data-bx-refraction] > .bx-glass-rim {
-        background: none;
-    }
-}
-.bx-refraction-tick {
+/* IMPORTANT: Keep the loading material tinted until decoded maps let the shared filter own the complete optical composition. */
+.bx-refraction-pane::before {
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     corner-shape: inherit;
-    z-index: -3;
+    background-image: linear-gradient(var(--bx-refraction-tint, transparent), var(--bx-refraction-tint, transparent));
+    background-color: color-mix(in srgb, var(--bx-glass-surface, var(--bx-bg-surface, Canvas)) calc(var(--bx-refraction-tint-opacity) * 100%), transparent);
 }
 
-[data-bx-refraction='true'] [data-bx-surface] {
+/* IMPORTANT: A ready filter already composites semantic tint and reflection from one backdrop; do not paint a second fill over that result. */
+.bx-refraction-pane[data-bx-optics-ready]::before {
+    display: none;
+}
+
+[data-bx-refraction='true'] [data-bx-surface]:not([data-bx-refraction]) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
@@ -500,14 +558,6 @@
         background: Canvas !important;
     }
 }
-/* stylelint-disable-next-line scss/at-function-pattern -- The underscore keeps this Sass helper private. */
-/* IMPORTANT: Geometry is a design-system concern shared by every component. Keep semantic radius, rendered radius, shape type,
-   corner smoothing and content clearance separate; never substitute one for another.
-   `geometry()` reads a `--bx-geometry-*` token; `concentric-radius()` clamps an inner radius at zero; `corner-depth()`,
-   `smoothing-exponent()`, `radius-compensation()` and `compensated-radius()` describe superellipse corner depth; `curvature-inset()`
-   and `capsule-inset()` return the inset that keeps content clear of a curved boundary; `optical-correction()` and `optical-padding()`
-   return the bounded icon-side padding; `curvature-clearance()` and `continuous-corners()` emit the live custom properties and the
-   progressive `corner-shape` enhancement. Public contracts are documented in the geometry guide. */
 /* IMPORTANT: Spring overshoot must not enlarge the menu or listbox scrollable area. */
 .bx-selection-layer {
     position: absolute;

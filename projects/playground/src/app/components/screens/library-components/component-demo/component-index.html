@@ -16,10 +16,15 @@
                     Designing a screen? <a target="_blank" rel="noopener noreferrer" [href]="figmaLibraryUrl">Open the Blocks Figma library</a> for components,
                     tokens and responsive examples.
                 </p>
-            </bx-page-header>
 
-            <div class="catalog-filters">
+                <div class="catalog-summary">
+                    <p role="status">Showing {{ visibleEntries().length }} of {{ filtered().length }} components and directives</p>
+                    <p>{{ groups().length }} {{ groups().length === 1 ? 'category' : 'categories' }}</p>
+                </div>
+            </bx-page-header>
+            <div class="catalog-filters catalog-toolbar">
                 <bx-search-input
+                    glassiness="auto"
                     ariaLabel="Search components"
                     placeholder="Search names, purposes, or selectors…"
                     subscriptSizing="dynamic"
@@ -27,6 +32,7 @@
                     (ngModelChange)="updateSearch($event ?? '')" />
                 @if (categories().length > 1) {
                     <bx-multi-select
+                        glassiness="auto"
                         label="Categories"
                         placeholder="All categories"
                         floatLabel="always"
@@ -38,11 +44,6 @@
                         [ngModel]="selectedCategories()"
                         (ngModelChange)="updateCategories($event)" />
                 }
-            </div>
-
-            <div class="catalog-summary">
-                <p role="status">Showing {{ visibleEntries().length }} of {{ filtered().length }} components and directives</p>
-                <p>{{ groups().length }} {{ groups().length === 1 ? 'category' : 'categories' }}</p>
             </div>
 
             <div
@@ -57,26 +58,27 @@
                 [infiniteScrollThreshold]="600"
                 (scrollEnd)="renderMore()">
                 @for (group of groups(); track group.title) {
-                    <div class="catalog-category-heading">
-                        <h2>{{ group.title }}</h2>
-                        <bx-divider [decorative]="true" />
-                    </div>
-                    <div class="catalog-grid" [attr.aria-label]="group.title">
-                        @for (entry of group.entries; track entry.id) {
-                            <article bxSurface class="component-card">
-                                <div class="component-preview" bxSurface aria-hidden="true" inert>
-                                    <app-component-preview [kind]="previewKind(entry)" />
-                                </div>
-                                <div class="component-body">
-                                    <h3>
-                                        <a class="component-link" [routerLink]="componentRoute(entry)">{{ entry.title }}</a>
-                                    </h3>
-                                    <p>{{ entry.description }}</p>
-                                    <code class="component-selector">{{ entry.selector }}</code>
-                                </div>
-                            </article>
-                        }
-                    </div>
+                    <section class="playground-content-section catalog-category">
+                        <div class="catalog-category-heading">
+                            <h2>{{ group.title }}</h2>
+                        </div>
+                        <div class="catalog-grid" [attr.aria-label]="group.title">
+                            @for (entry of group.entries; track entry.id) {
+                                <article class="component-card">
+                                    <div class="component-preview" aria-hidden="true" inert>
+                                        <app-component-preview [kind]="previewKind(entry)" />
+                                    </div>
+                                    <div class="component-body">
+                                        <h3>
+                                            <a class="component-link" [routerLink]="componentRoute(entry)">{{ entry.title }}</a>
+                                        </h3>
+                                        <p>{{ entry.description }}</p>
+                                        <code class="component-selector">{{ entry.selector }}</code>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
                 } @empty {
                     <bx-card class="empty-results" [surfaceEffects]="false">
                         <h2>No components found</h2>

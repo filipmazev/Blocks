@@ -1,6 +1,13 @@
 @use 'geometry' as *;
 @use 'mixins' as *;
 
+@mixin panel-environment {
+    --bx-glass-edge: transparent;
+    --bx-glass-environment-diffuse: 1;
+    --bx-glass-environment-gain: var(--bx-panel-environment-gain, 4);
+    --bx-glass-environment-spread: var(--bx-panel-environment-spread, 1.5);
+}
+
 @mixin panel-frame {
     display: flex;
     flex-direction: column;
@@ -17,7 +24,7 @@
     --bx-glass-surface: #{$background};
     --bx-glass-text: #{$text};
     --bx-glass-shadow: #{shadow(modal)};
-    --bx-glass-min-opacity: var(--bx-panel-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1));
+    --bx-glass-min-opacity: var(--bx-panel-material-opacity, 0);
     --bx-glass-rim-opacity: 1;
 
     background: $background;
@@ -34,11 +41,8 @@
         $text: var(--bx-modal-text, var(--bx-panel-text, var(--bx-text-primary)))
     );
 
-    --bx-glass-min-opacity: max(
-        var(--bx-panel-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1)),
-        var(--bx-modal-material-opacity, 0)
-    );
-    --bx-refraction-min-opacity: max(0.72, var(--bx-modal-material-opacity, 0.52));
+    --bx-glass-min-opacity: max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0));
+    --bx-refraction-min-opacity: var(--bx-modal-material-opacity, 0);
 
     @if $dimming {
         /* IMPORTANT: An outer shadow dims only outside the translucent surface, leaving its sampled background free of scrim tint. */
@@ -119,10 +123,10 @@
 @mixin dropdown-material {
     // IMPORTANT: A floating panel must not inherit its trigger's material opacity floor; shared opaque and accessibility fallbacks remain authoritative.
     --bx-glass-min-opacity: var(--bx-dropdown-min-opacity, 0);
-    --bx-glass-opacity: var(--bx-dropdown-opacity, min(1, var(--bx-glass-material-opacity, 0.5) + 0.18));
-    --bx-refraction-min-opacity: var(--bx-dropdown-refraction-opacity, 0.72);
-    --bx-refraction-strength: var(--bx-dropdown-refraction-strength, 0.9);
-    --bx-refraction-dispersion: var(--bx-dropdown-refraction-dispersion, 0.28);
+    --bx-glass-opacity: var(--bx-dropdown-opacity, var(--bx-glass-material-opacity, 0.4));
+    --bx-refraction-min-opacity: var(--bx-dropdown-refraction-opacity, 0);
+    --bx-refraction-strength: var(--bx-dropdown-refraction-strength, 1);
+    --bx-refraction-dispersion: var(--bx-dropdown-refraction-dispersion, 0.26);
 
     @include continuous-corners(geometry(smoothing-surface, true));
 

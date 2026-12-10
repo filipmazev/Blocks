@@ -3,6 +3,11 @@
  */
 export interface IScrollLockConfig {
   /**
+   * Optional popup trigger whose scrollable ancestors freeze with this lock, including nested page and dialog scrollers. Popup content remains scrollable.
+   * Omission locks the document and explicitly registered containers only. Ancestors are released independently when this owner closes.
+   */
+  origin?: Element;
+  /**
    * Elements whose descendants may keep receiving scroll input while page scrolling is locked. Use it for an overlay panel that must stay scrollable when
    * automatic nested-scroller detection is not enough. Optional.
    */

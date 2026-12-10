@@ -19,7 +19,7 @@ ng add @filip.mazev/blocks
 
 When you run the command above, the Angular CLI will execute our custom schematic to handle the boilerplate for you:
 
-- Palette selection: Carbon / Cobalt is the CLI default. Azure / Ember, Violet / Teal, Tangerine / Indigo, Brick Rose / Cyan, Lime / Violet, and Cyberpunk are
+- Palette selection: Cobalt / Azure is the CLI default. Azure / Ember, Violet / Teal, Tangerine / Indigo, Brick Rose / Cyan, Lime / Violet, and Cyberpunk are
   also available. Use `--theme=azure-ember` to select Azure / Ember.
 - Dependency Management: Automatically adds the latest versions of the Blocks ecosystem to your package.json and runs npm install.
 - SCSS Injection: Intelligently locates your project's global stylesheet (styles.scss or styles.sass) and injects the required @use statements, mixins, and both
@@ -40,11 +40,11 @@ Then, manually configure your styles.scss:
 
 @layer base {
     :root {
-        @include bx-theme($carbon-cobalt-light-theme);
+        @include bx-theme($cobalt-azure-light-theme);
     }
 
     [data-theme='dark'] {
-        @include bx-theme($carbon-cobalt-dark-theme);
+        @include bx-theme($cobalt-azure-dark-theme);
     }
 }
 ```
@@ -57,8 +57,8 @@ Use paired palette IDs consistently in the CLI and `ThemingService.setPalette()`
 ng add @filip.mazev/blocks --theme=azure-ember
 ```
 
-The Sass exports use the same names: `$azure-ember-light-theme` and `$azure-ember-dark-theme`. Carbon / Cobalt is the installer default; the playground starts
-with Carbon / Cobalt. Only the current palette IDs and Sass names are supported.
+The Sass exports use the same names: `$azure-ember-light-theme` and `$azure-ember-dark-theme`. Cobalt / Azure is the installer default; the playground starts
+with Cobalt / Azure. Only the current palette IDs and Sass names are supported.
 
 Buttons and tabs accept `color="accent"` for the second tone. Icons and custom components can use semantic tokens such as `text-accent`, `accent-subtle`,
 `on-accent`, and `border-accent`. Canvas backgrounds stay neutral; status roles keep their meaning. See

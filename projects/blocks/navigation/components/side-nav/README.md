@@ -24,6 +24,10 @@ import {
 `SideNavConfig` aliases `ISideNavConfig`; `NavItem` aliases the resolved `INavigationItem` contract. Interfaces follow the library's `I` naming convention.
 Import all three components/directives in the shell's Angular `imports`.
 
+Leading item and section icons default to the primary color. Set `itemIconColor` in instance configuration or shared `sideNav` defaults to any typed Blocks
+`ThemedColor`, including light/dark token pairs. An explicit `item.icon.color`, route icon color or section icon color takes precedence. Custom item templates
+can bind the same configuration value to `bx-icon`; disclosure arrows retain the readable row foreground.
+
 ## Working usage and withInAppNavigation
 
 Declare sections once, attach metadata to Angular routes, and provide the same configuration to navigation. Nested routes inherit the parent's section;
@@ -168,26 +172,32 @@ configurations are not enumerated.
 
 ## Appearance and customization
 
+The strongly tinted backing receives soft, dispersed color from nearby visible content through the shared lighting sampler. This does not enable backdrop
+refraction or add a full-size blur pass. `--bx-panel-environment-gain` defaults to `4` (clamped to `0–4`; `0` disables this reception), and
+`--bx-panel-environment-spread` defaults to `1.5` (clamped to `0.5–3`) to control how far sampled light spreads inward. Foregrounds keep their semantic colors;
+forced colors and high contrast suppress decorative reception. Explicit lighting scopes and modal boundaries remain isolated.
+
 Use application-wide `sideNav` defaults in `defineNavigation`, then instance overrides. Nested configuration updates should preserve unrelated keys, e.g.
 `config.update(value => ({ ...value, side: 'right' }))`.
 
-| CSS variable                                                                  | Default                                                                     |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `--bx-side-nav-width`                                                         | Resolved `width` configuration                                              |
-| `--bx-side-nav-collapsed-width`                                               | Resolved `collapsedWidth` configuration                                     |
-| `--bx-side-nav-icon-center`                                                   | Half the rail's inner width; shared centerline for brand and controls       |
-| `--bx-side-nav-header-padding-inline-start`                                   | Automatic leading-visual alignment; ordinary padding for text-only content  |
-| `--bx-side-nav-footer-padding-inline-start`                                   | Automatic leading-visual alignment; ordinary padding for text-only content  |
-| `--bx-nav-icon-column-size`                                                   | Item icon column computed from rail width, padding and scrollbar gutters    |
-| `--bx-side-nav-height`                                                        | `38rem` for inline panels                                                   |
-| `--bx-side-nav-item-radius`                                                   | Shared medium radius                                                        |
-| `--bx-side-nav-item-background`                                               | Transparent, over the shared panel/menu surface                             |
-| `--bx-side-nav-item-hover-background`, `--bx-side-nav-item-active-background` | Shared accent tonal surfaces; only the active route has the selected border |
-| `--bx-side-nav-item-gap`                                                      | Shared spacing 2 (`0.5rem`) between adjacent items                          |
-| `--bx-side-nav-duration`, `--bx-side-nav-easing`                              | `250ms`, `ease`; reduced motion takes precedence                            |
-| `--bx-side-nav-label-duration`                                                | `90ms` label fade as desktop expansion finishes; reduced motion skips it    |
-| `--bx-side-nav-backdrop`                                                      | Shared backdrop color with a neutral scrim fallback                         |
-| `--bx-side-nav-material-opacity`                                              | Global material + 45 opacity points; minimum 52%, default about 90.6%       |
+| CSS variable                                                                  | Default                                                                                       |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `--bx-side-nav-width`                                                         | Resolved `width` configuration                                                                |
+| `--bx-side-nav-collapsed-width`                                               | Resolved `collapsedWidth` configuration                                                       |
+| `--bx-side-nav-icon-center`                                                   | Half the rail's inner width; shared centerline for brand and controls                         |
+| `--bx-side-nav-header-padding-inline-start`                                   | Automatic leading-visual alignment; ordinary padding for text-only content                    |
+| `--bx-side-nav-footer-padding-inline-start`                                   | Automatic leading-visual alignment; ordinary padding for text-only content                    |
+| `--bx-nav-icon-column-size`                                                   | Item icon column computed from rail width, padding and scrollbar gutters                      |
+| `--bx-side-nav-height`                                                        | `38rem` for inline panels                                                                     |
+| `--bx-side-nav-item-radius`                                                   | Shared medium radius                                                                          |
+| `--bx-side-nav-item-background`                                               | Transparent, over the shared panel/menu surface                                               |
+| `--bx-side-nav-item-hover-background`, `--bx-side-nav-item-active-background` | Neutral `--bx-bg-neutral` links/disclosures; `--bx-bg-neutral-hover` selection with no border |
+| `--bx-side-nav-item-hover-color`                                              | Primary text on link/disclosure hover                                                         |
+| `--bx-side-nav-item-gap`                                                      | Shared spacing 2 (`0.5rem`) between adjacent items                                            |
+| `--bx-side-nav-duration`, `--bx-side-nav-easing`                              | `250ms`, `ease`; reduced motion takes precedence                                              |
+| `--bx-side-nav-label-duration`                                                | `90ms` label fade as desktop expansion finishes; reduced motion skips it                      |
+| `--bx-side-nav-backdrop`                                                      | Shared backdrop color with a neutral scrim fallback                                           |
+| `--bx-side-nav-material-opacity`                                              | Global material + 45 opacity points; minimum 52%, default about 90.6%                         |
 
 Section headings and disclosure rows use the restrained `smoothing-item` continuous-corner enhancement and follow `--bx-side-nav-item-radius`. The rail keeps
 its square panel edges, and every icon action keeps its circular silhouette.
@@ -255,8 +265,10 @@ opacity with `var(--bx-side-nav-label-transition-duration, 0ms)`. These inherite
 indicators outside the faded text.
 
 The background and search use Blocks surfaces. Rows reuse their containing surface, and nested lists remain inside the same themed panel. Standard semantic
-colors, focus styles, forced colors, reduced transparency, and opaque presentation remain available through Blocks. Programmatic row focus does not apply the
-hover fill; keyboard focus keeps its visible outline, and route selection belongs only to the most-specific active item.
+colors, focus styles, forced colors, reduced transparency, and opaque presentation remain available through Blocks. Programmatic row focus follows the browser’s
+visible-focus behavior. Page links and disclosure arrows use the same neutral element hover fill for pointer and keyboard focus. Keyboard focus keeps its
+visible outline, and route selection belongs only to the most-specific active item. The panel has an ordinary border along its content-facing edge
+(`--bx-side-nav-border`, falling back to `--bx-border-default`) without a resting sheen; environmental lighting remains available.
 
 ```html
 <ng-template #item let-entry let-active="active" let-compact="collapsed">
@@ -314,8 +326,8 @@ that result into view, preserving search-field focus. Clearing without a success
 Search temporarily expands a compact rail without changing its saved preference. Search covers the currently supplied tree, not unloaded or remote results.
 
 Search results use muted parent paths without floating arrows, extra selection colors, or outlines. The page link and its separate disclosure have independent
-hover and focus surfaces; selection belongs to the page link. The legacy `showSearchGuide` option is ignored, and the former guide CSS variables and
-`--bx-side-nav-item-highlight-background` no longer affect the component.
+focus indicators and the same neutral hover feedback. Selection belongs to the page link. The legacy `showSearchGuide` option is ignored, and the former guide
+CSS variables and `--bx-side-nav-item-highlight-background` no longer affect the component.
 
 Menus retain `menu`/`menuitem` semantics, accessible names, native links, and separate disclosure buttons. Enter/Space or the arrow towards the submenu opens
 children. Up/Down and Home/End move within the current menu. Back, Escape, or the opposite arrow returns one level, restoring scroll and focus; Escape at the

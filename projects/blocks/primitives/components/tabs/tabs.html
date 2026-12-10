@@ -1,6 +1,13 @@
 <ng-content select="bx-tab"></ng-content>
 
-<div bxSurface data-bx-surface="glass" class="bx-tab-header" role="tablist" aria-orientation="horizontal" [attr.aria-label]="resolvedLabel()">
+<div
+    bxSurface
+    bxSurfaceGlassiness="auto"
+    data-bx-surface="glass"
+    class="bx-tab-header"
+    role="tablist"
+    aria-orientation="horizontal"
+    [attr.aria-label]="resolvedLabel()">
     <div class="bx-tab-rail">
         <div #selectionLayer class="bx-tab-selection-layer" aria-hidden="true">
             <span

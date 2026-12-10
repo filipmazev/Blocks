@@ -199,6 +199,7 @@ test('only current palette IDs resolve', () => {
     'scarlet-cyan',
     'ink-jade',
     'carbon-denim',
+    'carbon-cobalt',
     'white',
     'blue',
     'purple',
@@ -212,7 +213,7 @@ test('only current palette IDs resolve', () => {
 
 test('approved palette anchors and tuned dark action colors remain stable', () => {
   const approved = {
-    'carbon-cobalt': { light: ['#292a2d', '#356fe8'], dark: ['#e2e2e0', '#6d9aff'] },
+    'cobalt-azure': { light: ['#2678c2', '#407ba8'], dark: ['#57aeff', '#78b0de'] },
     'azure-ember': { light: ['#217eff', '#d85a1a'], dark: ['#72a7ff', '#f27b35'] },
     'brick-rose-cyan': { light: ['#b64a50', '#0891b2'], dark: ['#d36b77', '#22b8d0'] }
   };
@@ -236,10 +237,10 @@ test('ng add offers only current palettes and generates compilable Sass for ever
     options.enum,
     THEME_PALETTES.map(({ id }) => id)
   );
-  assert.equal(options.default, 'carbon-cobalt');
+  assert.equal(options.default, 'cobalt-azure');
   for (const theme of [undefined, ...THEME_PALETTES.map(({ id }) => id)]) {
     const tree = install(theme);
-    const id = resolveThemeId(theme) ?? 'carbon-cobalt';
+    const id = resolveThemeId(theme) ?? 'cobalt-azure';
     const styles = tree.read('/src/styles.scss').toString();
     assert.ok(styles.includes(`$${id}-light-theme`), `${theme} light`);
     assert.ok(styles.includes(`$${id}-dark-theme`), `${theme} dark`);

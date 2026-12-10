@@ -36,6 +36,7 @@ export class Sidenav {
     ariaLabel: 'Playground navigation',
     collapsible: true,
     showMobileTrigger: false,
+    itemIconColor: 'primary',
     showItemIcons: true
   };
 

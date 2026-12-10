@@ -167,7 +167,7 @@ export class PickerSurface {
     });
 
     this.overlayRef = overlayRef;
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: origin });
 
     const pane = overlayRef.overlayElement;
 

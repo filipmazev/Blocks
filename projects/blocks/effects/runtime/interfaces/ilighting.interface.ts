@@ -3,7 +3,7 @@ import type { ILightContribution } from './ilight-contribution.interface';
  * Describes the lighting contract.
  */
 export interface ILighting {
-  /** First paint and viewport re-entry already have a current sample and must not fade in. */
+  /** First paint, viewport re-entry and geometry-driven samples track their current surroundings without a delayed fade. */
   immediate?: boolean;
   /** Horizontal coordinate in the owning coordinate system, in CSS pixels. */
   x: number;

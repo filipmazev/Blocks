@@ -551,7 +551,7 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
       '<div class="drawer-scene"><button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button><bx-bottom-drawer DEMO_BINDINGS>{{ args().content }}</bx-bottom-drawer></div>',
     imports: { '@filip.mazev/blocks/forms': ['Button'], '@filip.mazev/blocks/icons': ['Icon'] },
     exclude: ['offset'],
-    args: { embedded: true, modal: false, open: true, title: 'Project details', content: 'Workspace settings' }
+    args: { embedded: false, modal: true, open: false, title: 'Project details', content: 'Workspace settings' }
   },
   'file-upload': {
     adapter: 'file-upload',

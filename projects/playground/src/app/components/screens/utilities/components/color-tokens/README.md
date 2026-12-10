@@ -18,7 +18,7 @@ getComplementaryToken('orange-500'); // orange-50
 invertPaletteToken('blue-100'); // blue-900
 isPaletteToken('primary'); // false
 isThemedColor({ light: 'primary', dark: 'accent' }); // true
-resolveThemeId('carbon-cobalt'); // carbon-cobalt
+resolveThemeId('cobalt-azure'); // cobalt-azure
 resolveThemeId('retired-palette'); // undefined
 ```
 

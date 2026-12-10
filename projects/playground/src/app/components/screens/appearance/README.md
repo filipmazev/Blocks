@@ -26,7 +26,7 @@ npm start
 Open <http://localhost:8080>. The component catalogue links each component to its own demonstration and README. `/appearance` provides application-wide material
 controls and spatial-lighting and fade demonstrations. `/icon-catalog` provides searchable, paginated icons.
 
-The playground defaults to Carbon / Cobalt (`#292a2d` / `#356fe8`) when no valid saved palette is present; Reset returns to Carbon / Cobalt.
+The playground defaults to Cobalt / Azure (`#2678c2` / `#407ba8`) when no valid saved palette is present; Reset returns to Cobalt / Azure.
 
 The appearance preview is a scrollable national-parks article with English copy and photos adapted from EcoProject24. Independent glass search, bookmark,
 contents, and navigation controls stay over the article while its images and text scroll beneath them. Search filters the featured places, and the contents and
@@ -131,7 +131,7 @@ and dark appearances.
 
 | Palette            | Anchors               | `ng add --theme` value |
 | ------------------ | --------------------- | ---------------------- |
-| Carbon / Cobalt    | `#292a2d` / `#356fe8` | `carbon-cobalt`        |
+| Cobalt / Azure     | `#2678c2` / `#407ba8` | `cobalt-azure`         |
 | Azure / Ember      | `#217eff` / `#d85a1a` | `azure-ember`          |
 | Violet / Teal      | `#6d00ff` / `#0d9488` | `violet-teal`          |
 | Tangerine / Indigo | `#ff6900` / `#4f78f5` | `tangerine-indigo`     |
@@ -148,10 +148,10 @@ Canvas backgrounds stay neutral white or black, leaving application background s
 use neutral white/black/gray surfaces. Explicit primary and accent actions retain their palette roles. Scrollbars use a solid primary shade. The playground's
 material sample places both tones behind a shared glass surface. Cyberpunk retains yellow actions and blue-slate supporting controls over neutral surfaces.
 
-Carbon / Cobalt combines a deep neutral charcoal with a saturated cobalt-blue accent. Its dark appearance uses neutral off-white primary actions instead of a
-pale colored tint. Azure / Ember pairs blue with burnt orange, while Brick Rose / Cyan pairs a muted rose-red with cyan. Their dark action shades are tuned
-individually: Cobalt provides a clear blue accent, Ember stays orange, and Brick Rose stays deeper and more muted than the danger red. Status colors are
-independent of these palette families.
+Cobalt / Azure uses exact dark-mode action colors `#57aeff` (primary) and `#78b0de` (accent). Its light-mode anchors are `#2678c2` and `#407ba8`; the shared
+contrast resolver selects readable action foregrounds and supporting text. Azure / Ember retains its distinct blue and burnt-orange pairing; Brick Rose / Cyan
+pairs a muted rose-red with cyan. Status colors remain independent of these palette families. The new accent family is available as `azure-accent` in the raw
+shade inventory; Azure / Ember's existing `azure` family is unchanged.
 
 ```ts
 const themingService = inject(ThemingService);
@@ -159,8 +159,8 @@ themingService.setPalette('violet-teal');
 themingService.setApplicationTheme('dark');
 ```
 
-Use the palette IDs above in `ThemingService.setPalette()` and `ng add --theme`. Sass exports follow the same names, such as `$carbon-cobalt-light-theme` and
-`$carbon-cobalt-dark-theme`. High contrast overrides both expressive roles with contrast-first black/white values.
+Use the palette IDs above in `ThemingService.setPalette()` and `ng add --theme`. Sass exports follow the same names, such as `$cobalt-azure-light-theme` and
+`$cobalt-azure-dark-theme`. High contrast overrides both expressive roles with contrast-first black/white values.
 
 All light-mode accent fills use white text; semantic fill shades become darker where necessary to reach 4.5:1 contrast. Raw 500-level palette anchors and picker
 swatches stay unchanged. Other filled-role foregrounds prefer white when it passes, with dark text on brighter fills that require it. Brand/accent and secondary
@@ -174,7 +174,7 @@ minimum and maximum of about 72.5% classic tint remain unchanged; active refract
 modals add 45 opacity points to the global material, reaching about 90.6% at the default; a 52% minimum protects readability at low settings. Use **Reduce
 transparency** for opaque surfaces.
 
-**Glassiness** is a per-element enhancement on supported browsers. Ordinary components keep their existing material. Select individual controls:
+**Glassiness** is a per-element enhancement on supported browsers. Ordinary field and content surfaces stay opaque. Select individual controls:
 
 ```html
 <button bx-button variant="icon" glassiness="auto" aria-label="Bookmark">…</button>
@@ -182,8 +182,8 @@ transparency** for opaque surfaces.
 ```
 
 `themingService.setAppearance({ translucency: 0.5, glassiness: 'auto' })` sets the shared scale and browser policy. It does not select every component. Off
-disables selected glassiness; browser opt-in allows testing future support. Automatic uses one refraction pass on selected surfaces. Device budgets, baseline
-quality and accessibility preferences take precedence.
+disables selected glassiness; browser opt-in allows testing future support. Automatic uses refraction and backdrop reflection on capable desktop devices. Device
+budgets, baseline quality and accessibility preferences take precedence.
 
 The article uses the library's default refraction profile. Its photographs and scrolling text make the bend easier to see. Rim highlights follow the scene's
 light and interaction.

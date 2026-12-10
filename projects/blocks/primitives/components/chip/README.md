@@ -40,18 +40,25 @@ an already selected chip leaves it selected. The owner clears selection on the o
 
 ## Appearance and customization
 
-`--bx-chip-background`, `--bx-chip-color`, `--bx-chip-border`, `--bx-chip-radius`, `--bx-chip-min-height`, `--bx-chip-hover-background` and
-`--bx-chip-remove-background`, and `--bx-chip-fill-opacity` override the shared tag palette and spacing defaults. Main-action hover fills the entire chip behind
-the separate circular remove action for tonal/outlined chips. Filled chips preserve their fill and use an inset hover outline, keeping the theme's on-fill text
-contrast stable; `--bx-chip-hover-background` can override that behavior. Filled chips default to an opaque semantic fill (`--bx-chip-fill-opacity: 1`),
-matching filled-button intent and keeping primary selection visible.
+Chips use the shared automatic glass renderer, with a softly tinted tonal backing, a restrained semantic border, directional rim highlights and received
+lighting. Enabled, editable chips emit their semantic color during interaction; non-neutral chips use tinted light blending like tonal buttons. Disabled and
+readonly chips suppress interaction feedback. Application and system accessibility preferences retain authority over translucency and motion.
 
-The main action's focus and hover contours subtract the shared border width from the chip radius, clamped at zero. The separate remove action stays circular.
+`--bx-chip-background`, `--bx-chip-color`, `--bx-chip-border`, `--bx-chip-radius`, `--bx-chip-min-height`, `--bx-chip-hover-background` and
+`--bx-chip-remove-background` override the shared palette and spacing defaults. Main-action hover tints the whole tonal/outlined chip behind the separate
+circular remove action. Filled chips preserve their semantic fill and paired on-fill foreground, defaulting to `--bx-chip-fill-opacity: 1`.
+
+Selection strengthens the semantic border and tonal backing without an additional inset stroke. Customize these states with `--bx-chip-selected-border` and
+`--bx-chip-selected-background`. `--bx-chip-shadow` controls resting depth; `--bx-chip-min-opacity`, `--bx-chip-light-opacity` and `--bx-chip-rim-opacity`
+control the material's minimum backing opacity, decorative lighting and rim visibility respectively. Each defaults to 0, 1 and 1.
+
+The main action's focus contour subtracts the shared border width from the chip radius, clamped at zero. The separate remove action stays circular and blends
+into the chip material at rest. Forced colors preserve a distinct selected boundary.
 
 ## Behavior and accessibility
 
-Enter and Space activate native buttons. Delete or Backspace on the main action requests removal when enabled. Selection has a check mark and inset outline. The
-label wraps. The application should move focus to an adjacent chip or another action after removing the focused item; the playground demonstrates this. This
+Enter and Space activate native buttons. Delete or Backspace on the main action requests removal when enabled. Selection has a check mark and stronger border.
+The label wraps. The application should move focus to an adjacent chip or another action after removing the focused item; the playground demonstrates this. This
 primitive is not a form field; use selectedChange to coordinate application or form state.
 
 ## Playground

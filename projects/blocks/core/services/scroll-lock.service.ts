@@ -69,6 +69,9 @@ export class ScrollLockService implements OnDestroy {
     this._isScrollDisabled.set(true);
 
     if (isFirstLock) this.captureLock();
+    else this.releaseOriginOffsets();
+
+    this.captureOriginOffsets(config.origin);
   }
 
   /**
@@ -80,7 +83,11 @@ export class ScrollLockService implements OnDestroy {
   public enableScroll(usageId: string, _extremeOverflow?: boolean): void {
     if (!this.isBrowser || !this.activeLocks.delete(usageId)) return;
 
-    if (this.activeLocks.size > 0) return;
+    if (this.activeLocks.size > 0) {
+      this.releaseOriginOffsets();
+
+      return;
+    }
 
     this.releaseLock();
   }
@@ -122,6 +129,34 @@ export class ScrollLockService implements OnDestroy {
     for (const container of this.scrollContainers) this.lockedOffsets.set(container, this.currentOffset(container));
 
     this.attachListeners();
+  }
+
+  private captureOriginOffsets(origin: Element | undefined): void {
+    const win = this.document.defaultView;
+
+    for (let element = origin?.parentElement; element; element = element.parentElement) {
+      if (this.lockedOffsets.has(element)) continue;
+
+      const style = win?.getComputedStyle(element);
+
+      if (style && this.isScrollableOverflow(style)) this.lockedOffsets.set(element, this.currentOffset(element));
+    }
+  }
+
+  private releaseOriginOffsets(): void {
+    const retained = new Set<Element>(this.scrollContainers);
+
+    for (const element of [this.document.scrollingElement, this.document.body]) {
+      if (element) retained.add(element);
+    }
+
+    for (const config of this.activeLocks.values()) {
+      for (let element = config.origin?.parentElement; element; element = element.parentElement) retained.add(element);
+    }
+
+    for (const element of this.lockedOffsets.keys()) {
+      if (!retained.has(element)) this.lockedOffsets.delete(element);
+    }
   }
 
   private releaseLock(): void {

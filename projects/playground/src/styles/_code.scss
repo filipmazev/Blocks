@@ -1,4 +1,13 @@
+@use 'sass:meta';
 @use 'core/styles/helpers' as *;
+
+[data-theme='light'] {
+    @include meta.load-css('highlight.js/styles/github');
+}
+
+[data-theme='dark'] {
+    @include meta.load-css('highlight.js/styles/vs2015');
+}
 
 .playground-code-block {
     min-inline-size: 0;

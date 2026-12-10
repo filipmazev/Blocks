@@ -21,6 +21,9 @@
 }
 
 .bx-top-nav-bar {
+    @include panel-environment;
+
+    --bx-glass-contour-material: 0;
     --bx-glass-min-opacity: var(--bx-top-nav-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1));
 
     display: flex;
@@ -31,6 +34,7 @@
     min-height: var(--bx-top-nav-height, 3.75rem);
     padding-block: var(--bx-top-nav-padding-block, #{spacing(2)});
     padding-inline: var(--bx-top-nav-padding-inline, #{spacing(3)});
+    border-block-end: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-top-nav-border, var(--bx-border-default));
     border-radius: var(--bx-top-nav-radius, #{radius(md)});
 }
 

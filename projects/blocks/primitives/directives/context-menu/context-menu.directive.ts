@@ -352,7 +352,7 @@ export class ContextMenuDirective {
       backdropClass: 'cdk-overlay-transparent-backdrop'
     });
     this.subscriptions = new Subscription();
-    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true });
+    this.scrollLockService.disableScroll(this.scrollLockId, { handleTouchInput: true, origin: this.elementRef.nativeElement });
 
     const win = source.ownerDocument.defaultView;
 

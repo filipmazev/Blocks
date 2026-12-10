@@ -36,6 +36,8 @@ export interface ISurfaceHooks {
   release(): void;
   /** Synchronizes surface state from its current DOM attributes and configuration. */
   sync(): void;
+  /** Reconciles local optical geometry before painting after layout or visual-style invalidation; light-only updates omit this work. */
+  refreshGeometry?(): void;
   /** Notifies the surface when it enters or leaves the visible rendering area. */
   visibility?(visible: boolean): void;
 }

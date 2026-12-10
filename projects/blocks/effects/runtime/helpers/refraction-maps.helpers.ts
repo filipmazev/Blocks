@@ -24,10 +24,10 @@ import {
   REFR_RIM_ANGLE,
   REFR_TILT,
   RIM_SPAN,
-  RSTOPS,
-  SIN_CRIT,
-  WEDGES
+  SIN_CRIT
 } from '@effects/runtime/constants/refraction-maps.constants';
+
+import { cornerSample } from './refraction-geometry.helpers';
 
 /**
  * Round and clamp a sample to the unsigned 8-bit channel range.
@@ -300,7 +300,7 @@ export function sliceRect(slot: Slot, w: number, h: number, r: number, reach: nu
  */
 export const refrProfile = (q: number, band = REFR_BAND) => {
   const t = Math.max(0, Math.min(1, (q - (1 - band)) / band));
-  const normalAngle = REFR_RIM_ANGLE * t * t * (3 - 2 * t);
+  const normalAngle = REFR_RIM_ANGLE * smootherstep(t);
   const rayAngle = Math.asin(Math.sin(normalAngle) / IOR);
 
   return REFR_DEPTH * Math.tan(normalAngle - rayAngle);
@@ -335,28 +335,37 @@ export const refractionScale = (map: RefractionMap, w: number, h: number) => 2 *
  * @param short - Shorter surface dimension in CSS pixels.
  * @param radius - Requested surface corner radius in CSS pixels.
  * @param band - Optional fraction of the optical depth covered by the curved profile. Defaults to the shared rim profile.
+ * @param corners - Optional physical radii for individual corners; omission uses the optical radius for every corner.
  */
-export function buildRefraction(short: number, radius: number, band = REFR_BAND): RefractionMap {
-  const R = Math.max(0.01, Math.min(radius, short / 2));
+export function buildRefraction(short: number, radius: number, band = REFR_BAND, corners?: Record<Corner, number>): RefractionMap {
+  const depth = Math.max(0.01, Math.min(radius, short / 2));
+  const radii = corners ?? { tl: depth, tr: depth, br: depth, bl: depth };
+  const R = Math.max(depth, ...Object.values(radii));
   const reach = tileReach(R, short);
-
-  // feDisplacementMap samples further right/down above 128, so "inwards" on
-  // the right edge (outward normal +1) means below 128.
+  const n = Math.max(CORNER_TEX, Math.min(128, Math.ceil(R * 2)));
+  const profile = (distance: number) => refrProfile(1 - Math.max(0, distance) / depth, band);
   const edge = (dir: Edge) => {
-    const n = dir === 'left' || dir === 'top' ? -1 : 1;
+    const normal = dir === 'left' || dir === 'top' ? -1 : 1;
 
-    return edgeTile(dir, reach, R, (q) => 128 - n * (refrProfile(q, band) / (REFR_PEAK * REFR_HEAD)) * 127.5);
+    return edgeTile(dir, reach, R, (q) => 128 - ((normal * profile(R * (1 - q))) / (REFR_PEAK * REFR_HEAD)) * 127.5);
   };
 
-  const magnitude = (q: number) => (q > 1e-4 ? refrProfile(q, band) / q / (REFR_PEAK * REFR_HEAD) : 0) * 255;
-  const centers = cornerCenters(R);
-  const dir = (axis: Axis) => (key: Corner) => {
-    const c = centers[key][axis === 'x' ? 0 : 1];
+  const corner = (key: Corner, value: (distance: number, nx: number, ny: number) => number) => {
+    const flipX = key === 'tr' || key === 'br';
+    const flipY = key === 'bl' || key === 'br';
 
-    return productTile(key, magnitude, axis, (p) => (0.5 + (0.5 * (c - p)) / R) * 255, R);
+    return grayPng(n, n, (px, py) => {
+      const x = (((flipX ? n - 1 - px : px) + 0.5) / n) * R;
+      const y = (((flipY ? n - 1 - py : py) + 0.5) / n) * R;
+      const [distance, nx, ny] = cornerSample(x, y, radii[key]);
+
+      return value(distance, flipX ? -nx : nx, flipY ? -ny : ny);
+    });
   };
 
-  const tilt = (sign: number) => (q: number) => 128 + (sign * refrProfile(q, band) * 127.5) / REFR_PEAK;
+  const dir = (axis: Axis) => (key: Corner) =>
+    corner(key, (distance, nx, ny) => 128 - (((axis === 'x' ? nx : ny) * profile(distance)) / (REFR_PEAK * REFR_HEAD)) * 127.5);
+  const tilt = (sign: number) => (q: number) => 128 + (sign * profile(R * (1 - q)) * 127.5) / REFR_PEAK;
 
   return {
     slice: { r: R, reach, img: { top: edge('top'), right: edge('right'), bottom: edge('bottom'), left: edge('left') } },
@@ -365,7 +374,7 @@ export function buildRefraction(short: number, radius: number, band = REFR_BAND)
       r: R,
       reach,
       img: {
-        ...perCorner((key) => cornerTile(key, tilt(key === 'tl' || key === 'bl' ? 1 : -1))),
+        ...perCorner((key) => corner(key, (distance) => 128 + ((key === 'tl' || key === 'bl' ? 1 : -1) * profile(distance) * 127.5) / REFR_PEAK)),
         top: edgeTile('top', reach, R, tilt(1)),
         bottom: edgeTile('bottom', reach, R, tilt(1)),
         left: edgeTile('left', reach, R, tilt(1)),
@@ -373,7 +382,7 @@ export function buildRefraction(short: number, radius: number, band = REFR_BAND)
       }
     },
     tiltRamp: lineTile(false, (f) => 255 * (1 - f)),
-    gain: REFR_PEAK * REFR_HEAD
+    gain: (REFR_PEAK * REFR_HEAD * depth) / R
   };
 }
 
@@ -464,13 +473,25 @@ export const reflectionPad = (short: number, avail: ReflectAvail): ReflectAvail 
  * @param rim - Rim thickness used to derive reflection bands, in CSS pixels.
  * @param strength - Requested reflection displacement strength.
  * @param avail - Available top, right, bottom, and left reflection overhang in CSS pixels.
+ * @param depth - Optical depth independent of physical radius; defaults to the radius.
+ * @param corners - Optional individual physical corner radii; omission uses the radius for all corners.
  */
-export function buildReflection(width: number, height: number, radius: number, rim: number, strength: number, avail: ReflectAvail): ReflectionMap | null {
+export function buildReflection(
+  width: number,
+  height: number,
+  radius: number,
+  rim: number,
+  strength: number,
+  avail: ReflectAvail,
+  depth = radius,
+  corners?: Record<Corner, number>
+): ReflectionMap | null {
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
   const long = Math.max(w, h);
   const short = Math.min(w, h);
-  const R = Math.max(0.01, Math.min(radius, w / 2, h / 2));
+  const R = Math.max(0.01, Math.min(Math.max(radius, depth), w / 2, h / 2));
+  const radii = corners ?? { tl: radius, tr: radius, br: radius, bl: radius };
 
   // Overhang: as far as the edge reaches, but never past the viewport --
   // there is no backdrop out there. Short on room, that side is compressed.
@@ -482,9 +503,10 @@ export function buildReflection(width: number, height: number, radius: number, r
   const [kT, kR, kB, kL] = pad.map((p) => Math.max(0, Math.min(1, p / L)));
 
   const band = Math.min(Math.max(13 * rim, short * 0.22), short * 0.45);
-  const rimW = Math.max(1, 1.8 * rim);
   const ring = Math.min(band * RIM_SPAN, short / 2 - 1);
-  const fadeEnd = Math.min(ring, rimW + short * REFL_FADE);
+  // The reflection field becomes neutral beyond R. Fade to zero before that
+  // boundary so the mask never exposes its discontinuity as an inner rail.
+  const fadeEnd = Math.min(ring, short * REFL_FADE, R);
   const eyeZ = EYE_DIST * long;
 
   const tanT = Math.tan(REFL_CURVE);
@@ -496,14 +518,7 @@ export function buildReflection(width: number, height: number, radius: number, r
 
   const reflProfile = (q: number) => (L / R) * reachAt(R * (1 - q));
 
-  // Behind the fade the weight is 0, so the corner magnitude may run out
-  // towards the centre instead of blowing up with 1/q.
-  const qMin = Math.max(0.15, 1 - fadeEnd / R - 0.05);
-  const cornerMag = (q: number) => reflProfile(q) / Math.max(q, qMin);
-
-  let peak = 1e-6;
-
-  for (let i = 0; i <= 1000; i++) peak = Math.max(peak, cornerMag(i / 1000));
+  const peak = Math.max(1e-6, L / R);
 
   /** Fresnel + total internal reflection at a point; `D` is depth inwards. */
   const weight = (ex: number, ey: number, gx: number, gy: number, D: number) => {
@@ -521,13 +536,16 @@ export function buildReflection(width: number, height: number, radius: number, r
 
     if (into) tir = Math.min(1, Math.max(0, (Math.hypot(into[0], into[1]) - SIN_CRIT * 0.94) / (SIN_CRIT * 0.12)));
 
-    // Nothing in the outermost ring: there the edge layers own the look.
-    const inner = D <= rimW ? 0 : fadeEnd > rimW ? REFL_INNER * (1 - smootherstep((D - rimW) / (fadeEnd - rimW))) : 0;
+    // Continuous falloff avoids a hard inner rail at the old rim cutoff.
+    const inner = REFL_INNER * (1 - smootherstep(Math.max(0, D) / Math.max(0.01, fadeEnd)));
 
     return Math.min(1, Math.max(REFL_FLOOR, fres + (1 - fres) * tir) * strength * inner);
   };
 
-  const maskReach = Math.max(2, Math.floor(short / 2));
+  // Mask tiles must cover the entire optical band, not just the painted corner
+  // radius; otherwise perpendicular edge strips overlap inside square seams.
+  const maskReach = Math.max(2, Math.ceil(fadeEnd));
+  const maskRadius = Math.max(R, maskReach);
 
   const edgeDefs = {
     top: { gx: 0, gy: -1, at: (D: number) => [w / 2, D] as const },
@@ -536,82 +554,36 @@ export function buildReflection(width: number, height: number, radius: number, r
     right: { gx: 1, gy: 0, at: (D: number) => [w - D, h / 2] as const }
   };
 
-  // Straight mask edges are plain CSS gradients: as stretched images inside a
-  // mask Chromium loses them.
+  // Raster alpha belongs inside the optical filter, so reflection and refraction
+  // sample the same backdrop instead of compositing two independent captures.
   const maskEdge = (key: Edge) => {
     const def = edgeDefs[key];
     const flip = key === 'bottom' || key === 'right';
-    const stops: { o: number; wgt: number }[] = [];
+    const vertical = key === 'top' || key === 'bottom';
+    const n = Math.max(8, Math.min(128, Math.ceil(maskReach * 2)));
 
-    for (let i = 0; i <= RSTOPS; i++) {
-      const f = i / RSTOPS;
-      const [ex, ey] = def.at(f * maskReach);
+    return maskPng(vertical ? 1 : n, vertical ? n : 1, (x, y) => {
+      const f = ((flip ? n - 1 - (vertical ? y : x) : vertical ? y : x) + 0.5) / n;
+      const depth = f * maskReach;
+      const [ex, ey] = def.at(depth);
 
-      stops.push({ o: flip ? 1 - f : f, wgt: weight(ex, ey, def.gx, def.gy, f * maskReach) });
-    }
-
-    stops.sort((a, b) => a.o - b.o);
-
-    const direction = key === 'top' || key === 'bottom' ? 'to bottom' : 'to right';
-
-    return `linear-gradient(${direction},${stops.map(({ o, wgt }) => `rgb(255 255 255 / ${wgt.toFixed(4)}) ${(o * 100).toFixed(4)}%`).join(',')})`;
+      return weight(ex, ey, def.gx, def.gy, depth);
+    });
   };
 
-  const maskDefs = {
-    tl: { a0: Math.PI, cx: R, cy: R, ecx: R, ecy: R },
-    tr: { a0: -Math.PI / 2, cx: 0, cy: R, ecx: w - R, ecy: R },
-    br: { a0: 0, cx: 0, cy: 0, ecx: w - R, ecy: h - R },
-    bl: { a0: Math.PI / 2, cx: R, cy: 0, ecx: R, ecy: h - R }
-  };
-
-  // A bitmap, not an SVG: an SVG mask image is re-laid out every time its
-  // size changes, a PNG is decoded once and stretched.
   const maskCorner = (key: Corner) => {
-    const def = maskDefs[key];
-    const wedgeStops: number[][] = [];
+    const flipX = key === 'tr' || key === 'br';
+    const flipY = key === 'bl' || key === 'br';
+    const n = Math.max(8, Math.min(128, Math.ceil(maskRadius * 2)));
 
-    for (let k = 0; k < WEDGES; k++) {
-      const th = def.a0 + (k / (WEDGES - 1)) * (Math.PI / 2);
-      const gx = Math.cos(th);
-      const gy = Math.sin(th);
-      const stops: number[] = [];
+    return maskPng(n, n, (px, py) => {
+      const x = (((flipX ? n - 1 - px : px) + 0.5) / n) * maskRadius;
+      const y = (((flipY ? n - 1 - py : py) + 0.5) / n) * maskRadius;
+      const [depth, gx, gy] = cornerSample(x, y, radii[key]);
 
-      for (let i = 0; i <= CSTOPS; i++) {
-        const rho = cornerAt(i) * R;
+      if (depth < 0) return 0;
 
-        stops.push(weight(def.ecx + gx * rho, def.ecy + gy * rho, gx, gy, R - rho));
-      }
-
-      wedgeStops.push(stops);
-    }
-
-    const n = Math.max(8, Math.min(128, Math.ceil(R * 2)));
-
-    return maskPng(n, n, (x, y) => {
-      const dx = ((x + 0.5) / n) * R - def.cx;
-      const dy = ((y + 0.5) / n) * R - def.cy;
-      const rho = Math.hypot(dx, dy);
-
-      if (rho >= R) return 0;
-
-      let t = Math.atan2(dy, dx) - def.a0;
-
-      t = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-
-      if (t > Math.PI / 2) t = t > Math.PI + Math.PI / 4 ? 0 : Math.PI / 2;
-
-      const stops = wedgeStops[Math.round((t / (Math.PI / 2)) * (WEDGES - 1))];
-      const f = rho / R;
-
-      let i = 0;
-
-      while (i < CSTOPS - 1 && cornerAt(i + 1) < f) i++;
-
-      const f0 = cornerAt(i);
-      const f1 = cornerAt(i + 1);
-      const u = f1 > f0 ? Math.min(1, Math.max(0, (f - f0) / (f1 - f0))) : 0;
-
-      return stops[i] + (stops[i + 1] - stops[i]) * u;
+      return weight(flipX ? w - x : x, flipY ? h - y : y, flipX ? -gx : gx, flipY ? -gy : gy, depth);
     });
   };
 
@@ -625,20 +597,27 @@ export function buildReflection(width: number, height: number, radius: number, r
     return edgeTile(key, reach, R, (q) => 128 + sign * ((kEdge[key] * reflProfile(q)) / peak) * 127.5);
   };
 
-  const centers = cornerCenters(R);
-  const offMag = (q: number) => (cornerMag(q) / peak) * 255;
   const offDir = (axis: Axis) => (key: Corner) => {
-    const c = centers[key][axis === 'x' ? 0 : 1];
-    const k = axis === 'x' ? (key === 'tl' || key === 'bl' ? kL : kR) : key === 'tl' || key === 'tr' ? kT : kB;
+    const flipX = key === 'tr' || key === 'br';
+    const flipY = key === 'bl' || key === 'br';
+    const k = axis === 'x' ? (flipX ? kR : kL) : flipY ? kB : kT;
+    const n = Math.max(CORNER_TEX, Math.min(128, Math.ceil(R * 2)));
 
-    return productTile(key, offMag, axis, (p) => (0.5 + (0.5 * k * (p - c)) / R) * 255, R);
+    return grayPng(n, n, (px, py) => {
+      const x = (((flipX ? n - 1 - px : px) + 0.5) / n) * R;
+      const y = (((flipY ? n - 1 - py : py) + 0.5) / n) * R;
+      const [distance, nx, ny] = cornerSample(x, y, radii[key]);
+      const normal = axis === 'x' ? nx * (flipX ? -1 : 1) : ny * (flipY ? -1 : 1);
+
+      return 128 + normal * k * reachAt(Math.max(0, distance)) * 127.5;
+    });
   };
 
   return {
     slice: { r: R, reach, img: { top: offEdge('top'), right: offEdge('right'), bottom: offEdge('bottom'), left: offEdge('left') } },
     prod: { x: perCorner(offDir('x')), y: perCorner(offDir('y')) },
     mask: {
-      r: R,
+      r: maskRadius,
       reach: maskReach,
       img: {
         ...perCorner(maskCorner),

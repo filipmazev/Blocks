@@ -8,24 +8,26 @@ import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IAppearanceChoice } from '@playground/components/screens/appearance/interfaces/iappearance-choice.interface';
 
 import { BxA11yService, BxAppearanceConfig, DeviceTheme, ThemingService, WindowDimensionsService } from '@filip.mazev/blocks/core';
+import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Button, Radio, SliderDirective, SlideToggle } from '@filip.mazev/blocks/forms';
 import { Icon } from '@filip.mazev/blocks/icons';
-import { Card, Collapsible, Container, PageContainer, TooltipDirective } from '@filip.mazev/blocks/primitives';
+import { Card, Collapsible, Container, PageContainer, PageHeader, TooltipDirective } from '@filip.mazev/blocks/primitives';
 
 import { AppearanceModePreview } from '@playground/components/screens/appearance/appearance-mode-preview/appearance-mode-preview';
 import { AppearancePreview } from '@playground/components/screens/appearance/appearance-preview/appearance-preview';
 import { APPEARANCE_MODES, APPEARANCE_QUALITIES, GLASSINESS_MODES } from '@playground/components/screens/appearance/constants/appearance-controls.constants';
 import { Readme } from '@playground/components/shared/readme/readme';
 import { ThemePaletteSelect } from '@playground/components/shared/theme-palette-select/theme-palette-select';
+import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
 import { ThemeStudioService } from '@playground/services/theme-studio.service';
-
-import { Highlight } from 'ngx-highlightjs';
 
 @Component({
   selector: 'app-appearance',
   imports: [
     PageContainer,
-    Highlight,
+    PageHeader,
+    BxSurfaceDirective,
+    CodeHighlightDirective,
     FormsModule,
     Radio,
     SlideToggle,

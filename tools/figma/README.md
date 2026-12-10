@@ -66,8 +66,8 @@ release bundle. To import a refreshed set of PNGs exported from those frames, pr
 npm run figma:prepare -- --carousel-dir /path/to/carousel-exports
 ```
 
-The cover uses `projects/playground/src/app/components/shared/sidenav/blocks-logo.svg` with colors resolved through `blocks-logo.scss` in Carbon / Cobalt dark
-mode, using the cobalt accent for the logo's light. The artwork reuses Theme Studio's six overlapping rounded glass panes. Preserve that composition and its
+The cover uses `projects/playground/src/app/components/shared/sidenav/blocks-logo.svg` with colors resolved through `blocks-logo.scss` in Cobalt / Azure dark
+mode, using the azure accent for the logo's light. The artwork reuses Theme Studio's six overlapping rounded glass panes. Preserve that composition and its
 translucency when refreshing the cover artwork.
 
 See Figma's guides to [publishing Community files](https://help.figma.com/hc/en-us/articles/360040035974-Publish-files-to-the-Figma-Community) and

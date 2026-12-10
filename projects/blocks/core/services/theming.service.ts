@@ -32,7 +32,7 @@ export class ThemingService implements OnDestroy {
   private readonly _appearance: WritableSignal<IBxAppearanceConfig> = signal<BxAppearanceConfig>({ ...DEFAULT_APPEARANCE_CONFIG });
 
   private readonly _preferredGlassiness: WritableSignal<GlassinessMode> = signal<GlassinessMode>('auto');
-  private readonly _palette: WritableSignal<BxThemeId> = signal<BxThemeId>('carbon-cobalt');
+  private readonly _palette: WritableSignal<BxThemeId> = signal<BxThemeId>('cobalt-azure');
 
   private readonly _highContrast: WritableSignal<boolean> = signal(false);
 
@@ -88,7 +88,7 @@ export class ThemingService implements OnDestroy {
       const palette = this.readStored('theme-palette');
       const storedHighContrast = this.readStored('theme-high-contrast');
 
-      this.setPalette(resolveThemeId(palette) ?? 'carbon-cobalt');
+      this.setPalette(resolveThemeId(palette) ?? 'cobalt-azure');
       this.setHighContrast(storedHighContrast === null ? palette === 'high-contrast' : storedHighContrast === 'true');
       this.appearanceController = configureAppearance(this.document.documentElement, {
         ...this.appearance(),

@@ -7,7 +7,7 @@
 
 .bx-collapsible {
     --bx-glass-surface: var(--bx-collapsible-background, var(--bx-bg-surface));
-    --bx-glass-edge: var(--bx-collapsible-border, var(--bx-border-default));
+    --bx-glass-edge: var(--bx-collapsible-border, color-mix(in srgb, var(--bx-border-default) 35%, transparent));
     --bx-glass-text: var(--bx-text-primary);
     --bx-glass-radius: var(--bx-collapsible-radius, #{radius(md)});
     --bx-glass-shadow: none;
