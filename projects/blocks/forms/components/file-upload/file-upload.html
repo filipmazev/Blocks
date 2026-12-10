@@ -1,6 +1,9 @@
 <div
     #zone
     class="drop-zone"
+    bxSurface
+    bxSurfaceGlassiness="auto"
+    [bxSurfaceInteractive]="false"
     [class.is-dragging]="dragging() && editable()"
     [class.is-disabled]="disabled()"
     (dragover)="dragOver($event)"
@@ -44,26 +47,27 @@
                 }
             </span>
         </button>
-        @if (uploadButton() || session().staged().length) {
+        @if (session().staged().length || uploading()) {
             <button
                 type="button"
                 bx-button
                 variant="filled"
-                [disabled]="!editable() || !session().staged().length"
+                [disabled]="!editable() || uploading() || !session().staged().length"
+                [loading]="uploading()"
                 [bxTooltip]="(uploadButton() ? buttonLabel() : '') || text().upload"
                 [bxTooltipDwell]="tooltipDwell"
                 (click)="start()">
-                <span bxIconStart class="action-adornment" aria-hidden="true">
-                    @if (uploadButton(); as config) {
-                        <ng-container *ngTemplateOutlet="startIcon; context: { $implicit: config }" />
-                    }
-                </span>
+                @if (uploadButton()?.iconStart || (uploadButton() && hasStartIcon())) {
+                    <span bxIconStart class="action-adornment" aria-hidden="true">
+                        <ng-container *ngTemplateOutlet="startIcon; context: { $implicit: uploadButton() }" />
+                    </span>
+                }
                 <span class="action-label">{{ (uploadButton() ? buttonLabel() : '') || text().upload }}</span>
-                <span bxIconEnd class="action-adornment" aria-hidden="true">
-                    @if (uploadButton(); as config) {
-                        <ng-container *ngTemplateOutlet="endIcon; context: { $implicit: config }" />
-                    }
-                </span>
+                @if (uploadButton()?.iconEnd || (uploadButton() && hasEndIcon())) {
+                    <span bxIconEnd class="action-adornment" aria-hidden="true">
+                        <ng-container *ngTemplateOutlet="endIcon; context: { $implicit: uploadButton() }" />
+                    </span>
+                }
             </button>
         }
     </div>
@@ -108,6 +112,19 @@
 
 @if (rejections().length || session().staged().length || session().batches().length) {
     <div class="list-actions">
+        @if (hasFailed()) {
+            <button
+                type="button"
+                bx-button
+                variant="tonal"
+                color="danger"
+                [disabled]="!editable()"
+                [bxTooltip]="text().retryAll"
+                [bxTooltipDwell]="tooltipDwell"
+                (click)="retryAll()">
+                {{ text().retryAll }}
+            </button>
+        }
         <button
             type="button"
             bx-button
@@ -144,7 +161,18 @@
 }
 
 <ng-template #fileRow let-file let-batchId="batchId">
-    <div #row bxSwipeContent class="file" role="group" tabindex="-1" [attr.aria-label]="file.file.name" [class.is-failed]="file.status === 'failed'">
+    <div
+        #row
+        bxSwipeContent
+        bxSurface
+        bxSurfaceGlassiness="auto"
+        class="file"
+        role="group"
+        tabindex="-1"
+        [bxSurfaceInteractive]="false"
+        [attr.data-file-id]="file.id"
+        [attr.aria-label]="file.file.name"
+        [class.is-failed]="file.status === 'failed'">
         <bx-icon class="file-type-icon" size="24" aria-hidden="true" [name]="fileIcon(file)" />
         <div class="file-copy">
             <span
@@ -179,11 +207,15 @@
             @if (file.pauseFailed) {
                 <span class="file-state pause-error" role="status">{{ text().pauseFailed }}</span>
             }
-            @if (file.status === 'uploading' && (!file.paused || file.progress !== undefined)) {
+            @if (file.status === 'failed' || (file.status === 'uploading' && (!file.paused || file.progress !== undefined))) {
                 <bx-progress-bar
                     [mode]="file.progress === undefined ? 'indeterminate' : 'determinate'"
                     [value]="file.progress ?? 0"
-                    [label]="fileLabel()(file.paused ? text().paused : text().uploading, file.file.name)" />
+                    [failed]="file.status === 'failed'"
+                    [emissionIntensity]="0.08"
+                    [emissionRadius]="120"
+                    [failureText]="errors().get(file.id) || text().failed"
+                    [label]="fileLabel()(file.status === 'failed' ? text().failed : file.paused ? text().paused : text().uploading, file.file.name)" />
             }
         </div>
         @if (file.status !== 'canceled') {

@@ -33,6 +33,7 @@ export class FileUploadSession {
   private readonly staging: WritableSignal<readonly IFileUploadItem[]> = signal([]);
   private readonly transfers: WritableSignal<readonly IFileUploadBatch[]> = signal([]);
 
+  private readonly visibleFiles: Map<object, ReadonlySet<string>> = new Map();
   private readonly attempts: Map<string, IActiveFileUploadAttempt> = new Map();
   private readonly batchRuns: Map<string, IFileUploadRun[]> = new Map();
   private readonly fileRuns: Map<string, IFileUploadRun> = new Map();
@@ -187,6 +188,33 @@ export class FileUploadSession {
     if (!this.disposed && batch && file?.status === 'failed') this.request(batch, [file], true);
   }
 
+  /** Retry every currently failed file, grouped by original batch. Successful and active files are preserved. */
+  public retryAll(): void {
+    if (this.disposed) return;
+
+    for (const batch of this.transfers()) {
+      const files = batch.files.filter((file) => file.status === 'failed');
+
+      if (files.length) this.request(batch, files, true);
+    }
+  }
+
+  /**
+   * Report fully visible file rows to suppress redundant failure notifications. Custom views can report their own visible rows.
+   * @param view - Stable identity of the reporting view; views in the same session are combined.
+   * @param fileIds - Fully visible file IDs. Pass an empty list on teardown or when the document is hidden to release the view.
+   */
+  public setVisibleFiles(view: object, fileIds: readonly string[]): void {
+    if (this.disposed) return;
+
+    if (fileIds.length) this.visibleFiles.set(view, new Set(fileIds));
+    else this.visibleFiles.delete(view);
+
+    for (const [batchId, runs] of this.batchRuns) {
+      for (const run of runs) this.syncToast(batchId, run);
+    }
+  }
+
   /**
    * Request a transport-confirmed pause or resume. A failed request leaves the last confirmed state in place.
    * @param batchId - Batch containing the active file.
@@ -265,6 +293,7 @@ export class FileUploadSession {
       }
     }
 
+    this.visibleFiles.clear();
     this.attempts.clear();
     this.batchRuns.clear();
     this.fileRuns.clear();
@@ -319,7 +348,9 @@ export class FileUploadSession {
     const ids = new Set(files.map((file) => file.id));
     const next: IFileUploadBatch = {
       ...batch,
-      files: batch.files.map((file) => (ids.has(file.id) ? { ...file, status: 'uploading', progress: undefined, error: undefined } : file))
+      files: batch.files.map((file) =>
+        ids.has(file.id) ? { ...file, status: 'uploading', progress: retry && file.progress !== undefined ? 0 : undefined, error: undefined } : file
+      )
     };
     const attempts = files.map((file) => this.createAttempt(batch.id, file));
 
@@ -413,7 +444,12 @@ export class FileUploadSession {
     this.updateFile(batchId, fileId, {
       status,
       error,
-      progress: status === 'uploaded' ? 100 : undefined,
+      progress:
+        status === 'uploaded'
+          ? 100
+          : this.transfers()
+              .find((batch) => batch.id === batchId)
+              ?.files.find((file) => file.id === fileId)?.progress,
       pausable: false,
       paused: false,
       pausePending: false,
@@ -506,6 +542,8 @@ export class FileUploadSession {
     const uploadedFiles = files.filter((file) => file.status === 'uploaded');
     const failedFiles = files.filter((file) => file.status === 'failed' && file.availability !== 'retried');
     const retryable = failedFiles.some((file) => file.availability === undefined);
+    const failedIds = [...run.files].filter(([, file]) => file.status === 'failed' && file.availability === undefined).map(([id]) => id);
+    const failuresInView = failedIds.length > 0 && failedIds.every((id) => [...this.visibleFiles.values()].some((visible) => visible.has(id)));
     const canceled = files.filter((file) => file.status === 'canceled').length;
     const progress = activeFiles.some((file) => file.progress === undefined)
       ? null
@@ -525,6 +563,11 @@ export class FileUploadSession {
     };
     const { toasts } = run;
     const duration = settings?.durationInMs ?? this.toastrGlobalSettingsService.durationInMs();
+
+    if (failuresInView) {
+      toasts.get('failure')?.close();
+      toasts.delete('failure');
+    }
 
     if (active) {
       if (toasts.has('progress') || (isOnUploadPage && !isOnUploadPage())) {
@@ -549,7 +592,7 @@ export class FileUploadSession {
       this.showToast(toasts, { ...data, kind: 'success', filenames: uploadedFiles.map((file) => file.name) }, duration, true);
     }
 
-    if (data.failed > 0) {
+    if (data.failed > 0 && !failuresInView) {
       this.showToast(toasts, { ...data, kind: 'failure', filenames: failedFiles.map((file) => file.name) }, retryable ? 0 : duration);
     } else {
       toasts.get('failure')?.close();

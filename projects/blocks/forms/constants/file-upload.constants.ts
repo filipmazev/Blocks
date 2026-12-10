@@ -28,6 +28,7 @@ export const FILE_UPLOAD_LABELS = {
   failed: 'Upload failed',
   canceled: 'Canceled',
   retry: 'Retry',
+  retryAll: 'Retry all',
   cancel: 'Cancel',
   remove: 'Remove',
   clearAll: 'Clear all',

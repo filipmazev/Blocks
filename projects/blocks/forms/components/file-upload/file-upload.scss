@@ -1,24 +1,51 @@
 @use '../../../core/styles/helpers' as *;
 
 :host {
+    --bx-glass-decoration-opacity: var(--bx-file-upload-light-opacity, 0.4);
+
     display: block;
     min-inline-size: 0;
 }
 
 .drop-zone {
+    --bx-glass-surface: var(--bx-file-upload-background, var(--bx-bg-neutral));
+    --bx-glass-text: var(--bx-text-heading);
+    --bx-glass-edge: var(--bx-file-upload-border, var(--bx-border-strong));
+    --bx-glass-radius: var(--bx-file-upload-radius, #{radius(lg)});
+    --bx-glass-shadow: var(--bx-file-upload-shadow, #{shadow(control)});
+
+    position: relative;
     display: grid;
     justify-items: center;
     gap: spacing(2);
     min-inline-size: 0;
     padding: var(--bx-file-upload-padding, #{spacing(5)});
-    border: var(--bx-file-upload-border-width, var(--bx-border-width, 1px)) dashed var(--bx-file-upload-border, var(--bx-border-strong));
-    border-radius: var(--bx-file-upload-radius, #{radius(lg)});
-    background: var(--bx-file-upload-background, var(--bx-bg-neutral));
+    border: var(--bx-file-upload-border-width, var(--bx-border-width, 1px)) dashed var(--bx-glass-edge);
+    border-radius: var(--bx-glass-radius);
+
+    @include continuous-corners(geometry(smoothing-surface, true));
+
+    background: var(--bx-glass-surface);
     color: var(--bx-text-heading);
     text-align: center;
     overflow-wrap: anywhere;
 
+    /* IMPORTANT: Refraction extends over the native border; repaint the upload affordance above its glass layers. */
+    &::after {
+        content: '';
+        position: absolute;
+        inset: calc(-1 * var(--bx-file-upload-border-width, var(--bx-border-width, 1px)));
+        z-index: 2;
+        border: inherit;
+        border-radius: inherit;
+        corner-shape: inherit;
+        pointer-events: none;
+    }
+
     &.is-dragging {
+        --bx-glass-surface: var(--bx-bg-neutral-active);
+        --bx-glass-edge: var(--bx-text-brand);
+
         border-color: var(--bx-text-brand);
         border-style: solid;
         background: var(--bx-bg-neutral-active);
@@ -59,7 +86,7 @@
 
 .drop-actions button,
 .list-actions button {
-    min-block-size: 2.75rem;
+    min-block-size: geometry(control-lg);
     max-inline-size: 100%;
     white-space: normal;
 }
@@ -106,18 +133,36 @@
 
 .list-actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: spacing(2);
     justify-content: flex-end;
     margin-block-start: spacing(2);
 }
 
 .file {
+    --bx-glass-surface: var(--bx-file-upload-row-background, var(--bx-bg-neutral));
+    --bx-glass-text: var(--bx-text-heading);
+    --bx-glass-edge: var(--bx-border-subtle);
+    --bx-glass-radius: var(--bx-file-upload-row-radius, #{radius(md)});
+    --bx-glass-shadow: var(--bx-file-upload-row-shadow, #{shadow(control)});
+
+    position: relative;
     display: flex;
     align-items: center;
     gap: spacing(2);
     padding: spacing(3);
-    border: var(--bx-border-width, 1px) solid var(--bx-border-subtle);
-    border-radius: radius(md);
-    background: var(--bx-file-upload-row-background, var(--bx-bg-neutral));
+    border: var(--bx-border-width, 1px) solid var(--bx-glass-edge);
+    border-radius: var(--bx-glass-radius);
+
+    @include continuous-corners(geometry(smoothing-item, true));
+
+    background: var(--bx-glass-surface);
+    color: var(--bx-glass-text);
+
+    &.is-failed {
+        --bx-glass-edge: var(--bx-file-upload-failed-border, color-mix(in srgb, var(--bx-border-danger) 35%, var(--bx-border-subtle)));
+        --bx-glass-surface: var(--bx-file-upload-row-background, color-mix(in srgb, var(--bx-bg-neutral) 98%, var(--bx-text-danger)));
+    }
 
     &:focus {
         outline: 2px solid var(--bx-text-brand);
@@ -144,8 +189,8 @@
 .file-icon.bx-btn {
     @include field-clear-action;
 
-    inline-size: spacing(8);
-    block-size: spacing(8);
+    inline-size: geometry(control-sm);
+    block-size: geometry(control-sm);
 
     &.is-retry:not(:disabled) {
         color: var(--bx-text-danger-readable, var(--bx-text-danger));

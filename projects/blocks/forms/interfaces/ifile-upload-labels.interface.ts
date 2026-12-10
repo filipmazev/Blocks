@@ -32,6 +32,8 @@ export interface IFileUploadLabels {
   readonly canceled?: ResolvableText;
   /** Retry action. Defaults to 'Retry'. */
   readonly retry?: ResolvableText;
+  /** Action that retries every failed upload across batches. Defaults to 'Retry all'. */
+  readonly retryAll?: ResolvableText;
   /** Accessible X button name during an active upload. Defaults to 'Cancel'. */
   readonly cancel?: ResolvableText;
   /** Accessible X button name and swipe command label. Defaults to 'Remove'. */

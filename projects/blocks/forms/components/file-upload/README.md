@@ -138,15 +138,15 @@ batch IDs while starting a new attempt. Custom UIs own their labels and accessib
 
 ## API
 
-| Input or output         | Behavior                                                                                                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `session`               | Required `FileUploadSession` created by `FileUploadService`.                                                                                                                                                       |
-| `selection`             | Defaults to single-file manual start. `multiple`, `startMode`, `maxFiles`, `maxFileSize`, `acceptedTypes` and `additionalTypes` configure future selections. Size is in bytes. Count and size limits are optional. |
-| `button`                | Optional styled action. Set `action` to `browse` or `upload`, with a label and leading or trailing icons. Manual mode supplies an Upload action when files are staged.                                             |
-| `focusBatch`            | Optional batch ID for focusing a retry action after returning from a notification.                                                                                                                                 |
-| `disabled`              | Disables UI actions and retains the selected files and current progress.                                                                                                                                           |
-| `readonly` / `readOnly` | Both prevent edits while retaining a focusable picker action and inspectable state.                                                                                                                                |
-| `filesRejected`         | Emits rejected files with `type`, `size`, or `count` reasons. Other valid files from that selection are accepted.                                                                                                  |
+| Input or output         | Behavior                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session`               | Required `FileUploadSession` created by `FileUploadService`.                                                                                                                                                                            |
+| `selection`             | Defaults to single-file manual start. `multiple`, `startMode`, `maxFiles`, `maxFileSize`, `acceptedTypes` and `additionalTypes` configure future selections. Size is in bytes. Count and size limits are optional.                      |
+| `button`                | Optional styled action. Set `action` to `browse` or `upload`, with a label and leading or trailing icons. The Upload action remains visible and busy during its submitted transfer, then hides when done; retries do not bring it back. |
+| `focusBatch`            | Optional batch ID for focusing a retry action after returning from a notification.                                                                                                                                                      |
+| `disabled`              | Disables UI actions and retains the selected files and current progress.                                                                                                                                                                |
+| `readonly` / `readOnly` | Both prevent edits while retaining a focusable picker action and inspectable state.                                                                                                                                                     |
+| `filesRejected`         | Emits rejected files with `type`, `size`, or `count` reasons. Other valid files from that selection are accepted.                                                                                                                       |
 
 Default types are PDF, JPEG, PNG, and WebP. Set `acceptedTypes` to replace the list or `additionalTypes` to extend it. The picker and drop zone accept MIME
 types, MIME wildcards, and dot-prefixed extensions. An empty `acceptedTypes` allows all types. Application endpoints should validate received files.
@@ -154,20 +154,24 @@ types, MIME wildcards, and dot-prefixed extensions. An empty `acceptedTypes` all
 Single-file mode replaces a previously staged file when a new valid file is picked. With multiple files, manual mode accumulates one staged batch until Upload
 is pressed. Automatic mode submits each accepted selection immediately. The count limit applies per batch.
 
-`FileUploadSession` exposes read-only `staged()`, `batches()`, and `files()` signals. External controls can call `select()`, `start()`, `retry()`, `setPaused()`
-and `cancel()`. Use `remove(fileId, batchId?)` for one file or `clearAll()` for all removable files. Call `clearBatch()` to release a settled batch and its
-toast. Pass the owner's `DestroyRef` to `createSession()` for automatic cleanup, or call `destroy()` to abort active attempts and release resources.
+`FileUploadSession` exposes read-only `staged()`, `batches()`, and `files()` signals. External controls can call `select()`, `start()`, `retry()`, `retryAll()`,
+`setPaused()` and `cancel()`. Use `remove(fileId, batchId?)` for one file or `clearAll()` for all removable files. Call `clearBatch()` to release a settled
+batch and its toast. Pass the owner's `DestroyRef` to `createSession()` for automatic cleanup, or call `destroy()` to abort active attempts and release
+resources.
 
 ## Appearance and customization
 
 Optional projected `bxIconStart` and `bxIconEnd` content takes precedence over the corresponding button icons. Set `labels` on the session for live
 `ResolvableText` overrides, including error, status, retry, and notification text. Count translations receive `count` and `total`. The hint and validation
 messages follow the active `BX_I18N` adapter. Use `reviewFiles` for the failure navigation action, `filenameSeparator` for the filename list, and `fileLabel` to
-localize per-file accessible names using the `action` and `fileName` parameters.
+localize per-file accessible names using the `action` and `fileName` parameters. Use `retryAll` to translate the bulk retry action.
 
 The surface uses semantic Blocks tokens. Override `--bx-file-upload-padding`, `--bx-file-upload-radius`, `--bx-file-upload-border-width`,
-`--bx-file-upload-border`, `--bx-file-upload-background`, or `--bx-file-upload-row-background` on the component. The progress indicator supports the
-[Progress Bar tokens](../../../primitives/components/progress-bar/README.md).
+`--bx-file-upload-border`, `--bx-file-upload-background`, or `--bx-file-upload-row-background` on the component. Additional overrides include
+`--bx-file-upload-light-opacity` (default `0.4`), `--bx-file-upload-shadow`, `--bx-file-upload-row-shadow`, `--bx-file-upload-row-radius`, and
+`--bx-file-upload-failed-border`. The drop zone and rows use shared glass materials with live theme, lighting, and reduced-transparency support. The drop zone
+retains its dashed upload outline. Failed rows retain their last known progress and use ProgressBar’s failed material and semantic emission to light nearby
+surfaces. The progress indicator supports the [Progress Bar tokens](../../../primitives/components/progress-bar/README.md).
 
 ## Behavior and accessibility
 
@@ -178,8 +182,11 @@ Readonly and disabled inputs block user actions while keeping the transfers visi
 
 Swipe a queued row right to left or select its X to remove it. Once submitted, a file is controlled through its row buttons. The X cancels an active upload when
 cancellation is enabled, then disappears and leaves the **Canceled** row visible. The Pause button becomes Resume when pause is confirmed. For failures, the
-same position displays a red Retry icon. **Clear all** removes every removable row and clears selection errors. Notifications retain their request totals after
-individual removals. The retry link remains while a failed row is present. Removing the final row dismisses the toast.
+same position displays a red Retry icon. **Retry all** appears before **Clear all** and retries failed files across all batches without affecting successful or
+active files. **Clear all** removes every removable row and clears selection errors. Notifications retain their request totals after individual removals.
+Failure notifications are suppressed while all retryable failed rows are fully in view; offscreen failures still offer review. Custom UIs can use
+`setVisibleFiles(view, fileIds)` to report fully visible rows, and must pass an empty list when hidden or destroyed. The retry link remains while a failed row
+is present. Removing the final row dismisses the toast.
 
 ## Playground
 

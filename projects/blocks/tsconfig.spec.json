@@ -12,6 +12,7 @@
         "primitives/components/tabs/**/*.spec.ts",
         "effects/runtime/helpers/*.spec.ts",
         "effects/components/**/*.spec.ts",
+        "forms/classes/file-upload-session.spec.ts",
         "forms/components/form-field/**/*.spec.ts",
         "forms/components/input-field/**/*.spec.ts",
         "forms/components/phone-input/**/*.spec.ts",

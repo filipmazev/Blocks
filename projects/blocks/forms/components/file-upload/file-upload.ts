@@ -7,6 +7,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChildren,
+  DOCUMENT,
+  effect,
   ElementRef,
   inject,
   input,
@@ -19,6 +22,7 @@ import {
 import type { IconName } from '@filip.mazev/blocks/icons';
 
 import { BX_I18N, resolveText, uuidv4 } from '@filip.mazev/blocks/core';
+import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { IconContentDirective, ProgressBar, TooltipDirective, TruncateDirective, TruncatedTextPipe } from '@filip.mazev/blocks/primitives';
 
@@ -35,17 +39,34 @@ import { ISwipeAction } from '@forms/interfaces/iswipe-action.interface';
 
 @Component({
   selector: 'bx-file-upload',
-  imports: [Button, Icon, IconContentDirective, NgTemplateOutlet, ProgressBar, SwipeActionsDirective, TooltipDirective, TruncateDirective, TruncatedTextPipe],
+  imports: [
+    Button,
+    BxSurfaceDirective,
+    Icon,
+    IconContentDirective,
+    NgTemplateOutlet,
+    ProgressBar,
+    SwipeActionsDirective,
+    TooltipDirective,
+    TruncateDirective,
+    TruncatedTextPipe
+  ],
   templateUrl: './file-upload.html',
   styleUrl: './file-upload.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FileUpload {
+  private readonly document = inject(DOCUMENT);
   private readonly i18n = inject(BX_I18N, { optional: true });
+
+  private readonly submittedIds: WritableSignal<readonly string[]> = signal([]);
 
   private readonly fileInput: Signal<ElementRef<HTMLInputElement>> = viewChild.required('fileInput');
   private readonly browseTarget: Signal<ElementRef<HTMLButtonElement>> = viewChild.required('browseTarget', { read: ElementRef<HTMLButtonElement> });
 
+  private readonly iconSlots: Signal<readonly IconContentDirective[]> = contentChildren(IconContentDirective);
+
+  private readonly rows: Signal<readonly ElementRef<HTMLElement>[]> = viewChildren('row', { read: ElementRef<HTMLElement> });
   private readonly retryTargets: Signal<readonly ElementRef<HTMLButtonElement>[]> = viewChildren('retryTarget', { read: ElementRef<HTMLButtonElement> });
 
   protected readonly tooltipDwell: number = 600;
@@ -55,6 +76,14 @@ export class FileUpload {
 
   protected readonly rejections: WritableSignal<readonly IFileUploadRejection[]> = signal([]);
 
+  protected readonly uploading: Signal<boolean> = computed(() =>
+    this.session()
+      .batches()
+      .some((batch) => batch.files.some((file) => file.status === 'uploading' && this.submittedIds().includes(file.id)))
+  );
+  protected readonly hasStartIcon: Signal<boolean> = computed(() => this.iconSlots().some((slot) => slot.elementRef.nativeElement.hasAttribute('bxIconStart')));
+  protected readonly hasEndIcon: Signal<boolean> = computed(() => this.iconSlots().some((slot) => slot.elementRef.nativeElement.hasAttribute('bxIconEnd')));
+  protected readonly hasFailed: Signal<boolean> = computed(() => this.errors().size > 0);
   protected readonly readOnlyState: Signal<boolean> = computed(() => this.readonly() || this.readOnly());
   protected readonly editable: Signal<boolean> = computed(() => !this.disabled() && !this.readOnlyState());
   protected readonly accept: Signal<string | null> = computed(() => resolveFileUploadTypes(this.selection()).join(',') || null);
@@ -137,6 +166,43 @@ export class FileUpload {
   private focusedBatch: string | null | undefined;
 
   constructor() {
+    effect(() => {
+      if (!this.uploading()) this.submittedIds.set([]);
+    });
+    afterRenderEffect((onCleanup) => {
+      const session = this.session();
+      const rows = this.rows();
+      const window = this.document.defaultView;
+
+      if (!window || !('IntersectionObserver' in window)) return;
+
+      const visible = new Set<string>();
+      const report = (): void => session.setVisibleFiles(this, this.document.hidden ? [] : [...visible]);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const id = (entry.target as HTMLElement).dataset['fileId'];
+
+            if (!id) continue;
+
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.99) visible.add(id);
+            else visible.delete(id);
+          }
+
+          report();
+        },
+        { threshold: [0, 0.99, 1] }
+      );
+
+      for (const row of rows) observer.observe(row.nativeElement);
+
+      this.document.addEventListener('visibilitychange', report);
+      onCleanup(() => {
+        observer.disconnect();
+        this.document.removeEventListener('visibilitychange', report);
+        session.setVisibleFiles(this, []);
+      });
+    });
     afterRenderEffect(() => {
       const id = this.focusBatch();
 
@@ -191,9 +257,14 @@ export class FileUpload {
   }
 
   protected start(): void {
-    if (!this.editable() || !this.session().staged().length) return;
+    if (!this.editable() || this.uploading() || !this.session().staged().length) return;
 
     this.browseTarget().nativeElement.focus();
+    this.submittedIds.set(
+      this.session()
+        .staged()
+        .map((file) => file.id)
+    );
     this.session().start();
   }
 
@@ -249,6 +320,13 @@ export class FileUpload {
     this.browseTarget().nativeElement.focus();
     this.rejections.set([]);
     this.session().clearAll();
+  }
+
+  protected retryAll(): void {
+    if (!this.editable() || !this.hasFailed()) return;
+
+    this.browseTarget().nativeElement.focus();
+    this.session().retryAll();
   }
 
   protected retry(batchId: string, fileId: string, row: HTMLElement): void {
