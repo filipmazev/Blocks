@@ -4,6 +4,11 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Fixed the held Slider and RangeSlider lenses so the first hold can initialize live backdrop refraction. The held glass bends more visibly and retains a subtle
+  contour. The CSS magnifier keeps the selection’s pill ends rounded.
+- TimeWheel selection bands retain magnification, bounded refraction and subtle color separation with `--bx-wheel-refraction-dispersion` defaulting to `0.22`.
+  Slider and RangeSlider use restrained rim dispersion by default (`--bx-slider-refraction-dispersion: 0.12`). Relative-unit displacement limits follow their
+  resolved pixel size.
 - Initialized glass surfaces retain their tint, reflection and displacement as they leave and re-enter view. Scrolling updates viewport lighting positions
   without remeasuring local lens geometry. Resize, style and explicit geometry changes still refresh the lens.
 - Glass surfaces build their optical filter when they first approach the viewport. The shared visibility observer keeps the tinted fallback available during
@@ -26,6 +31,17 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   fall back to the new default.
 - The raw `cobalt` shade family now uses `#2678c2` at 500 and `#57aeff` at 300. The new `azure-accent` family uses `#407ba8` at 500 and `#78b0de` at 300; Azure
   / Ember's existing `azure` family retains its colors. Standalone `carbon` shades remain available for neutral customization.
+
+## Progress bar material and failure state
+
+- ProgressBar uses an 8px glass channel with an inset luminous core and restrained continuous illumination along its filled length. The shared renderer paints
+  horizontal sources as a continuous strip rather than separate circular samples, and clips received light to each surface contour to prevent overflow.
+- Added external signal input `failed` (default false) and translated `failureText` (default `Failed`). Failure holds current determinate progress, applies
+  danger color, expands unknown-progress segments from their current position to the full channel, and exposes the status through `aria-valuetext`. Reset
+  `failed` to false for recovery. Color changes transition over 180ms and switch immediately under reduced motion. The full failed indication remains distinct
+  from success through its danger color and failure status.
+- Added `emissive` (default true), `emissionIntensity` (default `0.22`) and `emissionRadius` (default `160` CSS pixels). Existing color, track, height and
+  radius overrides remain supported; `--bx-progress-failed-color` and `--bx-progress-color-duration` customize failure color and transition duration.
 
 ## Popup scroll locking
 
