@@ -4,6 +4,11 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Initialized glass surfaces retain their tint, reflection and displacement as they leave and re-enter view. Scrolling updates viewport lighting positions
+  without remeasuring local lens geometry. Resize, style and explicit geometry changes still refresh the lens.
+- Glass surfaces build their optical filter when they first approach the viewport. The shared visibility observer keeps the tinted fallback available during
+  initialization. The renderer precomputes both displacement axes and the rim tilt into reusable grayscale and alpha images for each lens geometry. Scrolling
+  glass samples the live backdrop through these images, including color separation, magnification, reflections and semantic tint.
 - Scene lighting uses frontmost-element occlusion checks instead of collecting every overlapping element. Open shadow roots, transparent overlay backdrops,
   directional lighting and environmental color sampling retain their existing behavior.
 - Light-only scene updates with `reuseGeometry: true` now reuse refraction geometry as well as receiver bounds. Optical geometry refreshes before lighting paint
