@@ -1,7 +1,7 @@
-import type { ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
+import type { OpticalFieldImages, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
 export const REGION = 2;
-export const DECODED_OPTICAL_MAPS = new WeakMap<ReflectionMap | RefractionMap, Promise<void>>();
+export const DECODED_OPTICAL_MAPS = new WeakMap<ReflectionMap | RefractionMap, Map<string, Promise<OpticalFieldImages>>>();
 export const REFLECTION_CACHE = new Map<string, ReflectionMap | null>();
 export const REFRACTION_CACHE = new Map<string, RefractionMap>();
 

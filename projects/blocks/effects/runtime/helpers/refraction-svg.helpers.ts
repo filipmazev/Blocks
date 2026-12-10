@@ -1,8 +1,7 @@
-import type { Axis, Corner, Edge, RefractionField, SliceRect, Tiles } from '@effects/runtime/types/refraction-maps.types';
+import type { SliceRect } from '@effects/runtime/types/refraction-maps.types';
 
-import { CORNERS, EDGES, PACK_Y, UNPACK } from '@effects/runtime/constants/refraction-maps.constants';
-
-import { sliceRect } from './refraction-maps.helpers';
+import { REGION } from '@effects/runtime/constants/refraction.constants';
+import { UNPACK } from '@effects/runtime/constants/refraction-maps.constants';
 
 /**
  * Create an SVG element in the parent's document, assign attributes, append it, and return it.
@@ -90,87 +89,29 @@ export const setBackdrop = (node: HTMLElement, value: string) => {
 };
 
 /**
- * Create edge and corner SVG image primitives for independent x/y displacement fields.
- *
- * @param filter - SVG filter that will own the generated field primitives.
- * @param p - Unique result-name prefix separating this field from other filter stages.
+ * Read a precomputed grayscale and alpha field into displacement channels inside the filter's sRGB color space.
+ * @param filter - Owning SVG filter.
+ * @param name - Unique result name for the decoded displacement map.
+ * @param result - Result name for the displaced backdrop.
  */
-export function buildField(filter: SVGFilterElement, p: string): RefractionField {
-  el(filter, 'feFlood', { 'flood-color': 'rgb(128,128,128)', result: `${p}base` });
+export function displacementField(filter: SVGFilterElement, name: string, result: string) {
+  const field = el(filter, 'feImage', { preserveAspectRatio: 'none', result: `${name}-packed` });
 
-  const edges = {} as RefractionField['edges'];
+  el(filter, 'feColorMatrix', { in: `${name}-packed`, type: 'matrix', values: UNPACK, result: name });
 
-  for (const slot of EDGES) edges[slot] = el(filter, 'feImage', { preserveAspectRatio: 'none', result: `${p}${slot}` });
+  const displacement = el(filter, 'feDisplacementMap', { in: 'SourceGraphic', in2: name, xChannelSelector: 'R', yChannelSelector: 'G', result });
 
-  const corners = {} as RefractionField['corners'];
-
-  for (const axis of ['x', 'y'] as const) {
-    for (const c of CORNERS) corners[`${axis}${c}`] = el(filter, 'feImage', { preserveAspectRatio: 'none', result: `${p}c${axis}${c}` });
-
-    const merge = el(filter, 'feMerge', { result: `${p}${axis}` });
-
-    el(merge, 'feMergeNode', { in: `${p}base` });
-
-    for (const c of CORNERS) el(merge, 'feMergeNode', { in: `${p}c${axis}${c}` });
-
-    for (const slot of axis === 'x' ? ['left', 'right'] : ['top', 'bottom']) el(merge, 'feMergeNode', { in: `${p}${slot}` });
-  }
-
-  return { edges, corners };
+  return { field, displacement };
 }
 
 /**
- * Grey x and y become one coloured map only at the very end (see maps.ts).
- *
- * @param filter - SVG filter that will own the field-packing stages.
- * @param x - SVG result name of the grayscale horizontal displacement field.
- * @param y - SVG result name of the grayscale vertical displacement field.
- * @param out - Unique SVG result name for the packed displacement map.
+ * Fit a preassembled grayscale field or alpha mask to the filter region.
+ * @param node - Filter input receiving the decoded field.
+ * @param source - Self-contained field image URL.
+ * @param width - Local border-box width in CSS pixels.
+ * @param height - Local border-box height in CSS pixels.
  */
-export function packField(filter: SVGFilterElement, x: string, y: string, out: string) {
-  el(filter, 'feColorMatrix', { in: y, type: 'matrix', values: PACK_Y, result: `${out}ya` });
-  el(filter, 'feComposite', { in: x, in2: `${out}ya`, operator: 'in', result: `${out}xy` });
-  el(filter, 'feColorMatrix', { in: `${out}xy`, type: 'matrix', values: UNPACK, result: out });
-
-  return el(filter, 'feDisplacementMap', {
-    in: 'SourceGraphic',
-    in2: out,
-    xChannelSelector: 'R',
-    yChannelSelector: 'G',
-    result: 'bent'
-  });
-}
-
-/**
- * Assign cached edge and corner image data URLs to an SVG displacement field.
- *
- * @param field - SVG field primitives to populate.
- * @param map - Edge and per-axis corner images generated for the selected material geometry.
- */
-export function setFieldImages(field: RefractionField, map: { slice: Tiles & { img: Record<Edge, string> }; prod: Record<Axis, Record<Corner, string>> }) {
-  for (const slot of EDGES) setAttr(field.edges[slot], 'href', map.slice.img[slot]);
-
-  for (const axis of ['x', 'y'] as const) for (const c of CORNERS) setAttr(field.corners[`${axis}${c}`], 'href', map.prod[axis][c]);
-}
-
-/**
- * Position displacement-field edge and corner tiles within the current surface bounds.
- *
- * @param field - SVG field primitives to lay out.
- * @param tiles - Reference corner radius and edge reach of the cached tile set.
- * @param w - Target surface width in CSS pixels.
- * @param h - Target surface height in CSS pixels.
- * @param ox - Horizontal offset of the field in CSS pixels. Defaults to `0`.
- * @param oy - Vertical offset of the field in CSS pixels. Defaults to `0`.
- * @param independentAxes - Fit optical depth independently on each axis; defaults to false for physical corner geometry.
- */
-export function layField(field: RefractionField, tiles: Tiles, w: number, h: number, ox = 0, oy = 0, independentAxes = false) {
-  for (const slot of EDGES) setRect(field.edges[slot], sliceRect(slot, w, h, tiles.r, tiles.reach, ox, oy, independentAxes));
-
-  for (const c of CORNERS) {
-    const rect = sliceRect(c, w, h, tiles.r, tiles.reach, ox, oy, independentAxes);
-
-    setRect(field.corners[`x${c}`], rect);
-    setRect(field.corners[`y${c}`], rect);
-  }
+export function layoutFieldImage(node: SVGFEImageElement, source: string, width: number, height: number): void {
+  setRect(node, { x: -REGION, y: -REGION, w: width + REGION * 2, h: height + REGION * 2 });
+  setAttr(node, 'href', source);
 }

@@ -498,12 +498,16 @@ export class LightOrb {
     this.controlsWidth.set(this.stage().clientWidth);
 
     const plane = this.plane().nativeElement.getBoundingClientRect();
-    const cards = this.cards().getBoundingClientRect();
-    const home = this.home?.getBoundingClientRect() ?? cards;
+    const home = (this.home ?? this.cards()).getBoundingClientRect();
 
     this.measureGuide(plane);
 
-    const geometry = `${plane.left}:${plane.top}:${plane.width}:${plane.height}:${cards.left}:${cards.top}:${cards.width}:${cards.height}:${home.left}:${home.top}:${home.width}:${home.height}`;
+    this.originX = plane.left;
+    this.originY = plane.top;
+
+    const homeX = home.left - plane.left + home.width / 2;
+    const homeY = home.top - plane.top + home.height / 2;
+    const geometry = `${plane.width}:${plane.height}:${homeX}:${homeY}`;
 
     if (geometry === this.lastGeometry) {
       this.dirtyGeometry = false;
@@ -512,17 +516,15 @@ export class LightOrb {
     }
 
     this.lastGeometry = geometry;
-    this.originX = plane.left;
-    this.originY = plane.top;
     this.floor = plane.height - radius - 2;
     this.physics.resize({
       left: radius + 2,
       right: Math.max(radius + 2, plane.width - radius - 2),
       top: radius + 2,
       bottom: Math.max(radius + 2, this.floor),
-      cruiseY: home.top - plane.top + home.height / 2,
-      homeX: home.left - plane.left + home.width / 2,
-      homeY: home.top - plane.top + home.height / 2
+      cruiseY: homeY,
+      homeX,
+      homeY
     });
     this.dirtyGeometry = false;
     this.scene?.refresh();

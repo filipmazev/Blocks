@@ -30,6 +30,13 @@ BLOCKS_PLAYWRIGHT_PATH=/absolute/path/to/playwright BLOCKS_BROWSER=webkit node -
 
 `BLOCKS_PLAYGROUND_URL` defaults to `http://localhost:8080`.
 
+To profile enhanced glass on Home and Theme Studio, run the same 900 px scroll in both directions. The benchmark reports the median and 90th percentile
+animation-frame interval and the number of intervals over 25 ms. Compare runs using the same machine, viewport and browser under similar load.
+
+```sh
+BLOCKS_PLAYWRIGHT_PATH=/absolute/path/to/playwright node --test tools/browser/glass-scroll.cjs
+```
+
 The menu suite also uses a mobile touch viewport to check scroll reversals, height changes while menus are open, search focus, filtering growth and cleanup on
 reopen. Ordinary page menus use document coordinates so root scrolling needs no JavaScript repositioning or native anchor counter-scroll; fixed/sticky origins,
 nested scrollers, backdrops and top-layer contexts retain their existing strategy. Playwright viewport resizing does not reproduce iOS Safari's browser chrome,

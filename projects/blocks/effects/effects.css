@@ -477,11 +477,6 @@
     backdrop-filter: none !important;
 }
 
-/* IMPORTANT: Visibility suspension must keep a readable backing until the optical pane resumes after scrolling. */
-[data-bx-refraction='true']:where(:has(> .bx-refraction-pane[hidden])) {
-    background: var(--bx-glass-opaque-surface) !important;
-}
-
 [data-bx-surface][data-bx-refraction='fallback'] {
     -webkit-backdrop-filter: var(--bx-refraction-backdrop);
     backdrop-filter: var(--bx-refraction-backdrop);

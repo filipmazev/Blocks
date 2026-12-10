@@ -1,4 +1,4 @@
-import { REFL_REACH_MAX, SLOTS } from '@effects/runtime/constants/refraction-maps.constants';
+import { REFL_REACH_MAX } from '@effects/runtime/constants/refraction-maps.constants';
 import { finiteClamp, rememberStyles } from '@effects/runtime/helpers/dom.helpers';
 import { createReflectionFilter, layoutReflectionFilter } from '@effects/runtime/helpers/reflection-filter.helpers';
 import {
@@ -13,7 +13,7 @@ import {
 } from '@effects/runtime/helpers/refraction.helpers';
 import { createRefractionFilter, layoutRefractionFilter } from '@effects/runtime/helpers/refraction-filter.helpers';
 import { readCornerRadii } from '@effects/runtime/helpers/refraction-geometry.helpers';
-import { el, layer, setAttr, setBackdrop, setFieldImages, setStyle } from '@effects/runtime/helpers/refraction-svg.helpers';
+import { el, layer, layoutFieldImage, setBackdrop, setStyle } from '@effects/runtime/helpers/refraction-svg.helpers';
 
 /** One live backdrop pass; lighting stays in the existing shared Blocks decorations. */
 export class RefractiveSurface {
@@ -71,16 +71,13 @@ export class RefractiveSurface {
   }
 
   /**
-   * Suspend offscreen optical work while retaining the controller for reuse.
+   * Pause offscreen measurement while keeping the last complete lens ready to paint on the first returning frame.
    * @param visible - Whether the surface is currently visible to the scene.
    */
   public setVisible(visible: boolean): void {
     if (this.disposed || this.visible === visible) return;
 
     this.visible = visible;
-    this.pane.hidden = !visible;
-
-    if (visible) this.update();
   }
 
   /** Reconcile local geometry and optical overrides, applying decoded maps only if this revision is still current. */
@@ -89,10 +86,10 @@ export class RefractiveSurface {
 
     const width = this.host.offsetWidth;
     const height = this.host.offsetHeight;
-    const radii = readCornerRadii(this.host);
+    const style = this.view.getComputedStyle(this.host);
+    const radii = readCornerRadii(style, Math.min(width, height));
     const corners = Object.values(radii).join('|');
     const radius = Math.max(...Object.values(radii));
-    const style = this.view.getComputedStyle(this.host);
     const strength = readRefractionStrength(style);
     const rawMaxDisplacement = parseFloat(
       style.getPropertyValue('--bx-refraction-max-displacement') || style.getPropertyValue('--bx-refraction-default-max-displacement')
@@ -137,32 +134,30 @@ export class RefractiveSurface {
     this.dispersion = dispersion;
     this.reflectionOpacity = reflectionOpacity;
 
-    const map = cachedRefraction(Math.min(width, height), depth, band, radii);
+    const map = cachedRefraction(width, height, depth, band, radii);
 
     const reflection = cachedReflection(width, height, radius, 1.3, 1, [REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX], depth, radii);
     const revision = ++this.revision;
-    const ready = [prepareOpticalMap(map, this.host.ownerDocument)];
 
-    if (reflection) ready.push(prepareOpticalMap(reflection, this.host.ownerDocument));
-
-    void Promise.all(ready)
-      .then(() => {
+    void Promise.all([
+      prepareOpticalMap(map, this.host.ownerDocument, width, height),
+      reflection ? prepareOpticalMap(reflection, this.host.ownerDocument, width, height) : undefined
+    ])
+      .then(([refracted, reflected]) => {
         if (this.disposed || revision !== this.revision) return;
 
-        setFieldImages(this.filter.refrField, map);
-
-        for (const slot of SLOTS) setAttr(this.filter.tiltTiles[slot], 'href', map.tilt.img[slot]);
-
-        setAttr(this.filter.tiltRamp, 'href', map.tiltRamp);
+        layoutFieldImage(this.filter.refrField, refracted[0], width, height);
         layoutRefractionFilter(this.filter, map, width, height, strength, magnification, dispersion, maxDisplacement);
 
-        if (reflection)
+        if (reflection && reflected?.[1]) {
+          layoutFieldImage(this.reflection.field, reflected[0], width, height);
+          layoutFieldImage(this.reflection.mask, reflected[1], width, height);
           layoutReflectionFilter(this.reflection, reflection, width, height, this.filter.dispersion.current ? 'refracted' : 'bent', reflectionOpacity);
+        }
 
         this.host.style.setProperty('--bx-refraction-r', `${Math.max(0.01, Math.min(radius, width / 2, height / 2))}px`);
         setBackdrop(this.pane, `var(--bx-refraction-backdrop) url(#${this.filter.refrFilter.id}) blur(var(--bx-refraction-sampling-blur, 0px))`);
         this.pane.setAttribute('data-bx-optics-ready', '');
-        this.pane.hidden = !this.visible;
       })
       .catch(() => {
         // Keep the last complete material; an initial failure retains the shared tinted frost.

@@ -1,5 +1,5 @@
 import type { GlassinessMode } from '@effects/runtime/types/refraction.types';
-import type { Corner, ReflectAvail, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
+import type { Corner, OpticalFieldImages, ReflectAvail, ReflectionMap, RefractionMap } from '@effects/runtime/types/refraction-maps.types';
 
 import {
   DECODED_OPTICAL_MAPS,
@@ -11,7 +11,8 @@ import {
 import { REFR_BAND } from '@effects/runtime/constants/refraction-maps.constants';
 
 import { finiteClamp } from './dom.helpers';
-import { buildReflection, buildRefraction, reflectionPad } from './refraction-maps.helpers';
+import { opticalFieldImage } from './optical-field.helpers';
+import { buildReflection, buildRefraction, reflectionPad, tiltGain } from './refraction-maps.helpers';
 
 /**
  * CSS.supports checks parsing, not whether an SVG filter actually processes backdrop pixels.
@@ -63,21 +64,24 @@ export const hasRefractionGeometry = (host: HTMLElement, style: CSSStyleDeclarat
 /**
  * Reuse or build a bounded cached refraction map for the requested surface geometry.
  *
- * @param short - Shorter surface dimension in CSS pixels.
- * @param radius - Requested corner radius in CSS pixels, clamped to fit the surface.
- * @param band - Optional curved fraction of the optical depth. Defaults to the shared rim profile.
- * @param corners - Optional physical radii per corner; defaults to the optical radius.
+ * @param width - Surface border-box width in CSS pixels.
+ * @param height - Surface border-box height in CSS pixels.
+ * @param radius - Requested optical depth in CSS pixels, clamped to fit the surface.
+ * @param band - Curved fraction of the optical depth.
+ * @param corners - Physical radius of each corner.
  */
-export const cachedRefraction = (short: number, radius: number, band = REFR_BAND, corners?: Record<Corner, number>): RefractionMap => {
+export const cachedRefraction = (width: number, height: number, radius: number, band: number, corners: Record<Corner, number>): RefractionMap => {
+  const short = Math.min(width, height);
+
   radius = Math.max(0.01, Math.min(radius, short / 2));
 
-  const reach = Math.max(2, Math.min(Math.floor(short / 2), Math.ceil(radius)));
-  const key = `${radius}|${reach}|${band}|${corners ? Object.values(corners).join('|') : ''}`;
+  const tilt = tiltGain(Math.max(radius, ...Object.values(corners)), width, height);
+  const key = `${radius}|${tilt}|${band}|${Object.values(corners).join('|')}`;
 
   let map = REFRACTION_CACHE.get(key);
 
   if (!map) {
-    map = buildRefraction(short, radius, band, corners);
+    map = buildRefraction(short, radius, band, corners, tilt);
 
     const oldest = REFRACTION_CACHE.keys().next().value;
 
@@ -128,33 +132,42 @@ export function cachedReflection(
 }
 
 /**
- * Decode optical tiles before replacing a live filter's images.
- * @param map - Refraction or reflection whose bitmap tiles must be ready for an atomic update.
+ * Prepare immutable displacement and optional Fresnel mask images once per geometry.
+ * @param map - Cached reflection or refraction tiles.
  * @param document - Owning browser document used to decode the images.
- * @returns Resolves once all tiles are ready; rejects if decoding fails so the current material can remain visible.
+ * @param width - Local border-box width in CSS pixels.
+ * @param height - Local border-box height in CSS pixels.
+ * @returns The decoded field URL and the mask URL for reflection maps. Failed entries can be retried.
  */
-export function prepareOpticalMap(map: ReflectionMap | RefractionMap, document: Document): Promise<void> {
-  const cached = DECODED_OPTICAL_MAPS.get(map);
+export function prepareOpticalMap(map: ReflectionMap | RefractionMap, document: Document, width: number, height: number): Promise<OpticalFieldImages> {
+  const key = `${width}|${height}`;
+  const cache = DECODED_OPTICAL_MAPS.get(map) ?? new Map<string, Promise<OpticalFieldImages>>();
+  const existing = cache.get(key);
 
-  if (cached) return cached;
+  if (existing) return existing;
 
-  const sources = new Set([
-    ...Object.values(map.slice.img),
-    ...Object.values(map.prod.x),
-    ...Object.values(map.prod.y),
-    ...Object.values('mask' in map ? map.mask.img : map.tilt.img),
-    ...('tiltRamp' in map ? [map.tiltRamp] : [])
-  ]);
+  const field = opticalFieldImage(map.slice, width, height, true);
+  const fields: OpticalFieldImages = 'mask' in map ? [field, opticalFieldImage(map.mask, width, height, false)] : [field];
   const ready = Promise.all(
-    [...sources].map(async (source) => {
+    fields.map(async (source) => {
       const image = document.createElement('img');
 
       image.src = source;
       await image.decode();
     })
-  ).then(() => undefined);
+  )
+    .then(() => fields)
+    .catch((error: unknown) => {
+      if (cache.get(key) === ready) cache.delete(key);
 
-  DECODED_OPTICAL_MAPS.set(map, ready);
+      throw error;
+    });
+  const oldest = cache.keys().next().value;
+
+  if (cache.size >= 4 && oldest !== undefined) cache.delete(oldest);
+
+  cache.set(key, ready);
+  DECODED_OPTICAL_MAPS.set(map, cache);
 
   return ready;
 }

@@ -136,7 +136,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
   let diffuseEnvironment = false;
   let paintedPressure: string | undefined;
   let refraction: RefractiveSurface | undefined;
-  let visible = true;
+  let visible = typeof view.IntersectionObserver !== 'function';
+  let awaitingOptics = false;
 
   const interactive = () => (options.interactive ?? isActionSurface(element)) && !isSurfaceInteractionBlocked(element);
 
@@ -543,7 +544,9 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       supportsRefraction(view, refractionMode) &&
       hasRefractionGeometry(element, style);
 
-    if (refractionEnabled) {
+    awaitingOptics = refractionEnabled && !refraction && !visible;
+
+    if (refractionEnabled && !awaitingOptics) {
       element.setAttribute('data-bx-refraction', 'true');
 
       if (refraction) refraction.update();
@@ -606,7 +609,9 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     refreshGeometry: () => refraction?.refresh(),
     visibility(value) {
       visible = value;
-      refraction?.setVisible(value);
+
+      if (value && awaitingOptics) sync();
+      else refraction?.setVisible(value);
     },
     interactive,
     emission: emissionColor,

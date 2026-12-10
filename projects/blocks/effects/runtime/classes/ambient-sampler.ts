@@ -276,9 +276,11 @@ export class AmbientSampler {
     const sources = new Map<Element, IAmbientReceiver[]>();
 
     for (const [entry, sample] of this.samples) {
+      if (!sample.media.size || !entry.visible || !entry.element.isConnected) continue;
+
       const motion = inheritedAttribute(entry.element, 'data-bx-reduced-motion');
 
-      if (!entry.visible || !entry.element.isConnected || (motion === null ? this.motion.matches : motion === 'true')) continue;
+      if (motion === null ? this.motion.matches : motion === 'true') continue;
 
       const bounds = entry.bounds;
 

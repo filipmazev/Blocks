@@ -59,12 +59,6 @@ export const REFR_HEAD = 1 + REFR_TILT;
 /** Displacement at the rim, used to encode the vector field without clipping. */
 export const REFR_PEAK = REFR_DEPTH * Math.tan(REFR_RIM_ANGLE - Math.asin(Math.sin(REFR_RIM_ANGLE) / IOR));
 
-/** Multiplies two values encoded around 0.5: 0.5 + 2(a - 0.5)(b - 0.5). */
-export const TILT_MULTIPLY = { k1: 2, k2: -1, k3: -1, k4: 1 } as const;
-
-/** y field into alpha (a = 0.5 + 0.5y), so x can be masked by it with "in". */
-export const PACK_Y = '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.5 0 0 0 0.5';
-
 /** R = x, G = 2a - 1 = y, B = 0, A = 1. Goes straight into feDisplacementMap. */
 export const UNPACK = '1 0 0 0 0  0 0 0 2 -1  0 0 0 0 0  0 0 0 0 1';
 

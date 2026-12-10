@@ -1,9 +1,7 @@
-import type { ReflectionMap, Slot } from '@effects/runtime/types/refraction-maps.types';
+import type { ReflectionMap } from '@effects/runtime/types/refraction-maps.types';
 
-import { SLOTS } from '@effects/runtime/constants/refraction-maps.constants';
-
-import { reflectionScale, sliceRect } from './refraction-maps.helpers';
-import { buildField, el, layField, packField, setAttr, setFieldImages, setRect } from './refraction-svg.helpers';
+import { reflectionScale } from './refraction-maps.helpers';
+import { displacementField, el, setAttr } from './refraction-svg.helpers';
 
 /**
  * Append sampled reflection and its Fresnel mask to the same filter as refraction.
@@ -11,19 +9,10 @@ import { buildField, el, layField, packField, setAttr, setFieldImages, setRect }
  */
 export function createReflectionFilter(filter: SVGFilterElement) {
   const start = filter.children.length;
-  const field = buildField(filter, 'f');
-  const displacement = packField(filter, 'fx', 'fy', 'fmap');
-
-  setAttr(displacement, 'result', 'reflected');
+  const { field, displacement } = displacementField(filter, 'fmap', 'reflected');
 
   const blur = el(filter, 'feGaussianBlur', { in: 'reflected', result: 'reflection' });
-  const masks = {} as Record<Slot, SVGFEImageElement>;
-
-  for (const slot of SLOTS) masks[slot] = el(filter, 'feImage', { preserveAspectRatio: 'none', result: `mask-${slot}` });
-
-  const mask = el(filter, 'feMerge', { result: 'reflection-mask' });
-
-  for (const slot of SLOTS) el(mask, 'feMergeNode', { in: `mask-${slot}` });
+  const mask = el(filter, 'feImage', { preserveAspectRatio: 'none', result: 'reflection-mask' });
 
   // Tint inside the shared filter so an opaque semantic fill can retain sampled
   // reflections without losing its contrast against the paired foreground.
@@ -32,16 +21,13 @@ export function createReflectionFilter(filter: SVGFilterElement) {
   material.style.floodColor = 'var(--bx-glass-surface, var(--bx-bg-surface, Canvas))';
   material.style.floodOpacity = 'var(--bx-refraction-tint-opacity)';
 
-  // Vector magnifiers reuse this filter. Tint only sampled pixels so transparent
-  // artwork does not acquire an opaque disk around its curved rim.
-  const tint = el(filter, 'feComposite', { in: 'material-tint', in2: 'bent', operator: 'in', result: 'sampled-material-tint' });
-  const base = el(filter, 'feComposite', { in: 'sampled-material-tint', in2: 'bent', operator: 'over', result: 'material-base' });
+  // Source-atop tints only the sampled coverage, including partially transparent vector magnifiers.
+  const base = el(filter, 'feComposite', { in: 'material-tint', in2: 'bent', operator: 'atop', result: 'material-base' });
   const reflectionTint = el(filter, 'feFlood', { result: 'reflection-tint' });
 
   reflectionTint.style.floodColor = 'var(--bx-glass-surface, var(--bx-bg-surface, Canvas))';
   reflectionTint.style.floodOpacity = 'min(var(--bx-refraction-tint-opacity), var(--bx-glass-material-opacity))';
-  el(filter, 'feComposite', { in: 'reflection-tint', in2: 'reflection', operator: 'in', result: 'sampled-reflection-tint' });
-  el(filter, 'feComposite', { in: 'sampled-reflection-tint', in2: 'reflection', operator: 'over', result: 'tinted-reflection' });
+  el(filter, 'feComposite', { in: 'reflection-tint', in2: 'reflection', operator: 'atop', result: 'tinted-reflection' });
   el(filter, 'feComposite', { in: 'tinted-reflection', in2: 'reflection-mask', operator: 'in', result: 'masked-reflection' });
 
   const opacity = el(filter, 'feComponentTransfer', { in: 'masked-reflection', result: 'weighted-reflection' });
@@ -54,7 +40,7 @@ export function createReflectionFilter(filter: SVGFilterElement) {
   const output = el(filter, 'feComposite', { in: 'overlay-tint', in2: 'optical-material', operator: 'over' });
   const nodes = Array.from(filter.children).slice(start);
 
-  return { field, displacement, blur, masks, alpha, tint, base, composite, output, nodes };
+  return { field, displacement, blur, mask, alpha, base, composite, output, nodes };
 }
 
 /**
@@ -74,18 +60,12 @@ export function layoutReflectionFilter(
   source: string,
   opacity = 1
 ): void {
-  setFieldImages(filter.field, map);
-  layField(filter.field, map.slice, width, height);
   setAttr(filter.displacement, 'scale', reflectionScale(map, width, height));
   setAttr(filter.blur, 'stdDeviation', map.blur);
-  setAttr(filter.tint, 'in2', source);
   setAttr(filter.base, 'in2', source);
   setAttr(filter.alpha, 'slope', opacity);
-
-  for (const slot of SLOTS) {
-    setAttr(filter.masks[slot], 'href', map.mask.img[slot]);
-    setRect(filter.masks[slot], sliceRect(slot, width, height, map.mask.r, map.mask.reach));
-  }
+  setAttr(filter.composite, 'in', opacity === 1 ? 'masked-reflection' : 'weighted-reflection');
+  setAttr(filter.output, 'in2', opacity === 0 ? 'material-base' : 'optical-material');
 
   // Dispersion can be enabled after mounting. Keep the reflection branch after
   // that result without introducing a second CSS backdrop/compositing layer.

@@ -104,16 +104,24 @@ export class ThemePalettePreview {
 
     if (this.stopFrame) return;
 
+    let lastLighting = -Infinity;
+
     this.stopFrame = subscribeFrame((delta) => {
       this.elapsed += delta;
       this.aperture.step(delta);
-      this.paint(true);
+
+      // The ring turns two degrees per second. Sample its lighting every eighth of a second while the transform follows every frame.
+      const refreshLighting = this.elapsed - lastLighting >= 0.125;
+
+      if (refreshLighting) lastLighting = this.elapsed;
+
+      this.paint(true, refreshLighting);
 
       return true;
     });
   }
 
-  private paint(moving: boolean): void {
+  private paint(moving: boolean, refreshLighting = true): void {
     const ring = this.ring()?.nativeElement;
 
     if (!ring) return;
@@ -129,7 +137,7 @@ export class ThemePalettePreview {
       const inward = closure * 9 + bob * 0.65;
       const angle = -14 + closure * 4 + bob * 0.25;
 
-      paintMotionStyles(nativeElement, { transform: `translate(${drift.toFixed(3)}%, ${inward.toFixed(3)}%) rotate(${angle.toFixed(3)}deg)` }, true);
+      paintMotionStyles(nativeElement, { transform: `translate(${drift.toFixed(3)}%, ${inward.toFixed(3)}%) rotate(${angle.toFixed(3)}deg)` }, refreshLighting);
     });
   }
 

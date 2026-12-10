@@ -180,7 +180,7 @@ export class SceneRuntime {
     }
 
     this.updateEmitter();
-    this.refreshEntries([...this.entries.values()], true);
+    this.refreshEntries([...this.entries.values()], 'sync');
   };
   private refresh: () => void = () => {
     this.refreshEntries([...this.entries.values()]);
@@ -442,7 +442,10 @@ export class SceneRuntime {
 
   private flushScroll(root: HTMLElement | null): void {
     if (!root) {
-      this.refreshEntries([...this.entries.values()].filter((entry) => entry.visible));
+      this.refreshEntries(
+        [...this.entries.values()].filter((entry) => entry.visible),
+        'scroll'
+      );
 
       return;
     }
@@ -466,20 +469,22 @@ export class SceneRuntime {
     });
 
     // Adjacent chrome follows the same scroll frame as content, ahead of the larger content queue.
-    this.refreshEntries([...nearby, ...overlapping]);
+    this.refreshEntries([...nearby, ...overlapping], 'scroll');
     this.ambient.invalidate(nearby, true, true);
   }
 
-  private refreshEntries(entries: IEntry[], immediate = false): void {
-    if (immediate) this.ambient.reset(entries);
+  private refreshEntries(entries: IEntry[], reason: 'scroll' | 'sync' | 'geometry' = 'geometry'): void {
+    if (reason === 'sync') this.ambient.reset(entries);
 
     this.ambient.invalidate(entries, true);
 
     for (const entry of entries) {
       entry.bounds = undefined;
-      entry.geometryDirty = true;
 
-      if (immediate) entry.immediate = true;
+      // Scroll changes viewport positions. Resize and style invalidation cover changes to local lens geometry.
+      if (reason !== 'scroll') entry.geometryDirty = true;
+
+      if (reason === 'sync') entry.immediate = true;
 
       if (entry.visible) this.queue.add(entry);
     }

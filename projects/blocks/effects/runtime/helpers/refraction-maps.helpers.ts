@@ -1,13 +1,10 @@
 // Adapted from Nordify refraction (MIT). See effects/THIRD_PARTY_NOTICES.md.
-import type { Axis, Corner, Edge, ReflectAvail, ReflectionMap, RefractionMap, SliceRect, Slot, V3 } from '@effects/runtime/types/refraction-maps.types';
+import type { Corner, Edge, ReflectAvail, ReflectionMap, RefractionMap, SliceRect, Slot, V3 } from '@effects/runtime/types/refraction-maps.types';
 
 import {
-  CORNER_TEX,
-  CRC_TABLE,
   CSTOPS,
   EYE_DIST,
   IOR,
-  LINE_TEX,
   R0,
   REFL_BLUR,
   REFL_BLUR_PER_STEP,
@@ -27,109 +24,9 @@ import {
   SIN_CRIT
 } from '@effects/runtime/constants/refraction-maps.constants';
 
+import { displacementTiles } from './displacement-tiles.helpers';
+import { clamp255, encodePng } from './optical-png.helpers';
 import { cornerSample } from './refraction-geometry.helpers';
-
-/**
- * Round and clamp a sample to the unsigned 8-bit channel range.
- *
- * @param v - Channel sample to round and clamp between zero and 255.
- */
-export const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
-
-/**
- * Compute the unsigned CRC-32 checksum used by PNG chunks.
- *
- * @param bytes - Bytes included in the checksum.
- */
-export const crc32 = (bytes: Uint8Array) => {
-  let c = ~0;
-
-  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
-
-  return ~c >>> 0;
-};
-
-/**
- * Encode a PNG chunk with its payload length, four-character type, data, and checksum.
- *
- * @param type - Four-character PNG chunk type.
- * @param data - Raw chunk payload bytes.
- */
-export const chunk = (type: string, data: Uint8Array) => {
-  const out = new Uint8Array(12 + data.length);
-  const view = new DataView(out.buffer);
-
-  view.setUint32(0, data.length);
-
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
-
-  out.set(data, 8);
-  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
-
-  return out;
-};
-
-/**
- * `channels` 1 = grey, 2 = grey + alpha. A single stored block holds up to
- * 65535 bytes, which covers every tile built here.
- *
- * @param w - Image width in pixels.
- * @param h - Image height in pixels.
- * @param channels - One for grayscale or two for grayscale with alpha.
- * @param pixels - Row-major channel samples to encode.
- */
-export function encodePng(w: number, h: number, channels: 1 | 2, pixels: Uint8Array) {
-  const row = w * channels;
-  const raw = new Uint8Array((row + 1) * h);
-
-  for (let y = 0; y < h; y++) raw.set(pixels.subarray(y * row, (y + 1) * row), y * (row + 1) + 1);
-
-  const len = raw.length;
-  const z = new Uint8Array(len + 11);
-
-  z.set([0x78, 0x01, 1, len & 255, len >>> 8, ~len & 255, (~len >>> 8) & 255]);
-  z.set(raw, 7);
-
-  let a = 1;
-  let b = 0;
-
-  for (let i = 0; i < len; i++) {
-    a = (a + raw[i]) % 65521;
-    b = (b + a) % 65521;
-  }
-
-  new DataView(z.buffer).setUint32(len + 7, ((b << 16) | a) >>> 0);
-
-  const ihdr = new Uint8Array(13);
-  const hv = new DataView(ihdr.buffer);
-
-  hv.setUint32(0, w);
-  hv.setUint32(4, h);
-  ihdr[8] = 8;
-  ihdr[9] = channels === 1 ? 0 : 4;
-
-  let bin = '';
-
-  for (const part of [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', z), chunk('IEND', new Uint8Array(0))])
-    for (let i = 0; i < part.length; i++) bin += String.fromCharCode(part[i]);
-
-  return 'data:image/png;base64,' + btoa(bin);
-}
-
-/**
- * Generate an 8-bit grayscale PNG data URL from a per-pixel sample callback.
- *
- * @param w - Image width in pixels.
- * @param h - Image height in pixels.
- * @param value - Callback returning the grayscale sample at each integer pixel coordinate.
- */
-export const grayPng = (w: number, h: number, value: (x: number, y: number) => number) => {
-  const px = new Uint8Array(w * h);
-
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = clamp255(value(x, y));
-
-  return encodePng(w, h, 1, px);
-};
 
 /**
  * White with an alpha channel, for CSS masks (which only read alpha).
@@ -148,91 +45,6 @@ export const maskPng = (w: number, h: number, alpha: (x: number, y: number) => n
     }
 
   return encodePng(w, h, 2, px);
-};
-
-/* --- Tile helpers --------------------------------------------------------- */
-
-/**
- * Generate a one-pixel-wide grayscale strip from a normalized displacement profile.
- *
- * @param vertical - Whether the profile varies vertically rather than horizontally.
- * @param value - Profile callback receiving a normalized 0–1 sample position and returning an 8-bit grayscale sample.
- */
-export const lineTile = (vertical: boolean, value: (f: number) => number) =>
-  vertical ? grayPng(1, LINE_TEX, (_, y) => value((y + 0.5) / LINE_TEX)) : grayPng(LINE_TEX, 1, (x) => value((x + 0.5) / LINE_TEX));
-
-/**
- * Edge tiles reach as deep as the corners (R), so they shrink in step with
- * them when `sliceRect` clamps a tile into a smaller box.
- *
- * @param R - Reference radius of the cached corner tile in CSS pixels.
- * @param short - Shorter target surface dimension in CSS pixels.
- */
-export const tileReach = (R: number, short: number) => Math.max(2, Math.min(Math.floor(short / 2), Math.ceil(R)));
-
-/**
- * Arc centre of each corner, in tile coordinates.
- *
- * @param R - Reference corner radius in CSS pixels.
- */
-export const cornerCenters = (R: number): Record<Corner, [number, number]> => ({
-  tl: [R, R],
-  tr: [0, R],
-  br: [0, 0],
-  bl: [R, 0]
-});
-
-/**
- * `value(q)`: q = 1 at the edge, 0 at depth R. Constant along the edge, so
- * the tile is one texel wide and stretched.
- *
- * @param dir - Surface edge whose inward orientation selects the profile direction.
- * @param reach - Depth of the edge tile in CSS pixels.
- * @param R - Reference corner radius in CSS pixels.
- * @param value - Profile callback receiving normalized rim depth and returning a grayscale sample.
- */
-export const edgeTile = (dir: Edge, reach: number, R: number, value: (q: number) => number) => {
-  const edgeAtZero = dir === 'top' || dir === 'left';
-
-  return lineTile(dir === 'top' || dir === 'bottom', (f) => value(1 - ((edgeAtZero ? f : 1 - f) * reach) / R));
-};
-
-/**
- * Radial around the arc centre, `value(q)` with q = distance / R.
- *
- * @param key - Corner key selecting the radial arc center.
- * @param value - Profile callback receiving normalized radial distance and returning an 8-bit grayscale sample.
- */
-export const cornerTile = (key: Corner, value: (q: number) => number) => {
-  const [cx, cy] = cornerCenters(1)[key];
-
-  return grayPng(CORNER_TEX, CORNER_TEX, (x, y) => value(Math.min(1, Math.hypot((x + 0.5) / CORNER_TEX - cx, (y + 0.5) / CORNER_TEX - cy))));
-};
-
-/**
- * Magnitude times direction for one axis of a corner, baked into one tile.
- * Doing this multiply inside the filter costs a feComposite plus two extra
- * feImage per corner and axis.
- *
- * @param key - Corner key whose displacement tile is built.
- * @param magnitude - Callback returning displacement magnitude on the normalized radial coordinate.
- * @param axis - Displacement axis, x or y.
- * @param direction - Callback returning the encoded displacement direction for an axis coordinate.
- * @param R - Reference corner radius in CSS pixels.
- */
-export const productTile = (key: Corner, magnitude: (q: number) => number, axis: Axis, direction: (p: number) => number, R: number) => {
-  const [cx, cy] = cornerCenters(1)[key];
-  const v0 = direction(0);
-  const v1 = direction(R);
-
-  return grayPng(CORNER_TEX, CORNER_TEX, (x, y) => {
-    const q = Math.min(1, Math.hypot((x + 0.5) / CORNER_TEX - cx, (y + 0.5) / CORNER_TEX - cy));
-    const A = Math.max(0, Math.min(255, magnitude(q))) / 255;
-    const f = ((axis === 'x' ? x : y) + 0.5) / CORNER_TEX;
-    const D = Math.max(0, Math.min(255, v0 + (v1 - v0) * f)) / 255;
-
-    return (0.5 + A * (D - 0.5)) * 255;
-  });
 };
 
 /**
@@ -309,12 +121,12 @@ export const refrProfile = (q: number, band = REFR_BAND) => {
 /**
  * `k3` for adding the tilt in this box. Zero on a circle (no straight run).
  *
- * @param map - Refraction map containing the reference radius.
+ * @param radius - Reference corner patch radius in CSS pixels.
  * @param w - Current surface width in CSS pixels.
  * @param h - Current surface height in CSS pixels.
  */
-export const tiltGain = (map: RefractionMap, w: number, h: number) => {
-  const r = Math.max(0.01, Math.min(map.slice.r, w / 2, h / 2));
+export const tiltGain = (radius: number, w: number, h: number) => {
+  const r = Math.max(0.01, Math.min(radius, w / 2, h / 2));
   const straight = Math.max(0, Math.min(1, (w / 2 - r) / r));
 
   return (REFR_TILT * straight) / REFR_HEAD;
@@ -333,57 +145,21 @@ export const refractionScale = (map: RefractionMap, w: number, h: number) => 2 *
  * Build refraction, tilt, and corner-displacement tiles for a rounded surface.
  *
  * @param short - Shorter surface dimension in CSS pixels.
- * @param radius - Requested surface corner radius in CSS pixels.
- * @param band - Optional fraction of the optical depth covered by the curved profile. Defaults to the shared rim profile.
- * @param corners - Optional physical radii for individual corners; omission uses the optical radius for every corner.
+ * @param radius - Optical depth in CSS pixels.
+ * @param band - Fraction of the optical depth covered by the curved profile.
+ * @param corners - Physical radius of each corner.
+ * @param tilt - Geometry-dependent horizontal tilt gain.
  */
-export function buildRefraction(short: number, radius: number, band = REFR_BAND, corners?: Record<Corner, number>): RefractionMap {
+export function buildRefraction(short: number, radius: number, band: number, corners: Record<Corner, number>, tilt: number): RefractionMap {
   const depth = Math.max(0.01, Math.min(radius, short / 2));
-  const radii = corners ?? { tl: depth, tr: depth, br: depth, bl: depth };
-  const R = Math.max(depth, ...Object.values(radii));
-  const reach = tileReach(R, short);
-  const n = Math.max(CORNER_TEX, Math.min(128, Math.ceil(R * 2)));
-  const profile = (distance: number) => refrProfile(1 - Math.max(0, distance) / depth, band);
-  const edge = (dir: Edge) => {
-    const normal = dir === 'left' || dir === 'top' ? -1 : 1;
+  const patchRadius = Math.max(depth, ...Object.values(corners));
+  const slice = displacementTiles(patchRadius, corners, tilt > 0, (distance, nx, ny, direction) => {
+    const magnitude = refrProfile(1 - Math.max(0, distance) / depth, band) / REFR_PEAK;
 
-    return edgeTile(dir, reach, R, (q) => 128 - ((normal * profile(R * (1 - q))) / (REFR_PEAK * REFR_HEAD)) * 127.5);
-  };
+    return [magnitude * (tilt * direction - nx / REFR_HEAD), (-magnitude * ny) / REFR_HEAD];
+  });
 
-  const corner = (key: Corner, value: (distance: number, nx: number, ny: number) => number) => {
-    const flipX = key === 'tr' || key === 'br';
-    const flipY = key === 'bl' || key === 'br';
-
-    return grayPng(n, n, (px, py) => {
-      const x = (((flipX ? n - 1 - px : px) + 0.5) / n) * R;
-      const y = (((flipY ? n - 1 - py : py) + 0.5) / n) * R;
-      const [distance, nx, ny] = cornerSample(x, y, radii[key]);
-
-      return value(distance, flipX ? -nx : nx, flipY ? -ny : ny);
-    });
-  };
-
-  const dir = (axis: Axis) => (key: Corner) =>
-    corner(key, (distance, nx, ny) => 128 - (((axis === 'x' ? nx : ny) * profile(distance)) / (REFR_PEAK * REFR_HEAD)) * 127.5);
-  const tilt = (sign: number) => (q: number) => 128 + (sign * profile(R * (1 - q)) * 127.5) / REFR_PEAK;
-
-  return {
-    slice: { r: R, reach, img: { top: edge('top'), right: edge('right'), bottom: edge('bottom'), left: edge('left') } },
-    prod: { x: perCorner(dir('x')), y: perCorner(dir('y')) },
-    tilt: {
-      r: R,
-      reach,
-      img: {
-        ...perCorner((key) => corner(key, (distance) => 128 + ((key === 'tl' || key === 'bl' ? 1 : -1) * profile(distance) * 127.5) / REFR_PEAK)),
-        top: edgeTile('top', reach, R, tilt(1)),
-        bottom: edgeTile('bottom', reach, R, tilt(1)),
-        left: edgeTile('left', reach, R, tilt(1)),
-        right: edgeTile('right', reach, R, tilt(-1))
-      }
-    },
-    tiltRamp: lineTile(false, (f) => 255 * (1 - f)),
-    gain: (REFR_PEAK * REFR_HEAD * depth) / R
-  };
+  return { slice, gain: (REFR_PEAK * REFR_HEAD * depth) / patchRadius };
 }
 
 /**
@@ -516,8 +292,6 @@ export function buildReflection(
     return REFL_CURVE > 1e-4 ? Math.atan(u * tanT) / REFL_CURVE : u;
   };
 
-  const reflProfile = (q: number) => (L / R) * reachAt(R * (1 - q));
-
   const peak = Math.max(1e-6, L / R);
 
   /** Fresnel + total internal reflection at a point; `D` is depth inwards. */
@@ -587,35 +361,14 @@ export function buildReflection(
     });
   };
 
-  // Same decomposition as the refraction, but pointing OUTWARDS, with each
-  // side's compression baked into its tiles.
-  const reach = tileReach(R, short);
-  const kEdge = { top: kT, right: kR, bottom: kB, left: kL };
-  const offEdge = (key: Edge) => {
-    const sign = key === 'top' || key === 'left' ? -1 : 1;
+  const slice = displacementTiles(R, radii, false, (distance, nx, ny) => {
+    const reach = reachAt(Math.max(0, distance));
 
-    return edgeTile(key, reach, R, (q) => 128 + sign * ((kEdge[key] * reflProfile(q)) / peak) * 127.5);
-  };
-
-  const offDir = (axis: Axis) => (key: Corner) => {
-    const flipX = key === 'tr' || key === 'br';
-    const flipY = key === 'bl' || key === 'br';
-    const k = axis === 'x' ? (flipX ? kR : kL) : flipY ? kB : kT;
-    const n = Math.max(CORNER_TEX, Math.min(128, Math.ceil(R * 2)));
-
-    return grayPng(n, n, (px, py) => {
-      const x = (((flipX ? n - 1 - px : px) + 0.5) / n) * R;
-      const y = (((flipY ? n - 1 - py : py) + 0.5) / n) * R;
-      const [distance, nx, ny] = cornerSample(x, y, radii[key]);
-      const normal = axis === 'x' ? nx * (flipX ? -1 : 1) : ny * (flipY ? -1 : 1);
-
-      return 128 + normal * k * reachAt(Math.max(0, distance)) * 127.5;
-    });
-  };
+    return [nx * (nx < 0 ? kL : kR) * reach, ny * (ny < 0 ? kT : kB) * reach];
+  });
 
   return {
-    slice: { r: R, reach, img: { top: offEdge('top'), right: offEdge('right'), bottom: offEdge('bottom'), left: offEdge('left') } },
-    prod: { x: perCorner(offDir('x')), y: perCorner(offDir('y')) },
+    slice,
     mask: {
       r: maskRadius,
       reach: maskReach,

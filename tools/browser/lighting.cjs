@@ -1317,11 +1317,15 @@ test('animated scene projection uses frontmost hit tests while retaining shadow 
   await page.waitForFunction(() => lighting.contributions.every((light) => light.color !== '#ff00ff'));
 });
 
-test('moving lights do not remeasure refraction and live optical geometry still refreshes', async (t) => {
+test('moving lights and scrolling reuse local refraction geometry while live style and size changes refresh it', async (t) => {
   if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
 
   const page = await pageFor(t, false, true);
-  await page.evaluate(() => handles[0].update({ glassiness: 'on' }));
+  await page.evaluate(() => {
+    document.body.style.height = '1600px';
+    receiver.style.position = 'fixed';
+    handles[0].update({ glassiness: 'on' });
+  });
   await page.locator('#receiver [data-bx-optics-ready]').waitFor();
   await page.evaluate(() => {
     window.scene = runtime.mountGlassScene(document.body, { reuseGeometry: true, lights: [{ x: 460, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
@@ -1342,6 +1346,10 @@ test('moving lights do not remeasure refraction and live optical geometry still 
       scene.update({ reuseGeometry: true, lights: [{ x: 460 + frame * 4, y: 220, z: 30, color: '#ff00ff', radius: 400 }] });
       await new Promise(requestAnimationFrame);
     }
+    for (let frame = 1; frame <= 8; frame++) {
+      scrollTo(0, frame * 20);
+      await new Promise(requestAnimationFrame);
+    }
     await new Promise(requestAnimationFrame);
     delete receiver.offsetWidth;
     return reads;
@@ -1352,4 +1360,88 @@ test('moving lights do not remeasure refraction and live optical geometry still 
   const filterWidth = Number(await page.locator('#receiver .bx-refraction-defs filter').getAttribute('width'));
   await page.evaluate(() => (receiver.style.width = '400px'));
   await page.waitForFunction((width) => Number(receiver.querySelector('.bx-refraction-defs filter').getAttribute('width')) > width, filterWidth);
+});
+
+test('a live magnifier reuses its packed rim and restores the ordinary lens when zoom returns to one', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t, false, true);
+  await page.evaluate(() => handles[0].update({ glassiness: 'on' }));
+  await page.locator('#receiver [data-bx-optics-ready]').waitFor();
+  const inputs = page.locator('#receiver filter feImage');
+  assert.equal(await inputs.count(), 3, 'ordinary lenses sample the two packed fields and a reflection mask');
+  await inputs.evaluateAll((images) => {
+    window.originalFields = images.map((image) => ({ image, href: image.getAttribute('href') }));
+  });
+  await page.evaluate(() => receiver.style.setProperty('--bx-refraction-magnification', '1.25'));
+  await page.waitForFunction(() => receiver.querySelector('[result="bent"]').getAttribute('in') === 'magnified');
+  assert.equal(await inputs.count(), 5);
+  await page.evaluate(() => receiver.style.setProperty('--bx-refraction-magnification', '1'));
+  await page.waitForFunction(() => receiver.querySelector('[result="bent"]').getAttribute('in') === 'SourceGraphic');
+  assert.equal(await inputs.count(), 3);
+  assert.ok(await page.evaluate(() => originalFields.every(({ image, href }) => image.isConnected && image.getAttribute('href') === href)));
+});
+
+test('offscreen glass allocates optics on approach and reuses them on re-entry', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t);
+  await page.evaluate(() => {
+    const control = document.createElement('button');
+    control.id = 'distant-glass';
+    document.body.style.background = 'repeating-linear-gradient(90deg, #111 0 8px, #eee 8px 16px)';
+    control.style.cssText =
+      'position:absolute;top:2400px;left:100px;width:120px;height:48px;border-radius:16px;--bx-glass-surface:#278b90;--bx-glass-opacity:0.4;--bx-glass-decoration-opacity:0;--bx-glass-rim-visibility:0';
+    document.body.append(control);
+    handles.push(runtime.mountSurface(control, { glassiness: 'on' }));
+  });
+  const control = page.locator('#distant-glass');
+  await page.waitForTimeout(200);
+  assert.equal(await control.locator('filter').count(), 0);
+  await control.scrollIntoViewIfNeeded();
+  await control.locator('[data-bx-optics-ready]').waitFor();
+  const clip = await control.boundingBox();
+  const painted = await page.screenshot({ clip });
+  const ready = await control.evaluate((host) => {
+    const pane = host.querySelector('[data-bx-optics-ready]');
+    const filter = host.querySelector('filter');
+    const material = () => ({
+      samePane: host.querySelector('[data-bx-optics-ready]') === pane,
+      sameFilter: host.querySelector('filter') === filter,
+      painted: getComputedStyle(pane).display !== 'none',
+      backdrop: getComputedStyle(pane).backdropFilter,
+      backing: getComputedStyle(host).backgroundColor
+    });
+    window.readMaterial = material;
+    return material();
+  });
+  assert.equal(ready.painted, true);
+  assert.match(ready.backdrop, /url\(/);
+  const returned = await control.evaluate(async (host) => {
+    const position = scrollY;
+    // Wait for the exit notification, then reverse before a re-entry notification can run.
+    await new Promise((resolve) => {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) return;
+          observer.disconnect();
+          resolve();
+        },
+        { rootMargin: '64px' }
+      );
+      observer.observe(host);
+      scrollTo(0, 0);
+    });
+    await new Promise(requestAnimationFrame);
+    const away = window.readMaterial();
+    scrollTo(0, position);
+    const first = window.readMaterial();
+    await new Promise(requestAnimationFrame);
+    return [away, first, window.readMaterial()];
+  });
+  for (const material of returned) assert.deepEqual(material, ready);
+  const reentered = await page.screenshot({ clip });
+  assert.ok(painted.equals(reentered), 'the returned lens paints the same tinted pattern');
+  await control.locator('[data-bx-optics-ready]').evaluate((pane) => (pane.style.visibility = 'hidden'));
+  assert.ok(!painted.equals(await page.screenshot({ clip })), 'the comparison includes pixels painted by the optical pane');
 });
