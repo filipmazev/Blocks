@@ -30,7 +30,6 @@
 @property --bx-glass-environment-color-13 { syntax: "<color>"; inherits: false; initial-value: transparent; }
 @property --bx-glass-environment-color-14 { syntax: "<color>"; inherits: false; initial-value: transparent; }
 @property --bx-glass-environment-color-15 { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@property --bx-refraction-reflection-overhang { syntax: "auto | <length>"; inherits: false; initial-value: auto; }
 :root {
   --bx-border-width: 1px;
   --bx-border-style: solid;
@@ -60,6 +59,11 @@
   --bx-geometry-icon-md: 1.25rem;
   --bx-geometry-icon-lg: 1.5rem;
   --bx-geometry-clearance: 2px;
+  --bx-geometry-refraction-max-displacement: 96px;
+  --bx-geometry-refraction-min-depth: 16px;
+  --bx-geometry-refraction-depth-fraction: 0.08;
+  --bx-geometry-refraction-depth-scale: 1.5;
+  --bx-geometry-refraction-band: 0.85;
   --bx-geometry-optical-coefficient: 0.15;
   --bx-geometry-optical-max: 3px;
   --bx-geometry-smoothing-item: 1.15;
@@ -92,17 +96,28 @@
   --bx-color-carbon-800: rgb(7.7176470588%, 7.9058823529%, 8.4705882353%);
   --bx-color-carbon-900: rgb(3.8588235294%, 3.9529411765%, 4.2352941176%);
   --bx-color-carbon-1000: rgb(1.2862745098%, 1.3176470588%, 1.4117647059%);
-  --bx-color-cobalt-50: rgb(96.831372549%, 97.7411764706%, 99.6392156863%);
-  --bx-color-cobalt-100: rgb(90.4941176471%, 93.2235294118%, 98.9176470588%);
-  --bx-color-cobalt-200: #abc5ff;
-  --bx-color-cobalt-300: #6d9aff;
-  --bx-color-cobalt-400: #4c82f2;
-  --bx-color-cobalt-500: #356fe8;
-  --bx-color-cobalt-600: rgb(17.6666666667%, 37%, 77.3333333333%);
-  --bx-color-cobalt-700: rgb(14.1333333333%, 29.6%, 61.8666666667%);
-  --bx-color-cobalt-800: rgb(9.9764705882%, 20.8941176471%, 43.6705882353%);
-  --bx-color-cobalt-900: rgb(4.9882352941%, 10.4470588235%, 21.8352941176%);
-  --bx-color-cobalt-1000: rgb(1.662745098%, 3.4823529412%, 7.2784313725%);
+  --bx-color-cobalt-50: rgb(96.5960784314%, 97.8823529412%, 99.0431372549%);
+  --bx-color-cobalt-100: rgb(89.7882352941%, 93.6470588235%, 97.1294117647%);
+  --bx-color-cobalt-200: #a4d3ff;
+  --bx-color-cobalt-300: #57aeff;
+  --bx-color-cobalt-400: #3f93e1;
+  --bx-color-cobalt-500: #2678c2;
+  --bx-color-cobalt-600: rgb(12.6666666667%, 40%, 64.6666666667%);
+  --bx-color-cobalt-700: rgb(10.1333333333%, 32%, 51.7333333333%);
+  --bx-color-cobalt-800: rgb(7.1529411765%, 22.5882352941%, 36.5176470588%);
+  --bx-color-cobalt-900: rgb(3.5764705882%, 11.2941176471%, 18.2588235294%);
+  --bx-color-cobalt-1000: rgb(1.1921568627%, 3.7647058824%, 6.0862745098%);
+  --bx-color-azure-accent-50: rgb(97.0039215686%, 97.9294117647%, 98.6352941176%);
+  --bx-color-azure-accent-100: rgb(91.0117647059%, 93.7882352941%, 95.9058823529%);
+  --bx-color-azure-accent-200: #b0d1eb;
+  --bx-color-azure-accent-300: #78b0de;
+  --bx-color-azure-accent-400: #5c96c3;
+  --bx-color-azure-accent-500: #407ba8;
+  --bx-color-azure-accent-600: rgb(21.3333333333%, 41%, 56%);
+  --bx-color-azure-accent-700: rgb(17.0666666667%, 32.8%, 44.8%);
+  --bx-color-azure-accent-800: rgb(12.0470588235%, 23.1529411765%, 31.6235294118%);
+  --bx-color-azure-accent-900: rgb(6.0235294118%, 11.5764705882%, 15.8117647059%);
+  --bx-color-azure-accent-1000: rgb(2.0078431373%, 3.8588235294%, 5.2705882353%);
   --bx-color-ember-50: rgb(99.3882352941%, 97.4117647059%, 96.4078431373%);
   --bx-color-ember-100: rgb(98.1647058824%, 92.2352941176%, 89.2235294118%);
   --bx-color-ember-200: #f5a365;
@@ -357,10 +372,14 @@
 :root {
   --bx-glass-surface: var(--bx-bg-surface);
   --bx-glass-text: var(--bx-text-primary);
-  --bx-glass-edge: var(--bx-border-default);
+  --bx-glass-edge: transparent;
+  --bx-glass-contour-color: #ffffff;
+  --bx-glass-contour-top-opacity: 0.85;
+  --bx-glass-contour-bottom-opacity: 0.5;
+  --bx-glass-contour-side-opacity: 0.1;
   --bx-glass-accent: var(--bx-primary);
   --bx-bg-canvas: #ffffff;
-  --bx-bg-surface: #fafafa;
+  --bx-bg-surface: #f5f5f5;
   --bx-bg-surface-alt: #fafafa;
   --bx-bg-element: #f5f5f5;
   --bx-bg-element-hover: #e5e5e5;
@@ -376,8 +395,8 @@
   --bx-border-default: #d4d4d4;
   --bx-border-strong: #a1a1a1;
   --bx-scroll-bg: #f5f5f5;
-  --bx-scroll-thumb: rgb(10.9333333333%, 11.2%, 12%);
-  --bx-scroll-thumb-hover: rgb(7.7176470588%, 7.9058823529%, 8.4705882353%);
+  --bx-scroll-thumb: rgb(10.1333333333%, 32%, 51.7333333333%);
+  --bx-scroll-thumb-hover: rgb(7.1529411765%, 22.5882352941%, 36.5176470588%);
   --bx-text-info: #1e69a7;
   --bx-text-info-readable: #1e69a7;
   --bx-on-info: #1e69a7;
@@ -422,46 +441,46 @@
   --bx-bg-danger-active: #de9e9e;
   --bx-bg-danger-disabled: #fffcfc;
   --bx-bg-danger-subtle: #fffcfc;
-  --bx-primary: #292a2d;
-  --bx-primary-hover: rgb(13.6666666667%, 14%, 15%);
-  --bx-primary-active: rgb(10.9333333333%, 11.2%, 12%);
-  --bx-primary-subtle: #f7f7f5;
+  --bx-primary: #2678c2;
+  --bx-primary-hover: rgb(12.6666666667%, 40%, 64.6666666667%);
+  --bx-primary-active: rgb(10.1333333333%, 32%, 51.7333333333%);
+  --bx-primary-subtle: rgb(89.7882352941%, 93.6470588235%, 97.1294117647%);
   --bx-on-primary: #ffffff;
   --bx-on-primary-hover: #ffffff;
   --bx-on-primary-active: #ffffff;
-  --bx-text-brand: rgb(7.7176470588%, 7.9058823529%, 8.4705882353%);
-  --bx-border-brand: rgb(7.7176470588%, 7.9058823529%, 8.4705882353%);
-  --bx-accent: #356fe8;
-  --bx-accent-hover: rgb(17.6666666667%, 37%, 77.3333333333%);
-  --bx-accent-active: rgb(14.1333333333%, 29.6%, 61.8666666667%);
-  --bx-accent-subtle: rgb(90.4941176471%, 93.2235294118%, 98.9176470588%);
+  --bx-text-brand: rgb(7.1529411765%, 22.5882352941%, 36.5176470588%);
+  --bx-border-brand: rgb(7.1529411765%, 22.5882352941%, 36.5176470588%);
+  --bx-accent: #407ba8;
+  --bx-accent-hover: rgb(21.3333333333%, 41%, 56%);
+  --bx-accent-active: rgb(17.0666666667%, 32.8%, 44.8%);
+  --bx-accent-subtle: rgb(91.0117647059%, 93.7882352941%, 95.9058823529%);
   --bx-on-accent: #ffffff;
   --bx-on-accent-hover: #ffffff;
   --bx-on-accent-active: #ffffff;
-  --bx-text-accent: rgb(9.9764705882%, 20.8941176471%, 43.6705882353%);
-  --bx-border-accent: rgb(9.9764705882%, 20.8941176471%, 43.6705882353%);
-  --bx-color-primary-50: #fdfdfc;
-  --bx-color-primary-100: #f7f7f5;
-  --bx-color-primary-200: #efefed;
-  --bx-color-primary-300: #e2e2e0;
-  --bx-color-primary-400: #77797d;
-  --bx-color-primary-500: #292a2d;
-  --bx-color-primary-600: rgb(13.6666666667%, 14%, 15%);
-  --bx-color-primary-700: rgb(10.9333333333%, 11.2%, 12%);
-  --bx-color-primary-800: rgb(7.7176470588%, 7.9058823529%, 8.4705882353%);
-  --bx-color-primary-900: rgb(3.8588235294%, 3.9529411765%, 4.2352941176%);
-  --bx-color-primary-1000: rgb(1.2862745098%, 1.3176470588%, 1.4117647059%);
-  --bx-color-accent-50: rgb(96.831372549%, 97.7411764706%, 99.6392156863%);
-  --bx-color-accent-100: rgb(90.4941176471%, 93.2235294118%, 98.9176470588%);
-  --bx-color-accent-200: #abc5ff;
-  --bx-color-accent-300: #6d9aff;
-  --bx-color-accent-400: #4c82f2;
-  --bx-color-accent-500: #356fe8;
-  --bx-color-accent-600: rgb(17.6666666667%, 37%, 77.3333333333%);
-  --bx-color-accent-700: rgb(14.1333333333%, 29.6%, 61.8666666667%);
-  --bx-color-accent-800: rgb(9.9764705882%, 20.8941176471%, 43.6705882353%);
-  --bx-color-accent-900: rgb(4.9882352941%, 10.4470588235%, 21.8352941176%);
-  --bx-color-accent-1000: rgb(1.662745098%, 3.4823529412%, 7.2784313725%);
+  --bx-text-accent: rgb(12.0470588235%, 23.1529411765%, 31.6235294118%);
+  --bx-border-accent: rgb(12.0470588235%, 23.1529411765%, 31.6235294118%);
+  --bx-color-primary-50: rgb(96.5960784314%, 97.8823529412%, 99.0431372549%);
+  --bx-color-primary-100: rgb(89.7882352941%, 93.6470588235%, 97.1294117647%);
+  --bx-color-primary-200: #a4d3ff;
+  --bx-color-primary-300: #57aeff;
+  --bx-color-primary-400: #3f93e1;
+  --bx-color-primary-500: #2678c2;
+  --bx-color-primary-600: rgb(12.6666666667%, 40%, 64.6666666667%);
+  --bx-color-primary-700: rgb(10.1333333333%, 32%, 51.7333333333%);
+  --bx-color-primary-800: rgb(7.1529411765%, 22.5882352941%, 36.5176470588%);
+  --bx-color-primary-900: rgb(3.5764705882%, 11.2941176471%, 18.2588235294%);
+  --bx-color-primary-1000: rgb(1.1921568627%, 3.7647058824%, 6.0862745098%);
+  --bx-color-accent-50: rgb(97.0039215686%, 97.9294117647%, 98.6352941176%);
+  --bx-color-accent-100: rgb(91.0117647059%, 93.7882352941%, 95.9058823529%);
+  --bx-color-accent-200: #b0d1eb;
+  --bx-color-accent-300: #78b0de;
+  --bx-color-accent-400: #5c96c3;
+  --bx-color-accent-500: #407ba8;
+  --bx-color-accent-600: rgb(21.3333333333%, 41%, 56%);
+  --bx-color-accent-700: rgb(17.0666666667%, 32.8%, 44.8%);
+  --bx-color-accent-800: rgb(12.0470588235%, 23.1529411765%, 31.6235294118%);
+  --bx-color-accent-900: rgb(6.0235294118%, 11.5764705882%, 15.8117647059%);
+  --bx-color-accent-1000: rgb(2.0078431373%, 3.8588235294%, 5.2705882353%);
   --mobile-header-height: 60px;
   color-scheme: light;
 }
@@ -503,9 +522,9 @@ body {
     scroll-behavior: auto;
   }
 }
-</style><link rel="stylesheet" href="styles-4C2QNHP5.css" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="styles-4C2QNHP5.css"></noscript></head>
+</style><link rel="stylesheet" href="styles-WU4VJYTV.css" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="styles-WU4VJYTV.css"></noscript></head>
 
     <body>
         <app-root></app-root>
-    <link rel="modulepreload" href="chunk-DgvPcDwi.js"><link rel="modulepreload" href="chunk-DYLiBVlI.js"><link rel="modulepreload" href="chunk-CjqGOXz5.js"><link rel="modulepreload" href="chunk-fmT2_-qO.js"><link rel="modulepreload" href="chunk-BGU01457.js"><link rel="modulepreload" href="chunk-BqaHTH1U.js"><link rel="modulepreload" href="chunk-BYREE6oR.js"><link rel="modulepreload" href="chunk-C9yOwMO6.js"><script src="main-QFS7H3X6.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
+    <link rel="modulepreload" href="chunk-DtCsjIPm.js"><link rel="modulepreload" href="chunk-C9yOwMO6.js"><link rel="modulepreload" href="chunk-2OnQ2nIx.js"><link rel="modulepreload" href="chunk-DkvleV-f.js"><link rel="modulepreload" href="chunk-CKRennQi.js"><link rel="modulepreload" href="chunk-BNXUTiF9.js"><link rel="modulepreload" href="chunk-DXjDdP7X.js"><script src="main-5NW4XECT.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
 </html>
