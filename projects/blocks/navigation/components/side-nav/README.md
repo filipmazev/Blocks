@@ -135,6 +135,7 @@ state; a bound value takes precedence.
 | `searchable`, `collapsible`                            | `true`, `true`                                                                                                |
 | `showItemIcons`, `showSectionIcons`                    | `true`, `true`; hide leading icons in expanded rows/headings while compact triggers retain their icons        |
 | `collapsed`                                            | `false`; initial state, used when neither saved nor controlled state exists                                   |
+| `autoRevealActiveItem`                                 | `true`; reveals the active item's containing level on mount and active-item changes                           |
 | `persistenceKey`                                       | Unset; enables localStorage persistence for panel and section states                                          |
 | `mobileBreakpoint`                                     | `'lg'`, from `WindowDimensionsService.breakpoints`; controls the drawer independently of submenu presentation |
 | `showSearchGuide`                                      | Deprecated compatibility option; ignored because search guides have been removed                              |
@@ -289,7 +290,22 @@ highlighted; expanding restores the same nested list. This branch highlight does
 the compact rail clears the suspended branch, while opening another parent replaces it with that parent's children. The browsing path is retained only for the
 mounted instance; persistent storage continues to save only desktop and section-collapse preferences.
 
-Levels slide briefly on explicit browsing changes; reduced motion disables the slide. Opening a submenu requires a disclosure click, touch, or keyboard action.
+By default, `autoRevealActiveItem` opens the containing level of the most-specific active route on initial load, refresh, and active-item changes, including
+browser history and groups supplied after navigation. Before initial routing finishes, the requested URL resolves the initial branch synchronously using Angular
+URL-tree matching. The correct level renders immediately, with no loading placeholder or entrance slide; the footer retains its normal position. The active row
+scrolls into view without moving keyboard focus. Back and ancestor actions remain free to browse other levels until the active item or its ancestry changes.
+Label, theme, viewport, and query/fragment-only changes do not reset that browsing scope. The compact rail retains its collapse preference and restores the
+active branch when expanded; mobile drawers retain their closed state. Search keeps its existing selection/restoration behavior. Only collapse preferences are
+persisted; the initial branch is derived from the current route.
+
+Set `autoRevealActiveItem: false` per instance or in `defineNavigation({ sideNav: { autoRevealActiveItem: false } })` to retain manual browsing and root-level
+initialization. Re-enabling it reveals the current active item. Instance values override application defaults.
+
+```html
+<bx-side-nav [config]="{ autoRevealActiveItem: false }" />
+```
+
+Levels slide briefly on explicit browsing changes; reduced motion disables the slide. Disclosures, touch, and keyboard actions also open submenus explicitly.
 
 Search normalizes accents and case, ranks exact/subsequence/keyword matches, and tolerates a single edit in words of at least four characters. It renders a flat
 list of direct matches with translated parent paths in the main navigation, inside the sidebar. Searching never opens submenus. Labels navigate directly; result
@@ -344,6 +360,9 @@ the application shell’s responsive navigation. Desktop and mobile browse the s
 contextual results, clear the search, and use the disclosures and Back control through all four levels. Turn item icons off to exercise ordinary text padding at
 every level. Collapse a deep level using the footer or the icon-rail checkbox, then expand it to restore that list and its scroll position; the compact rail
 highlights its originating branch.
+
+Toggle Reveal active item to compare automatic route scoping with manual browsing. Navigate to a nested demo item, then refresh to verify that its containing
+level is restored. The application shell exercises the same behavior with real routes.
 
 Enable Long labels to exercise oversized section and item names at every level, including full-name tooltips, compact ancestor overflow, narrow presentation,
 and unchanged header/list geometry while browsing deeper.

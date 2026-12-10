@@ -92,7 +92,7 @@
             </div>
         }
         @if (!isCollapsed() && !query().trim() && navigationStateService.hasLevel()) {
-            <bx-navigation-level (back)="back($event)" (navigate)="navigateLevel($event)" />
+            <bx-navigation-level [animate]="animateLevel()" (back)="back($event)" (navigate)="navigateLevel($event)" />
         } @else {
             <div #rootScroll class="bx-side-nav-scroll" data-bx-nav-scroll [id]="navigationFocusService.rootScrollId">
                 <nav [attr.aria-label]="navigationStateService.text().ariaLabel">

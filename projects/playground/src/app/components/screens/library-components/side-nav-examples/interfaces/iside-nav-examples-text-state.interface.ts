@@ -10,6 +10,8 @@ export interface ISideNavExamplesTextState {
   inlineMode: string;
   /** Resolved search value. */
   search: string;
+  /** Resolved control label for revealing the active route in its containing level. */
+  autoRevealActiveItem: string;
   /** Resolved item-icon visibility control label. */
   icons: string;
   /** Resolved control label for the maximum visible breadcrumb entries. */

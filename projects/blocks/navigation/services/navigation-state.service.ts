@@ -1,8 +1,9 @@
 import type { Signal, WritableSignal } from '@angular/core';
+import type { IsActiveMatchOptions, UrlTree } from '@angular/router';
 
 import { computed, DestroyRef, inject, Injectable, signal, TemplateRef } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router } from '@angular/router';
+import { containsTree, NavigationEnd, Router } from '@angular/router';
 
 import { filter, Subject } from 'rxjs';
 
@@ -55,6 +56,8 @@ export class NavigationStateService {
   public readonly config: WritableSignal<INavigationViewConfig> = signal<INavigationViewConfig>({});
   /** Application-provided navigation tree before display/search state is derived. Initially an empty array. */
   public readonly sourceGroups: WritableSignal<readonly INavigationTreeGroup[]> = signal<readonly INavigationTreeGroup[]>([]);
+  /** Optional startup URL supplied by side navigation before the router commits its first route; cleared when initial navigation settles. */
+  public readonly initialRouteUrl: WritableSignal<UrlTree | undefined> = signal<UrlTree | undefined>(undefined);
 
   /** Current navigation search text. Initially `''`. */
   public readonly query: WritableSignal<string> = signal('');
@@ -186,7 +189,7 @@ export class NavigationStateService {
   public isCurrent(item: INavigationItem): boolean {
     this.activeRoute();
 
-    return !item.data?.disabled && this.router.isActive(item.route, NAVIGATION_CURRENT_OPTIONS);
+    return !item.data?.disabled && this.matchesRoute(item.route, NAVIGATION_CURRENT_OPTIONS);
   }
 
   /**
@@ -301,7 +304,7 @@ export class NavigationStateService {
 
     for (const item of items) {
       const child = this.findActiveItem(item.children ?? []);
-      const own = !item.data?.disabled && this.router.isActive(item.route, NAVIGATION_ACTIVE_OPTIONS) ? item : undefined;
+      const own = !item.data?.disabled && this.matchesRoute(item.route, NAVIGATION_ACTIVE_OPTIONS) ? item : undefined;
       const candidate = child && (!own || this.routeSpecificity(child) >= this.routeSpecificity(own)) ? child : own;
 
       if (candidate && (!selected || this.routeSpecificity(candidate) > this.routeSpecificity(selected))) selected = candidate;
@@ -312,6 +315,12 @@ export class NavigationStateService {
 
   private routeSpecificity(item: INavigationItem): number {
     return item.route.split(/[?#]/)[0].length;
+  }
+
+  private matchesRoute(route: string, options: IsActiveMatchOptions): boolean {
+    const initialUrl = this.initialRouteUrl();
+
+    return initialUrl ? containsTree(initialUrl, this.router.parseUrl(route), options) : this.router.isActive(route, options);
   }
 
   private resolveNav(text: NavText): string {

@@ -18,6 +18,8 @@ export interface ISideNavResolvedConfigState {
   collapsible: boolean;
   /** Whether collapsed is enabled in the resolved state. */
   collapsed: boolean;
+  /** Whether active-item changes automatically reveal the containing browsing level. Defaults to true. */
+  autoRevealActiveItem: boolean;
   /** Resolved persistence Key value. */
   persistenceKey?: string;
   /** Resolved mobile Breakpoint value. */

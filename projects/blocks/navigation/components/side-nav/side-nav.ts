@@ -1,7 +1,7 @@
 import type { InputSignal, ModelSignal, OutputEmitterRef, Signal, WritableSignal } from '@angular/core';
 
 import { A11yModule, CdkTrapFocus, FocusMonitor, FocusOrigin } from '@angular/cdk/a11y';
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -26,7 +26,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, Router, RoutesRecognized } from '@angular/router';
 
 import type { ISideNavResolvedConfigState } from '@navigation/interfaces/iside-nav-resolved-config-state.interface';
 import type { ISideNavVisibleGroupsState } from '@navigation/interfaces/iside-nav-visible-groups-state.interface';
@@ -42,6 +42,7 @@ import { NavigationItem } from '@navigation/components/shared/navigation-item/na
 import { NavigationLevel } from '@navigation/components/shared/navigation-level/navigation-level';
 import { SIDE_NAV_DEFAULTS } from '@navigation/constants/side-nav.constants';
 import { definedNavigationConfig } from '@navigation/helpers/navigation-config.helpers';
+import { findNavigationPath } from '@navigation/helpers/navigation-search.helpers';
 import { INavigationExpandRequest } from '@navigation/interfaces/inavigation-expand-request.interface';
 import { INavigationItem } from '@navigation/interfaces/inavigation-item.interface';
 import { INavigationLevelRequest } from '@navigation/interfaces/inavigation-level-request.interface';
@@ -80,6 +81,7 @@ import { NAVIGATION_CONFIG } from '@navigation/tokens/navigation-config.token';
 export class SideNav {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
   private readonly windowDimensionsService = inject(WindowDimensionsService);
   private readonly navigationService = inject(NavigationService);
@@ -95,6 +97,7 @@ export class SideNav {
   protected readonly navigationFocusService = inject(NavigationFocusService);
 
   private readonly saved: WritableSignal<ISideNavSavedState> = signal<ISideNavSavedState>({ sections: {} });
+  private readonly initialNavigationSettled: WritableSignal<boolean> = signal(this.router.navigated);
 
   private readonly temporarilyExpanded: WritableSignal<boolean> = linkedSignal(() => {
     this.collapsedPreference();
@@ -120,6 +123,7 @@ export class SideNav {
 
   protected readonly drawerAnimated: WritableSignal<boolean> = signal(false);
   protected readonly expanding: WritableSignal<boolean> = signal(false);
+  protected readonly animateLevel: WritableSignal<boolean> = signal(false);
 
   protected readonly scrollbarGutter: WritableSignal<number> = signal(0);
 
@@ -220,11 +224,20 @@ export class SideNav {
 
     let previouslyCollapsed: boolean | undefined;
     let previousPresentation: string | undefined;
+    let previousActiveLocation: string | undefined;
 
     effect(() => {
       this.navigationStateService.config.set(this.resolvedConfig());
       this.navigationStateService.sourceGroups.set(this.groups() ?? this.navigationService.menuTreeGroups());
       this.navigationStateService.itemTemplate.set(this.itemTemplate());
+
+      const navigation = this.router.currentNavigation();
+      const initialUrl =
+        !this.initialNavigationSettled() && this.resolvedConfig().autoRevealActiveItem
+          ? (navigation?.finalUrl ?? navigation?.extractedUrl ?? this.router.parseUrl(this.location.path(true) || '/'))
+          : undefined;
+
+      this.navigationStateService.initialRouteUrl.set(initialUrl);
     });
     effect(() => {
       const key = this.resolvedConfig().persistenceKey;
@@ -247,6 +260,19 @@ export class SideNav {
       } catch {
         /* Storage may be unavailable. */
       }
+    });
+    effect(() => {
+      const enabled = this.resolvedConfig().autoRevealActiveItem;
+      const item = this.navigationStateService.activeItem();
+      const path = item ? findNavigationPath(this.visibleGroups(), item.id) : [];
+      const location = JSON.stringify([enabled, path]);
+
+      // Translation and presentation updates must not undo explicit browsing of the same active branch.
+      if (location === previousActiveLocation) return;
+
+      previousActiveLocation = location;
+
+      if (enabled) untracked(() => this.revealActiveItem(path));
     });
     effect((onCleanup) => {
       const collapsed = this.isCollapsed();
@@ -371,6 +397,21 @@ export class SideNav {
     });
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof RoutesRecognized && !this.initialNavigationSettled() && this.resolvedConfig().autoRevealActiveItem) {
+        this.navigationStateService.initialRouteUrl.set(this.router.parseUrl(event.urlAfterRedirects));
+      }
+
+      if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationError ||
+        event instanceof NavigationSkipped ||
+        (event instanceof NavigationCancel &&
+          event.code !== NavigationCancellationCode.Redirect &&
+          event.code !== NavigationCancellationCode.SupersededByNewNavigation)
+      ) {
+        this.initialNavigationSettled.set(true);
+      }
+
       if (event instanceof NavigationEnd) {
         ++this.renderRevision;
         this.menuCascadeService.closeAll();
@@ -593,6 +634,17 @@ export class SideNav {
 
   //#region Helpers
 
+  private revealActiveItem(path: readonly string[]): void {
+    if (this.query().trim()) return;
+
+    this.navigationStateService.backward.set(false);
+    this.navigationStateService.section.set(undefined);
+    this.navigationStateService.path.set(path.slice(0, -1));
+    this.navigationStateService.revealItemId.set(this.isCollapsed() ? path[0] : path.at(-1));
+    this.expandRequestedItemSection();
+    this.renderLevel(false, false, false, false);
+  }
+
   private observeSlotAlignment(content: HTMLElement, container: HTMLElement): () => void {
     const view = this.document.defaultView;
 
@@ -728,9 +780,10 @@ export class SideNav {
     if (group && this.sectionCollapsed(group)) this.saved.update((saved) => ({ ...saved, sections: { ...saved.sections, [group.id]: false } }));
   }
 
-  private renderLevel(restore: boolean, keyboard: boolean, focus: boolean): void {
+  private renderLevel(restore: boolean, keyboard: boolean, focus: boolean, animate: boolean = true): void {
     const revision = ++this.renderRevision;
 
+    this.animateLevel.set(animate);
     afterNextRender(
       () => {
         if (this.destroyRef.destroyed || revision !== this.renderRevision) return;

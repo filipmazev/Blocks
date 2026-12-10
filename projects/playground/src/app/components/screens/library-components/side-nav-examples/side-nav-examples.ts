@@ -42,6 +42,7 @@ export class SideNavExamples {
     mobile: this.navigationDemoI18nService.translate('demo.mobile'),
     inlineMode: this.navigationDemoI18nService.translate('demo.inlineMode'),
     search: this.navigationDemoI18nService.translate('demo.search'),
+    autoRevealActiveItem: this.navigationDemoI18nService.translate('demo.autoRevealActiveItem'),
     icons: this.navigationDemoI18nService.translate('demo.icons'),
     breadcrumbLimit: this.navigationDemoI18nService.translate('demo.breadcrumbLimit'),
     longLabels: this.navigationDemoI18nService.translate('demo.longLabels'),
@@ -66,6 +67,7 @@ export class SideNavExamples {
   protected readonly collapsed: WritableSignal<boolean> = signal(false);
   protected readonly mobile: WritableSignal<boolean> = signal(false);
   protected readonly searchable: WritableSignal<boolean> = signal(true);
+  protected readonly autoRevealActiveItem: WritableSignal<boolean> = signal(true);
   protected readonly icons: WritableSignal<boolean> = signal(true);
   protected readonly longLabels: WritableSignal<boolean> = signal(false);
   protected readonly rtl: WritableSignal<boolean> = signal(false);
@@ -87,6 +89,7 @@ export class SideNavExamples {
     side: this.right() ? 'right' : 'left',
     mobile: this.mobile(),
     searchable: this.searchable(),
+    autoRevealActiveItem: this.autoRevealActiveItem(),
     showItemIcons: this.icons(),
     breadcrumbConfig: {
       maxVisibleItems: Number(this.breadcrumbLimit()) || 3,

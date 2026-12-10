@@ -14,6 +14,8 @@ export interface ISideNavConfig extends INavigationViewConfig {
   collapsible?: boolean;
   /** Initial desktop collapse state. Defaults to false; saved state wins unless the model is bound. */
   collapsed?: boolean;
+  /** Reveal the active item's containing level on initialization and active-item changes, including delayed groups. Defaults to true; preserves search and desktop collapse preference. */
+  autoRevealActiveItem?: boolean;
   /** Optional localStorage key. Persists panel and section states; mobile openness and search are never saved. */
   persistenceKey?: string;
   /** Automatic mobile breakpoint from Blocks dimensions. Defaults to lg. */

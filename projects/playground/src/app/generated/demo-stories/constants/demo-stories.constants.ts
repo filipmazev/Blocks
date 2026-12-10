@@ -62328,6 +62328,22 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Configuration'
         },
         {
+          name: 'config.autoRevealActiveItem',
+          binding: 'config.autoRevealActiveItem',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description:
+            "Reveal the active item's containing level on initialization and active-item changes, including delayed groups. Defaults to true; preserves search and desktop collapse preference.",
+          defaultExpression: 'See API documentation',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true,
+          path: ['config', 'autoRevealActiveItem'],
+          group: 'Side navigation',
+          category: 'Configuration'
+        },
+        {
           name: 'config.persistenceKey',
           binding: 'config.persistenceKey',
           kind: 'input',

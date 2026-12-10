@@ -5,6 +5,7 @@
         "types": ["jasmine"]
     },
     "include": [
+        "navigation/components/side-nav/**/*.spec.ts",
         "navigation/components/stepper/**/*.spec.ts",
         "navigation/components/step/**/*.spec.ts",
         "primitives/components/tabs/**/*.spec.ts",

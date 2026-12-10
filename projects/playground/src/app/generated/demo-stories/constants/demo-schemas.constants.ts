@@ -3399,6 +3399,7 @@ export const DEMO_SCHEMA_115: DemoValueSchema = {
     collapsedWidth: DEMO_SCHEMA_52,
     collapsible: DEMO_SCHEMA_12,
     collapsed: DEMO_SCHEMA_12,
+    autoRevealActiveItem: DEMO_SCHEMA_12,
     persistenceKey: DEMO_SCHEMA_52,
     mobileBreakpoint: DEMO_SCHEMA_84,
     mobile: DEMO_SCHEMA_12,

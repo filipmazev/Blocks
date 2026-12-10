@@ -29,13 +29,15 @@ export class NavigationLevel {
   protected readonly navigationStateService = inject(NavigationStateService);
 
   protected readonly frames: Signal<string[]> = computed(() => [this.navigationStateService.levelKey()]);
-  protected readonly animated: Signal<boolean> = computed(() => !this.bxA11yService.isReducedMotion());
+  protected readonly animated: Signal<boolean> = computed(() => this.animate() && !this.bxA11yService.isReducedMotion());
   protected readonly breadcrumbItems: Signal<readonly IBreadcrumbTrailItem[]> = computed(() =>
     this.navigationStateService.breadcrumbs().map((crumb) => ({ label: crumb.label, action: true }))
   );
 
   /** Optional coordinated owner menu, allowing hidden ancestors to open without dismissing the navigation panel. */
   public readonly menuParent: InputSignal<MenuTriggerDirective | undefined> = input<MenuTriggerDirective | undefined>(undefined);
+  /** Whether explicit browsing animates this level's entrance. Defaults to true; reduced motion always disables the animation. */
+  public readonly animate: InputSignal<boolean> = input(true);
 
   /** Emits an interaction requesting the preceding navigation level. */
   public readonly back: OutputEmitterRef<MouseEvent | KeyboardEvent> = output<MouseEvent | KeyboardEvent>();

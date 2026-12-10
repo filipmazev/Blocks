@@ -9,6 +9,7 @@ export const SIDE_NAV_DEFAULTS = {
   collapsedWidth: '4.5rem',
   collapsible: true,
   collapsed: false,
+  autoRevealActiveItem: true,
   mobileBreakpoint: 'lg',
   showMobileTrigger: true
 } satisfies ISideNavConfig;

@@ -2,6 +2,16 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Side navigation active route scope
+
+- SideNav now reveals the active item's containing level on initial load, refresh, and active-item changes, including browser history and delayed navigation
+  groups. It scrolls the active row into view without moving focus, preserves compact-rail preferences and existing mobile drawer behavior, and leaves search
+  restoration intact. Manual Back and ancestor browsing remain stable until the active item or its ancestry changes.
+- The requested URL resolves the initial branch before the first render, including while initial routing is pending. There is no root-list flash, loading
+  placeholder or automatic browsing slide, and the footer keeps its normal position. Explicit Back, ancestor and disclosure actions retain their normal motion.
+- Added `ISideNavConfig.autoRevealActiveItem`, defaulting to `true`, with shared `sideNav` defaults and per-instance overrides. Set it to `false` to retain
+  root-level initialization and manual browsing; re-enabling it reveals the current active item. No stored browsing path is required.
+
 ## Copy and confirm buttons
 
 - Added independent `buttonType="copy"` and `buttonType="confirm"` behaviors to Button. `ICopyButtonConfig` and `IConfirmButtonConfig` consolidate clipboard
