@@ -6,6 +6,7 @@
 
 .bx-range-slider {
     --bx-slider-lens-start: var(--bx-range-start);
+    --bx-slider-lens-start-inset: 1;
     --bx-slider-lens-end: var(--bx-range-end);
     --bx-slider-lens-track-color: var(--bx-bg-neutral);
     --bx-slider-fill-display: none;

@@ -46,7 +46,7 @@ export function createReflectionFilter(filter: SVGFilterElement) {
 /**
  * Fit reflection to local surface geometry, independently of screen position or rotation.
  * @param filter - Reflection primitives sharing the refraction filter's backdrop input.
- * @param map - Cached reflection field and Fresnel alpha tiles.
+ * @param map - Cached reflection field and Fresnel alpha tiles, or null for a transmission-only lens.
  * @param width - Local border-box width in CSS pixels.
  * @param height - Local border-box height in CSS pixels.
  * @param source - Refraction branch result to blend under the sampled reflection.
@@ -54,18 +54,21 @@ export function createReflectionFilter(filter: SVGFilterElement) {
  */
 export function layoutReflectionFilter(
   filter: ReturnType<typeof createReflectionFilter>,
-  map: ReflectionMap,
+  map: ReflectionMap | null,
   width: number,
   height: number,
   source: string,
   opacity = 1
 ): void {
-  setAttr(filter.displacement, 'scale', reflectionScale(map, width, height));
-  setAttr(filter.blur, 'stdDeviation', map.blur);
+  if (map) {
+    setAttr(filter.displacement, 'scale', reflectionScale(map, width, height));
+    setAttr(filter.blur, 'stdDeviation', map.blur);
+  }
+
   setAttr(filter.base, 'in2', source);
   setAttr(filter.alpha, 'slope', opacity);
   setAttr(filter.composite, 'in', opacity === 1 ? 'masked-reflection' : 'weighted-reflection');
-  setAttr(filter.output, 'in2', opacity === 0 ? 'material-base' : 'optical-material');
+  setAttr(filter.output, 'in2', map ? 'optical-material' : 'material-base');
 
   // Dispersion can be enabled after mounting. Keep the reflection branch after
   // that result without introducing a second CSS backdrop/compositing layer.

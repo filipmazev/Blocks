@@ -4,6 +4,11 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Fixed the held Slider and RangeSlider lenses so the first hold can initialize live backdrop refraction. The held glass bends more visibly and retains a subtle
+  contour. The CSS magnifier keeps the selection’s pill ends rounded.
+- TimeWheel selection bands retain magnification, bounded refraction and subtle color separation with `--bx-wheel-refraction-dispersion` defaulting to `0.22`.
+  Slider and RangeSlider use restrained rim dispersion by default (`--bx-slider-refraction-dispersion: 0.12`). Relative-unit displacement limits follow their
+  resolved pixel size.
 - Initialized glass surfaces retain their tint, reflection and displacement as they leave and re-enter view. Scrolling updates viewport lighting positions
   without remeasuring local lens geometry. Resize, style and explicit geometry changes still refresh the lens.
 - Glass surfaces build their optical filter when they first approach the viewport. The shared visibility observer keeps the tinted fallback available during

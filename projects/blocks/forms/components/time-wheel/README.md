@@ -27,10 +27,10 @@ numbers. A clipped, accessibility-hidden rendering follows the same wheel positi
 the sole interaction and accessibility target. The shared renderer bends the magnified digits near the band edges as they move through it. Customize
 magnification through `--bx-wheel-magnification` (default `1.3`), tint through `--bx-wheel-band-background` (default `--bx-bg-element`), and opacity through
 `--bx-wheel-band-opacity` (default `0.12`). The rim uses `--bx-wheel-refraction-strength` (default `0.46`), `--bx-wheel-refraction-dispersion` (default `0.22`),
-and `--bx-wheel-refraction-depth-scale` (default `1.5`). This keeps a broad, readable center for hours, minutes, and AM/PM labels. The renderer bounds the
-optical region to half of each band dimension. `--bx-wheel-band-border` overrides the resting outline, which defaults to the primary foreground at 14% opacity.
-Rim highlights follow nearby light. Application glassiness, quality and accessibility preferences govern refraction. Reduced motion removes decorative travel;
-reduced transparency retains an opaque band with readable enlarged numbers.
+and `--bx-wheel-refraction-depth-scale` (default `1.5`). This keeps a broad, readable center for hours, minutes, and AM/PM labels. Displacement is capped at
+shared spacing 8 before strength is applied, keeping the moving digits bent with a narrow color fringe. `--bx-wheel-band-border` overrides the resting outline,
+which defaults to the primary foreground at 14% opacity. Rim highlights follow nearby light. Application glassiness, quality and accessibility preferences
+govern refraction. Reduced motion removes decorative travel; reduced transparency retains an opaque band with readable enlarged numbers.
 
 ## Behavior and accessibility
 

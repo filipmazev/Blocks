@@ -312,3 +312,136 @@ test('picker and selection clear actions share geometry without covering their t
     assert.equal(result.overlap, 0, component);
   }
 });
+
+async function colorFringeFraction(page, png) {
+  return page.evaluate(async (data) => {
+    const image = new Image();
+
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+
+    let colored = 0;
+
+    for (let index = 0; index < pixels.length; index += 4) {
+      const [red, green, blue] = pixels.subarray(index, index + 3);
+
+      if (Math.max(red, green, blue) - Math.min(red, green, blue) > 10) colored++;
+    }
+
+    return colored / (image.width * image.height);
+  }, png.toString('base64'));
+}
+
+test('the enhanced time wheel bends moving digits with bounded color separation', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('This scenario exercises the Chromium SVG lens.');
+
+  const page = await setup(t, 'time-picker', { colorScheme: 'dark', deviceScaleFactor: 2 });
+  await configure(page, { value: '23:31', locale: 'en-US', hourCycle: 12, timePresentation: 'wheel' });
+  await page.getByRole('button', { name: 'Choose time', exact: true }).click();
+  const wheels = page.locator('.bx-wheel-viewport');
+  await wheels.nth(2).waitFor();
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('data-bx-glass-quality', 'enhanced');
+    document.dispatchEvent(new Event('bx-glass-config-change'));
+  });
+
+  for (const name of ['Hour', 'AM or PM']) {
+    const wheel = page.getByRole('listbox', { name, exact: true });
+    const band = wheel.locator('.bx-wheel-band');
+    await band.locator('[data-bx-optics-ready]').waitFor();
+    await page.waitForTimeout(200);
+    const rect = await wheel.boundingBox();
+
+    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2 + 10, { steps: 4 });
+    await page.waitForTimeout(150);
+    const png = await wheel.screenshot();
+    const rainbow = await colorFringeFraction(page, png);
+
+    assert.ok(rainbow > 0, `${name} retains rendered color separation`);
+    assert.ok(rainbow < 0.025, `${name} confines the fringe to the rim (${rainbow})`);
+    const bent = await band.locator('feDisplacementMap[result="bent"]').getAttribute('scale');
+
+    assert.ok(Number(bent) > 4 && Number(bent) <= 15, `${name} bends within its band (${bent})`);
+    await page.mouse.up();
+  }
+
+  const period = page.getByRole('listbox', { name: 'AM or PM', exact: true });
+  await period.focus();
+  await period.press('ArrowUp');
+  await period.getByRole('option', { name: 'AM', selected: true }).waitFor();
+});
+
+test('the slider initializes live refraction on its first hold and keeps the CSS fallback cap rounded', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('This scenario exercises the Chromium SVG lens.');
+
+  const page = await setup(t, 'slider', { colorScheme: 'dark' });
+  const slider = page.getByRole('slider', { name: 'Volume', exact: true });
+  const shell = page.locator('app-slider-story .bx-slider-shell');
+  const thumb = shell.locator('.bx-slider-thumb');
+  const optic = thumb.locator('.bx-slider-optic');
+
+  await page.evaluate(() => {
+    document.documentElement.setAttribute('data-bx-glass-quality', 'enhanced');
+    document.dispatchEvent(new Event('bx-glass-config-change'));
+  });
+  await shell.evaluate((element) => {
+    element.style.setProperty('--bx-accent', '#888');
+    element.style.setProperty('--bx-bg-surface', '#222');
+    element.style.background = 'repeating-linear-gradient(55deg, #111 0 5px, #eee 5px 10px)';
+  });
+  await slider.focus();
+  await slider.press('Home');
+  await slider.press('ArrowRight');
+  await slider.press('ArrowRight');
+  const start = await slider.inputValue();
+  const rect = await thumb.boundingBox();
+  const dragTo = rect.x + rect.width / 2;
+
+  await page.mouse.move(dragTo, rect.y + rect.height / 2);
+  await page.mouse.down();
+  const pane = optic.locator('[data-bx-optics-ready]');
+  await pane.waitFor();
+  assert.match(await pane.evaluate((node) => getComputedStyle(node).backdropFilter), /url\(/);
+  assert.ok(await optic.locator('feDisplacementMap[result="bent"]').evaluate((node) => Number(node.getAttribute('scale')) > 0));
+  await page.waitForTimeout(200);
+  const chromatic = await colorFringeFraction(page, await thumb.screenshot());
+
+  await optic.evaluate((node) => node.style.setProperty('--bx-slider-refraction-dispersion', '0'));
+  await page.waitForFunction(() => !document.querySelector('app-slider-story [result="bent-red"]'));
+  const neutral = await colorFringeFraction(page, await thumb.screenshot());
+
+  assert.ok(chromatic > neutral + 0.001, `the held thumb renders subtle color separation (${chromatic} vs ${neutral})`);
+  await page.mouse.move(dragTo + 65, rect.y + rect.height / 2, { steps: 4 });
+  assert.ok(Number(await slider.inputValue()) > Number(start));
+  await page.mouse.up();
+  await optic.waitFor({ state: 'hidden' });
+  assert.match(await shell.evaluate((node) => getComputedStyle(node, '::before').borderEndEndRadius), /px$/);
+
+  await page.evaluate(() => {
+    const supports = CSS.supports.bind(CSS);
+
+    CSS.supports = (...args) => !args[1]?.includes('bx-refraction-probe') && supports(...args);
+    document.dispatchEvent(new Event('bx-glass-config-change'));
+  });
+  const current = await thumb.boundingBox();
+
+  await page.mouse.move(current.x + current.width / 2, current.y + current.height / 2);
+  await page.mouse.down();
+  const fallback = thumb.locator('.bx-slider-lens');
+
+  await page.locator('.bx-slider-optic[data-bx-refraction="fallback"]').waitFor({ state: 'attached' });
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('app-slider-story .bx-slider-lens')).opacity) > 0.5);
+  assert.ok(await fallback.evaluate((node) => parseFloat(getComputedStyle(node, '::after').borderEndEndRadius) >= node.offsetHeight / 2));
+  await page.mouse.up();
+});

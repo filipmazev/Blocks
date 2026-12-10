@@ -11178,10 +11178,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-geometry-refraction-max-displacement, 96px)'],
+    defaults: ['var(--bx-geometry-refraction-max-displacement, 96px)', 'var(--bx-space-8, 2rem)'],
     fallbacks: [],
-    selectors: [':where([data-bx-surface])'],
-    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/classes/refractive-surface.ts']
+    selectors: ['.bx-wheel-band', ':where([data-bx-surface])'],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/effects/runtime/classes/refractive-surface.ts',
+      'projects/blocks/forms/components/time-wheel/time-wheel.scss'
+    ]
   },
   {
     name: '--bx-refraction-default-min-depth',
@@ -11243,7 +11247,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [
       'var(--bx-button-hold-refraction-dispersion, 0.26)',
       'var(--bx-dropdown-refraction-dispersion, 0.26)',
-      'var(--bx-slider-refraction-dispersion, 0)',
+      'var(--bx-slider-refraction-dispersion, 0.12)',
       'var(--bx-stepper-lens-refraction-dispersion, 0.035)',
       'var(--bx-tabs-refraction-dispersion, 0.16)',
       'var(--bx-toast-refraction-dispersion, 0.26)',
@@ -11507,10 +11511,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0', '0.35'],
     fallbacks: [],
-    selectors: ['.bx-slider-optic', '.marker-lens', '.step-selection.is-lens', '.toast-wrapper[data-bx-surface]'],
+    selectors: ['.bx-slider-optic', '.bx-wheel-band', '.marker-lens', '.step-selection.is-lens', '.toast-wrapper[data-bx-surface]'],
     sources: [
       'global',
       'projects/blocks/effects/runtime/classes/refractive-surface.ts',
+      'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
     ]
@@ -11580,7 +11585,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [
       'var(--bx-button-hold-refraction-strength, 0.5)',
       'var(--bx-dropdown-refraction-strength, 1)',
-      'var(--bx-slider-refraction-strength, 0.22)',
+      'var(--bx-slider-refraction-strength, 0.36)',
       'var(--bx-stepper-lens-refraction-strength, 0.22)',
       'var(--bx-tabs-refraction-strength, 0.5)',
       'var(--bx-toast-refraction-strength, 0.88)',
@@ -12703,7 +12708,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['block'],
     selectors: [
       '.bx-slider-thumb',
-      '.bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction=true]:not([hidden]))',
+      '.bx-slider-thumb:has(> .bx-slider-optic:not([hidden]) > [data-bx-optics-ready])',
       '[data-bx-reduced-transparency=true] .bx-slider-thumb',
       '[data-bx-reduced-transparency=true] input.bx-slider::-moz-range-thumb',
       '[data-bx-reduced-transparency=true] input.bx-slider::-webkit-slider-thumb',
@@ -12765,6 +12770,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['global', 'projects/blocks/forms/components/range-slider/range-slider.scss']
   },
   {
+    name: '--bx-slider-lens-start-inset',
+    reference: 'var(--bx-slider-lens-start-inset)',
+    category: 'components',
+    group: 'Component \u00B7 slider',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['1'],
+    fallbacks: ['0'],
+    selectors: ['.bx-range-slider'],
+    sources: ['global', 'projects/blocks/forms/components/range-slider/range-slider.scss']
+  },
+  {
     name: '--bx-slider-lens-start-offset',
     reference: 'var(--bx-slider-lens-start-offset)',
     category: 'components',
@@ -12772,7 +12790,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['calc(var(--bx-slider-lens-inset) + var(--bx-slider-lens-start, 0) * var(--bx-slider-lens-travel))'],
+    defaults: [
+      'calc(\n      var(--bx-slider-lens-start-inset, 0) * var(--bx-slider-lens-inset) + var(--bx-slider-lens-start, 0) * var(--bx-slider-lens-travel)\n  )'
+    ],
     fallbacks: [],
     selectors: ['.bx-slider-thumb'],
     sources: ['global']
@@ -12981,7 +13001,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0'],
+    fallbacks: ['0.12'],
     selectors: [],
     sources: ['global']
   },
@@ -12994,7 +13014,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0.22'],
+    fallbacks: ['0.36'],
     selectors: [],
     sources: ['global']
   },
@@ -13034,7 +13054,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0px'],
     fallbacks: ['1px'],
-    selectors: ['.bx-slider-thumb', '.bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction=true]:not([hidden]))'],
+    selectors: ['.bx-slider-thumb', '.bx-slider-thumb:has(> .bx-slider-optic:not([hidden]) > [data-bx-optics-ready])'],
     sources: ['global']
   },
   {
@@ -13478,6 +13498,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
+      'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',

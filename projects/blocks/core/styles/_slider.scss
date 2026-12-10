@@ -127,7 +127,9 @@
     --bx-slider-lens-width: calc(var(--bx-slider-track-width) * var(--bx-slider-lens-zoom));
     --bx-slider-lens-inset: calc(var(--bx-slider-thumb-size, #{spacing(6)}) / 2 * var(--bx-slider-lens-zoom));
     --bx-slider-lens-travel: calc((var(--bx-slider-track-width) - var(--bx-slider-thumb-size, #{spacing(6)})) * var(--bx-slider-lens-zoom));
-    --bx-slider-lens-start-offset: calc(var(--bx-slider-lens-inset) + var(--bx-slider-lens-start, 0) * var(--bx-slider-lens-travel));
+    --bx-slider-lens-start-offset: calc(
+        var(--bx-slider-lens-start-inset, 0) * var(--bx-slider-lens-inset) + var(--bx-slider-lens-start, 0) * var(--bx-slider-lens-travel)
+    );
     --bx-slider-lens-end-offset: calc(var(--bx-slider-lens-inset) + var(--bx-slider-lens-end, var(--bx-slider-position, 0.5)) * var(--bx-slider-lens-travel));
 
     &:dir(rtl) {
@@ -320,8 +322,8 @@ input.bx-slider {
 }
 
 .bx-slider-optic {
-    --bx-refraction-strength: var(--bx-slider-refraction-strength, 0.22);
-    --bx-refraction-dispersion: var(--bx-slider-refraction-dispersion, 0);
+    --bx-refraction-strength: var(--bx-slider-refraction-strength, 0.36);
+    --bx-refraction-dispersion: var(--bx-slider-refraction-dispersion, 0.12);
     --bx-refraction-depth-scale: 1;
     --bx-refraction-min-depth: 0px;
     --bx-refraction-band: 1;
@@ -350,12 +352,11 @@ input.bx-slider {
     overflow: visible;
     pointer-events: none;
     z-index: 2;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bx-text-primary) 22%, transparent);
 
+    /* IMPORTANT: Keep the local border box observable so a deferred optical lens can initialize on the first hold. */
+    &[hidden],
     &:not([data-bx-refraction='true']) {
-        display: none;
-    }
-
-    &[data-bx-refraction='true'][hidden] {
         display: block;
         visibility: hidden;
     }
@@ -384,18 +385,10 @@ input.bx-slider {
             background: radial-gradient(circle at var(--bx-slider-light-x, 35%) var(--bx-slider-light-y, 0%), white, transparent 70%);
             opacity: clamp(0.1, var(--bx-slider-light-strength, 0.15), 0.28);
         }
-
-        .bx-slider-lens {
-            overflow: hidden;
-
-            &::after {
-                border-radius: 0;
-            }
-        }
     }
 
     /* IMPORTANT: The optical pane owns its rounded clip; a second transformed overflow clip flattens its antialiased poles in Blink. */
-    .bx-slider-thumb:has(> .bx-slider-optic[data-bx-refraction='true']:not([hidden])) {
+    .bx-slider-thumb:has(> .bx-slider-optic:not([hidden]) > [data-bx-optics-ready]) {
         --bx-slider-thumb-border-width: 0px;
         --bx-slider-lens-display: none;
 

@@ -26,9 +26,9 @@ The held thumb refracts the actual rail with a pressure-driven semantic tint. Th
 The held glass thumb magnifies the rail beneath it with a light tint and slight blur. A subtle contour follows the theme, and its highlight follows the local
 glass lighting. Its resting fill and shadow return on release. Set `--bx-slider-magnification` to adjust the enlargement from its default `1.65`, and
 `--bx-slider-lens-blur` to adjust blur from `0.4px`. It uses the current rail colors and value, including RTL. `--bx-slider-refraction-strength` (default
-`0.22`) and `--bx-slider-refraction-dispersion` (default `0`) tune the rim on Slider and RangeSlider. The held optic uses a single live transmission layer with
-a continuous elliptical bend that fades smoothly toward the center. With backdrop blur and no SVG refraction, a frosted CSS magnifier uses a neutral highlight
-and keeps the selected and unselected rail joined inside the thumb. Reduced transparency and increased contrast use an opaque thumb. Forced colors retains the
+`0.36`) and `--bx-slider-refraction-dispersion` (default `0.12`) tune the rim on Slider and RangeSlider. The held optic uses a single live transmission layer
+with a continuous elliptical bend that fades smoothly toward the center. With backdrop blur and no SVG refraction, a frosted CSS magnifier uses a neutral
+highlight and keeps rounded selection end caps inside the thumb. Reduced transparency and increased contrast use an opaque thumb. Forced colors retains the
 native thumb.
 
 The held thumb scales past its resting silhouette. That overflow is clipped on the slider's own shell, so a slider inside a scrolling panel never grows a scroll

@@ -91,9 +91,16 @@ export class RefractiveSurface {
     const corners = Object.values(radii).join('|');
     const radius = Math.max(...Object.values(radii));
     const strength = readRefractionStrength(style);
-    const rawMaxDisplacement = parseFloat(
+    const displacementLimit = (
       style.getPropertyValue('--bx-refraction-max-displacement') || style.getPropertyValue('--bx-refraction-default-max-displacement')
-    );
+    ).trim();
+    // Custom properties preserve relative units. Resolve spacing tokens before interpreting the optical limit in local pixels.
+    const displacementUnit = displacementLimit.endsWith('rem')
+      ? parseFloat(this.view.getComputedStyle(this.host.ownerDocument.documentElement).fontSize)
+      : displacementLimit.endsWith('em')
+        ? parseFloat(style.fontSize)
+        : 1;
+    const rawMaxDisplacement = parseFloat(displacementLimit) * displacementUnit;
     const maxDisplacement = Number.isFinite(rawMaxDisplacement) ? Math.max(0, rawMaxDisplacement) : Infinity;
     const band = readRefractionBand(style);
     const depth = readRefractionDepth(style, Math.min(radius, width / 2, height / 2), Math.min(width, height));
@@ -136,7 +143,10 @@ export class RefractiveSurface {
 
     const map = cachedRefraction(width, height, depth, band, radii);
 
-    const reflection = cachedReflection(width, height, radius, 1.3, 1, [REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX], depth, radii);
+    const reflection =
+      reflectionOpacity > 0
+        ? cachedReflection(width, height, radius, 1.3, 1, [REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX], depth, radii)
+        : null;
     const revision = ++this.revision;
 
     void Promise.all([
@@ -152,9 +162,9 @@ export class RefractiveSurface {
         if (reflection && reflected?.[1]) {
           layoutFieldImage(this.reflection.field, reflected[0], width, height);
           layoutFieldImage(this.reflection.mask, reflected[1], width, height);
-          layoutReflectionFilter(this.reflection, reflection, width, height, this.filter.dispersion.current ? 'refracted' : 'bent', reflectionOpacity);
         }
 
+        layoutReflectionFilter(this.reflection, reflection, width, height, this.filter.dispersion.current ? 'refracted' : 'bent', reflectionOpacity);
         this.host.style.setProperty('--bx-refraction-r', `${Math.max(0.01, Math.min(radius, width / 2, height / 2))}px`);
         setBackdrop(this.pane, `var(--bx-refraction-backdrop) url(#${this.filter.refrFilter.id}) blur(var(--bx-refraction-sampling-blur, 0px))`);
         this.pane.setAttribute('data-bx-optics-ready', '');
