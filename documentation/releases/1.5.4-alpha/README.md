@@ -4,6 +4,12 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Optical preparation now looks ahead inside nested scroll containers where the browser supports intersection scroll margins. Glass can reach the visible edge
+  with its refraction ready, including controls inside scrolling panels.
+- Optical map generation yields between surfaces when several lenses initialize together. Material changes refresh affected surfaces and their descendants.
+  Surfaces that attach together inside an overlay share a geometry refresh.
+- Tabs accept an opt-in `retainContent` input. Lazy panels still mount on first selection, and visited panels preserve their state when hidden.
+
 - Fixed the held Slider and RangeSlider lenses so the first hold can initialize live backdrop refraction. The held glass bends more visibly and retains a subtle
   contour. The CSS magnifier keeps the selection’s pill ends rounded.
 - TimeWheel selection bands retain magnification, bounded refraction and subtle color separation with `--bx-wheel-refraction-dispersion` defaulting to `0.22`.

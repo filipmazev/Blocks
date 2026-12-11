@@ -36,6 +36,7 @@
     --bx-card-background: var(--panel-color);
     --bx-card-border: transparent;
     --bx-card-shadow: #{shadow(sm)};
+    --bx-refraction-reflection-opacity: 0;
 
     position: absolute;
     inset-block-start: 8%;

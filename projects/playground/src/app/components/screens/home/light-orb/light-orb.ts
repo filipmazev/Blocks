@@ -135,6 +135,7 @@ export class LightOrb {
   private originY: number = 0;
   private floor: number = 0;
   private dirtyGeometry: boolean = true;
+  private dirtyPosition: boolean = false;
   private colorsDirty: boolean = true;
   private visible: boolean = true;
   private homeVisible: boolean = false;
@@ -158,7 +159,8 @@ export class LightOrb {
 
     if (target !== stage.ownerDocument && !(target instanceof HTMLElement && target.contains(stage))) return;
 
-    this.invalidateGeometry();
+    this.dirtyPosition = true;
+    this.start(true);
 
     if (!this.view || !this.motionEnabled || this.stayHome) return;
 
@@ -199,7 +201,7 @@ export class LightOrb {
     event.preventDefault();
     this.interruptGuide();
 
-    if (this.dirtyGeometry) this.measure();
+    if (this.dirtyGeometry || this.dirtyPosition) this.measure();
 
     this.clearWake();
 
@@ -225,7 +227,7 @@ export class LightOrb {
   private drag: (event: PointerEvent) => void = (event: PointerEvent): void => {
     if (event.pointerId !== this.pointer) return;
 
-    if (this.dirtyGeometry) this.measure();
+    if (this.dirtyGeometry || this.dirtyPosition) this.measure();
 
     this.physics.drag(event.clientX - this.originX - this.offsetX, event.clientY - this.originY - this.offsetY);
 
@@ -495,15 +497,18 @@ export class LightOrb {
   }
 
   private measure(): void {
-    this.controlsWidth.set(this.stage().clientWidth);
-
     const plane = this.plane().nativeElement.getBoundingClientRect();
-    const home = (this.home ?? this.cards()).getBoundingClientRect();
-
-    this.measureGuide(plane);
 
     this.originX = plane.left;
     this.originY = plane.top;
+    this.dirtyPosition = false;
+    this.measureGuide(plane);
+
+    if (!this.dirtyGeometry) return;
+
+    this.controlsWidth.set(this.stage().clientWidth);
+
+    const home = (this.home ?? this.cards()).getBoundingClientRect();
 
     const homeX = home.left - plane.left + home.width / 2;
     const homeY = home.top - plane.top + home.height / 2;
@@ -678,6 +683,8 @@ export class LightOrb {
     const lightDue = forceLight || time - this.lastLight >= (p.state === 'dragging' || p.state === 'falling' ? 50 : 80);
 
     if (lightDue) {
+      if (this.dirtyPosition || this.dirtyGeometry) this.measure();
+
       const target = this.colors[p.mood];
       const blend = !this.motionEnabled || (p.state === 'asleep' && this.lightLevel === 0) ? 1 : 0.35;
 

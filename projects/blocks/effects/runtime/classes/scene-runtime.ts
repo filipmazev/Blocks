@@ -32,6 +32,7 @@ export class SceneRuntime {
   private readonly projections: Map<string, ILightProjection> = new Map<string, ILightProjection>();
 
   private scrolling: boolean = false;
+  private overlayRefreshPending: boolean = false;
   private scrollTarget: HTMLElement | null = null;
   private entries: Map<HTMLElement, IEntry> = new Map<HTMLElement, IEntry>();
   private scenes: Set<ISceneEntry> = new Set<ISceneEntry>();
@@ -168,19 +169,7 @@ export class SceneRuntime {
     this.updateEmitter();
   };
   private sync: () => void = () => {
-    const ordered = [...this.entries.values()].sort((a, b) => {
-      const position = a.element.compareDocumentPosition(b.element);
-
-      return position === 0 ? 0 : position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-    });
-
-    for (const entry of ordered) {
-      entry.hooks.sync();
-      this.updateSelected(entry);
-    }
-
-    this.updateEmitter();
-    this.refreshEntries([...this.entries.values()], 'sync');
+    this.syncEntries([...this.entries.values()]);
   };
   private refresh: () => void = () => {
     this.refreshEntries([...this.entries.values()]);
@@ -248,12 +237,13 @@ export class SceneRuntime {
 
           this.schedule();
         },
-        { rootMargin: '64px' }
+        { rootMargin: '64px', scrollMargin: '160px 0px' }
       );
 
     if (typeof view.MutationObserver === 'function')
       this.stateObserver = new view.MutationObserver((records) => {
         const changed = new Set<IEntry>();
+        const materialRoots = new Set<HTMLElement>();
 
         let visualChanged = false;
 
@@ -276,6 +266,8 @@ export class SceneRuntime {
           const target = record.target as HTMLElement;
 
           if (record.attributeName === 'style' && this.renderedStyles.get(target) === target.getAttribute('style')) continue;
+
+          if (record.attributeName === 'data-bx-surface') materialRoots.add(target);
 
           if (record.attributeName === 'class') {
             const entry = this.entries.get(target);
@@ -328,7 +320,18 @@ export class SceneRuntime {
           this.ambient.invalidate();
         }
 
-        if (themeChanged || records.some((record) => record.attributeName === 'data-bx-surface')) this.sync();
+        if (themeChanged) this.sync();
+        else if (materialRoots.size) {
+          const affected = [...this.entries.values()].filter(({ element }) => {
+            for (const root of materialRoots) {
+              if (root.contains(element) && (root !== element || root.getAttribute('data-bx-surface') !== 'glass')) return true;
+            }
+
+            return false;
+          });
+
+          if (affected.length) this.syncEntries(affected);
+        }
 
         if (!changed.size && !visualChanged) return;
 
@@ -352,7 +355,7 @@ export class SceneRuntime {
     this.queue.add(entry);
     this.schedule();
 
-    if (overlay) this.refresh();
+    if (overlay) this.refreshOverlayGeometry();
 
     return () => {
       this.observer?.unobserve(element);
@@ -371,7 +374,7 @@ export class SceneRuntime {
         this.updateEmitter();
       }
 
-      if (overlay) this.refresh();
+      if (overlay) this.refreshOverlayGeometry();
 
       this.disconnectIfEmpty();
     };
@@ -439,6 +442,34 @@ export class SceneRuntime {
   }
 
   //#region Helpers
+
+  private syncEntries(entries: IEntry[]): void {
+    entries.sort((a, b) => {
+      const position = a.element.compareDocumentPosition(b.element);
+
+      return position === 0 ? 0 : position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+
+    for (const entry of entries) {
+      entry.hooks.sync();
+      this.updateSelected(entry);
+    }
+
+    this.updateEmitter();
+    this.refreshEntries(entries, 'sync');
+  }
+
+  private refreshOverlayGeometry(): void {
+    if (this.overlayRefreshPending) return;
+
+    // A panel or popup can register many surfaces while attaching one view.
+    this.overlayRefreshPending = true;
+    queueMicrotask(() => {
+      this.overlayRefreshPending = false;
+
+      if (this.connected) this.refresh();
+    });
+  }
 
   private flushScroll(root: HTMLElement | null): void {
     if (!root) {

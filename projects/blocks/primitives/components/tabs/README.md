@@ -42,6 +42,7 @@ Use `variant="underline"` for file tabs or a full-width navigation strip. The de
 | `Tabs`                | `selectedValue: string \| null` | Two-way selection model with `selectedValueChange`.                                                                     |
 | `Tabs`                | `select(value: string)`         | Selects an enabled tab by value.                                                                                        |
 | `Tabs`                | `dragSelection: boolean`        | Defaults to true. Drag with a pointer or hold then drag with touch; release selects using position and recent velocity. |
+| `Tabs`                | `retainContent: boolean`        | Defaults to false. Keeps visited lazy panels mounted and preserves their local state.                                   |
 | `Tab`                 | `label: ResolvableText`         | Required visible and accessible label.                                                                                  |
 | `Tab`                 | `value: string`                 | Unique selection value.                                                                                                 |
 | `Tab`                 | `disabled: boolean`             | Removes the tab from selection and keyboard navigation.                                                                 |
@@ -51,7 +52,7 @@ Use `variant="underline"` for file tabs or a full-width navigation strip. The de
 | `Tab`                 | `contentColor: Color`           | Optional inherited text color for the panel's content.                                                                  |
 | `Tab`                 | `icon: IconName`                | Optional leading Blocks icon.                                                                                           |
 | `Tab`                 | `endIcon: IconName`             | Optional trailing Blocks icon.                                                                                          |
-| `TabContentDirective` | `ng-template[bxTabContent]`     | Defers construction until selection and destroys the view when deselected.                                              |
+| `TabContentDirective` | `ng-template[bxTabContent]`     | Defers construction until selection and destroys the view when deselected by default.                                   |
 
 Labels accept strings or `{ key: 'translation.key' }` using `BX_I18N`. Removing or disabling the selected tab selects the first enabled tab. An empty or fully
 disabled group has no selected panel and a `null` model.
@@ -81,8 +82,11 @@ Direct content is supported for simple panels:
 </bx-tabs>
 ```
 
-Angular constructs directly projected components eagerly. Use `ng-template bxTabContent` for lazy documentation, syntax highlighting or other work that should
-run only for the selected panel. Panel-local state is recreated when revisiting a lazy panel; keep persistent state in the consuming component or a service.
+Angular constructs directly projected components eagerly. Use `ng-template bxTabContent` to defer documentation, syntax highlighting or other work until a panel
+is first selected. Lazy panels are recreated on each visit by default.
+
+Set `retainContent` on `bx-tabs` to keep visited lazy panels mounted and preserve their local state. Inactive panels are hidden from the page, keyboard
+navigation and assistive technology. Their components remain alive until the tab or group is removed, or retention is disabled.
 
 ## Appearance
 

@@ -270,9 +270,12 @@ applies static pressure feedback immediately and removes it on release.
 
 - Initialized glass surfaces retain their tint, reflection and displacement as they leave and re-enter view. Scrolling updates viewport lighting positions
   without remeasuring local lens geometry. Resize, style and explicit geometry changes still refresh the lens.
-- Glass surfaces build their optical filter when they first approach the viewport. The shared visibility observer keeps the tinted fallback available during
-  initialization. The renderer precomputes both displacement axes and the rim tilt into reusable grayscale and alpha images for each lens geometry. Scrolling
-  glass samples the live backdrop through these images, including color separation, magnification, reflections and semantic tint.
+- Glass surfaces build their optical filter when they first approach the viewport, including nested scrollports on browsers that support intersection scroll
+  margins. The shared visibility observer keeps the tinted fallback available during initialization. The renderer precomputes both displacement axes and the rim
+  tilt into reusable grayscale and alpha images for each lens geometry. Scrolling glass samples the live backdrop through these images, including color
+  separation, magnification, reflections and semantic tint.
+- Optical map generation yields between surfaces when many initialize together. Material changes refresh affected surfaces and their descendants, and surfaces
+  registered together in an overlay share a geometry refresh.
 - One lazy animation clock and delegated press, hover-boundary and focus handling per document. Moving the pointer within an element does not change lighting.
   Settled scenes schedule no animation frames.
 - Scene occlusion checks query only the frontmost element, descending into open shadow roots. Environmental sampling and transparent overlay backdrops retain

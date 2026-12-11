@@ -82,7 +82,7 @@
             [style.color]="tab.resolvedContentColor()"
             [attr.aria-labelledby]="tab.triggerId"
             [hidden]="tab !== activeTab()">
-            @if (tab === activeTab()) {
+            @if (tab === activeTab() || (retainContent() && retainedTabs().has(tab))) {
                 <ng-container [ngTemplateOutlet]="tab.template()"></ng-container>
             }
         </div>

@@ -74,6 +74,56 @@ for (const width of [1440, 390, 320]) {
   });
 }
 
+test('icon filters resize the wide grid once and scroll independently', async (t) => {
+  const page = await pageFor(t, 1699, { viewport: { width: 1699, height: 800 }, colorScheme: 'dark' });
+  await page.goto(origin + '/icons');
+  await page.locator('.icon-card').first().waitFor();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  const panel = page.getByRole('complementary', { name: 'Filters' });
+  const catalog = page.locator('.catalog-scroll');
+
+  const sizes = await catalog.evaluateHandle((element) => {
+    const widths = new Set([element.clientWidth]);
+    const observer = new ResizeObserver(() => widths.add(element.clientWidth));
+
+    observer.observe(element);
+
+    return { widths, observer };
+  });
+
+  await filters.press('Enter');
+  await panel.waitFor();
+  await panel.evaluate((element) => Promise.allSettled(element.getAnimations().map((animation) => animation.finished)));
+
+  const widths = await sizes.evaluate(({ widths, observer }) => {
+    observer.disconnect();
+
+    return [...widths];
+  });
+
+  assert.equal(widths.length, 2, JSON.stringify(widths));
+  assert.ok(widths[1] < widths[0], JSON.stringify(widths));
+
+  const body = panel.locator('.panel-body');
+
+  await body.hover();
+  await page.mouse.wheel(0, 500);
+  await page.waitForFunction(() => document.querySelector('#icon-filters-panel .panel-body').scrollTop > 0);
+  assert.equal(await catalog.evaluate((element) => element.scrollTop), 0);
+
+  const lastCategory = panel.getByRole('group', { name: 'Filter icons by category' }).getByRole('button').last();
+
+  await lastCategory.scrollIntoViewIfNeeded();
+  await lastCategory.press('Enter');
+  await lastCategory.and(page.locator('[aria-pressed="true"]')).waitFor();
+  await panel.getByRole('button', { name: 'Reset all', exact: true }).click();
+  await lastCategory.and(page.locator('[aria-pressed="false"]')).waitFor();
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+  assert.equal(await filters.getAttribute('aria-expanded'), 'false');
+  assert.equal(await catalog.evaluate((element) => element.clientWidth), widths[0]);
+});
+
 test('code is highlighted in its first frame and keeps its height while formatting', async (t) => {
   const page = await pageFor(t);
   const themeRequests = [];

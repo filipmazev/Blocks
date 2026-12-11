@@ -1,3 +1,4 @@
+import { OPTICAL_PREPARATION } from '@effects/runtime/constants/optical-preparation.constants';
 import { REFL_REACH_MAX } from '@effects/runtime/constants/refraction-maps.constants';
 import { finiteClamp, rememberStyles } from '@effects/runtime/helpers/dom.helpers';
 import { createReflectionFilter, layoutReflectionFilter } from '@effects/runtime/helpers/reflection-filter.helpers';
@@ -29,6 +30,7 @@ export class RefractiveSurface {
   private visible: boolean = true;
   private disposed: boolean = false;
   private revision: number = 0;
+  private stopPreparation: (() => void) | undefined;
   private width: number = 0;
   private height: number = 0;
   private radius: number = -1;
@@ -141,38 +143,44 @@ export class RefractiveSurface {
     this.dispersion = dispersion;
     this.reflectionOpacity = reflectionOpacity;
 
-    const map = cachedRefraction(width, height, depth, band, radii);
-
-    const reflection =
-      reflectionOpacity > 0
-        ? cachedReflection(width, height, radius, 1.3, 1, [REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX], depth, radii)
-        : null;
     const revision = ++this.revision;
 
-    void Promise.all([
-      prepareOpticalMap(map, this.host.ownerDocument, width, height),
-      reflection ? prepareOpticalMap(reflection, this.host.ownerDocument, width, height) : undefined
-    ])
-      .then(([refracted, reflected]) => {
-        if (this.disposed || revision !== this.revision) return;
+    this.stopPreparation?.();
+    this.stopPreparation = OPTICAL_PREPARATION.schedule(() => {
+      this.stopPreparation = undefined;
 
-        layoutFieldImage(this.filter.refrField, refracted[0], width, height);
-        layoutRefractionFilter(this.filter, map, width, height, strength, magnification, dispersion, maxDisplacement);
+      const map = cachedRefraction(width, height, depth, band, radii);
 
-        if (reflection && reflected?.[1]) {
-          layoutFieldImage(this.reflection.field, reflected[0], width, height);
-          layoutFieldImage(this.reflection.mask, reflected[1], width, height);
-        }
+      const reflection =
+        reflectionOpacity > 0
+          ? cachedReflection(width, height, radius, 1.3, 1, [REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX, REFL_REACH_MAX], depth, radii)
+          : null;
 
-        layoutReflectionFilter(this.reflection, reflection, width, height, this.filter.dispersion.current ? 'refracted' : 'bent', reflectionOpacity);
-        this.host.style.setProperty('--bx-refraction-r', `${Math.max(0.01, Math.min(radius, width / 2, height / 2))}px`);
-        setBackdrop(this.pane, `var(--bx-refraction-backdrop) url(#${this.filter.refrFilter.id}) blur(var(--bx-refraction-sampling-blur, 0px))`);
-        this.pane.setAttribute('data-bx-optics-ready', '');
-      })
-      .catch(() => {
-        // Keep the last complete material; an initial failure retains the shared tinted frost.
-        if (!this.disposed && revision === this.revision) this.width = 0;
-      });
+      void Promise.all([
+        prepareOpticalMap(map, this.host.ownerDocument, width, height),
+        reflection ? prepareOpticalMap(reflection, this.host.ownerDocument, width, height) : undefined
+      ])
+        .then(([refracted, reflected]) => {
+          if (this.disposed || revision !== this.revision) return;
+
+          layoutFieldImage(this.filter.refrField, refracted[0], width, height);
+          layoutRefractionFilter(this.filter, map, width, height, strength, magnification, dispersion, maxDisplacement);
+
+          if (reflection && reflected?.[1]) {
+            layoutFieldImage(this.reflection.field, reflected[0], width, height);
+            layoutFieldImage(this.reflection.mask, reflected[1], width, height);
+          }
+
+          layoutReflectionFilter(this.reflection, reflection, width, height, this.filter.dispersion.current ? 'refracted' : 'bent', reflectionOpacity);
+          this.host.style.setProperty('--bx-refraction-r', `${Math.max(0.01, Math.min(radius, width / 2, height / 2))}px`);
+          setBackdrop(this.pane, `var(--bx-refraction-backdrop) url(#${this.filter.refrFilter.id}) blur(var(--bx-refraction-sampling-blur, 0px))`);
+          this.pane.setAttribute('data-bx-optics-ready', '');
+        })
+        .catch(() => {
+          // Keep the last complete material; an initial failure retains the shared tinted frost.
+          if (!this.disposed && revision === this.revision) this.width = 0;
+        });
+    });
   }
 
   /** Release observation and decorative nodes, invalidating any pending map decode. */
@@ -180,6 +188,7 @@ export class RefractiveSurface {
     if (this.disposed) return;
 
     this.disposed = true;
+    this.stopPreparation?.();
     this.observer.disconnect();
     this.pane.remove();
     this.defs.remove();

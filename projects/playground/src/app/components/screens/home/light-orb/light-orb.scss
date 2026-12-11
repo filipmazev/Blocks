@@ -138,15 +138,13 @@
 }
 
 .orb-body {
+    /* IMPORTANT: A moving backdrop pass compounds the live filters behind the orb during scroll. The translucent body composites with those surfaces directly. */
     background:
         radial-gradient(ellipse at 28% 20%, #ffffff55, #ffffff00 48%), radial-gradient(ellipse at 65% 90%, #00000014, #00000000 62%),
-        color-mix(in srgb, var(--bx-bg-surface) 15%, transparent);
+        color-mix(in srgb, var(--bx-bg-surface) 24%, transparent);
     box-shadow:
         inset 1px 1px 2px #ffffff66,
         inset -2px -2px 5px #00000018;
-    // stylelint-disable-next-line property-no-vendor-prefix -- Preserve the Safari material fallback.
-    -webkit-backdrop-filter: blur(5px) saturate(1.2);
-    backdrop-filter: blur(5px) saturate(1.2);
 }
 
 .orb-rim {
@@ -264,9 +262,6 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     .orb-body {
         background: var(--bx-bg-surface);
-        // stylelint-disable-next-line property-no-vendor-prefix -- Clear the Safari material fallback.
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
     }
 }
 

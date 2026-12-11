@@ -143,12 +143,14 @@ test('a real flick retains momentum, bounces, squashes, falls and shakes itself 
   await wake(page);
   await grab(page);
   const stage = await page.locator('.orb-plane').boundingBox();
-  const target = { x: stage.x + stage.width * 0.4, y: stage.y + stage.height * 0.38 };
+  const target = {
+    x: stage.x + stage.width * 0.4,
+    y: Math.min(stage.y + stage.height * 0.38, page.viewportSize().height - 110)
+  };
   await page.mouse.move(target.x, target.y, { steps: 6 });
   await page.waitForTimeout(130);
   for (let i = 1; i <= 5; i++) {
-    await page.mouse.move(target.x + i * 22, target.y + i * 12);
-    await page.waitForTimeout(16);
+    await page.mouse.move(target.x + i * 50, target.y + i * 12);
   }
   await page.mouse.up();
   await waitState(page, 'falling');
@@ -218,7 +220,7 @@ test('repeated throws create red frantic bounces, block recall, then cool and re
     await page.waitForTimeout(80);
   }
   await page.waitForFunction(() => document.querySelector('.light-orb').dataset.mood === 'danger');
-  assert.ok(await page.getByRole('button', { name: 'Bring the light home', exact: true }).isDisabled());
+  assert.ok(await page.getByRole('button', { name: 'Bring Orby home', exact: true }).isDisabled());
   await page.keyboard.press('Escape');
   assert.notEqual((await pose(page)).state, 'returning');
   const before = await page.evaluate(() => orbMetrics.impacts);
@@ -231,7 +233,7 @@ test('repeated throws create red frantic bounces, block recall, then cool and re
     .evaluate((el) => getComputedStyle(el).color);
   assert.equal(color.color, expected);
   await page.waitForFunction(() => document.querySelector('.light-orb').dataset.mood === 'info', null, { timeout: 9000 });
-  assert.ok(await page.getByRole('button', { name: 'Bring the light home', exact: true }).isEnabled());
+  assert.ok(await page.getByRole('button', { name: 'Bring Orby home', exact: true }).isEnabled());
   await expectHome(page);
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.orb-charge')).opacity) === 0, null, { timeout: 4000 });
 });
@@ -239,7 +241,7 @@ test('repeated throws create red frantic bounces, block recall, then cool and re
 test('Bring home guides it to the well, fades out and leaves it resting', async (t) => {
   const page = await overview(t);
   await wake(page);
-  await page.getByRole('button', { name: 'Bring the light home', exact: true }).click();
+  await page.getByRole('button', { name: 'Bring Orby home', exact: true }).click();
   await waitState(page, 'returning');
   await expectHome(page);
   await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.orb-charge')).opacity) === 0, null, { timeout: 4000 });
@@ -261,7 +263,7 @@ test('the boundary encloses the whole overview and reduced motion supports direc
   await page.locator('.light-orb').focus();
   await page.keyboard.press('ArrowLeft');
   assert.ok((await pose(page)).x < first.x);
-  await page.getByRole('button', { name: 'Bring the light home', exact: true }).click();
+  await page.getByRole('button', { name: 'Bring Orby home', exact: true }).click();
   await expectHome(page);
   const paints = await page.evaluate(() => orbMetrics.paints);
   await page.waitForTimeout(300);

@@ -35,6 +35,11 @@
     font-size: 1.25rem;
 }
 
+.studio-panel {
+    --bx-refraction-reflection-opacity: 0;
+    --bx-refraction-dispersion: 0;
+}
+
 .studio-heading {
     display: flex;
     flex-direction: column;

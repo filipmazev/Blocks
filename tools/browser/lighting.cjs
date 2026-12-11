@@ -1445,3 +1445,34 @@ test('offscreen glass allocates optics on approach and reuses them on re-entry',
   await control.locator('[data-bx-optics-ready]').evaluate((pane) => (pane.style.visibility = 'hidden'));
   assert.ok(!painted.equals(await page.screenshot({ clip })), 'the comparison includes pixels painted by the optical pane');
 });
+
+test('glass prepares refraction before entering a nested scrollport', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t, false, true);
+  await page.evaluate(() => {
+    const scrollport = document.createElement('div');
+    const control = document.createElement('button');
+
+    scrollport.id = 'glass-scrollport';
+    scrollport.style.cssText = 'position:relative;width:300px;height:200px;overflow:auto';
+    control.id = 'nested-glass';
+    control.style.cssText = 'position:absolute;top:650px;width:120px;height:48px;border-radius:16px';
+    scrollport.append(control);
+    document.body.append(scrollport);
+    handles.push(runtime.mountSurface(control, { glassiness: 'on' }));
+  });
+
+  const scrollport = page.locator('#glass-scrollport');
+  const control = scrollport.locator('#nested-glass');
+
+  await page.waitForTimeout(200);
+  assert.equal(await control.locator('filter').count(), 0);
+  await scrollport.evaluate((element) => (element.scrollTop = 350));
+  const pane = control.locator('[data-bx-optics-ready]');
+
+  await pane.waitFor({ state: 'attached' });
+  assert.ok(await scrollport.evaluate((element) => element.firstElementChild.getBoundingClientRect().top > element.getBoundingClientRect().bottom));
+  await scrollport.evaluate((element) => (element.scrollTop = 520));
+  assert.match(await pane.evaluate((element) => getComputedStyle(element).backdropFilter), /url\(/);
+});

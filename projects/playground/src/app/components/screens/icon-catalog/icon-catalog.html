@@ -1,6 +1,8 @@
 <bx-side-panel-layout class="catalog-layout">
     <bx-side-panel
         #filtersPanel
+        class="filters-panel"
+        glassiness="auto"
         placement="left"
         panelId="icon-filters-panel"
         ariaLabel="Icon filters"
@@ -54,7 +56,7 @@
                 <ng-template #categoryHeading let-title>
                     <span class="category-heading"><bx-icon name="folder" size="20" />{{ title }}</span>
                 </ng-template>
-                <div class="category-options" role="group" aria-label="Filter icons by category">
+                <div class="category-options" data-bx-glass-quality="baseline" role="group" aria-label="Filter icons by category">
                     @for (category of categories; track category.id) {
                         <bx-chip
                             [label]="category.label"

@@ -21,7 +21,8 @@ hover contraction.
 ## Appearance and customization
 
 Each panel is a Blocks `Card` with `bxSurface`, selecting `bxSurfaceGlassiness="auto"`. The directive owns its surface renderer, with the card’s automatic
-renderer disabled. Rendering quality is omitted to inherit the global Automatic, Enhanced or Baseline setting.
+renderer disabled. Each pane uses live tinted refraction and shared lighting. The moving stack skips the extra backdrop reflection pass. Rendering quality is
+omitted to inherit the global Automatic, Enhanced or Baseline setting.
 
 Primary and accent supply two panels. Info, success, warning and danger supply the remaining tints, each blended with the active primary or accent so palette
 switches and live token edits affect every panel. Each panel advances by 60 degrees around one center, with an eight-degree rotation of the ring. Narrower

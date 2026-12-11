@@ -25,10 +25,9 @@ first portfolio, with a gradient mixing primary and accent into the theme surfac
 panel, gradients and short text; its strongest gradient sits below the text, while the text area uses muted surface tints. There are no image assets or project
 footer. Material, text, borders and corners follow the live theme.
 
-The rear pages are opaque Blocks cards with `surfaceEffects` disabled: they neither receive environmental or Orby lighting nor render glass or press effects.
-The foreground Blocks card uses `bxSurfaceGlassiness="auto"` with the shared material defaults, matching Appearance’s search bar instead of adding a stronger
-blur. Its own text stays crisp while the headings and abstract artwork cross its refractive edges. Rendering quality is omitted to follow the global setting.
-Glassiness Off, Baseline quality, unsupported browsers and accessibility preferences retain the shared fallback.
+The floating rear pages use opaque themed surfaces and retain environmental lighting. The foreground card uses `bxSurfaceGlassiness="auto"` and inherits the
+global rendering quality. It refracts and reflects the headings and artwork beneath its rim while keeping its own text crisp. Glassiness Off, Baseline quality,
+unsupported browsers and accessibility preferences use the shared fallback.
 
 The 6:5 composition is capped at 32rem. The “Design & code.” title and short introductions keep the previews recognizable as pages. The pages fan outward by six
 degrees while overlapping, and a taller landscape Blocks pane (about 1.76:1) covers their shared center with extra internal spacing. The front samples use
@@ -39,14 +38,14 @@ preview stays inert and hidden from assistive technology.
 
 ## Behavior and accessibility
 
-The illustration is decorative, hidden from assistive technology and contains no buttons or focus stops. Only the stationary foreground pane participates in the
-shared lighting engine, with pressure feedback explicitly disabled. The two rear pages follow small, repeating diagonal bobs over independent 8- and 9.5-second
-CSS cycles. Each page’s translation and rotation share one cycle: travel is bounded to 0.7% horizontally and 1.5% vertically, with 0.6 degrees of rocking. There
-is no separate wandering rotation, application frame loop or repeated lighting measurement.
+The illustration is decorative, hidden from assistive technology and contains no buttons or focus stops. Its cards use the shared lighting engine. The two rear
+pages follow small, repeating diagonal bobs over independent 8- and 9.5-second CSS cycles. Each page’s translation and rotation share one cycle: travel is
+bounded to 0.7% horizontally and 1.5% vertically, with 0.6 degrees of rocking. There is no separate wandering rotation, application frame loop or repeated
+lighting measurement.
 
 An intersection observer and document visibility listener pause motion offscreen or in a hidden tab. `BxA11yService` and the system reduced-motion preference
 provide a static composition and react to changes while mounted. Observers and listeners are removed on destruction; the shared surface runtime owns the
-foreground filter, lighting and its teardown.
+filters, lighting and teardown.
 
 ## Playground
 

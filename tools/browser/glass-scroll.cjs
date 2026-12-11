@@ -13,7 +13,7 @@ after(async () => browser?.close());
 
 for (const route of ['/home', '/studio']) {
   test(`enhanced glass scroll frame times on ${route}`, async (t) => {
-    const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 });
     t.after(() => page.close());
     await page.goto(origin + route);
     await page.locator('main h1').first().waitFor();
@@ -22,13 +22,30 @@ for (const route of ['/home', '/studio']) {
       document.dispatchEvent(new Event('bx-glass-config-change'));
     });
     const scroller = page.locator('main.app-content-container');
-    await scroller.locator('[data-bx-optics-ready]').first().waitFor();
+    const preview = scroller.locator(route === '/home' ? 'app-theme-material-preview' : 'app-theme-palette-preview');
+    const panes = preview.locator('[data-bx-optics-ready]');
+    const panelCount = route === '/home' ? 1 : 6;
+
+    await panes.nth(panelCount - 1).waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1000);
 
-    const pane = scroller.locator('[data-bx-optics-ready]').first();
-    const filter = await pane.evaluate((lens) => getComputedStyle(lens).backdropFilter);
-    assert.match(filter, /url\(/);
+    const filters = () => panes.evaluateAll((lenses) => lenses.map((lens) => getComputedStyle(lens).backdropFilter));
+    const initialFilters = await filters();
+
+    assert.equal(initialFilters.length, panelCount);
+    for (const filter of initialFilters) assert.match(filter, /url\(/);
+
+    if (route === '/home') {
+      const backing = await preview
+        .locator('.mini-site')
+        .evaluateAll((cards) => cards.map((card) => ({ material: card.getAttribute('data-bx-material'), filter: getComputedStyle(card).backdropFilter })));
+
+      assert.deepEqual(
+        backing,
+        Array.from({ length: 2 }, () => ({ material: 'opaque', filter: 'none' }))
+      );
+    }
 
     for (const pass of ['first descent', 'return', 'repeat descent']) {
       const result = await scroller.evaluate(async (element, forward) => {
@@ -48,7 +65,7 @@ for (const route of ['/home', '/studio']) {
         return { top: element.scrollTop, median: percentile(0.5), p90: percentile(0.9), slow: intervals.filter((ms) => ms > 25).length };
       }, pass !== 'return');
       assert.equal(result.top, pass === 'return' ? 0 : 900);
-      assert.equal(await pane.evaluate((lens) => getComputedStyle(lens).backdropFilter), filter);
+      assert.deepEqual(await filters(), initialFilters);
       t.diagnostic(`${pass}: median ${result.median.toFixed(1)} ms, p90 ${result.p90.toFixed(1)} ms, ${result.slow}/36 frames over 25 ms`);
       await page.waitForTimeout(400);
     }

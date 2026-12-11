@@ -16,6 +16,7 @@ import {
   input,
   model,
   signal,
+  untracked,
   viewChild,
   viewChildren
 } from '@angular/core';
@@ -84,6 +85,8 @@ export class Tabs {
   protected readonly selectionVisible: WritableSignal<boolean> = signal(false);
   protected readonly dragging: WritableSignal<boolean> = signal(false);
 
+  protected readonly retainedTabs: WritableSignal<ReadonlySet<Tab>> = signal(new Set<Tab>());
+
   protected readonly activeTab: Signal<Tab | undefined> = computed(() => {
     const enabled = this.tabs().filter((tab) => !tab.disabled());
 
@@ -102,6 +105,8 @@ export class Tabs {
    * Release uses position and recent velocity to choose an enabled tab. False disables dragging while retaining scrolling, click and keyboard navigation.
    */
   public readonly dragSelection: InputSignalWithTransform<boolean, unknown> = input(true, { transform: booleanAttribute });
+  /** Keeps visited tab content mounted and hidden while inactive. Defaults to false, which recreates lazy content when revisited. */
+  public readonly retainContent: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
 
   /** Value of the active tab; supports controlled two-way selection. Defaults to `null`. */
   public readonly selectedValue: ModelSignal<string | null> = model<string | null>(null);
@@ -117,6 +122,22 @@ export class Tabs {
   private stopDragScroll: (() => void) | undefined;
 
   constructor() {
+    effect(() => {
+      const keep = this.retainContent();
+      const previous = untracked(this.retainedTabs);
+
+      if (!keep) {
+        if (previous.size) this.retainedTabs.set(new Set());
+
+        return;
+      }
+
+      const tabs = this.tabs();
+      const active = this.activeTab();
+      const next = new Set(tabs.filter((tab) => tab === active || previous.has(tab)));
+
+      if (next.size !== previous.size || [...next].some((tab) => !previous.has(tab))) this.retainedTabs.set(next);
+    });
     effect(() => {
       const active = this.activeTab();
       const focused = this.nativeElement.ownerDocument.activeElement;

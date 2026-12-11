@@ -328,6 +328,49 @@ test('narrow tab headers scroll independently and unbounded panels stay in page 
   await page.waitForFunction(() => document.querySelector('.demo-stage .bx-tab-viewport').scrollLeft > 50);
 });
 
+test('component detail tabs keep visited panels mounted and hide inactive content and actions', async (t) => {
+  const page = await pageFor(t, '/components/time-picker');
+  const sections = header(page, 'Component documentation and examples');
+  const story = page.locator('app-time-picker-story');
+  const examples = page.locator('app-time-picker-examples');
+  const docs = page.locator('app-component-demo app-readme');
+  const reset = page.getByRole('button', { name: 'Reset story', exact: true });
+
+  await story.waitFor();
+  const original = await story.elementHandle();
+
+  assert.equal(await examples.count(), 0);
+  assert.equal(await docs.count(), 0);
+  await reset.waitFor();
+
+  await sections.getByRole('tab', { name: 'Playground', exact: true }).press('ArrowRight');
+  await examples.waitFor();
+  assert.equal(await story.isVisible(), false);
+  assert.equal(await reset.count(), 0);
+  assert.equal(await docs.count(), 0);
+
+  await sections.getByRole('tab', { name: 'Examples', exact: true }).press('End');
+  await docs.waitFor();
+  assert.equal(await examples.count(), 1);
+  assert.equal(await examples.isVisible(), false);
+  await checkRelationships(sections);
+  assert.equal(await page.getByRole('tabpanel').filter({ has: story }).count(), 0);
+
+  await sections.getByRole('tab', { name: 'Documentation', exact: true }).press('Home');
+  await story.waitFor();
+  await reset.waitFor();
+  assert.ok(await story.evaluate((element, mountedStory) => element === mountedStory, original));
+  assert.equal(await docs.isVisible(), false);
+  await checkRelationships(sections);
+
+  await story.locator('.bx-time-icon-button').click();
+  const picker = page.locator('.bx-time-panel-content');
+
+  await picker.waitFor();
+  await sections.getByRole('tab', { name: 'Examples', exact: true }).click();
+  await picker.waitFor({ state: 'hidden' });
+});
+
 for (const route of ['/modal', '/toastr']) {
   test(`${route} uses independent lazy documentation and source-file tabs`, async (t) => {
     const page = await pageFor(t, route);

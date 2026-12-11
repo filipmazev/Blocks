@@ -52,7 +52,9 @@ off.
 The catalogs use a constrained main-content viewport below the toolbar's natural-height row. SidePanelLayout contains both panels, excluding global navigation
 and the toolbar without offsets or document-scroll tracking. Filters uses `{ '2xl': 'push' }`: larger screens reserve panel space and resize the virtual grid;
 smaller screens use overlay mode. Details keeps its default overlay presentation. Each panel's breakpoint policy is independently configurable. Mode changes
-retain the panel and its projected controls. The body scrolls independently from reachable fixed header/footer actions, including at narrow viewport widths.
+retain the panel and its projected controls. The body scrolls independently from reachable fixed header/footer actions, including at narrow viewport widths. The
+Filters panel uses a shared glass backdrop, with lightweight material on category chips. Opening or closing Filters in push mode gives the grid its new width in
+one step while the panel slides.
 
 ## Behavior and accessibility
 

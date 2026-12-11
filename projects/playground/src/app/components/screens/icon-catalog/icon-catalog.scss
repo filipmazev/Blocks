@@ -30,6 +30,16 @@
     margin-block: spacing(4);
 }
 
+.filters-panel {
+    --bx-refraction-reflection-opacity: 0;
+    --bx-refraction-dispersion: 0;
+
+    &.local-panel {
+        /* IMPORTANT: Changing the grid width on every slide frame repeatedly regroups and measures virtual rows. */
+        transition: none;
+    }
+}
+
 .icon-card {
     min-block-size: calc(var(--catalog-icon-size, 24px) + 5rem);
     block-size: auto;

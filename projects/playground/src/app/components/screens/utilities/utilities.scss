@@ -5,6 +5,12 @@
     min-inline-size: 0;
 }
 
+.utility-toolbar {
+    min-inline-size: 0;
+    padding-block: spacing(3);
+    margin-block-end: spacing(4);
+}
+
 .utility-search {
     inline-size: 100%;
     max-inline-size: 32rem;

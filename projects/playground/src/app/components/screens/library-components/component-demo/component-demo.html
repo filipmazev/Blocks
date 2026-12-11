@@ -1,9 +1,10 @@
 <bx-page-container class="component-page" size="full">
     <bx-page-header [pageTitle]="entry().title" [autoResolveTitlesFromNavigation]="false" />
 
-    <div class="component-workspace" [class.has-workbench-actions]="!!workbench()">
-        <div class="navigation-actions"><ng-container [ngTemplateOutlet]="workbench()?.actionsTemplate() ?? null" /></div>
-        <bx-tabs class="component-sections" ariaLabel="Component documentation and examples" [(selectedValue)]="section">
+    @let actions = section() === 'playground' ? (workbench()?.actionsTemplate() ?? null) : null;
+    <div class="component-workspace" [class.has-workbench-actions]="!!actions">
+        <div class="navigation-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
+        <bx-tabs class="component-sections" ariaLabel="Component documentation and examples" retainContent [(selectedValue)]="section">
             <bx-tab label="Playground" value="playground" icon="flask-conical" color="primary" textColor="text-brand"
                 ><ng-template bxTabContent><app-demo-workbench [storyId]="entry().id" /></ng-template
             ></bx-tab>
