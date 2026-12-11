@@ -2,6 +2,15 @@
 @use './styles/common' as *;
 @use './styles/code';
 @use './styles/component-workbench';
+@use './styles/tables';
+
+:is([data-bx-surface].catalog-browser-frame, [data-bx-surface]:has(> .catalog-browser-frame)) {
+    --bx-glass-environment-sampling: none;
+}
+
+.catalog-browser-frame > .centered-modal-top-group > .centered-modal-main-content-container {
+    overflow: clip;
+}
 
 :root {
     @include bx-theme($cobalt-azure-light-theme);

@@ -1,4 +1,7 @@
 <div class="readme-container">
+    @if (catalogError()) {
+        <p role="alert">{{ catalogError() }}</p>
+    }
     <div class="readme-header">
         <span>Documentation</span>
     </div>

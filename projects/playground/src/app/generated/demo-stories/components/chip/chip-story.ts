@@ -17,9 +17,13 @@ import { Chip } from '@filip.mazev/blocks/primitives';
 })
 export class ChipStory {
   public readonly args: InputSignal<
-    Pick<DemoInputs<Chip>, 'label' | 'selected' | 'selectable' | 'deselectable' | 'removable' | 'disabled' | 'readonly' | 'readOnly'> & { content: string }
+    Pick<DemoInputs<Chip>, 'borderConfig' | 'label' | 'selected' | 'selectable' | 'deselectable' | 'removable' | 'disabled' | 'readonly' | 'readOnly'> & {
+      content: string;
+    }
   > = input.required<
-    Pick<DemoInputs<Chip>, 'label' | 'selected' | 'selectable' | 'deselectable' | 'removable' | 'disabled' | 'readonly' | 'readOnly'> & { content: string }
+    Pick<DemoInputs<Chip>, 'borderConfig' | 'label' | 'selected' | 'selectable' | 'deselectable' | 'removable' | 'disabled' | 'readonly' | 'readOnly'> & {
+      content: string;
+    }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

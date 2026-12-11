@@ -16,6 +16,8 @@ $exports: (
     export-token('GEOMETRY_VALUES', bx.$geometry),
     export-token('SHADOW_VALUES', bx.$shadows),
     export-token('BORDER_VALUES', bx.$borders),
+    export-token('BORDER_WIDTH_VALUES', bx.$border-widths),
+    export-token('BORDER_STYLE_VALUES', bx.$border-styles),
     export-token('Z_INDEX_VALUES', bx.$z-index),
     export-token('BREAKPOINTS', bx.$breakpoints)
 );

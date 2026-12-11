@@ -105,20 +105,22 @@ material retains the same tint and frost. Blur ranges from 0.5px at the clearest
 `--bx-refraction-contrast` defaults to `1`. The existing scene sampler remains responsible for environmental lighting. See
 [appearance effects](../README.md#glassiness-and-translucency) for material variables and browser/accessibility fallbacks.
 
-Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`).
-Strength adjusts edge displacement; magnification enlarges the actual backdrop around the surface center using cached coordinate fields, affecting only content
-covered by the lens. The default magnification bypasses the additional sampling stages. The Stepper uses a native vector magnifier for its sharp center and the
-shared optical renderer around the rim. These settings do not opt a surface into refraction or override global appearance/accessibility policy.
-`--bx-refraction-depth-scale` independently multiplies the optical region's depth relative to the corner radius (default `1.5`, clamped to `0.25`–`4`). The
-shared minimum depth is the greater of `16px` and 8% of the shorter local dimension, capped at `64px`. An explicit `--bx-refraction-min-depth` replaces this
-automatic minimum. The region cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette. Each
-corner retains its own physical radius, including rounded-top, square-bottom drawers. Displacement is bounded by `--bx-refraction-max-displacement` (default
-`96px`), independently of coverage depth. Set `--bx-refraction-band` from `0.1` to `1` to change the fraction of that depth occupied by the curved profile
-(default `0.85`). Tabs tune this profile to bend the backdrop farther inward at native scale. `--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to
-`0.26`. It separates the red and blue backdrop samples at the curved rim while keeping the flat center together. The per-channel displacement-scale difference
-is capped at four CSS pixels to restrain rainbowing on deeper surfaces. Zero uses a single displacement pass. `--bx-refraction-layer-opacity` (default `1`)
-fades the decorative optical layers together. `--bx-refraction-layer-visibility` inherits the surface visibility by default and can hide those layers after the
-fade. Tabs use these controls to hand off to a tinted backing and render sharp native text at rest.
+Local optical surfaces can tune `--bx-refraction-strength` from `0` to `1` (default `1`) and `--bx-refraction-magnification` from `1` to `2` (default `1`). Use
+`--bx-refraction-treatment: frost` on a large glass surface to retain tinted blur while skipping SVG displacement. Use `local` on a nested control that needs to
+bend the content directly behind it. This inherited property follows the normal glassiness, rendering quality and accessibility settings. Strength adjusts edge
+displacement; magnification enlarges the actual backdrop around the surface center using cached coordinate fields, affecting only content covered by the lens.
+The default magnification bypasses the additional sampling stages. The Stepper uses a native vector magnifier for its sharp center and the shared optical
+renderer around the rim. These settings do not opt a surface into refraction or override global appearance/accessibility policy. `--bx-refraction-depth-scale`
+independently multiplies the optical region's depth relative to the corner radius (default `1.5`, clamped to `0.25`–`4`). The shared minimum depth is the
+greater of `16px` and 8% of the shorter local dimension, capped at `64px`. An explicit `--bx-refraction-min-depth` replaces this automatic minimum. The region
+cannot exceed half of each surface dimension independently. This changes refraction coverage without changing the silhouette. Each corner retains its own
+physical radius, including rounded-top, square-bottom drawers. Displacement is bounded by `--bx-refraction-max-displacement` (default `96px`), independently of
+coverage depth. Set `--bx-refraction-band` from `0.1` to `1` to change the fraction of that depth occupied by the curved profile (default `0.85`). Tabs tune
+this profile to bend the backdrop farther inward at native scale. `--bx-refraction-dispersion` accepts `0`–`0.4` and defaults to `0.26`. It separates the red
+and blue backdrop samples at the curved rim while keeping the flat center together. The per-channel displacement-scale difference is capped at four CSS pixels
+to restrain rainbowing on deeper surfaces. Zero uses a single displacement pass. `--bx-refraction-layer-opacity` (default `1`) fades the decorative optical
+layers together. `--bx-refraction-layer-visibility` inherits the surface visibility by default and can hide those layers after the fade. Tabs use these controls
+to hand off to a tinted backing and render sharp native text at rest.
 
 Local color aliases preserve component intent:
 
@@ -267,6 +269,9 @@ not latch hover emission, typing in a field does not activate keyboard pressure,
 applies static pressure feedback immediately and removes it on release.
 
 ## Performance and accessibility
+
+- Set `--bx-glass-environment-sampling: none` on a dense collection to skip per-surface backdrop color probes. The property inherits through the collection. It
+  leaves material tint, explicit scene lights, and pointer and focus feedback available.
 
 - Initialized glass surfaces retain their tint, reflection and displacement as they leave and re-enter view. Scrolling updates viewport lighting positions
   without remeasuring local lens geometry. Resize, style and explicit geometry changes still refresh the lens.

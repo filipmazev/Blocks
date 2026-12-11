@@ -1,5 +1,9 @@
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
 /** Presentation updates that preserve the mounted modal layout and its content. */
 export interface IModalStylePatch {
+  /** Merge token-based border overrides into the mounted surface. Undefined retains the current config; null clears all overrides. */
+  border?: IBorderConfig | null;
   /** Show the built-in close action when dismissal is allowed. */
   showCloseButton?: boolean;
   /** Replace wrapper classes; null clears them. */

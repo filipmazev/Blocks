@@ -19,6 +19,7 @@ export class InputFieldStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<InputField>,
+      | 'borderConfig'
       | 'type'
       | 'min'
       | 'max'
@@ -82,6 +83,7 @@ export class InputFieldStory {
   > = input.required<
     Pick<
       DemoInputs<InputField>,
+      | 'borderConfig'
       | 'type'
       | 'min'
       | 'max'

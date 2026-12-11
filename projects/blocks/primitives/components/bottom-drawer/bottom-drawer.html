@@ -5,6 +5,7 @@
         bxSurfaceGlassiness="auto"
         data-bx-light-scope
         class="bx-drawer"
+        [bxBorder]="borderConfig()"
         [ngClass]="[sizeClass(), panelClass()]"
         [id]="surfaceId()"
         [style.--bx-drawer-max-height]="maxHeight()"

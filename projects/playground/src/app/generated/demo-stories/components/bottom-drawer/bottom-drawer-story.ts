@@ -21,6 +21,7 @@ export class BottomDrawerStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<BottomDrawer>,
+      | 'borderConfig'
       | 'open'
       | 'animationDuration'
       | 'modal'
@@ -51,6 +52,7 @@ export class BottomDrawerStory {
   > = input.required<
     Pick<
       DemoInputs<BottomDrawer>,
+      | 'borderConfig'
       | 'open'
       | 'animationDuration'
       | 'modal'

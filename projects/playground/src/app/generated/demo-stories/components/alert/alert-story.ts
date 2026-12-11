@@ -19,6 +19,7 @@ export class AlertStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Alert>,
+      | 'borderConfig'
       | 'tone'
       | 'glassiness'
       | 'title'
@@ -35,6 +36,7 @@ export class AlertStory {
   > = input.required<
     Pick<
       DemoInputs<Alert>,
+      | 'borderConfig'
       | 'tone'
       | 'glassiness'
       | 'title'

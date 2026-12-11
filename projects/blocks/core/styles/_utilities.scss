@@ -123,6 +123,14 @@
 }
 
 :root {
+    @each $key, $val in $border-widths {
+        --bx-border-width-#{$key}: #{$val};
+    }
+
+    @each $key, $val in $border-styles {
+        --bx-border-style-#{$key}: #{$val};
+    }
+
     @each $key, $val in $borders {
         --bx-border-#{$key}: #{$val};
     }

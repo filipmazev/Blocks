@@ -17,8 +17,16 @@ import { Popover, PopoverDirective } from '@filip.mazev/blocks/primitives';
   styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
 })
 export class PopoverStory {
-  public readonly args: InputSignal<Pick<DemoInputs<PopoverDirective>, 'popoverDisabled'> & { content: string }> = input.required<
-    Pick<DemoInputs<PopoverDirective>, 'popoverDisabled'> & { content: string }
+  public readonly args: InputSignal<
+    Pick<DemoInputs<PopoverDirective>, 'popoverDisabled'> & { content: string } & {
+      surfaceBorderConfig: DemoInputs<Popover>['borderConfig'];
+      surfaceOpaque: DemoInputs<Popover>['opaque'];
+    }
+  > = input.required<
+    Pick<DemoInputs<PopoverDirective>, 'popoverDisabled'> & { content: string } & {
+      surfaceBorderConfig: DemoInputs<Popover>['borderConfig'];
+      surfaceOpaque: DemoInputs<Popover>['opaque'];
+    }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

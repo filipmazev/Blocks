@@ -285,3 +285,15 @@ fill width. Completion text describes committed confirmation intent; application
 
 Completion cooldown uses `aria-disabled` and the same activation guards while retaining keyboard focus and a valid modal return target. Explicit `disabled` or
 `loading` still applies native disabling. Key auto-repeat cannot restart a copy/confirm action after its cooldown without a fresh press.
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-button [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

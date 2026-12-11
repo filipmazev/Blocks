@@ -45,3 +45,8 @@
     min-inline-size: 0;
     margin-block-start: spacing(4);
 }
+
+.border-demo {
+    padding: spacing(4);
+    background: var(--bx-bg-surface);
+}

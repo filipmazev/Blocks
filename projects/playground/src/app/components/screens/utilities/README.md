@@ -24,7 +24,7 @@ supporting types.
 
 ## Usage
 
-Search `/utilities` by utility or API name, then follow **Explore utility**. Direct URLs are supported, and the sidenav exposes the same eight pages.
+Search `/utilities` by utility or API name, then follow **Explore utility**. Direct URLs are supported, and the sidenav exposes the same focused pages.
 
 | Utility                  | Playground                       | Guide                                                     |
 | ------------------------ | -------------------------------- | --------------------------------------------------------- |
@@ -57,20 +57,31 @@ The [virtual collection guide](../../../../../../blocks/primitives/components/vi
 bidirectional list/grid rendering, dynamic heights, column changes, and programmatic scrolling. Scroll to top is available on Icons and Tokens, inside their own
 content viewports.
 
+### Token-based borders
+
+The overview's `#utility-border-heading` section demonstrates `BxBorderDirective` on native content with all-edge, selected-edge, hidden and reset presets and
+live configuration output. `IBorderConfig` uses generated width/style tokens and the existing radius/color types. `BorderSides` accepts every unique physical
+edge combination and rejects duplicates; omitted sides select all edges when visible is true. Component Playgrounds expose the same controls and validate JSON
+edge selections before updating the live preview and copied source.
+
+See the [Border directive guide](../../../../../../blocks/core/directives/border/README.md) and
+[shared configuration reference](../../../../../../blocks/core/README.md#token-based-borders).
+
 ### Coverage audit
 
-| Utilities                                        | Interactive coverage                                                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `WindowDimensionsService`, `BREAKPOINTS`         | Live CSS-pixel dimensions, shared breakpoint tags, range queries, responsive columns                                     |
-| `DeviceTypeService`, device/OS contracts         | Device identity, platform flags, orientation events, explicit refresh                                                    |
-| `ScrollLockService`, `IScrollLockConfig`         | Independent owners, remaining-owner behavior, page-wide freezing with the scrollbar intact, app-shell registration       |
-| Scroll-boundary directive and helpers            | Local batch/height controls, overflow status, asynchronous fallback/retry example; linked virtual collection coverage    |
-| `BxDateTimeConfigService`, date/time helpers     | Shared locale/zone displays and overrides, conversion round-trips, strict/natural parsing, clock precision, DST duration |
-| `uuidv4()`                                       | Regenerated UUID and stable instance ID comparison                                                                       |
-| `IndexedDbService`, `IIndexedDbStore`            | Typed database open, promise-based requests/transactions, count/clear, and reload persistence                            |
-| Color-token helpers, `resolveThemeId()`          | Semantic/palette selection, CSS reference, complementary/inverted tokens, saved palette validation                       |
-| `BxOverlayPositionService`, origin/theme helpers | Preferred placement, viewport fallback, tracked origin, inherited theme, teardown                                        |
-| `concentric-radius()`, `continuous-corners()`    | Continuous versus circular corners, matched diagonal depth, concentric nesting, capsule clearance, optical padding       |
+| Utilities                                           | Interactive coverage                                                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `BxBorderDirective`, `IBorderConfig`, `BorderSides` | Native content presets, live configuration, generated component controls and duplicate-edge validation                   |
+| `WindowDimensionsService`, `BREAKPOINTS`            | Live CSS-pixel dimensions, shared breakpoint tags, range queries, responsive columns                                     |
+| `DeviceTypeService`, device/OS contracts            | Device identity, platform flags, orientation events, explicit refresh                                                    |
+| `ScrollLockService`, `IScrollLockConfig`            | Independent owners, remaining-owner behavior, page-wide freezing with the scrollbar intact, app-shell registration       |
+| Scroll-boundary directive and helpers               | Local batch/height controls, overflow status, asynchronous fallback/retry example; linked virtual collection coverage    |
+| `BxDateTimeConfigService`, date/time helpers        | Shared locale/zone displays and overrides, conversion round-trips, strict/natural parsing, clock precision, DST duration |
+| `uuidv4()`                                          | Regenerated UUID and stable instance ID comparison                                                                       |
+| `IndexedDbService`, `IIndexedDbStore`               | Typed database open, promise-based requests/transactions, count/clear, and reload persistence                            |
+| Color-token helpers, `resolveThemeId()`             | Semantic/palette selection, CSS reference, complementary/inverted tokens, saved palette validation                       |
+| `BxOverlayPositionService`, origin/theme helpers    | Preferred placement, viewport fallback, tracked origin, inherited theme, teardown                                        |
+| `concentric-radius()`, `continuous-corners()`       | Continuous versus circular corners, matched diagonal depth, concentric nesting, capsule clearance, optical padding       |
 
 The [token catalog](../token-catalog/README.md) at `/tokens` covers `CSS_TOKEN_CATALOG`, the curated `THEME_CSS_VARIABLES` theme contract, CSS reference types,
 utility classes, foundation scales, and all color companions. Focused color-helper examples live in the utilities section above.
@@ -134,8 +145,8 @@ and `/modal`; the overlay positioning demo continues to cover placement, inherit
 
 ## Playground
 
-Open `/utilities` from **Core → Utilities**. Expand its sidenav item for all seven utility pages, or use the overview search and links. On each page, the
-interactive example precedes the documentation and source tabs.
+Open `/utilities` from **Core → Utilities**. Expand its sidenav item for the utility pages, or use the overview search and links. On each page, the interactive
+example precedes the documentation and source tabs.
 
 ### Owned popup containment
 

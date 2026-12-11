@@ -16,8 +16,8 @@ import { Menu, MenuItem } from '@filip.mazev/blocks/primitives';
   styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
 })
 export class MenuStory {
-  public readonly args: InputSignal<Pick<DemoInputs<Menu>, never> & { content: string }> = input.required<
-    Pick<DemoInputs<Menu>, never> & { content: string }
+  public readonly args: InputSignal<Pick<DemoInputs<Menu>, 'borderConfig'> & { content: string }> = input.required<
+    Pick<DemoInputs<Menu>, 'borderConfig'> & { content: string }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

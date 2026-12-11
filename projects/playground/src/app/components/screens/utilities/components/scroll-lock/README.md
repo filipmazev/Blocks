@@ -55,6 +55,7 @@ app-shell content area, for the duration of every lock and returns an unregister
 
 | `IScrollLockConfig` member  | Purpose                                                                                                                                        |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `containedOverlay`          | Enables native scrolling inside a full-viewport overlay with scroll containment on its surface and backdrop. Defaults to false.                |
 | `handleTouchInput`          | `false` opts this owner out of touch prevention; `true` or omission prevents touch gestures outside allowed and nested scrollers               |
 | `allowTouchInputOn`         | Elements whose descendants may keep scrolling while locked; absent lists rely on nested-scroller detection                                     |
 | `mobileOnlyTouchPrevention` | Limits touch prevention to narrow touch viewports instead of every device                                                                      |

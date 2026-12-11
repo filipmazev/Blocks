@@ -55,6 +55,9 @@
 }
 
 .bx-drawer-backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+
     /* IMPORTANT: The drawer paints dimming outside its contour so its glass does not sample a second dark material. */
     background: transparent;
     backdrop-filter: blur(var(--bx-modal-backdrop-blur, 0));

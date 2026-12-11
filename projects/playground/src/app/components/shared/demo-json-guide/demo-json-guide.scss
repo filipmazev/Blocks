@@ -1,0 +1,68 @@
+@use 'core/styles/helpers' as *;
+
+:host {
+    display: block;
+    min-inline-size: 0;
+    inline-size: 100%;
+}
+
+.json-guide {
+    display: grid;
+    gap: spacing(3);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+p {
+    margin: 0;
+}
+
+.example-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: spacing(2);
+}
+
+pre,
+.field-scroll {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow: auto;
+}
+
+pre {
+    margin: 0;
+    padding: spacing(3);
+    background: var(--bx-bg-surface-alt);
+    border-radius: radius(md);
+    max-block-size: 18rem;
+}
+
+table {
+    display: table;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: none;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+}
+
+caption {
+    text-align: start;
+    color: var(--bx-text-secondary);
+    padding-block-end: spacing(2);
+}
+
+th,
+td {
+    padding: spacing(2);
+    border: 1px solid var(--bx-border-default);
+    text-align: start;
+    vertical-align: top;
+}
+
+.allowed-values {
+    min-inline-size: 12rem;
+    max-inline-size: 28rem;
+}

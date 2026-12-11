@@ -77,6 +77,7 @@ export class Toastr {
       animate: args.animate,
       swipeToDismiss: args.swipeToDismiss,
       hasDefaultBackground: args.hasDefaultBackground,
+      border: args.borderConfig,
       showCloseButton: args.showCloseButton,
       showProgressBar: args.showProgressBar,
       closeLabel: args.closeLabel || { key: 'overlay.closeToast' },
@@ -106,6 +107,7 @@ export class Toastr {
       durationInMs: persistent ? 0 : args.durationInMs,
       animate: args.animate,
       swipeToDismiss: args.swipeToDismiss,
+      border: args.borderConfig,
       showCloseButton: args.showCloseButton,
       showProgressBar: args.showProgressBar,
       hasDefaultBackground: args.hasDefaultBackground,
@@ -124,6 +126,7 @@ export class Toastr {
     const args = this.args();
 
     this.liveToast()?.patch({
+      border: args.borderConfig ?? null,
       data: { title: args.title, message: args.message, type: args.type, icon: args.icon ? { name: args.icon } : null, loading: args.loading },
       showCloseButton: args.showCloseButton,
       showProgressBar: args.showProgressBar,

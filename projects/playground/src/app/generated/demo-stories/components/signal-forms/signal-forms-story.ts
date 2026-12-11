@@ -33,6 +33,7 @@ export class SignalFormsStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<InputField>,
+      | 'borderConfig'
       | 'type'
       | 'step'
       | 'autocomplete'
@@ -82,6 +83,7 @@ export class SignalFormsStory {
   > = input.required<
     Pick<
       DemoInputs<InputField>,
+      | 'borderConfig'
       | 'type'
       | 'step'
       | 'autocomplete'

@@ -55,7 +55,7 @@ focus states, or semantic control states.
 ## Behavior and accessibility
 
 Leave decorative icons hidden from assistive technology; meaningful standalone icons need `decorative=false` and `ariaLabel`. Label icon buttons on the button
-itself. The catalog progressively renders icon previews in bounded batches.
+itself. The catalog virtualizes its complete filtered name list, mounting previews only near the viewport and loading their SVG definitions on demand.
 
 ## Playground
 

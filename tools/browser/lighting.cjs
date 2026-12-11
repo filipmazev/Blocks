@@ -225,6 +225,41 @@ test('opaque materials resolve locally and accessibility takes precedence over s
   });
 });
 
+test('frosted glass keeps one blur while an opted-in nested control refracts its backdrop', async (t) => {
+  if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('SVG backdrop displacement is Chromium-only.');
+
+  const page = await pageFor(t);
+
+  await page.evaluate(() => {
+    const shell = document.createElement('div');
+    const search = document.createElement('div');
+    const nearby = document.createElement('div');
+
+    shell.id = 'frost-shell';
+    shell.style.cssText = 'position:absolute;inset:40px;--bx-refraction-treatment:frost';
+    search.id = 'local-lens';
+    search.style.cssText = 'width:200px;height:48px;border-radius:12px;--bx-refraction-treatment:local';
+    nearby.id = 'shared-glass';
+    nearby.style.cssText = 'width:200px;height:48px;border-radius:12px;--bx-refraction-treatment:initial';
+    document.documentElement.setAttribute('data-bx-glass-quality', 'enhanced');
+    document.body.append(shell);
+    shell.append(search, nearby);
+    for (const element of [shell, search, nearby]) handles.push(runtime.mountSurface(element, { glassiness: 'on' }));
+  });
+
+  const shell = page.locator('#frost-shell');
+  const search = page.locator('#local-lens');
+
+  await search.locator('[data-bx-optics-ready]').waitFor({ state: 'attached' });
+  assert.equal(await shell.getAttribute('data-bx-refraction'), 'fallback');
+  assert.match(await shell.evaluate((element) => getComputedStyle(element).backdropFilter), /blur\(/);
+  assert.equal(await page.locator('#shared-glass').getAttribute('data-bx-refraction'), null);
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  await search.locator('.bx-refraction-pane').waitFor({ state: 'detached' });
+  assert.equal(await shell.getAttribute('data-bx-refraction'), null);
+});
+
 test('live OS reduced transparency overrides an explicit local false', async (t) => {
   if (process.env.BLOCKS_BROWSER === 'webkit') return t.skip('CDP media-feature emulation is Chromium-only.');
   const page = await pageFor(t, false, true);
@@ -495,6 +530,18 @@ test('canvas preserves spatial colors; unchanged media does no receiver resampli
   assert.equal(end.hits, start.hits);
   assert.equal(end.lights, start.lights);
   assert.ok(end.pixels - start.pixels <= 8, JSON.stringify({ start, end }));
+});
+
+test('disabling backdrop sampling clears ambient colors while keeping explicit scene light', async (t) => {
+  const page = await pageFor(t);
+  await page.evaluate(() => {
+    handles.push(runtime.mountGlassScene(document.body, { lights: [{ x: 500, y: 240, z: 24, color: '#3355ff', radius: 400 }] }));
+    receiver.style.setProperty('--bx-glass-environment-sampling', 'none');
+  });
+
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.color === '#3355ff') && !lighting.contributions.some((light) => light.ambient));
+  await page.locator('#receiver').evaluate((element) => element.style.removeProperty('--bx-glass-environment-sampling'));
+  await page.waitForFunction(() => lighting.contributions.some((light) => light.ambient));
 });
 
 test('hover, focus and explicit sources coexist above bounded ambient layers', async (t) => {

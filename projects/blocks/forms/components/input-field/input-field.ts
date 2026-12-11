@@ -18,7 +18,9 @@ import {
 } from '@angular/core';
 import { transformedValue } from '@angular/forms/signals';
 
-import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+import { BX_I18N, BxBorderDirective, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { TooltipDirective, TruncateDirective, TruncatedTextPipe } from '@filip.mazev/blocks/primitives';
@@ -36,6 +38,7 @@ import { InputAutocapitalize, InputCopyResult, InputEnterKeyHint, InputMode } fr
   selector: 'bx-input-field',
   host: { '[attr.id]': 'null' },
   imports: [
+    BxBorderDirective,
     FieldActionDirective,
     BxSurfaceDirective,
     FormField,
@@ -126,6 +129,8 @@ export class InputField extends BxValueControl<string | number> {
       : undefined
   );
 
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Native input type used by the text field. Defaults to `'text'`. */
   public readonly type: InputSignal<InputFieldTypes> = input<InputFieldTypes>('text');
   /** Native numeric or temporal lower bound. Date/time strings are preserved; absent or non-finite numeric values are omitted. */

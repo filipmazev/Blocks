@@ -19,6 +19,7 @@ export class CardStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Card>,
+      | 'borderConfig'
       | 'title'
       | 'subtitle'
       | 'headingLevel'
@@ -39,6 +40,7 @@ export class CardStory {
   > = input.required<
     Pick<
       DemoInputs<Card>,
+      | 'borderConfig'
       | 'title'
       | 'subtitle'
       | 'headingLevel'

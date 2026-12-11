@@ -1,7 +1,6 @@
 import type { InputSignal, Signal, WritableSignal } from '@angular/core';
 
 import {
-  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +16,6 @@ import {
 } from '@angular/core';
 
 import { BxA11yService, findScrollContainer } from '@filip.mazev/blocks/core';
-import { subscribeFrame } from '@filip.mazev/blocks/effects/runtime';
 import { Button } from '@filip.mazev/blocks/forms';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { TooltipDirective } from '@filip.mazev/blocks/primitives';
@@ -45,29 +43,24 @@ export class ScrollToTop {
   public readonly boundary: InputSignal<HTMLElement | undefined> = input<HTMLElement | undefined>(undefined);
   public readonly suppressed: InputSignal<boolean> = input(false);
 
-  private mounted: boolean = false;
   private target: HTMLElement | undefined;
-  private frame: number | undefined;
   private disconnect: (() => void) | undefined;
   private cancelScroll: (() => void) | undefined;
+  private finishScroll: (() => void) | undefined;
 
   constructor() {
-    afterNextRender(() => {
-      this.mounted = true;
-      this.connect();
+    afterRenderEffect(() => {
+      const target = this.container() ?? findScrollContainer(this.nativeElement);
+      const boundary = this.boundary();
+
+      untracked(() => this.connect(target, boundary));
     });
     afterRenderEffect(() => {
-      this.container();
-      this.boundary();
-
-      untracked(() => {
-        if (this.mounted) this.connect();
-      });
+      if (this.bxA11yService.isReducedMotion()) untracked(() => this.finishScroll?.());
     });
     this.destroyRef.onDestroy(() => {
       this.cancelScroll?.();
       this.disconnect?.();
-      this.nativeElement.ownerDocument.defaultView?.cancelAnimationFrame(this.frame ?? 0);
     });
   }
 
@@ -79,61 +72,81 @@ export class ScrollToTop {
     if (!target) return;
 
     const boundary = this.boundary() ?? this.nativeElement.closest<HTMLElement>('main');
-    const start = target.scrollTop;
 
     (boundary?.hasAttribute('tabindex') ? boundary : target).focus({ preventScroll: true });
 
-    // Virtual row measurements can interrupt native smooth scrolling. Own this bounded trip and
-    // remeasure its destination each frame, while leaving user scrolling free to cancel it.
     this.ngZone.runOutsideAngular(() => {
+      const top = this.destination(target);
       const document = target.ownerDocument;
-      const cancel = () => this.cancelScroll?.();
-      const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+      const win = document.defaultView;
 
-      let elapsed = 0;
-      let settled = 0;
-
-      const stop = subscribeFrame((delta) => {
-        elapsed += delta;
-
-        const progress = this.bxA11yService.isReducedMotion() ? 1 : Math.min(1, elapsed / 0.45);
-        const destination = Math.max(0, Math.min(target.scrollHeight - target.clientHeight, target.scrollTop - this.getScrollDistance()));
-        const top = start + (destination - start) * (1 - (1 - progress) ** 3);
-
+      if (!win || this.bxA11yService.isReducedMotion() || Math.abs(top - target.scrollTop) < 1) {
         target.scrollTo({ top, behavior: 'instant' });
-        settled = progress === 1 && Math.abs(target.scrollTop - destination) < 1 ? settled + 1 : 0;
 
-        if (settled >= 3 || elapsed >= 0.65) {
-          cancel();
+        return;
+      }
 
-          return false;
+      const events = new AbortController();
+      const scrollTarget = target === document.scrollingElement ? document : target;
+      const options = { signal: events.signal, passive: true };
+
+      let resumed = false;
+
+      const stop = (): void => {
+        events.abort();
+        win.clearTimeout(timeout);
+        this.cancelScroll = undefined;
+        this.finishScroll = undefined;
+      };
+
+      const cancel = (): void => {
+        stop();
+        target.scrollTo({ top: target.scrollTop, behavior: 'instant' });
+      };
+
+      const finish = (smooth: boolean): void => {
+        const destination = this.destination(target);
+
+        if (Math.abs(target.scrollTop - destination) < 1) {
+          stop();
+
+          return;
         }
 
-        return true;
-      });
+        // Focus changes or virtual row measurements can end a native animation early.
+        // Resume smoothly once and keep a bounded fallback if layout changes again.
+        if (smooth && !resumed) {
+          resumed = true;
+          target.scrollTo({ top: destination, behavior: 'smooth' });
 
-      for (const event of events) document.addEventListener(event, cancel, { capture: true, passive: true });
+          return;
+        }
 
-      this.cancelScroll = () => {
         stop();
-
-        for (const event of events) document.removeEventListener(event, cancel, true);
-
-        this.cancelScroll = undefined;
+        target.scrollTo({ top: destination, behavior: 'instant' });
       };
+
+      const settle = (): void => finish(false);
+      const timeout = win.setTimeout(settle, 1500);
+
+      for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) document.addEventListener(event, cancel, { ...options, capture: true });
+
+      scrollTarget.addEventListener('scrollend', () => finish(true), options);
+      this.cancelScroll = cancel;
+      this.finishScroll = settle;
+      target.scrollTo({ top, behavior: 'smooth' });
     });
   }
 
   //#region Helpers
 
-  private connect(): void {
+  private connect(target: HTMLElement | undefined, boundary: HTMLElement | undefined): void {
     this.cancelScroll?.();
     this.disconnect?.();
-    this.target = this.container() ?? findScrollContainer(this.nativeElement);
+    this.target = target;
 
-    if (!this.target) return;
+    if (!target) return;
 
-    const target = this.target;
     const document = target.ownerDocument;
     const win = document.defaultView;
 
@@ -141,17 +154,23 @@ export class ScrollToTop {
 
     this.ngZone.runOutsideAngular(() => {
       const scrollTarget = target === document.scrollingElement ? document : target;
-      const onScroll = () => this.schedule();
-      const align = () => {
-        this.align();
-        this.schedule();
+
+      let start = 0;
+
+      const onScroll = (): void => {
+        const visible = target.scrollTop > start + 400;
+
+        if (visible !== this.visible()) this.ngZone.run(() => this.visible.set(visible));
+      };
+
+      const align = (): void => {
+        start = this.measure(target, boundary);
+        onScroll();
       };
 
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(align);
 
       resize?.observe(target);
-
-      const boundary = this.boundary();
 
       if (boundary) {
         resize?.observe(boundary);
@@ -167,24 +186,21 @@ export class ScrollToTop {
         win.removeEventListener('resize', align);
       };
 
-      this.align();
+      align();
     });
-    this.schedule();
   }
 
-  private align(): void {
+  private measure(target: HTMLElement, boundary: HTMLElement | undefined): number {
     const position = this.position()?.nativeElement;
-    const boundary = this.boundary();
-    const target = this.target;
-    const win = this.nativeElement.ownerDocument.defaultView;
+    const win = target.ownerDocument.defaultView;
 
-    if (!position || !target || !win) return;
+    if (!position || !win) return 0;
 
     let parent = this.nativeElement.parentElement;
 
     while (parent && (win.getComputedStyle(parent).position === 'static' || win.getComputedStyle(parent).display === 'contents')) parent = parent.parentElement;
 
-    if (!parent) return;
+    if (!parent) return 0;
 
     const parentBounds = parent.getBoundingClientRect();
     const viewportBounds = target.getBoundingClientRect();
@@ -193,33 +209,20 @@ export class ScrollToTop {
     const inset = `${Math.max(0, parentBounds.right - right)}px`;
 
     if (position.style.right !== inset) position.style.right = inset;
+
+    const viewportTop = target === target.ownerDocument.scrollingElement ? 0 : viewportBounds.top + target.clientTop;
+
+    return boundary ? target.scrollTop + contentBounds.top - viewportTop : 0;
   }
 
-  private getScrollDistance(): number {
-    const target = this.target;
+  private destination(target: HTMLElement): number {
     const boundary = this.boundary();
 
-    if (!target) return 0;
-
-    if (!boundary) return target.scrollTop;
+    if (!boundary) return 0;
 
     const viewportTop = target === target.ownerDocument.scrollingElement ? 0 : target.getBoundingClientRect().top + target.clientTop;
 
-    return viewportTop - boundary.getBoundingClientRect().top;
-  }
-
-  private schedule(): void {
-    if (this.frame !== undefined || this.destroyRef.destroyed) return;
-
-    this.ngZone.runOutsideAngular(() => {
-      this.frame = this.nativeElement.ownerDocument.defaultView?.requestAnimationFrame(() => {
-        this.frame = undefined;
-
-        const visible = this.getScrollDistance() > 400;
-
-        if (visible !== this.visible()) this.ngZone.run(() => this.visible.set(visible));
-      });
-    });
+    return Math.max(0, Math.min(target.scrollHeight - target.clientHeight, target.scrollTop + boundary.getBoundingClientRect().top - viewportTop));
   }
 
   //#endregion

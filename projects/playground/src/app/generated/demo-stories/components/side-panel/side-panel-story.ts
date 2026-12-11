@@ -21,6 +21,7 @@ export class SidePanelStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<SidePanel>,
+      | 'borderConfig'
       | 'open'
       | 'glassiness'
       | 'placement'
@@ -47,6 +48,7 @@ export class SidePanelStory {
   > = input.required<
     Pick<
       DemoInputs<SidePanel>,
+      | 'borderConfig'
       | 'open'
       | 'glassiness'
       | 'placement'

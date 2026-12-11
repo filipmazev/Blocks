@@ -21,6 +21,7 @@ export class ButtonStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Button>,
+      | 'borderConfig'
       | 'buttonType'
       | 'copyConfig'
       | 'confirmConfig'
@@ -38,6 +39,7 @@ export class ButtonStory {
   > = input.required<
     Pick<
       DemoInputs<Button>,
+      | 'borderConfig'
       | 'buttonType'
       | 'copyConfig'
       | 'confirmConfig'

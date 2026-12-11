@@ -64,6 +64,25 @@ $shadows: (
     modal: 0 8px 20px rgb(0 0 0 / 12%),
     toast: 0 4px 12px rgb(0 0 0 / 15%)
 ) !default;
+$border-widths: (
+    0: 0px,
+    1: 1px,
+    2: 2px,
+    3: 3px,
+    4: 4px
+) !default;
+$border-styles: (
+    none: none,
+    hidden: hidden,
+    solid: solid,
+    dashed: dashed,
+    dotted: dotted,
+    double: double,
+    groove: groove,
+    ridge: ridge,
+    inset: inset,
+    outset: outset
+) !default;
 $borders: (
     width: 1px,
     style: solid

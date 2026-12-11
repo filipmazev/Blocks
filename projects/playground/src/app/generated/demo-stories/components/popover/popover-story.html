@@ -2,7 +2,7 @@
     Project details
 </button>
 <ng-template #details>
-    <bx-popover>
+    <bx-popover [borderConfig]="args().surfaceBorderConfig" [opaque]="args().surfaceOpaque">
         {{ args().content }}
     </bx-popover>
 </ng-template>

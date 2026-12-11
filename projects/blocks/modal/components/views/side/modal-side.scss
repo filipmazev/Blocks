@@ -1,6 +1,7 @@
 @use '../../../../core/styles/helpers' as *;
 
 .side-modal-content-wrapper {
+    overscroll-behavior: contain;
     position: fixed;
     top: 0;
     height: var(--bx-modal-side-height, 100vh);

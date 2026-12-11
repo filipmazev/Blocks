@@ -94,6 +94,12 @@ export class ModalRef<D = unknown, R = unknown, C extends IModal<D, R> = IModal<
           contentStyles: patch.contentStyles === undefined ? current.contentStyles : (patch.contentStyles ?? ''),
           style: {
             ...current.style,
+            border:
+              patch.style?.border === undefined
+                ? current.style.border
+                : patch.style.border === null
+                  ? undefined
+                  : { ...current.style.border, ...patch.style.border },
             showCloseButton: patch.style?.showCloseButton ?? current.style.showCloseButton,
             wrapperClasses: patch.style?.wrapperClasses === undefined ? current.style.wrapperClasses : (patch.style.wrapperClasses ?? ''),
             wrapperStyles: patch.style?.wrapperStyles === undefined ? current.style.wrapperStyles : (patch.style.wrapperStyles ?? '')

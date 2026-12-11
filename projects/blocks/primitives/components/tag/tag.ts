@@ -2,9 +2,10 @@ import type { InputSignal, InputSignalWithTransform, Signal } from '@angular/cor
 
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChild, inject, input, viewChild } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { ITagPalette } from '@primitives/interfaces/itag-palette.interface';
 
-import { BX_I18N, BxPlacement, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, BxPlacement, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon, IconName, IconSize } from '@filip.mazev/blocks/icons';
 
@@ -19,7 +20,7 @@ import { TagColor, TagSize, TagVariant } from '@primitives/types/tag.types';
 
 @Component({
   selector: 'bx-tag',
-  imports: [Icon, TooltipDirective, TruncateDirective, BxSurfaceDirective],
+  imports: [BxBorderDirective, Icon, TooltipDirective, TruncateDirective, BxSurfaceDirective],
   templateUrl: './tag.html',
   styleUrl: './tag.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,6 +73,8 @@ export class Tag {
       !!this.resolvedLeadingNumber() !== !!this.resolvedTrailingNumber()
   );
 
+  /** Optional token-based border and corner overrides for the main surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Optional opaque surface; true removes translucency and blur. False or absent follows application appearance. */
   public readonly opaque: InputSignal<boolean | undefined> = input<boolean | undefined>(undefined);
   /** Text content displayed by the component. Optional; omission leaves the value undefined. */

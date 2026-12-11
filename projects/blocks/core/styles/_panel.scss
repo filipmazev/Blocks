@@ -26,6 +26,7 @@
     --bx-glass-shadow: #{shadow(modal)};
     --bx-glass-min-opacity: var(--bx-panel-material-opacity, 0);
     --bx-glass-rim-opacity: 1;
+    --bx-refraction-treatment: var(--bx-panel-refraction-treatment, frost);
 
     background: $background;
     color: $text;
@@ -33,6 +34,10 @@
     box-shadow: shadow(modal);
 
     @include continuous-corners(geometry(smoothing-surface, true));
+
+    > * {
+        --bx-refraction-treatment: initial;
+    }
 }
 
 @mixin modal-surface($dimming: true) {

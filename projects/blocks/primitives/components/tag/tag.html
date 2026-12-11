@@ -3,6 +3,7 @@
     bxSurface
     bxSurfaceGlassiness="auto"
     bxTooltipTouch="longpress"
+    [bxBorder]="borderConfig()"
     [bxSurfaceInteractive]="false"
     [bxReducedTransparency]="(opaque() ?? config().opaque) ? true : undefined"
     [class.is-filled]="resolvedVariant() === 'filled'"

@@ -171,3 +171,15 @@ Explicit `id` values are assigned to the native editor, not duplicated on the In
 Clear, reveal, copy and picker actions share `field-action` geometry and interaction styling. Icons are centered in the hover backing, and the action row
 supplies the outside margin and inter-action gap. Use `FieldActionDirective` (`button[bxFieldAction]`) for custom actions instead of adding local padding or
 translating an icon. See the [field action guide](../../directives/field-action/README.md) for supported CSS variables and custom layouts.
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-input-field [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

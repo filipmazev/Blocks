@@ -447,6 +447,9 @@ export class AmbientSampler {
       return [];
 
     const receiverStyle = visibility.style(entry.element);
+
+    if (receiverStyle.getPropertyValue('--bx-glass-environment-sampling').trim() === 'none') return [];
+
     const diffuse = receiverStyle.getPropertyValue('--bx-glass-environment-diffuse').trim() === '1';
     const opaqueDiffuse = diffuse && entry.element.getAttribute('data-bx-material') === 'opaque';
     const insetX = Math.min(3, bounds.width * 0.1);

@@ -11,7 +11,7 @@
     outline: none;
     text-decoration: none;
     box-sizing: border-box;
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) transparent;
+    border: var(--bx-surface-border-width, var(--bx-border-width, 1px)) var(--bx-border-style, solid) transparent;
 
     --bx-button-min-block-size: #{geometry(control-md)};
     --bx-button-padding-inline: #{spacing(4)};
@@ -128,7 +128,10 @@
         --bx-button-padding-block: #{spacing(2)};
 
         @include curvature-clearance(
-            max(var(--bx-button-min-block-size), calc(var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px)))),
+            max(
+                var(--bx-button-min-block-size),
+                calc(var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-surface-border-width, var(--bx-border-width, 1px))))
+            ),
             var(--bx-button-content-envelope),
             var(--bx-button-radius, #{radius(md, true)}),
             spacing(1)
@@ -173,7 +176,7 @@
         --bx-button-icon-size: #{geometry(icon-lg)};
 
         @include curvature-clearance(
-            max(var(--bx-button-min-block-size), calc(var(--bx-button-content-envelope) + 2 * var(--bx-border-width, 1px))),
+            max(var(--bx-button-min-block-size), calc(var(--bx-button-content-envelope) + 2 * var(--bx-surface-border-width, var(--bx-border-width, 1px)))),
             var(--bx-button-content-envelope),
             auto,
             spacing(2)
@@ -450,7 +453,7 @@
 }
 
 :host(.bx-btn-hold) {
-    --bx-button-hold-inset: var(--bx-border-width, 1px);
+    --bx-button-hold-inset: var(--bx-surface-border-width, var(--bx-border-width, 1px));
     --bx-button-hold-emission: color-mix(in srgb, var(--btn-theme-base) 30%, white);
     --bx-button-hold-surface: var(--bx-glass-surface);
 
@@ -463,7 +466,7 @@
 .bx-btn-hold-track {
     position: absolute;
     inset: var(--bx-button-hold-inset);
-    border-radius: concentric-radius(var(--bx-glass-radius), calc(var(--bx-border-width, 1px) + var(--bx-button-hold-inset)));
+    border-radius: concentric-radius(var(--bx-glass-radius), calc(var(--bx-surface-border-width, var(--bx-border-width, 1px)) + var(--bx-button-hold-inset)));
     corner-shape: inherit;
     overflow: clip;
     pointer-events: none;

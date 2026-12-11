@@ -4,6 +4,7 @@
     role="menuitem"
     class="bx-menu-item-btn"
     bxTooltipTouch="longpress"
+    [bxBorder]="borderConfig()"
     [bxSurfaceEmission]="false"
     [disabled]="disabled() || loading()"
     [attr.aria-label]="resolvedAriaLabel()"

@@ -2,6 +2,7 @@
     class="bx-chip"
     bxSurface
     bxSurfaceGlassiness="auto"
+    [bxBorder]="borderConfig()"
     [bxSurfaceEmission]="disabled() || isReadonly() ? false : 'var(--bx-chip-role-border)'"
     [bxSurfaceEmissionSpill]="settings().color === 'neutral' ? 'neutral' : 'tinted'"
     [bxSurfaceInteractive]="!disabled() && !isReadonly()"

@@ -17,6 +17,7 @@ import {
   OnInit,
   signal,
   TemplateRef,
+  untracked,
   viewChild,
   viewChildren,
   ViewContainerRef
@@ -85,6 +86,8 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
   private readonly document = inject(DOCUMENT);
   private readonly bxA11yService = inject(BxA11yService);
   private readonly modalRef = inject<ModalRef<D, R, C>>(ModalRef);
+
+  private readonly hasBackdrop: Signal<boolean> = computed(() => this.config().style.hasBackdrop);
 
   private readonly sideModalComponents: Signal<readonly ModalSide<unknown, unknown>[]> = viewChildren(ModalSide);
   private readonly centeredModalComponents: Signal<readonly ModalCentered<unknown, unknown>[]> = viewChildren(ModalCentered);
@@ -169,6 +172,12 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     this.cdkTrapFocus.autoCapture = true;
     this.initKeyboardSubscription();
 
+    effect(() => {
+      const containedOverlay = this.hasBackdrop();
+
+      untracked(() => this.scrollLockService.disableScroll(this.scrollLockId, { containedOverlay, handleTouchInput: true, mobileOnlyTouchPrevention: true }));
+    });
+
     afterRenderEffect(() => {
       this.dynamicContainer();
       this.effectiveLayout();
@@ -205,15 +214,9 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     });
   }
 
-  /** Resolve modal configuration and breakpoint overrides, then acquire this modal's background scroll lock. */
+  /** Resolve modal configuration and breakpoint overrides before rendering. */
   public ngOnInit(): void {
     this.initBreakpointCache();
-
-    this.scrollLockService.disableScroll(this.scrollLockId, {
-      animationDuration: this.animationDuration,
-      handleTouchInput: true,
-      mobileOnlyTouchPrevention: true
-    });
   }
 
   /** Apply the responsive modal layout after the content containers have rendered. */

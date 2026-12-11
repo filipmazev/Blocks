@@ -19,6 +19,7 @@ export class SelectStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Select<unknown>>,
+      | 'borderConfig'
       | 'clearable'
       | 'clearLabel'
       | 'clearTooltip'
@@ -74,6 +75,7 @@ export class SelectStory {
   > = input.required<
     Pick<
       DemoInputs<Select<unknown>>,
+      | 'borderConfig'
       | 'clearable'
       | 'clearLabel'
       | 'clearTooltip'

@@ -4,9 +4,10 @@ import { OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, untracked, viewChild } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { IResolvedSelectOption } from '@forms/interfaces/iresolved-select-option.interface';
 
-import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective, VisualTransition } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { LoadingIndicator, LoadingSpinner, Tag, TooltipDirective, TruncateDirective } from '@filip.mazev/blocks/primitives';
@@ -27,6 +28,7 @@ import { ISelectionChange } from '@forms/interfaces/iselection-change.interface'
 @Component({
   selector: 'bx-multi-select',
   imports: [
+    BxBorderDirective,
     FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
@@ -104,6 +106,8 @@ export class MultiSelect<T> extends BxSelectBase<T[], T> {
     return this.selectionDisplay() === 'tags' || this.usesSummary() ? this.selectedOptionLabel() : this.truncatedSelectionTooltip();
   });
 
+  /** Optional token-based border and corner overrides for the main surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Select-all intent tooltip: undefined preserves loaded-label feedback; false or empty text disables it. Accepts translation keys. */
   public readonly allSelectedTooltip: InputSignal<false | ResolvableText | undefined> = input<ResolvableText | false | undefined>(undefined);
   /** Summary text used when the full loaded selection is selected; supports shared translation keys. Optional; omission leaves the value undefined. */

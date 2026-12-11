@@ -8,6 +8,7 @@
                     closeLabel="Close properties"
                     placement="right"
                     resizeLabel="Resize properties panel"
+                    [borderConfig]="panelStyle"
                     [breakpoints]="panelBreakpoints"
                     [resizable]="!compact()"
                     [resizeDisableShrink]="false"
@@ -106,7 +107,13 @@
                 surfaceId="demo-properties-drawer"
                 maxHeight="92dvh"
                 [(open)]="propertiesOpen">
-                <div class="drawer-inspector"><ng-container [ngTemplateOutlet]="inspector" /></div>
+                <div class="drawer-inspector">
+                    @if (inspectorLimit() > 0) {
+                        <ng-container [ngTemplateOutlet]="inspector" />
+                    } @else {
+                        <bx-skeleton shape="rectangle" height="3rem" label="Loading properties" [decorative]="false" />
+                    }
+                </div>
             </bx-bottom-drawer>
         }
         <ng-template #inspector>
@@ -116,7 +123,7 @@
                     <bx-tab label="Controls" value="controls" icon="sliders-horizontal"
                         ><ng-template bxTabContent>
                             <div class="controls">
-                                @for (property of controls(); track property.name) {
+                                @for (property of controls().slice(0, inspectorLimit()); track property.name) {
                                     <div class="control-row" [class.control-wide]="property.editor === 'json' || property.editor === 'documentation'">
                                         <div class="property-tags">
                                             @if (property.group) {
@@ -126,7 +133,7 @@
                                                 <bx-tag [config]="propertyBadges[category]" [focusable]="false" [text]="category" />
                                             }
                                         </div>
-                                        <div class="property-editor">
+                                        <div class="property-editor" [class.has-json-guide]="property.editor === 'json'">
                                             @switch (property.editor) {
                                                 @case ('documentation') {
                                                     <div class="property-reference">
@@ -167,6 +174,18 @@
                                                         (valueChange)="setValue(property, $event)" />
                                                 }
                                             }
+                                            @if (property.editor === 'json') {
+                                                <p class="json-feedback" role="status">
+                                                    @if (errors()[property.name]) {
+                                                        Not applied. Preview settings and copied code keep the last valid value.
+                                                    } @else if (propertyValue(property) === undefined) {
+                                                        Value omitted; the component uses its defaults.
+                                                    } @else {
+                                                        JSON accepted. Preview settings and copied code are updated.
+                                                    }
+                                                </p>
+                                                <app-demo-json-guide [property]="property" [editable]="true" (useExample)="setValue(property, $event)" />
+                                            }
                                         </div>
                                     </div>
                                 } @empty {
@@ -178,7 +197,7 @@
                     <bx-tab label="API" value="api" icon="braces" color="info"
                         ><ng-template bxTabContent>
                             <div class="api-list">
-                                @for (property of filteredProperties(); track property.name) {
+                                @for (property of filteredProperties().slice(0, inspectorLimit()); track property.name) {
                                     <bx-collapsible [title]="property.binding" [headingLevel]="3">
                                         <div class="api-description">
                                             <small>{{ property.kind }}</small
@@ -190,12 +209,14 @@
                                             @if (property.editor === 'documentation') {
                                                 <p>Use Angular code or the contextual examples for this extension point.</p>
                                             }
+                                            @if (property.editor === 'json') {
+                                                <app-demo-json-guide [property]="property" />
+                                            }
                                         </div>
                                     </bx-collapsible>
                                 }
-                            </div>
-                        </ng-template></bx-tab
-                    >
+                            </div> </ng-template
+                    ></bx-tab>
                 </bx-tabs>
             </div>
         </ng-template>

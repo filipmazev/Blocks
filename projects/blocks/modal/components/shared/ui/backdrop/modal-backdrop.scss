@@ -5,6 +5,8 @@
 }
 
 .modal-backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
     padding: 0;
     border: 0;
     appearance: none;

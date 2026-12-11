@@ -1,7 +1,9 @@
-import type { BreakpointKey } from '@filip.mazev/blocks/core';
+import type { BreakpointKey, IBorderConfig } from '@filip.mazev/blocks/core';
 import type { ModalLayout } from '@filip.mazev/blocks/modal';
 
 export interface IModalStoryArgs {
+  /** Shared token-based border configuration, applied when opening or patching the overlay. */
+  borderConfig?: IBorderConfig;
   /** Initial modal layout. Layout changes apply to the next opening. */
   layout: ModalLayout;
   /** Accessible close action text. */

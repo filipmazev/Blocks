@@ -2,7 +2,9 @@ import type { InputSignal, InputSignalWithTransform, OutputEmitterRef, Signal, T
 
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
-import { BX_I18N, BxA11yService, BxShortcutService, ResolvableShortcut, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+import { BX_I18N, BxA11yService, BxBorderDirective, BxShortcutService, ResolvableShortcut, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon, IconName } from '@filip.mazev/blocks/icons';
 
@@ -13,7 +15,7 @@ import { TruncatedTextPipe } from '@primitives/pipes/truncated-text.pipe';
 
 @Component({
   selector: 'bx-menu-item',
-  imports: [LoadingSpinner, Icon, BxSurfaceDirective, TooltipDirective, TruncateDirective, TruncatedTextPipe],
+  imports: [BxBorderDirective, LoadingSpinner, Icon, BxSurfaceDirective, TooltipDirective, TruncateDirective, TruncatedTextPipe],
   templateUrl: './menu-item.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './menu-item.scss'
@@ -45,6 +47,8 @@ export class MenuItem {
   /** Whether decorative motion is enabled after applying shared reduced-motion preferences. */
   public readonly isAnimated: Signal<boolean> = computed(() => !this.bxA11yService.isReducedMotion());
 
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Optional leading icon displayed with the label. Optional; omission leaves the value undefined. */
   public readonly icon: InputSignal<IconName | undefined> = input<IconName | undefined>(undefined);
   /** Optional custom leading visual; takes precedence over icon and yields to the loading spinner. Noninteractive content only. */

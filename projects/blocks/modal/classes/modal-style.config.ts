@@ -1,3 +1,5 @@
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
 import { BreakpointKey } from '@filip.mazev/blocks/core';
 
 import { IBottomSheetModalConfig } from '@modal/interfaces/ibottom-sheet-modal-config.interface';
@@ -16,6 +18,8 @@ export class ModalStyleConfig implements IModalStyleConfig {
   public wrapperClasses: string;
   public wrapperStyles: string;
   public overrideFullHeight: boolean;
+  /** Optional shared token-based border overrides; omission preserves the active layout defaults. */
+  public border?: IBorderConfig;
 
   constructor(config?: IModalStyleConfig) {
     this.layout = config?.layout ?? 'center';
@@ -34,5 +38,7 @@ export class ModalStyleConfig implements IModalStyleConfig {
     this.wrapperStyles = config?.wrapperStyles ?? '';
 
     this.overrideFullHeight = config?.overrideFullHeight ?? false;
+
+    this.border = config?.border ? { ...config.border } : undefined;
   }
 }

@@ -252,6 +252,10 @@ custom actions, descriptions, errors, and form controls. Keep actions reachable 
 
 ### Motion and material response
 
+Centered, side, and bottom-sheet modals use tinted frosted glass on the shell. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction.
+Controls that need to bend nearby content can opt into local refraction through `--bx-refraction-treatment: local` while respecting the current rendering and
+accessibility settings.
+
 Centered dialogs combine opacity with a restrained 0.975–1 material scale instead of growing content from zero. Their existing viewport dimming layer remains
 independent. Side dialogs and bottom sheets use the shared smooth curve for large surfaces; side entrance frames are cancelled on close or destruction.
 Bottom-sheet handles support mouse, pen and touch dragging with direct tracking. Release uses recent velocity and a bounded projected destination, so a short
@@ -303,3 +307,10 @@ Service-created modals place their persistent task boundary in the browser top l
 focus trapping, nested dialogs and responsive sheets keep the same task boundary. The invoking element is registered through Core's overlay ownership so actions
 opened from a select keep that select open underneath; the ownership registration is released on teardown. Browsers without native popovers retain the
 established positioned modal layer.
+
+## Token-based borders
+
+Set `style.border` to the shared `IBorderConfig` from `@filip.mazev/blocks/core`, for example `{ visible: true, width: '2', style: 'solid', radius: 'xl' }`. It
+styles the visible centered, side or bottom-sheet surface. `ref.patch({ style: { border: { width: '3' } } })` merges changed members into the open modal;
+`border: null` restores defaults. See the [shared border API](../core/README.md#token-based-borders) for generated token types, visibility and semantic color
+precedence.

@@ -12,6 +12,7 @@ import { marked } from 'marked';
 import ts from 'typescript';
 
 import { formatGeneratedTypeScript } from '../helpers/generated-typescript.helpers.mjs';
+import { loadDemoJsonReferences } from './helpers/demo-json-reference.helpers.mjs';
 
 for (const [language, grammar] of Object.entries({ typescript, xml, scss, bash, json })) hljs.registerLanguage(language, grammar);
 
@@ -52,6 +53,10 @@ await collect('projects/playground/src/app/components/screens/token-catalog');
 await collect('projects/playground/src/app/components/screens/icon-catalog');
 await collect('projects/playground/src/app/components/shared/sidenav');
 await collect('projects/playground/src/app/components/shared/demo-workbench');
+await collect('projects/playground/src/app/components/shared/demo-json-guide');
+await collect('projects/playground/src/app/components/shared/token-browser');
+await collect('projects/playground/src/app/components/shared/icon-browser');
+await collect('projects/playground/src/app/components/shared/catalog-browser-modal');
 await collect('projects/playground/src/app/components/shared/copy-feedback');
 await collect('projects/playground/src/app/components/shared/theme-studio');
 await collect('projects/playground/src/app/components/shared/theme-material-preview');
@@ -127,6 +132,9 @@ for (const file of files) {
 }
 routes.set('projects/playground/src/app/components/screens/token-catalog/README.md', 'tokens');
 routes.set('projects/playground/src/app/components/screens/icon-catalog/README.md', 'icons');
+routes.set('projects/playground/src/app/components/shared/token-browser/README.md', 'tokens');
+routes.set('projects/playground/src/app/components/shared/icon-browser/README.md', 'icons');
+routes.set('projects/playground/src/app/components/shared/catalog-browser-modal/README.md', 'components/side-panel');
 routes.set('projects/playground/src/app/components/shared/sidenav/README.md', 'components/side-nav');
 for (const slot of ['header', 'footer', 'banner']) {
   routes.set(`projects/blocks/primitives/directives/side-panel-${slot}/README.md`, 'components/side-panel');
@@ -148,14 +156,19 @@ for (const guide of ['components/step', 'directives/step-content', 'directives/s
 routes.set('projects/blocks/modal/README.md', 'components/modal-centered');
 routes.set('projects/blocks/toastr/README.md', 'components/simple-toast');
 routes.set('projects/blocks/core/README.md', 'components');
+routes.set('projects/blocks/core/directives/border/README.md', 'utilities#utility-border-heading');
 routes.set('projects/blocks/README.md', 'installation');
 routes.set('projects/playground/src/app/components/screens/installation/README.md', 'installation');
 for (const file of files) {
   const release = /^documentation\/releases\/([^/]+)\/README\.md$/.exec(file);
   if (release) routes.set(file, `release-notes/${release[1]}`);
 }
+const jsonReferences = await loadDemoJsonReferences(root, catalog);
 for (const file of files) {
-  const html = await marked.parse(await readFile(path.join(root, file), 'utf8'), { gfm: true });
+  const html = ((await marked.parse(await readFile(path.join(root, file), 'utf8'), { gfm: true })) + (jsonReferences.get(file) ?? '')).replaceAll(
+    '<table>',
+    '<table tabindex="0">'
+  );
   documents[file] = html.replace(/href="([^"#][^"]*)"/g, (match, href) => {
     if (/^(?:[a-z]+:|\/)/i.test(href)) return match;
     const [target, fragment] = href.split('#');

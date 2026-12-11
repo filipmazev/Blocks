@@ -8,6 +8,11 @@ export interface IScrollLockConfig {
    */
   origin?: Element;
   /**
+   * Opt into native wheel and touch scrolling when a viewport-covering overlay contains scroll chaining on both its surface and backdrop. Defaults to false.
+   * Background offset locking stays active. Extreme overflow prevention and browsers without overscroll containment use input interception.
+   */
+  containedOverlay?: boolean;
+  /**
    * Elements whose descendants may keep receiving scroll input while page scrolling is locked. Use it for an overlay panel that must stay scrollable when
    * automatic nested-scroller detection is not enough. Optional.
    */

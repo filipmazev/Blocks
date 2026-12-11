@@ -554,6 +554,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     element.setAttribute('data-bx-material', optedIn ? 'glass' : 'opaque');
 
     const refractionMode = policy === 'off' || options.glassiness === 'off' ? 'off' : policy === 'on' || options.glassiness === 'on' ? 'on' : 'auto';
+    const refractionTreatment = style.getPropertyValue('--bx-refraction-treatment').trim();
     const opticalMaterial =
       optedIn &&
       refractionMode !== 'off' &&
@@ -562,10 +563,11 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       !reducedTransparency &&
       !view.matchMedia('(prefers-contrast: more), (forced-colors: active)').matches &&
       !element.closest('.high-contrast, .bx-high-contrast-scope') &&
-      (options.localRefraction === true || !hasGlassAncestor(element)) &&
+      (options.localRefraction === true || refractionTreatment === 'local' || !hasGlassAncestor(element)) &&
       !element.matches('.bx-btn-text');
     const refractionEnabled =
       opticalMaterial &&
+      refractionTreatment !== 'frost' &&
       (!economical || applicationQuality === 'enhanced' || refractionMode === 'on') &&
       (enhanced || refractionMode === 'on') &&
       supportsRefraction(view, refractionMode) &&

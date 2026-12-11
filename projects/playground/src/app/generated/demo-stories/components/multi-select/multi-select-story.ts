@@ -19,6 +19,7 @@ export class MultiSelectStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<MultiSelect<unknown>>,
+      | 'borderConfig'
       | 'allSelectedTooltip'
       | 'allSelectedText'
       | 'selectedCountText'
@@ -82,6 +83,7 @@ export class MultiSelectStory {
   > = input.required<
     Pick<
       DemoInputs<MultiSelect<unknown>>,
+      | 'borderConfig'
       | 'allSelectedTooltip'
       | 'allSelectedText'
       | 'selectedCountText'

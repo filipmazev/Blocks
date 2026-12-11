@@ -18,12 +18,22 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IIconData } from '@filip.mazev/blocks/icons';
 import type { IBxOverlayContext } from '@primitives/interfaces/ibx-overlay-context.interface';
 import type { IResizeHandleEvent } from '@primitives/interfaces/iresize-handle-event.interface';
 
-import { BX_I18N, BxA11yService, inheritOverlayTheme, ResolvableText, resolveText, uuidv4, WindowDimensionsService } from '@filip.mazev/blocks/core';
+import {
+  BX_I18N,
+  BxA11yService,
+  BxBorderDirective,
+  inheritOverlayTheme,
+  ResolvableText,
+  resolveText,
+  uuidv4,
+  WindowDimensionsService
+} from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { inheritGlassLighting } from '@filip.mazev/blocks/effects/runtime';
 import { Icon } from '@filip.mazev/blocks/icons';
@@ -39,7 +49,7 @@ import { SidePanelBreakpoints, SidePanelLayoutMode, SidePanelPlacement } from '@
 /** Persistent, declaratively controlled nonmodal panel bounded by an element or the viewport. */
 @Component({
   selector: 'bx-side-panel',
-  imports: [BxSurfaceDirective, Icon, ResizeHandleDirective],
+  imports: [BxBorderDirective, BxSurfaceDirective, Icon, ResizeHandleDirective],
   templateUrl: './side-panel.html',
   styleUrl: './side-panel.scss',
   providers: [{ provide: BX_OVERLAY_CONTEXT, useValue: { useTopLayer: true } satisfies IBxOverlayContext }],
@@ -118,6 +128,9 @@ export class SidePanel {
   public readonly currentLayoutMode: Signal<SidePanelLayoutMode> = computed(() =>
     this.local() ? this.windowDimensionsService.resolveResponsiveValue(this.breakpoints() ?? {}, this.layoutMode()) : 'overlay'
   );
+
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
 
   /** Open state, initially false. Two-way binding also receives Escape, close-control, and configured backdrop dismissal. Content stays mounted. */
   public readonly open: ModelSignal<boolean> = model(false);

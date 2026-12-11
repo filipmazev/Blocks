@@ -17,7 +17,7 @@ import { Tab, TabContentDirective, Tabs } from '@filip.mazev/blocks/primitives';
 })
 export class TabsStory {
   public readonly args: InputSignal<
-    Pick<DemoInputs<Tabs>, 'variant' | 'ariaLabel' | 'dragSelection' | 'selectedValue'> & {
+    Pick<DemoInputs<Tabs>, 'variant' | 'ariaLabel' | 'dragSelection' | 'retainContent' | 'selectedValue'> & {
       content: string;
       useIconTemplate: boolean;
       useEndIconTemplate: boolean;
@@ -41,7 +41,7 @@ export class TabsStory {
       secondEndIcon: DemoInputs<Tab>['endIcon'];
     }
   > = input.required<
-    Pick<DemoInputs<Tabs>, 'variant' | 'ariaLabel' | 'dragSelection' | 'selectedValue'> & {
+    Pick<DemoInputs<Tabs>, 'variant' | 'ariaLabel' | 'dragSelection' | 'retainContent' | 'selectedValue'> & {
       content: string;
       useIconTemplate: boolean;
       useEndIconTemplate: boolean;

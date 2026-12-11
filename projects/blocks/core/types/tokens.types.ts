@@ -2,7 +2,9 @@
 
 import type {
   BORDER_CSS_VARIABLES,
+  BORDER_STYLE_VALUES,
   BORDER_VALUES,
+  BORDER_WIDTH_VALUES,
   BREAKPOINTS,
   COLOR_TOKENS,
   CSS_VARIABLE_REFERENCES,
@@ -49,6 +51,10 @@ export type SpacingKey = keyof typeof SPACING_VALUES;
 export type RadiusKey = keyof typeof RADIUS_VALUES;
 export type ShadowKey = keyof typeof SHADOW_VALUES;
 export type BorderKey = keyof typeof BORDER_VALUES;
+/** Available border thicknesses from the generated Sass scale. */
+export type BorderWidthKey = keyof typeof BORDER_WIDTH_VALUES;
+/** Available border line styles from the generated Sass catalog. */
+export type BorderStyleKey = keyof typeof BORDER_STYLE_VALUES;
 export type ZIndexKey = keyof typeof Z_INDEX_VALUES;
 
 export type SemanticCssVariable = (typeof SEMANTIC_CSS_VARIABLES)[number];

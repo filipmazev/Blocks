@@ -328,6 +328,7 @@ export class ToastrService {
       glassiness: config?.glassiness ?? this.toastrGlobalSettingsService.glassiness(),
       glassQuality: config?.glassQuality ?? this.toastrGlobalSettingsService.glassQuality(),
       animate: requestedAnimation,
+      border: config?.border ? { ...config.border } : undefined,
       wrapperClass: config?.wrapperClass ?? this.toastrGlobalSettingsService.wrapperClass(),
       durationInMs: config?.durationInMs ?? this.toastrGlobalSettingsService.durationInMs(),
       swipeToDismiss: config?.swipeToDismiss ?? this.toastrGlobalSettingsService.swipeToDismiss(),

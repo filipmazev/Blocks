@@ -47,10 +47,14 @@ export function createTokenData({ values, variables, classes }) {
     ['GEOMETRY', 'GEOMETRY_VALUES', 'geometry'],
     ['SHADOW', 'SHADOW_VALUES', 'shadow'],
     ['BORDER', 'BORDER_VALUES', 'border'],
+    ['BORDER_WIDTH', 'BORDER_WIDTH_VALUES', 'border-width'],
+    ['BORDER_STYLE', 'BORDER_STYLE_VALUES', 'border-style'],
     ['Z_INDEX', 'Z_INDEX_VALUES', 'z']
   ]) {
     constants[`${family}_CSS_VARIABLES`] = names(segment, Object.keys(constants[map]));
   }
+
+  constants.BORDER_CSS_VARIABLES.push(...constants.BORDER_WIDTH_CSS_VARIABLES, ...constants.BORDER_STYLE_CSS_VARIABLES);
 
   const foundations = [
     ...constants.SEMANTIC_CSS_VARIABLES,

@@ -1,3 +1,4 @@
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { GlassinessMode, GlassQuality } from '@filip.mazev/blocks/effects/runtime';
 import type { IModalRef } from '@filip.mazev/blocks/modal';
 
@@ -7,6 +8,8 @@ import { ToastPosition } from '@toastr/types/toastr.types';
 
 /** Toast presentation and lifetime. D is the application-owned data passed to the mounted toast component. */
 export interface IToastConfig<D = unknown> {
+  /** Optional shared border configuration. Omission preserves notification defaults. */
+  border?: IBorderConfig;
   /** Optional glassiness policy; defaults to the global toast setting ('auto'). Respects application browser and accessibility policies. */
   glassiness?: GlassinessMode;
   /** Optional material quality; defaults to the global toast setting ('enhanced'). Application baseline still wins. */

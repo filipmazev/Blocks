@@ -14,7 +14,7 @@
     flex-direction: column;
     box-sizing: border-box;
     min-inline-size: 0;
-    border: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
+    border: var(--bx-surface-border-width, var(--bx-border-width, 1px)) var(--bx-border-style, solid) var(--bx-glass-edge);
     border-radius: var(--bx-glass-radius);
 
     @include continuous-corners(geometry(smoothing-surface, true));
@@ -124,14 +124,14 @@
 }
 
 .bx-card-footer {
-    border-block-start: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-glass-edge);
+    border-block-start: var(--bx-surface-border-width, var(--bx-border-width, 1px)) var(--bx-border-style, solid) var(--bx-glass-edge);
 }
 
 .bx-card-media {
     min-inline-size: 0;
     overflow: hidden;
-    border-start-start-radius: nested-radius(var(--bx-glass-radius), var(--bx-border-width, 1px));
-    border-start-end-radius: nested-radius(var(--bx-glass-radius), var(--bx-border-width, 1px));
+    border-start-start-radius: nested-radius(var(--bx-glass-radius), var(--bx-surface-border-width, var(--bx-border-width, 1px)));
+    border-start-end-radius: nested-radius(var(--bx-glass-radius), var(--bx-surface-border-width, var(--bx-border-width, 1px)));
     corner-shape: inherit;
 
     &:empty {

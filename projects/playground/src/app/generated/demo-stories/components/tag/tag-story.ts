@@ -19,6 +19,7 @@ export class TagStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<Tag>,
+      | 'borderConfig'
       | 'opaque'
       | 'text'
       | 'color'
@@ -40,6 +41,7 @@ export class TagStory {
   > = input.required<
     Pick<
       DemoInputs<Tag>,
+      | 'borderConfig'
       | 'opaque'
       | 'text'
       | 'color'

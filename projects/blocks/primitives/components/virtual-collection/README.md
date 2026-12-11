@@ -88,4 +88,5 @@ after rendering. When `ResizeObserver` is unavailable, estimates still support w
 ## Playground
 
 Open `/components/virtual-collection` for 3,000 variable-height items, list/grid selection, width and density controls, expandable content, mounted counts, and
-programmatic scrolling. `/icons` and `/tokens` combine this component with progressive local rendering and ordinary search/group controls.
+programmatic scrolling. `/icons` virtualizes its complete filtered name list; `/tokens` combines this component with progressive local rendering and
+search/group controls.

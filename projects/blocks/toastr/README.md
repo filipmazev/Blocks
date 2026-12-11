@@ -233,3 +233,10 @@ adjust foregrounds that need contrast. See [Core's readable status roles](../cor
 
 Open `/toastr` for initial configuration, live content/type/icon/surface/progress updates, paused lifetime resets, a loading-to-success transition, and a
 queued-patch example. Open `/components/toast-core` for custom content, and `/components/simple-toast` for semantic notifications.
+
+## Token-based borders
+
+Toast configuration accepts `border: IBorderConfig` from `@filip.mazev/blocks/core`, including token-based width, style, color, radius and any subset of
+physical edges through `sides`. For example, `{ visible: true, width: '2', sides: ['left', 'bottom'] }`. Omitted sides select all edges for a visible border.
+`ToastRef.patch({ border: { width: '3' } })` merges members; `border: null` clears overrides. This applies to queued and mounted notifications. The Toast
+Playground exposes the same configuration and includes it in copied code.

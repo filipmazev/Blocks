@@ -63,6 +63,7 @@ export class ToastRef<D = undefined, R = unknown> {
 
     this.configuration.update((current) => ({
       ...current,
+      border: patch.border === undefined ? current.border : patch.border === null ? undefined : { ...current.border, ...patch.border },
       data: patch.data === undefined ? current.data : this.patchData(current.data, patch.data),
       durationInMs: patch.durationInMs === undefined ? current.durationInMs : Math.max(0, Number.isFinite(patch.durationInMs) ? patch.durationInMs : 0),
       closeLabel: patch.closeLabel ?? current.closeLabel,

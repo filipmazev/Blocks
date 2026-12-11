@@ -1,0 +1,44 @@
+@use 'core/styles/helpers' as *;
+
+:host {
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.catalog-viewport {
+    flex: 1 1 auto;
+    inline-size: min(76rem, calc(100dvw - 5rem));
+    block-size: min(44rem, 70dvh);
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.catalog-actions {
+    display: flex;
+    inline-size: 100%;
+    justify-content: flex-end;
+}
+
+.catalog-content {
+    contain: layout paint;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.catalog-state {
+    display: grid;
+    gap: spacing(4);
+    block-size: 100%;
+    box-sizing: border-box;
+    place-content: center;
+    justify-items: center;
+    padding: spacing(2);
+}
+
+@include respond-down(md) {
+    .catalog-viewport {
+        inline-size: 100%;
+        block-size: min(44rem, 60dvh);
+    }
+}

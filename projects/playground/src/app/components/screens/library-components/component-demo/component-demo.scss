@@ -1,4 +1,5 @@
 @use 'core/styles/helpers' as *;
+@use '../../../../../styles/playground-surface' as *;
 
 :host {
     display: flex;
@@ -54,10 +55,9 @@ code {
 }
 
 .demo-stage {
+    @include playground-surface;
+
     padding: spacing(8);
-    border: 1px solid var(--bx-border-default);
-    border-radius: radius(lg);
-    background: linear-gradient(135deg, var(--bx-bg-surface), var(--bx-bg-surface-alt));
     min-height: 12rem;
     display: flex;
     align-items: center;

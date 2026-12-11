@@ -29,10 +29,15 @@
     outline: none;
     transform: translateY(var(--bx-drawer-offset, 0));
     transform-origin: bottom center;
-    transition: transform var(--bx-drawer-duration, 280ms) #{motion-easing(snappy)};
+    transition: transform var(--bx-drawer-duration, 280ms) #{motion-easing(soft)};
     padding-block-end: env(safe-area-inset-bottom, 0);
     isolation: isolate;
     pointer-events: auto;
+
+    &.has-backdrop,
+    &.is-embedded {
+        overscroll-behavior: contain;
+    }
 
     &.has-backdrop {
         --bx-modal-dimming-background: var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%));
@@ -43,7 +48,6 @@
         cursor: grabbing;
     }
 
-    &.is-entering,
     &.is-closing {
         transition: transform var(--bx-drawer-duration, 280ms) #{motion-easing(snappy)};
     }

@@ -16,6 +16,7 @@ import {
   ViewContainerRef
 } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { IBxSelectOption } from '@filip.mazev/blocks/forms';
 import type { ModalRef } from '@filip.mazev/blocks/modal';
 import type { SidePanelBreakpoints } from '@filip.mazev/blocks/primitives';
@@ -28,6 +29,7 @@ import type { DemoArgs, DemoValue } from '@playground/types/demo.types';
 
 import { WindowDimensionsService } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
+import { subscribeFrame } from '@filip.mazev/blocks/effects/runtime';
 import { Button, Checkbox, InputField, Select } from '@filip.mazev/blocks/forms';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { ModalService } from '@filip.mazev/blocks/modal';
@@ -48,6 +50,7 @@ import {
 
 import { Code } from '@playground/components/shared/code/code';
 import { DemoInspectorModal } from '@playground/components/shared/demo-inspector-modal/demo-inspector-modal';
+import { DemoJsonGuide } from '@playground/components/shared/demo-json-guide/demo-json-guide';
 import { DEMO_STORIES } from '@playground/generated/demo-stories/constants/demo-stories.constants';
 import { DemoLayoutService } from '@playground/services/demo-layout.service';
 import { DEMO_LAYOUT_DEFAULTS } from '@playground/shared/constants/demo-layout.constants';
@@ -71,6 +74,7 @@ import { validateDemoConstraints, validateDemoValue } from '@playground/shared/h
     TabContentDirective,
     BxSurfaceDirective,
     Code,
+    DemoJsonGuide,
     Collapsible,
     ResizeHandleDirective,
     Skeleton,
@@ -107,6 +111,7 @@ export class DemoWorkbench {
   protected readonly loading: WritableSignal<boolean> = signal(true);
 
   protected readonly propertiesOpen: WritableSignal<boolean> = signal(!this.windowDimensionsService.isBelow('xl'));
+  protected readonly inspectorLimit: WritableSignal<number> = signal(Infinity);
 
   protected readonly panelWidth: WritableSignal<number | string> = this.demoLayoutService.panelWidth;
   protected readonly resultsHeight: WritableSignal<number> = this.demoLayoutService.resultsHeight;
@@ -116,6 +121,7 @@ export class DemoWorkbench {
   protected readonly propertyBadges: typeof DEMO_PROPERTY_BADGES = DEMO_PROPERTY_BADGES;
   protected readonly layoutDefaults: typeof DEMO_LAYOUT_DEFAULTS = DEMO_LAYOUT_DEFAULTS;
   protected readonly panelBreakpoints: SidePanelBreakpoints = { xl: 'push' };
+  protected readonly panelStyle: IBorderConfig = { radius: 'lg', visible: true };
 
   protected readonly phone: Signal<boolean> = computed(() => this.windowDimensionsService.isBelow('md'));
   protected readonly medium: Signal<boolean> = computed(() => !this.phone() && this.windowDimensionsService.isBelow('xl'));
@@ -156,12 +162,37 @@ export class DemoWorkbench {
   private sequence: number = 0;
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const medium = this.medium();
+      const compact = this.compact();
       const open = this.propertiesOpen();
       const inspector = this.inspector();
 
       untracked(() => {
+        if (compact && open) {
+          const batchSize = medium ? 8 : 4;
+
+          let waitingForShell = !medium;
+
+          this.inspectorLimit.set(waitingForShell ? 0 : batchSize);
+          onCleanup(
+            subscribeFrame(() => {
+              if (waitingForShell) {
+                waitingForShell = false;
+
+                return true;
+              }
+
+              const limit = this.inspectorLimit() + batchSize;
+              const more = limit < (this.story()?.properties.length ?? 0);
+
+              this.inspectorLimit.set(more ? limit : Infinity);
+
+              return more;
+            })
+          );
+        } else this.inspectorLimit.set(Infinity);
+
         if (medium && open && inspector && !this.inspectorModal) {
           const modal = this.modalService.open<TemplateRef<unknown>, undefined>(DemoInspectorModal, {
             data: inspector,

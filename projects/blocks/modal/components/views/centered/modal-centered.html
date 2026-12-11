@@ -6,9 +6,11 @@
         <div class="modal-overlay-wrapper">
             <div
                 class="centered-modal-frame"
+                [style.border-radius]="frameRadius()"
+                [style.corner-shape]="config()?.style?.border?.radius === 'none' || config()?.style?.border?.radius === 'pill' ? 'round' : null"
                 [class.centered-modal-animate-in]="modalClasses()['centered-modal-animate-in']"
                 [class.centered-modal-animate-out]="modalClasses()['centered-modal-animate-out']">
-                <div bxSurface bxSurfaceGlassiness="auto" data-bx-light-scope [ngClass]="modalClasses()">
+                <div bxSurface bxSurfaceGlassiness="auto" data-bx-light-scope [bxBorder]="config()?.style?.border ?? undefined" [ngClass]="modalClasses()">
                     <div
                         [class]="'centered-modal-inner-content-container ' + (config()?.style?.wrapperClasses ?? '')"
                         [style]="config()?.style?.wrapperStyles ?? ''">

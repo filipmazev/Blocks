@@ -4,8 +4,9 @@
 bounds, optional scoped backdrops, and projected header, footer, banner, and body content. It uses no modal service, focus trap, inert page content, or scroll
 lock.
 
-Side panels default to an opaque semantic backing. Set `glassiness="auto"` for a floating glass panel, or `"on"` to request refraction outside the automatic
-browser policy. Application glass quality and accessibility preferences remain authoritative.
+Side panels default to an opaque semantic backing. Set `glassiness="auto"` for a tinted frosted panel. Set `--bx-panel-refraction-treatment: auto` to request
+full-shell refraction, with `glassiness="on"` available to request optics outside the automatic browser policy. Application glass quality and accessibility
+preferences remain authoritative. Push panels reserve their width in one layout update while the surface slides.
 
 ## Import
 
@@ -196,3 +197,15 @@ coordinated Filters and Details panels constrained to the main content region.
 
 The header accepts projected `bxIconStart` artwork or `headerIcon.template` through `IIconData`. Both preserve heading and dismissal behavior. See the
 [custom icon slot guide](../../directives/icon-content/README.md).
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-side-panel [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

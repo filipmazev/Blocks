@@ -1,0 +1,25 @@
+table {
+    display: block;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    table-layout: auto;
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal;
+}
+
+th,
+td {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+th {
+    white-space: nowrap;
+}
+
+table code {
+    overflow-wrap: normal;
+    word-break: normal;
+}

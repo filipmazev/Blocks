@@ -129,3 +129,7 @@ export * from '@core/types/date-time-serialization.types';
 export * from '@core/types/calendar.types';
 
 export { containsOverlayTarget, inheritOverlayOwnership } from '@core/helpers/overlay-ownership.helpers';
+
+export * from '@core/interfaces/iborder-config.interface';
+export * from '@core/directives/border/border.directive';
+export type { BorderSide, BorderSides } from '@core/types/border.types';

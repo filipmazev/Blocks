@@ -482,10 +482,14 @@ export class SceneRuntime {
     }
 
     const area = root.getBoundingClientRect();
+    const task = root.closest('dialog, [role="dialog"], [role="alertdialog"]');
     const nearby: IEntry[] = [];
 
     const overlapping = [...this.entries.values()].filter((entry) => {
       if (!entry.visible) return false;
+
+      // A modal owns its lighting boundary. Its internal scrolling cannot change the frozen scenery behind it.
+      if (task && !task.contains(entry.element) && !task.contains(lightingOrigin(entry.element))) return false;
 
       if (root.contains(entry.element)) return true;
 

@@ -1,4 +1,11 @@
-<div #surface class="bx-alert" bxSurface [bxSurfaceGlassiness]="glassiness()" [bxSurfaceInteractive]="false" [class.has-emission]="emissive()">
+<div
+    #surface
+    class="bx-alert"
+    bxSurface
+    [bxBorder]="borderConfig()"
+    [bxSurfaceGlassiness]="glassiness()"
+    [bxSurfaceInteractive]="false"
+    [class.has-emission]="emissive()">
     <ng-content select="[bxIconStart]"><bx-icon class="bx-alert-icon" size="20" [name]="icon()" /></ng-content>
     <div class="bx-alert-content">
         <div

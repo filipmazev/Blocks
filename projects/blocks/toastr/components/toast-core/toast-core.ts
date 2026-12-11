@@ -29,6 +29,7 @@ import type { ThemedColor } from '@filip.mazev/blocks/core';
 import {
   BX_I18N,
   BxA11yService,
+  BxBorderDirective,
   Color,
   getComplementaryToken,
   isThemedColor,
@@ -48,7 +49,7 @@ import { ToastrGlobalSettingsService } from '@toastr/services/toastr-global-sett
 
 @Component({
   selector: 'bx-toast-core',
-  imports: [BxSurfaceDirective, NgClass, Icon],
+  imports: [BxBorderDirective, BxSurfaceDirective, NgClass, Icon],
   templateUrl: './toast-core.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './toast-core.scss'

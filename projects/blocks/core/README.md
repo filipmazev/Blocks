@@ -173,6 +173,10 @@ is open. The popup's own scrolling remains available; releasing it restores the 
 `disableScroll(lockId, { origin: trigger, handleTouchInput: true })`. WebKit on iOS ignores overflow-based locking, so the service applies its fixed-body
 presentation there for the duration of the lock.
 
+Backdrop-covered modals and bottom drawers set `containedOverlay: true`. Their surface and backdrop contain scroll chaining with CSS, so the browser can scroll
+the content directly. Background offset locking stays active. Custom overlays can opt in when they cover the viewport and provide the same containment. A nested
+popup can still acquire its own input lock.
+
 ```ts
 const scrollLockService = inject(ScrollLockService);
 const destroyRef = inject(DestroyRef);
@@ -442,3 +446,44 @@ pane. The inheritance teardown removes the registration. It adds no DOM semantic
 `inheritOverlayOwnership(source, pane)` links a portal-rendered surface or task boundary to its invoking element for `containsOverlayTarget`, independently of
 styling. Keep the source connected and invoke the returned cleanup before removing the surface. `inheritOverlayTheme` uses the same registration while copying
 theme context; Modal uses it for task boundaries opened from select/menu actions.
+
+## Token-based borders
+
+`IBorderConfig` is the common border contract for Buttons, InputField, SearchInput, Select/MultiSelect, Container/PageContainer, SidePanel, BottomDrawer, Alert,
+Card, Chip, Tag, Menu, MenuItem and Popover. Bind it through their `borderConfig` input. Modal uses `style.border` and accepts live
+`ref.patch({ style: { border: { width: '2' } } })` updates, including responsive bottom sheets.
+
+```typescript
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+const border: IBorderConfig = { visible: true, width: '2', style: 'solid', radius: 'lg', color: 'border-default' };
+```
+
+| Member    | Type             | Behavior when omitted                                                                    |
+| --------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| `sides`   | `BorderSides`    | All four sides when visible is true. Any subset, including an empty array, is supported. |
+| `visible` | `boolean`        | Preserve the component's border visibility.                                              |
+| `width`   | `BorderWidthKey` | Preserve component thickness, or use the shared width when visible is true.              |
+| `style`   | `BorderStyleKey` | Preserve the component's line style, or use the shared style when visible is true.       |
+| `radius`  | `RadiusKey`      | Preserve component corners.                                                              |
+| `color`   | `Color`          | Preserve semantic state colors, or use `border-default` when visible is true.            |
+
+`BorderWidthKey` and `BorderStyleKey` derive from generated `BORDER_WIDTH_VALUES` and `BORDER_STYLE_VALUES`; `RadiusKey` derives from `RADIUS_VALUES`. The Sass
+maps in `core/styles/_variables.scss` are their source of truth. The token generator runs during builds and emits the constants and catalog alongside CSS
+variables `--bx-border-width-<key>` and `--bx-border-style-<key>`. Widths range from `'0'` to `'4'`; their defaults use matching pixel thicknesses. Styles cover
+standard CSS border line styles. Radius keys use the existing named scale. Applications can override these live CSS tokens through the existing theme system.
+
+Select edges with `sides: ['left', 'bottom']`; use any subset of `top`, `right`, `bottom` and `left`, in any order. An empty array paints no edges. These are
+physical edges in both LTR and RTL layouts. `visible: true` with omitted sides selects all four.
+
+For a clearly visible Playground demonstration, use `{ visible: true, width: '2', style: 'solid', color: 'border-brand', radius: 'lg', sides: 'all' }`. A width
+of `'1'` on only `['top']` uses a subtle one-pixel theme border; it does not outline the remaining edges. These example settings are not new defaults.
+
+False visibility takes precedence over width and removes border space. Explicit color overrides replace state-dependent border colors; omit color to retain
+those colors. Focus outlines remain independent. `none` and `pill` radii disable corner smoothing to preserve their silhouettes. Overrides apply only to the
+component's main surface, not projected or nested controls. Width changes can affect layout; inset fields gain a complete border when visibility is enabled.
+
+Import `BxBorderDirective` for a native element and bind `[bxBorder]="border"`. It applies the same contract without a component wrapper. Replacing or clearing
+a configuration updates mounted surfaces; clearing restores stylesheet defaults. Modal patches merge border members, retain omitted members and clear all border
+overrides with `border: null`. Component input replacements replace the complete configuration. Arbitrary CSS strings are intentionally excluded from this API;
+existing documented CSS variables remain available for application-specific values.

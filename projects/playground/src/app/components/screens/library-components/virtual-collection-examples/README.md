@@ -29,4 +29,5 @@ load-more examples cover remote request orchestration separately.
 
 ## Playground
 
-Open `/components/virtual-collection`. Icons and Tokens provide progressive rendering integrations with this same infrastructure.
+Open `/components/virtual-collection`. Icons virtualizes its complete filtered name list, while Tokens combines virtualization with progressive local rendering.
+Both use this same infrastructure.

@@ -208,6 +208,14 @@
     border-color: var(--bx-glass-edge);
 }
 
+.bx-slide-toggle-track:not([data-bx-toggle-lifted]) > .bx-slide-toggle-thumb[data-bx-refraction] {
+    /* IMPORTANT: The resting thumb paints with its rail and scrolls with it. The prepared lens is visible only during lift. */
+    --bx-refraction-layer-visibility: hidden;
+
+    background: var(--bx-glass-opaque-surface) !important;
+    backdrop-filter: none;
+}
+
 :host-context(.high-contrast) .bx-slide-toggle-track.is-checked .bx-slide-toggle-thumb,
 :host-context(.bx-high-contrast-scope) .bx-slide-toggle-track.is-checked .bx-slide-toggle-thumb {
     --bx-glass-opaque-surface: var(--bx-on-accent);

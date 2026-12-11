@@ -127,3 +127,15 @@ Open `/components/layout/page-container` to change the title, description, bread
 Choose three nestings to inspect hidden ancestors. The footer action reports its result. `/components/layout` groups Page container, Content container, Stack
 layout, Grid layout, and Divider. Existing `/components/container`, `/components/stack`, `/components/grid`, and `/components/divider` URLs redirect to their
 layout destinations.
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-page-container [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

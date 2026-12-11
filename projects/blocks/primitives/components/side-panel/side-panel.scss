@@ -12,9 +12,6 @@
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow: visible;
-    transition:
-        flex-basis var(--bx-panel-duration, 175ms) #{motion-easing(smooth)},
-        inline-size var(--bx-panel-duration, 175ms) #{motion-easing(smooth)};
 }
 
 .panel-layer {

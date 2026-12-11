@@ -18,11 +18,12 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IconName } from '@filip.mazev/blocks/icons';
 import type { ITagPalette } from '@primitives/interfaces/itag-palette.interface';
 
-import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxGlassLightingService, BxSurfaceDirective, IBxGlassLight } from '@filip.mazev/blocks/effects';
 import { getGlassLightRoot } from '@filip.mazev/blocks/effects/runtime';
 import { Icon } from '@filip.mazev/blocks/icons';
@@ -33,7 +34,7 @@ import { AlertAnnouncement, AlertTone } from '@primitives/types/alert.types';
 
 @Component({
   selector: 'bx-alert, bx-banner',
-  imports: [Icon, BxSurfaceDirective],
+  imports: [BxBorderDirective, Icon, BxSurfaceDirective],
   templateUrl: './alert.html',
   styleUrl: './alert.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +65,8 @@ export class Alert {
   protected readonly resolvedMessage: Signal<string> = computed(() => resolveText(this.message(), this.i18n));
   protected readonly resolvedDismissLabel: Signal<string> = computed(() => resolveText(this.dismissLabel(), this.i18n));
 
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Semantic intent of the inline alert, affecting its icon, colors, and presentation. Defaults to `'default'`. */
   public readonly tone: InputSignal<AlertTone> = input<AlertTone>('default');
   /** Shared glass material policy. Defaults to 'auto'; 'off' uses an opaque surface. Reduced transparency always takes precedence. */

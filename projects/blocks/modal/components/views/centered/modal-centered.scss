@@ -50,6 +50,7 @@
 }
 
 .centered-modal-content-wrapper {
+    overscroll-behavior: contain;
     pointer-events: auto;
     min-inline-size: 0;
     min-block-size: 0;

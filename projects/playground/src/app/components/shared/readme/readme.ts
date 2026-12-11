@@ -1,9 +1,10 @@
 import type { InputSignal, Signal } from '@angular/core';
 
-import { ChangeDetectionStrategy, Component, computed, DOCUMENT, HostListener, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, DOCUMENT, HostListener, inject, input, signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { DOCUMENTATION, DOCUMENTATION_ALIASES } from '@playground/generated/documentation';
+import { CatalogBrowserService } from '@playground/services/catalog-browser.service';
 
 @Component({
   selector: 'app-readme',
@@ -14,6 +15,10 @@ import { DOCUMENTATION, DOCUMENTATION_ALIASES } from '@playground/generated/docu
 export class Readme {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly catalogBrowserService = inject(CatalogBrowserService);
+
+  protected readonly catalogError: WritableSignal<string> = signal('');
 
   protected readonly readmeContent: Signal<string> = computed(() => {
     const requested = this.path().replace(/^\/+/, '');
@@ -42,6 +47,16 @@ export class Readme {
     if (destination.origin !== base.origin || !destination.pathname.startsWith(base.pathname)) return;
 
     const route = destination.pathname.slice(base.pathname.length);
+
+    if (route === 'tokens' || route === 'icons') {
+      event.preventDefault();
+      this.catalogError.set('');
+      void this.catalogBrowserService.openLink(destination, route, anchor).catch(() => {
+        if (!this.destroyRef.destroyed) this.catalogError.set('Could not open the catalog. Try the link again.');
+      });
+
+      return;
+    }
 
     if (
       !/^(?:home|glass|appearance|installation|studio(?:\/new-project)?|utilities(?:\/[^/?#]+)?|components(?:\/[^/?#]+)?|release-notes(?:\/[^/?#]+)?|modal|toastr|tokens|icons|icon-catalog)\/?$/.test(

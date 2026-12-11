@@ -1,5 +1,12 @@
 @if (!isBottomSheetModalActive()) {
-    <div bxSurface bxSurfaceGlassiness="auto" data-bx-light-scope [ngClass]="modalClasses()" [id]="id() ?? ''" [style.--anim-duration.ms]="animationDuration()">
+    <div
+        bxSurface
+        bxSurfaceGlassiness="auto"
+        data-bx-light-scope
+        [bxBorder]="config()?.style?.border ?? undefined"
+        [ngClass]="modalClasses()"
+        [id]="id() ?? ''"
+        [style.--anim-duration.ms]="animationDuration()">
         <div
             class="side-modal-inner-content-container"
             [class]="config() && config()?.style?.wrapperClasses ? config()?.style?.wrapperClasses : ''"

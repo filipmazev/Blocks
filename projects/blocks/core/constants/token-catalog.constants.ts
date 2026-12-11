@@ -1056,6 +1056,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: ['.blocks-catalog-theme'],
     sources: [
       'global',
+      'projects/blocks/core/directives/border/border.directive.ts',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
@@ -1145,6 +1146,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [':root', ':where(.high-contrast, .bx-high-contrast-scope)'],
     sources: [
       'global',
+      'projects/blocks/core/directives/border/border.directive.ts',
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
@@ -1182,6 +1184,136 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/primitives/components/tooltip/tooltip.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
     ]
+  },
+  {
+    name: '--bx-border-style-dashed',
+    reference: 'var(--bx-border-style-dashed)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['dashed'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-dotted',
+    reference: 'var(--bx-border-style-dotted)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['dotted'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-double',
+    reference: 'var(--bx-border-style-double)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['double'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-groove',
+    reference: 'var(--bx-border-style-groove)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['groove'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-hidden',
+    reference: 'var(--bx-border-style-hidden)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['hidden'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-inset',
+    reference: 'var(--bx-border-style-inset)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['inset'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-none',
+    reference: 'var(--bx-border-style-none)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['none'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-outset',
+    reference: 'var(--bx-border-style-outset)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['outset'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-ridge',
+    reference: 'var(--bx-border-style-ridge)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['ridge'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-style-solid',
+    reference: 'var(--bx-border-style-solid)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['solid'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
   },
   {
     name: '--bx-border-subtle',
@@ -1246,6 +1378,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [':root', ':where(.high-contrast, .bx-high-contrast-scope)'],
     sources: [
       'global',
+      'projects/blocks/core/directives/border/border.directive.ts',
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
@@ -1286,6 +1419,71 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/primitives/components/tooltip/tooltip.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
     ]
+  },
+  {
+    name: '--bx-border-width-0',
+    reference: 'var(--bx-border-width-0)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['0px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-width-1',
+    reference: 'var(--bx-border-width-1)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['1px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-width-2',
+    reference: 'var(--bx-border-width-2)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['2px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-width-3',
+    reference: 'var(--bx-border-width-3)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['3px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
+  },
+  {
+    name: '--bx-border-width-4',
+    reference: 'var(--bx-border-width-4)',
+    category: 'borders',
+    group: 'Border geometry',
+    kind: 'value',
+    scope: 'global',
+    themeEditable: true,
+    defaults: ['4px'],
+    fallbacks: [],
+    selectors: [':root'],
+    sources: ['global']
   },
   {
     name: '--bx-breadcrumb-action-padding',
@@ -1562,7 +1760,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['var(--bx-border-width, 1px)'],
+    defaults: ['var(--bx-surface-border-width, var(--bx-border-width, 1px))'],
     fallbacks: [],
     selectors: [':host(.bx-btn-hold)'],
     sources: ['projects/blocks/forms/components/button/button.scss']
@@ -1773,7 +1971,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['var(--bx-button-capsule-radius, var(--bx-rounded-pill, 9999px))', 'var(--bx-rounded-pill, 9999px)'],
     fallbacks: ['0.5rem', 'var(--bx-rounded-md, 0.5rem)'],
     selectors: [':host(.bx-btn-capsule)', ':host.bx-btn-extended-fab', ':host.bx-btn-fab', ':host.bx-btn-icon', ':host.bx-btn-mini-fab'],
-    sources: ['projects/blocks/forms/components/button/button.scss']
+    sources: ['projects/blocks/forms/components/button/button.scss', 'projects/blocks/forms/components/button/button.ts']
   },
   {
     name: '--bx-calendar-cell-size',
@@ -6422,8 +6620,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: [
       '0px',
-      'calc(clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px))) / 2)) - 1px * sqrt(max(0, pow(clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px))) / 2)) / 1px, 2) - pow(max(0px, var(--bx-button-content-envelope) / 2 - (max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px))) / 2) - clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-border-width, 1px))) / 2)))) / 1px, 2))))',
-      'calc(max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * var(--bx-border-width, 1px)) / 2) - 1px * sqrt(max(0, pow(max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * var(--bx-border-width, 1px)) / 2) / 1px, 2) - pow(max(0px, var(--bx-button-content-envelope) / 2) / 1px, 2))))'
+      'calc(clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-surface-border-width, var(--bx-border-width, 1px)))) / 2)) - 1px * sqrt(max(0, pow(clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-surface-border-width, var(--bx-border-width, 1px)))) / 2)) / 1px, 2) - pow(max(0px, var(--bx-button-content-envelope) / 2 - (max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-surface-border-width, var(--bx-border-width, 1px)))) / 2) - clamp(0px, var(--bx-button-radius, 0.5rem), max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * (var(--bx-button-padding-block) + var(--bx-surface-border-width, var(--bx-border-width, 1px)))) / 2)))) / 1px, 2))))',
+      'calc(max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * var(--bx-surface-border-width, var(--bx-border-width, 1px))) / 2) - 1px * sqrt(max(0, pow(max(0px, max(var(--bx-button-min-block-size), var(--bx-button-content-envelope) + 2 * var(--bx-surface-border-width, var(--bx-border-width, 1px))) / 2) / 1px, 2) - pow(max(0px, var(--bx-button-content-envelope) / 2) / 1px, 2))))'
     ],
     fallbacks: [],
     selectors: [':host.bx-btn-extended-fab', ':host.bx-btn-filled', ':host.bx-btn-tonal'],
@@ -8100,6 +8298,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-glass-environment-sampling',
+    reference: 'var(--bx-glass-environment-sampling)',
+    category: 'effects',
+    group: 'Glass and appearance',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/effects/runtime/classes/ambient-sampler.ts']
+  },
+  {
     name: '--bx-glass-environment-spread',
     reference: 'var(--bx-glass-environment-spread)',
     category: 'effects',
@@ -8682,6 +8893,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host([data-variant=segments]) .marker'
     ],
     sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/autocomplete/autocomplete.scss',
       'projects/blocks/forms/components/button/button.scss',
@@ -9656,7 +9868,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [
-      'max(0px, var(--bx-glass-radius) - (calc(var(--bx-menu-padding-inline, var(--bx-menu-padding, var(--bx-space-1, 0.25rem))) + var(--bx-border-width, 1px)))) /\n      max(0px, var(--bx-glass-radius) - (calc(var(--bx-menu-padding-block, var(--bx-menu-padding, var(--bx-space-1, 0.25rem))) + var(--bx-border-width, 1px))))'
+      'max(0px, var(--bx-glass-radius) - (calc(var(--bx-menu-padding-inline, var(--bx-menu-padding, var(--bx-space-1, 0.25rem))) + var(--bx-surface-border-width, var(--bx-border-width, 1px))))) /\n      max(0px, var(--bx-glass-radius) - (calc(var(--bx-menu-padding-block, var(--bx-menu-padding, var(--bx-space-1, 0.25rem))) + var(--bx-surface-border-width, var(--bx-border-width, 1px)))))'
     ],
     fallbacks: ['max(0px, var(--bx-menu-radius, var(--bx-glass-radius, 0.75rem)) - (calc(var(--bx-menu-padding, 0.25rem) + var(--bx-border-width, 1px))))'],
     selectors: ['.bx-menu-wrapper'],
@@ -10836,6 +11048,24 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: ['projects/blocks/primitives/components/side-panel/side-panel.scss']
   },
   {
+    name: '--bx-panel-refraction-treatment',
+    reference: 'var(--bx-panel-refraction-treatment)',
+    category: 'components',
+    group: 'Component \u00B7 panel',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['frost'],
+    selectors: [],
+    sources: [
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
+  },
+  {
     name: '--bx-panel-rendered-width',
     reference: 'var(--bx-panel-rendered-width)',
     category: 'components',
@@ -11601,8 +11831,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['hidden'],
     fallbacks: ['inherit'],
-    selectors: ['.bx-tab-selection:not([data-bx-tab-lens-active])'],
-    sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/tabs/tabs.scss']
+    selectors: [
+      '.bx-slide-toggle-track:not([data-bx-toggle-lifted]) > .bx-slide-toggle-thumb[data-bx-refraction]',
+      '.bx-tab-selection:not([data-bx-tab-lens-active])'
+    ],
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
+      'projects/blocks/primitives/components/tabs/tabs.scss'
+    ]
   },
   {
     name: '--bx-refraction-magnification',
@@ -11937,6 +12174,25 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: [],
     selectors: ['[data-bx-refraction]'],
     sources: ['projects/blocks/effects/effects.scss', 'projects/blocks/effects/runtime/helpers/reflection-filter.helpers.ts']
+  },
+  {
+    name: '--bx-refraction-treatment',
+    reference: 'var(--bx-refraction-treatment)',
+    category: 'effects',
+    group: 'Refraction',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: ['initial', 'var(--bx-panel-refraction-treatment, frost)'],
+    fallbacks: [],
+    selectors: ['.bx-drawer', '.bx-drawer > *', '.panel-surface', '.panel-surface > *', '[data-bx-surface]', '[data-bx-surface] > *'],
+    sources: [
+      'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
   },
   {
     name: '--bx-resize-grip-background',
@@ -14176,6 +14432,77 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['0.125rem', '0.25rem', '0.5rem'],
     selectors: [],
     sources: ['projects/blocks/navigation/components/stepper/stepper.scss']
+  },
+  {
+    name: '--bx-surface-border-bottom-width',
+    reference: 'var(--bx-surface-border-bottom-width)',
+    category: 'components',
+    group: 'Component \u00B7 surface',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+  },
+  {
+    name: '--bx-surface-border-left-width',
+    reference: 'var(--bx-surface-border-left-width)',
+    category: 'components',
+    group: 'Component \u00B7 surface',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+  },
+  {
+    name: '--bx-surface-border-right-width',
+    reference: 'var(--bx-surface-border-right-width)',
+    category: 'components',
+    group: 'Component \u00B7 surface',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+  },
+  {
+    name: '--bx-surface-border-top-width',
+    reference: 'var(--bx-surface-border-top-width)',
+    category: 'components',
+    group: 'Component \u00B7 surface',
+    kind: 'value',
+    scope: 'runtime',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: [],
+    selectors: [],
+    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+  },
+  {
+    name: '--bx-surface-border-width',
+    reference: 'var(--bx-surface-border-width)',
+    category: 'components',
+    group: 'Component \u00B7 surface',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['var(--bx-border-width, 1px)'],
+    selectors: [],
+    sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
+      'projects/blocks/forms/components/button/button.scss',
+      'projects/blocks/primitives/components/card/card.scss',
+      'projects/blocks/primitives/components/chip/chip.scss',
+      'projects/blocks/primitives/components/menu/menu.scss'
+    ]
   },
   {
     name: '--bx-swipe-action-height',

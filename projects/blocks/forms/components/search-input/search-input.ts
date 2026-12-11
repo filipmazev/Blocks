@@ -2,7 +2,9 @@ import type { InputSignal, OutputEmitterRef, Signal, WritableSignal } from '@ang
 
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 
-import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+import { BX_I18N, BxBorderDirective, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective, VisualTransition } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { LoadingSpinner, TooltipDirective, TruncateDirective, TruncatedTextPipe } from '@filip.mazev/blocks/primitives';
@@ -16,6 +18,7 @@ import { ISearchRetryConfig } from '@forms/interfaces/isearch-retry-config.inter
 @Component({
   selector: 'bx-search-input',
   imports: [
+    BxBorderDirective,
     FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
@@ -54,6 +57,8 @@ export class SearchInput extends BxValueControl<string> {
   protected readonly searchDescribedBy: Signal<string> = computed(() => `${this.describedBy()} ${this.controlId()}-search-status`);
   protected readonly isCompact: Signal<boolean> = computed(() => !!this.label() || this.compact());
 
+  /** Optional token-based border and corner overrides for the main surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Accessible name of the clear-value action; supports shared translation keys. Defaults to `'Clear search'`. */
   public readonly clearLabel: InputSignal<ResolvableText> = input<ResolvableText>('Clear search');
   /** Native browser autocomplete hint forwarded to the underlying text input. Defaults to `'off'`. */

@@ -2,15 +2,17 @@ import type { InputSignal, InputSignalWithTransform, OutputEmitterRef, Signal, W
 
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, input, output, signal } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 
-import { BX_I18N, Color, ResolvableText, resolveText, resolveTokenToCssVar } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, Color, ResolvableText, resolveText, resolveTokenToCssVar } from '@filip.mazev/blocks/core';
 import { injectComponentSurface } from '@filip.mazev/blocks/effects';
 
 import { CARD_NESTED_ACTION_SELECTOR } from '@primitives/constants/card.constants';
 import { CardVariant } from '@primitives/types/card.types';
 
 @Component({
+  hostDirectives: [{ directive: BxBorderDirective, inputs: ['bxBorder: borderConfig'] }],
   selector: 'bx-card, button[bx-card]',
   templateUrl: './card.html',
   styleUrl: './card.scss',
@@ -39,6 +41,7 @@ import { CardVariant } from '@primitives/types/card.types';
   }
 })
 export class Card {
+  private readonly bxBorderDirective = inject(BxBorderDirective);
   private readonly i18n = inject(BX_I18N, { optional: true });
   private readonly nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -68,6 +71,8 @@ export class Card {
   /** Whether edits are blocked while preserving focus and enabled presentation; combines readonly and readOnly inputs. */
   public readonly isReadonly: Signal<boolean> = computed(() => this.readonly() || this.readOnly());
 
+  /** Shared border overrides exposed by the host surface directive. Omission preserves the component presentation. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = this.bxBorderDirective.bxBorder;
   /** Heading text displayed by the component; supports shared translation keys where configurable. Optional; omission leaves the value undefined. */
   public readonly title: InputSignal<ResolvableText | undefined> = input<ResolvableText | undefined>(undefined);
   /** Supporting text displayed beneath the card title. Optional; omission leaves the value undefined. */

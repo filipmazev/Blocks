@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output, Te
 
 import type { IModalCenteredModalClassesState } from '@modal/interfaces/imodal-centered-modal-classes-state.interface';
 
-import { BX_I18N, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, RADIUS_VALUES, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 
@@ -18,7 +18,7 @@ import { ModalCloseMode } from '@modal/types/modal.types';
 
 @Component({
   selector: 'bx-modal-centered',
-  imports: [BxSurfaceDirective, NgTemplateOutlet, NgClass, ModalBottomSheet, ModalBanner, ModalBackdrop, Icon],
+  imports: [BxBorderDirective, BxSurfaceDirective, NgTemplateOutlet, NgClass, ModalBottomSheet, ModalBanner, ModalBackdrop, Icon],
   templateUrl: './modal-centered.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './modal-centered.scss'
@@ -26,6 +26,11 @@ import { ModalCloseMode } from '@modal/types/modal.types';
 export class ModalCentered<D = unknown, R = unknown> implements IModalView<D, R> {
   private readonly i18n = inject(BX_I18N, { optional: true });
 
+  protected readonly frameRadius: Signal<string | null> = computed(() => {
+    const radius = this.config()?.style?.border?.radius;
+
+    return radius !== undefined ? `var(--bx-rounded-${radius}, ${RADIUS_VALUES[radius]})` : null;
+  });
   protected readonly resolvedCloseLabel: Signal<string> = computed(() => resolveText(this.config()?.closeLabel ?? 'Close dialog', this.i18n));
 
   /** Resolved CSS classes for the modal layout, wrapper, and animation state. */

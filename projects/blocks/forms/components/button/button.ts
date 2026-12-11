@@ -18,13 +18,14 @@ import {
   viewChild
 } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { IBxGlassLight } from '@filip.mazev/blocks/effects';
 import type { GlassinessMode, ISpringMotion, IVisualPresence } from '@filip.mazev/blocks/effects/runtime';
 import type { IConfirmButtonConfig } from '@forms/interfaces/iconfirm-button-config.interface';
 import type { ICopyButtonConfig } from '@forms/interfaces/icopy-button-config.interface';
 import type { ButtonType } from '@forms/types/button-action.types';
 
-import { BX_I18N, BxA11yService, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxA11yService, BxBorderDirective, RADIUS_VALUES, resolveText } from '@filip.mazev/blocks/core';
 import { BxGlassLightingService, BxSurfaceDirective, BxVisualPresenceDirective, injectComponentSurface } from '@filip.mazev/blocks/effects';
 import { createSpringMotion, createVisualPresence, MOTION_PRESETS, paintMotionStyles } from '@filip.mazev/blocks/effects/runtime';
 import { Icon } from '@filip.mazev/blocks/icons';
@@ -40,6 +41,7 @@ import { ButtonActionService } from '@forms/services/button-action.service';
 import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types';
 
 @Component({
+  hostDirectives: [{ directive: BxBorderDirective, inputs: ['bxBorder: borderConfig'] }],
   selector: 'bx-button, button[bx-button], a[bx-button]',
   standalone: true,
   imports: [LoadingSpinner, BxVisualPresenceDirective, Icon, BxSurfaceDirective],
@@ -48,6 +50,7 @@ import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types
   styleUrl: './button.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    '[style.--bx-button-radius]': 'configuredRadius()',
     '[class]': '"bx-btn bx-btn-" + variant() + " bx-btn-color-" + color()',
     '[class.bx-btn-hold]': 'buttonActionService.requiresHold()',
     '[class.bx-btn-succeeded]': 'buttonActionService.succeeded()',
@@ -66,6 +69,7 @@ import { ButtonColor, ButtonShape, ButtonVariant } from '@forms/types/form.types
   }
 })
 export class Button {
+  private readonly bxBorderDirective = inject(BxBorderDirective);
   private readonly bxA11yService = inject(BxA11yService);
   private readonly i18n = inject(BX_I18N, { optional: true });
   private readonly bxGlassLightingService = inject(BxGlassLightingService);
@@ -96,6 +100,11 @@ export class Button {
   private readonly markedVisuals: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = contentChildren(IconContentDirective, { read: ElementRef });
   private readonly buttonIconVisuals: Signal<readonly ElementRef<HTMLElement | SVGElement>[]> = contentChildren(ButtonIconDirective, { read: ElementRef });
 
+  protected readonly configuredRadius: Signal<string | null> = computed(() => {
+    const radius = this.bxBorderDirective.bxBorder()?.radius;
+
+    return radius !== undefined ? `var(--bx-rounded-${radius}, ${RADIUS_VALUES[radius]})` : null;
+  });
   protected readonly holdingText: Signal<string | undefined> = computed(() => {
     const text = this.buttonActionService.config().holdingText;
 
@@ -133,6 +142,8 @@ export class Button {
   /** Whether disabled, loading or action cooldown state blocks the button's native activation. */
   public readonly isDisabled: Signal<boolean> = computed(() => this.disabled() || this.loading() || this.buttonActionService.succeeded());
 
+  /** Shared border overrides exposed by the host surface directive. Omission preserves the component presentation. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = this.bxBorderDirective.bxBorder;
   /** Behavior independent of visual variant and native HTML type. Defaults to default. Copy uses copied/copyFailed; confirmation uses confirmed. */
   public readonly buttonType: InputSignal<ButtonType> = input<ButtonType>('default');
   /** Complete clipboard behavior, icon, cooldown and optional toast configuration. Instance settings override BX_BUTTON_DEFAULTS.copy. */

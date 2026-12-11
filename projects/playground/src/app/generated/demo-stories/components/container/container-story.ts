@@ -16,8 +16,8 @@ import { Container } from '@filip.mazev/blocks/primitives';
   styleUrl: '../../../../components/shared/demo-workbench/demo-preview.scss'
 })
 export class ContainerStory {
-  public readonly args: InputSignal<Pick<DemoInputs<Container>, 'size' | 'landmark' | 'ariaLabel'> & { content: string }> = input.required<
-    Pick<DemoInputs<Container>, 'size' | 'landmark' | 'ariaLabel'> & { content: string }
+  public readonly args: InputSignal<Pick<DemoInputs<Container>, 'borderConfig' | 'size' | 'landmark' | 'ariaLabel'> & { content: string }> = input.required<
+    Pick<DemoInputs<Container>, 'borderConfig' | 'size' | 'landmark' | 'ariaLabel'> & { content: string }
   >();
 
   public readonly action: OutputEmitterRef<IDemoAction> = output<IDemoAction>();

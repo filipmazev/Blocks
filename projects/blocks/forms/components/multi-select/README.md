@@ -196,3 +196,15 @@ Options also support leading/trailing visual templates and per-row swipe command
 
 Default option labels use a single line with ellipsis. With `tooltipOnTruncate` enabled, clipped labels show their full text on hover, keyboard focus or touch
 long-press. Custom `optionTemplate` content retains control of wrapping and overflow.
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-multi-select [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

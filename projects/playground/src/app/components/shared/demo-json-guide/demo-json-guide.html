@@ -1,0 +1,88 @@
+<bx-collapsible [title]="'JSON reference: ' + property().binding" [headingLevel]="4" [(expanded)]="expanded">
+    @if (expanded()) {
+        <div class="json-guide">
+            @if (catalogError()) {
+                <p role="alert">{{ catalogError() }}</p>
+            }
+            <p>{{ property().description }}</p>
+            <p><strong>Accepted value:</strong> {{ summary() }}</p>
+            @for (reference of references(); track reference.type) {
+                <a [href]="referenceHref(reference)" [attr.aria-busy]="catalogBrowserService.loading()" (click)="browse($event, reference)"
+                    >Browse {{ reference.label }}</a
+                >
+            }
+            <p>
+                <strong>Default:</strong> <code>{{ property().defaultExpression }}</code>
+            </p>
+            @if (property().optional) {
+                <p>Leave the editor empty to omit this value. JSON uses double quotes and does not support comments, trailing commas or undefined.</p>
+            } @else {
+                <p>JSON uses double quotes and does not support comments, trailing commas or undefined.</p>
+            }
+            @if (example(); as json) {
+                <div class="example-actions">
+                    <strong>Structure example</strong>
+                    <button bx-button type="button" variant="tonal" buttonType="copy" [copyConfig]="{ text: json, toast: true }">Copy JSON</button>
+                    @if (editable()) {
+                        <button bx-button type="button" variant="tonal" (click)="useExample.emit(json)">Use example</button>
+                    }
+                </div>
+                <p>Sample values illustrate the structure. Review them for your application; this is not a complete defaults object.</p>
+                <pre tabindex="0" [attr.aria-label]="property().binding + ' JSON example'"><code>{{ json }}</code></pre>
+            } @else {
+                <p>
+                    A complete JSON example cannot be inferred safely. Use the field reference and the component's Angular examples for required templates or
+                    callbacks.
+                </p>
+            }
+            @if (fields().length) {
+                <bx-input-field label="Find a JSON field" subscriptSizing="dynamic" [value]="search()" (valueChange)="search.set($event?.toString() ?? '')" />
+                <div class="field-scroll" tabindex="0" role="region" [attr.aria-label]="property().binding + ' JSON fields'">
+                    <table>
+                        <caption>
+                            Nested fields for
+                            {{
+                                property().binding
+                            }}. [] identifies array items; [key] identifies a record entry. Union alternatives may require different fields.
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Field</th>
+                                <th scope="col">Requirement</th>
+                                <th scope="col">Type and allowed values</th>
+                                <th scope="col">Purpose and defaults</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (field of filteredFields(); track $index) {
+                                <tr>
+                                    <th scope="row">
+                                        <code>{{ field.path }}</code>
+                                    </th>
+                                    <td>{{ field.required ? 'Required in this object shape' : 'Optional' }}</td>
+                                    <td>
+                                        <code>{{ field.type }}</code>
+                                        <div class="allowed-values">{{ field.values }}</div>
+                                        @for (reference of field.references; track reference.type) {
+                                            <a
+                                                [href]="referenceHref(reference)"
+                                                [attr.aria-busy]="catalogBrowserService.loading()"
+                                                (click)="browse($event, reference)"
+                                                >Browse {{ reference.label }}</a
+                                            >
+                                        }
+                                    </td>
+                                    <td>{{ field.description || 'No additional field description is declared. See the component usage examples.' }}</td>
+                                </tr>
+                            } @empty {
+                                <tr>
+                                    <td colspan="4">No fields match this search.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</bx-collapsible>

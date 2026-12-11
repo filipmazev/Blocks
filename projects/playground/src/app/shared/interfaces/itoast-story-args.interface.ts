@@ -1,8 +1,11 @@
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { GlassinessMode, GlassQuality } from '@filip.mazev/blocks/effects/runtime';
 import type { IconName } from '@filip.mazev/blocks/icons';
 import type { SimpleToastType, ToastPosition } from '@filip.mazev/blocks/toastr';
 
 export interface IToastStoryArgs {
+  /** Shared token-based border configuration, applied when opening or patching the overlay. */
+  borderConfig?: IBorderConfig;
   /** Placement for the next notification. Existing notifications keep their position. */
   position: ToastPosition;
   /** Material refraction policy for the next toast. */

@@ -19,6 +19,7 @@ export class SearchInputStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<SearchInput>,
+      | 'borderConfig'
       | 'clearLabel'
       | 'autocomplete'
       | 'loadError'
@@ -62,6 +63,7 @@ export class SearchInputStory {
   > = input.required<
     Pick<
       DemoInputs<SearchInput>,
+      | 'borderConfig'
       | 'clearLabel'
       | 'autocomplete'
       | 'loadError'

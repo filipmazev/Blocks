@@ -24,7 +24,18 @@ import {
   ViewContainerRef
 } from '@angular/core';
 
-import { BX_I18N, BxA11yService, inheritOverlayTheme, ResolvableText, resolveText, ScrollLockService, uuidv4 } from '@filip.mazev/blocks/core';
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+import {
+  BX_I18N,
+  BxA11yService,
+  BxBorderDirective,
+  inheritOverlayTheme,
+  ResolvableText,
+  resolveText,
+  ScrollLockService,
+  uuidv4
+} from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { createSpringMotion, GestureVelocity, inheritGlassLighting, ISpringMotion, MOTION_PRESETS } from '@filip.mazev/blocks/effects/runtime';
 import { Icon, IconName } from '@filip.mazev/blocks/icons';
@@ -46,7 +57,7 @@ import { BottomDrawerCloseReason, BottomDrawerSize } from '@primitives/types/bot
  */
 @Component({
   selector: 'bx-bottom-drawer',
-  imports: [BxSurfaceDirective, CdkTrapFocus, Icon, LoadingSpinner, NgClass, NgTemplateOutlet],
+  imports: [BxBorderDirective, BxSurfaceDirective, CdkTrapFocus, Icon, LoadingSpinner, NgClass, NgTemplateOutlet],
   templateUrl: './bottom-drawer.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './bottom-drawer.scss'
@@ -86,6 +97,9 @@ export class BottomDrawer {
   protected readonly surfaceOffset: Signal<string> = computed(() =>
     this.isEntering() || this.isClosing() || !this.open() ? '100%' : `${Math.max(0, this.offset())}px`
   );
+
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
 
   /** Whether the drawer is open; supports two-way binding through `[(open)]`. Defaults to `false`. */
   public readonly open: ModelSignal<boolean> = model<boolean>(false);
@@ -329,12 +343,16 @@ export class BottomDrawer {
     overlayRef.updatePosition();
 
     if (modal) {
-      this.scrollLockService.disableScroll(this.lockId, { animationDuration: 0, handleTouchInput: true, mobileOnlyTouchPrevention: true });
+      this.scrollLockService.disableScroll(this.lockId, {
+        containedOverlay: !!overlayRef.backdropElement,
+        handleTouchInput: true,
+        mobileOnlyTouchPrevention: true
+      });
     }
 
     if (modal) {
       overlayRef.keydownEvents().subscribe((event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        if (event.key !== 'Escape' || event.defaultPrevented || pane.closest('[inert]')) return;
 
         event.preventDefault();
         event.stopPropagation();

@@ -13,7 +13,8 @@
     padding-inline-end: spacing(4);
     z-index: z(sticky);
 
-    &[hidden] {
-        display: none;
+    /* IMPORTANT: Keep the floating button's dimensions stable so crossing the threshold can reuse its prepared glass. */
+    &[inert] {
+        visibility: hidden;
     }
 }

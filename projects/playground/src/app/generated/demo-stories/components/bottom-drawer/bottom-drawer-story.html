@@ -1,6 +1,7 @@
 <div class="drawer-scene">
     <button type="button" bx-button variant="tonal" (click)="onAction('openChange', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>
     <bx-bottom-drawer
+        [borderConfig]="args().borderConfig"
         [open]="args().open"
         [animationDuration]="args().animationDuration"
         [modal]="args().modal"

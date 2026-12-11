@@ -83,8 +83,9 @@ variables:
 - `--bx-drawer-body-padding`: body padding.
 - `--bx-drawer-footer-background`, `--bx-drawer-footer-border-color`, `--bx-drawer-handle-color`: footer and handle material.
 
-Reduced transparency and forced colors fall back to the opaque surface. The exit and entrance transitions collapse to zero duration under reduced motion, and
-the drag return uses the shared effects spring rather than a separate physics implementation.
+The drawer shell defaults to tinted frosted glass. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported. Reduced
+transparency and forced colors fall back to the opaque surface. The exit and entrance transitions collapse to zero duration under reduced motion, and the drag
+return uses the shared effects spring rather than a separate physics implementation.
 
 The drawer resolves its border from the local neutral theme token rather than inheriting a focused trigger's material edge. Explicit `panelStyle` overrides
 remain available.
@@ -109,3 +110,17 @@ See the Bottom drawer demo at `/components/bottom-drawer` and the Modal bottom-s
 
 The header accepts projected `bxIconStart` artwork in place of its icon. Heading, busy and close behavior remain owned by the drawer. See the
 [custom icon slot guide](../../directives/icon-content/README.md).
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-bottom-drawer [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.
+
+A drawer isolated by a nested modal ignores Escape until it becomes active again, so dismissing the child preserves the parent drawer and its state.

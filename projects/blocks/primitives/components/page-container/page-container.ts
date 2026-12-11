@@ -2,6 +2,8 @@ import type { InputSignal, Signal } from '@angular/core';
 
 import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
 import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 
 import { BreadcrumbTrail } from '@primitives/components/breadcrumb-trail/breadcrumb-trail';
@@ -33,6 +35,8 @@ export class PageContainer {
 
   protected readonly projectedHeader: Signal<PageHeader | undefined> = contentChild(PageHeader);
 
+  /** Optional token-based border and corner overrides for the main surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Maximum-width preset inherited from Container. Defaults to xl; CSS variables can override its width. */
   public readonly size: InputSignal<ContainerSize> = input<ContainerSize>('xl');
   /** Optional translated section label above the title. Undefined resolves from navigation; empty hides it. */

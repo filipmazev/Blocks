@@ -114,14 +114,17 @@ function propertiesOf(owner) {
     if (name.startsWith('ng')) continue;
     const call = node.initializer && ts.isCallExpression(node.initializer) ? node.initializer : undefined;
     const initializer = call?.expression.getText() ?? '';
-    const kind = /^(input|model)(\.required)?$/.test(initializer)
-      ? initializer.split('.')[0]
-      : initializer === 'output'
-        ? 'output'
-        : ts.isMethodDeclaration(node)
-          ? 'method'
-          : 'property';
     const type = checker.getTypeOfSymbolAtLocation(symbol, node);
+    const forwardedInput = type.symbol?.name === 'InputSignal' && !/^(input|model)(\.required)?$/.test(initializer);
+    const kind = forwardedInput
+      ? 'input'
+      : /^(input|model)(\.required)?$/.test(initializer)
+        ? initializer.split('.')[0]
+        : initializer === 'output'
+          ? 'output'
+          : ts.isMethodDeclaration(node)
+            ? 'method'
+            : 'property';
     const valueType = kind === 'input' || kind === 'model' ? (type.getCallSignatures()[0]?.getReturnType() ?? type) : type;
     const union = valueType.isUnion() ? valueType.types : [valueType];
     const nonnull = union.filter((item) => !(item.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)));
@@ -132,7 +135,7 @@ function propertiesOf(owner) {
     const number = nonnull.every((item) => item.flags & ts.TypeFlags.NumberLike || (item.isStringLiteral() && /^\d+$/.test(item.value)));
     const boolean = nonnull.every((item) => item.flags & ts.TypeFlags.BooleanLike);
     const required = initializer.endsWith('.required');
-    const defaultNode = required ? undefined : call?.arguments[0];
+    const defaultNode = required || forwardedInput ? undefined : call?.arguments[0];
     const defaultValue = literal(defaultNode);
     const setting = call?.arguments[required ? 0 : 1];
     const alias = setting && ts.isObjectLiteralExpression(setting) ? setting.properties.find((property) => property.name?.getText() === 'alias') : undefined;
@@ -190,7 +193,68 @@ async function write(target, source, typescript = true) {
   await writeFile(file, formatted);
 }
 
-function valueSchema(type, seen = new Set()) {
+function borderSidesSchema() {
+  return {
+    kind: 'union',
+    choices: [
+      { kind: 'undefined' },
+      { kind: 'literal', value: 'all' },
+      { kind: 'array', item: { kind: 'enum', values: ['top', 'right', 'bottom', 'left'] }, unique: true }
+    ]
+  };
+}
+
+function declaredJsonExample(type) {
+  const tag = (type.aliasSymbol ?? type.symbol)?.getJsDocTags(checker).find((tag) => tag.name === 'example');
+  if (!tag?.text) return undefined;
+  try {
+    return JSON.parse(ts.displayPartsToString(tag.text));
+  } catch {
+    // Angular and TypeScript examples are not JSON editor samples.
+    return undefined;
+  }
+}
+
+function tokenSchemaExamples(schema) {
+  if (schema.kind === 'enum') return schema.values.slice(0, 2);
+  if (schema.kind === 'literal' && (typeof schema.value === 'string' || typeof schema.value === 'number')) return [schema.value];
+  if (schema.kind === 'union') return [...new Set(schema.choices.flatMap(tokenSchemaExamples))].slice(0, 2);
+  return [];
+}
+
+function valueSchema(type, seen = new Set(), declaration) {
+  const schema = structuralValueSchema(type, seen, declaration);
+  const nodes = declaration && ts.isUnionTypeNode(declaration) ? [...declaration.types] : declaration ? [declaration] : [];
+  const names = nodes.map((node) => {
+    if (!ts.isTypeReferenceNode(node) || node.typeArguments?.length) return undefined;
+    let symbol = checker.getSymbolAtLocation(node.typeName);
+    if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    return symbol?.name ?? node.typeName.getText();
+  });
+  const name =
+    names.find((name) => tokenReferences[name]) ??
+    [type.aliasSymbol?.name, ...checker.typeToString(type).split(/\s*\|\s*/)].find((name) => tokenReferences[name]);
+  const reference = tokenReferences[name];
+  if (!reference) return schema;
+  const alternatives = nodes
+    .filter((node, index) => !tokenReferences[names[index]] && node.kind !== ts.SyntaxKind.UndefinedKeyword)
+    .map((node) => node.getText());
+  const examples = tokenSchemaExamples(schema);
+  return {
+    ...schema,
+    reference: {
+      ...reference,
+      type: name,
+      description:
+        reference.description +
+        (examples.length ? ` Examples: ${examples.map((value) => JSON.stringify(value)).join(', ')}.` : '') +
+        (alternatives.length ? ` Also accepts ${alternatives.join(' or ')}.` : '')
+    }
+  };
+}
+
+function structuralValueSchema(type, seen = new Set(), declaration) {
+  if (type.aliasSymbol?.name === 'BorderSides') return borderSidesSchema();
   if (seen.has(type) || type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter)) return { kind: 'unknown' };
   const next = new Set([...seen, type]);
   if (type.isUnion()) {
@@ -208,17 +272,43 @@ function valueSchema(type, seen = new Set()) {
   if (type.flags & ts.TypeFlags.Undefined) return { kind: 'undefined' };
   if (type.getCallSignatures().length || ['TemplateRef', 'ElementRef', 'HTMLElement', 'Date', 'RegExp'].includes(type.symbol?.name))
     return { kind: 'unsupported' };
-  if (checker.isArrayType(type) || checker.isTupleType(type)) return { kind: 'array', item: valueSchema(type.getNumberIndexType(), next) };
+  if (checker.isArrayType(type) || checker.isTupleType(type))
+    return {
+      kind: 'array',
+      item: valueSchema(
+        type.getNumberIndexType(),
+        next,
+        declaration && ts.isArrayTypeNode(declaration) ? declaration.elementType : declaration?.typeArguments?.[0]
+      )
+    };
   const members = checker.getPropertiesOfType(type);
   return {
     kind: 'object',
+    example: declaredJsonExample(type),
     properties: Object.fromEntries(
       members.map((member) => [
         member.name,
-        valueSchema(checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration ?? member.declarations?.[0] ?? program.getSourceFiles()[0]), next)
+        member.name === 'sides' && member.valueDeclaration?.parent?.name?.text === 'IBorderConfig'
+          ? borderSidesSchema()
+          : valueSchema(
+              checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration ?? member.declarations?.[0] ?? program.getSourceFiles()[0]),
+              next,
+              member.valueDeclaration?.type
+            )
       ])
     ),
     required: members.filter((member) => !(member.flags & ts.SymbolFlags.Optional)).map((member) => member.name),
+    fields: Object.fromEntries(
+      members.map((member) => [
+        member.name,
+        {
+          type:
+            member.valueDeclaration?.type?.getText() ??
+            checker.typeToString(checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration ?? member.declarations?.[0] ?? program.getSourceFiles()[0])),
+          description: ts.displayPartsToString(member.getDocumentationComment(checker))
+        }
+      ])
+    ),
     additional: type.getStringIndexType() ? valueSchema(type.getStringIndexType(), next) : undefined
   };
 }
@@ -268,7 +358,7 @@ async function serviceStory(entry, recipe) {
     const property = argumentProperty(symbol, checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration), args[symbol.name]);
     if (recipe.json?.includes(property.name)) {
       property.editor = 'json';
-      property.schema = valueSchema(checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration));
+      property.schema = valueSchema(checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration), new Set(), symbol.valueDeclaration?.type);
     }
     return property;
   });
@@ -301,6 +391,7 @@ async function serviceStory(entry, recipe) {
 
 const catalog = await readConstant(catalogPath, 'COMPONENT_EXAMPLES');
 const recipes = await readConstant(recipesPath, 'DEMO_RECIPES');
+const tokenReferences = await readConstant('projects/playground/src/app/shared/constants/demo-token-references.constants.ts', 'DEMO_TOKEN_REFERENCES');
 const stories = [];
 const banner = '// Generated by tools/playground/generate-demo-stories.mjs. Do not edit.\n';
 for (const entry of catalog) {
@@ -334,12 +425,20 @@ for (const entry of catalog) {
   const packageName = recipe.package ?? entry.package;
   const owner = findClass(packageName, symbol);
   const properties = propertiesOf(owner);
+  if (properties.some((property) => property.name === 'borderConfig' && property.kind === 'input')) {
+    recipe.json = [...(recipe.json ?? []), 'borderConfig'];
+    recipe.configFields = { ...recipe.configFields, borderConfig: 'IBorderConfig' };
+  }
   const args = { content: entry.title, ...recipe.args };
   for (const property of properties) {
     if (recipe.json?.includes(property.name)) {
       property.editor = 'json';
       const member = checker.getPropertyOfType(owner.type, property.name);
-      property.schema = valueSchema(checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration).getCallSignatures()[0].getReturnType());
+      property.schema = valueSchema(
+        checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration).getCallSignatures()[0].getReturnType(),
+        new Set(),
+        member.valueDeclaration?.type?.typeArguments?.[0]
+      );
     }
     if (recipe.exclude?.includes(property.name)) property.editor = 'documentation';
     if (property.editor === 'documentation') continue;
@@ -367,6 +466,15 @@ for (const entry of catalog) {
     const childBindings = [];
     const childKeys = [];
     for (const property of childProperties) {
+      if (property.name === 'borderConfig' && property.kind === 'input') {
+        property.editor = 'json';
+        const member = checker.getPropertyOfType(childOwner.type, property.name);
+        property.schema = valueSchema(
+          checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration).getCallSignatures()[0].getReturnType(),
+          new Set(),
+          member.valueDeclaration?.type?.typeArguments?.[0]
+        );
+      }
       const originalName = property.name;
       const originalBinding = property.binding;
       const name = `${prefix}${originalName[0].toUpperCase()}${originalName.slice(1)}`;
@@ -384,6 +492,9 @@ for (const entry of catalog) {
     template = template.replace(`${prefix.toUpperCase()}_BINDINGS`, childBindings.join('\n'));
   }
   for (const [name, typeName] of Object.entries(recipe.configFields ?? {})) {
+    // A complete JSON editor already owns every field in this configuration.
+    if (properties.some((property) => property.name === name && property.editor === 'json')) continue;
+
     const member = checker.getPropertyOfType(owner.type, name);
     const type = member && checker.getTypeOfSymbolAtLocation(member, member.valueDeclaration).getCallSignatures()[0]?.getReturnType();
     if (!type) throw new Error(`Missing configuration ${entry.id}.${name}`);
@@ -403,7 +514,12 @@ for (const entry of catalog) {
         path: [name, field.name],
         group: typeName,
         category: 'Configuration',
-        schema: property.editor === 'json' ? valueSchema(fieldType) : undefined
+        schema:
+          property.editor === 'json'
+            ? name === 'borderConfig' && field.name === 'sides'
+              ? borderSidesSchema()
+              : valueSchema(fieldType, new Set(), field.valueDeclaration?.type)
+            : undefined
       });
     }
   }
@@ -527,6 +643,21 @@ for (const story of stories) {
 }
 const schemaNames = new Map();
 const schemaDeclarations = [];
+for (const story of stories) {
+  const controls = story.properties.filter((property) => property.kind === 'input' || property.kind === 'model');
+  for (const key of ['name', 'binding']) {
+    const seen = new Set();
+    for (const property of story.properties) {
+      if (seen.has(property[key])) throw new Error(`Duplicate ${key} in ${story.id}: ${property[key]}`);
+      seen.add(property[key]);
+    }
+  }
+  for (const property of controls) {
+    if (property.editor === 'json' && controls.some((child) => child.path?.[0] === property.name)) {
+      throw new Error(`Overlapping JSON and field editors in ${story.id}: ${property.name}`);
+    }
+  }
+}
 function schemaReference(schema) {
   const key = JSON.stringify(schema);
   if (schemaNames.has(key)) return schemaNames.get(key);

@@ -23,6 +23,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the main surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'size',
           binding: 'size',
           kind: 'input',
@@ -97,7 +111,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_6
+          schema: schemas.DEMO_SCHEMA_22
         },
         {
           name: 'showBreadcrumbs',
@@ -153,86 +167,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_18
-        },
-        {
-          name: 'breadcrumbConfig.maxVisibleItems',
-          binding: 'breadcrumbConfig.maxVisibleItems',
-          kind: 'input',
-          type: 'number | null | undefined',
-          description:
-            'Maximum visible entries, excluding overflow. Defaults to 3; finite values round down and clamp to 2. Null removes this limit; compact trails still fit their available width.',
-          defaultExpression: '3',
-          defaultValue: 3,
-          editor: 'number',
-          required: false,
-          nullable: true,
-          optional: true,
-          path: ['breadcrumbConfig', 'maxVisibleItems'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.overflowLabel',
-          binding: 'breadcrumbConfig.overflowLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Translatable accessible name of the overflow action and its menu. Defaults to Show hidden breadcrumbs.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'overflowLabel'],
-          group: 'Breadcrumb overflow',
-          category: 'Accessibility'
-        },
-        {
-          name: 'breadcrumbConfig.overflowText',
-          binding: 'breadcrumbConfig.overflowText',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description:
-            'Optional translated action text replacing the horizontal ellipsis icon. Omission retains the icon; empty text still retains the accessible name.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'overflowText'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.openOnHover',
-          binding: 'breadcrumbConfig.openOnHover',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Allow pointer hover to open hidden ancestors. Defaults to true; click, touch, and keyboard opening remain available when false.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'openOnHover'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.placement',
-          binding: 'breadcrumbConfig.placement',
-          kind: 'input',
-          type: 'BxPlacement | undefined',
-          description: 'Preferred overflow-menu placement. Defaults to bottom; shared overlay positioning flips it to fit the viewport.',
-          defaultExpression: 'See API documentation',
-          options: ['top', 'bottom', 'left', 'right'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'placement'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
+          schema: schemas.DEMO_SCHEMA_32
         }
       ],
       args: {
@@ -248,7 +183,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-page-container\n    [size]="args().size"\n    [sectionTitle]="args().autoResolveTitlesFromNavigation ? undefined : args().sectionTitle"\n    [pageTitle]="args().autoResolveTitlesFromNavigation ? undefined : args().pageTitle"\n    [pageDescription]="args().pageDescription"\n    [autoResolveTitlesFromNavigation]="args().autoResolveTitlesFromNavigation"\n    [breadcrumbs]="args().breadcrumbs"\n    [showBreadcrumbs]="args().showBreadcrumbs"\n    [breadcrumbsAfter]="args().breadcrumbsAfter"\n    [breadcrumbLabel]="args().breadcrumbLabel"\n    [breadcrumbConfig]="args().breadcrumbConfig">\n    <bx-page-content>\n        {{ args().content }}\n    </bx-page-content>\n    <bx-page-footer>Project actions</bx-page-footer>\n</bx-page-container>\n',
+        '<bx-page-container\n    [borderConfig]="args().borderConfig"\n    [size]="args().size"\n    [sectionTitle]="args().autoResolveTitlesFromNavigation ? undefined : args().sectionTitle"\n    [pageTitle]="args().autoResolveTitlesFromNavigation ? undefined : args().pageTitle"\n    [pageDescription]="args().pageDescription"\n    [autoResolveTitlesFromNavigation]="args().autoResolveTitlesFromNavigation"\n    [breadcrumbs]="args().breadcrumbs"\n    [showBreadcrumbs]="args().showBreadcrumbs"\n    [breadcrumbsAfter]="args().breadcrumbsAfter"\n    [breadcrumbLabel]="args().breadcrumbLabel"\n    [breadcrumbConfig]="args().breadcrumbConfig">\n    <bx-page-content>\n        {{ args().content }}\n    </bx-page-content>\n    <bx-page-footer>Project actions</bx-page-footer>\n</bx-page-container>\n',
       componentType: 'PageContainer',
       hasActions: false,
       source:
@@ -274,6 +209,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           category: 'Projected content'
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared border overrides exposed by the host surface directive. Omission preserves the component presentation.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         },
         {
           name: 'size',
@@ -319,7 +268,8 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       ],
       args: { content: 'Content container', size: 'lg' },
       presets: [{ name: 'Default', args: {} }],
-      template: '<bx-container [size]="args().size" [landmark]="args().landmark" [ariaLabel]="args().ariaLabel">\n    {{ args().content }}\n</bx-container>\n',
+      template:
+        '<bx-container [borderConfig]="args().borderConfig" [size]="args().size" [landmark]="args().landmark" [ariaLabel]="args().ariaLabel">\n    {{ args().content }}\n</bx-container>\n',
       componentType: 'Container',
       hasActions: false,
       source:
@@ -607,11 +557,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'name',
           binding: 'name',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description:
             'Icon definition or registered Lucide name. Optional when supplying projected content or contentTemplate; omission renders no built-in glyph.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -2194,7 +2145,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -4057,6 +4007,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the main surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'opaque',
           binding: 'opaque',
           kind: 'input',
@@ -4101,7 +4065,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'TagColor | undefined',
           description: 'Semantic color role applied to the component presentation. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          options: ['info', 'primary', 'accent', 'neutral', 'success', 'danger', 'warn'],
+          options: ['primary', 'accent', 'info', 'neutral', 'success', 'danger', 'warn'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -4150,10 +4114,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'leadingIcon',
           binding: 'leadingIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional icon displayed before the tag text. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -5736,7 +5701,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -6481,10 +6445,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'trailingIcon',
           binding: 'trailingIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional icon displayed after the tag text. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -8067,7 +8032,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -8926,7 +8890,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       args: { content: 'Tag', text: 'Design', leadingIcon: 'palette', disabled: false, tooltipPlacement: 'top', focusable: true },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-tag\n    [opaque]="args().opaque"\n    [text]="args().text"\n    [color]="args().color"\n    [variant]="args().variant"\n    [size]="args().size"\n    [disabled]="args().disabled"\n    [leadingIcon]="args().leadingIcon"\n    [trailingIcon]="args().trailingIcon"\n    [iconSize]="args().iconSize"\n    [leadingNumber]="args().leadingNumber"\n    [trailingNumber]="args().trailingNumber"\n    [locale]="args().locale"\n    [tooltip]="args().tooltip"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [tooltipPlacement]="args().tooltipPlacement"\n    [ariaLabel]="args().ariaLabel"\n    [focusable]="args().focusable">\n    {{ args().content }}\n</bx-tag>\n',
+        '<bx-tag\n    [borderConfig]="args().borderConfig"\n    [opaque]="args().opaque"\n    [text]="args().text"\n    [color]="args().color"\n    [variant]="args().variant"\n    [size]="args().size"\n    [disabled]="args().disabled"\n    [leadingIcon]="args().leadingIcon"\n    [trailingIcon]="args().trailingIcon"\n    [iconSize]="args().iconSize"\n    [leadingNumber]="args().leadingNumber"\n    [trailingNumber]="args().trailingNumber"\n    [locale]="args().locale"\n    [tooltip]="args().tooltip"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [tooltipPlacement]="args().tooltipPlacement"\n    [ariaLabel]="args().ariaLabel"\n    [focusable]="args().focusable">\n    {{ args().content }}\n</bx-tag>\n',
       componentType: 'Tag',
       hasActions: false,
       source:
@@ -8964,6 +8928,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         },
         {
           name: 'label',
@@ -9166,7 +9144,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Readonly', args: { readOnly: true } }
       ],
       template:
-        '<bx-chip\n    [label]="args().label"\n    [selected]="args().selected"\n    [selectable]="args().selectable"\n    [deselectable]="args().deselectable"\n    [removable]="args().removable"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    (activated)="onAction(\'activated\', $event)"\n    (removed)="onAction(\'removed\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-chip>\n',
+        '<bx-chip\n    [borderConfig]="args().borderConfig"\n    [label]="args().label"\n    [selected]="args().selected"\n    [selectable]="args().selectable"\n    [deselectable]="args().deselectable"\n    [removable]="args().removable"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    (activated)="onAction(\'activated\', $event)"\n    (removed)="onAction(\'removed\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-chip>\n',
       componentType: 'Chip',
       hasActions: true,
       source:
@@ -9612,6 +9590,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'tone',
           binding: 'tone',
           kind: 'input',
@@ -9828,7 +9820,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Warning', args: { tone: 'warning', title: 'Review settings' } }
       ],
       template:
-        '<bx-alert\n    [tone]="args().tone"\n    [glassiness]="args().glassiness"\n    [title]="args().title"\n    [message]="args().message"\n    [dismissible]="args().dismissible"\n    [dismissLabel]="args().dismissLabel"\n    [emissive]="args().emissive"\n    [emissionColor]="args().emissionColor"\n    [emissionIntensity]="args().emissionIntensity"\n    [emissionRadius]="args().emissionRadius"\n    [visible]="args().visible"\n    [announcement]="args().announcement"\n    (dismissed)="onAction(\'dismissed\', $event)"\n    (visibleChange)="onAction(\'visibleChange\', $event)">\n    {{ args().content }}\n</bx-alert>\n',
+        '<bx-alert\n    [borderConfig]="args().borderConfig"\n    [tone]="args().tone"\n    [glassiness]="args().glassiness"\n    [title]="args().title"\n    [message]="args().message"\n    [dismissible]="args().dismissible"\n    [dismissLabel]="args().dismissLabel"\n    [emissive]="args().emissive"\n    [emissionColor]="args().emissionColor"\n    [emissionIntensity]="args().emissionIntensity"\n    [emissionRadius]="args().emissionRadius"\n    [visible]="args().visible"\n    [announcement]="args().announcement"\n    (dismissed)="onAction(\'dismissed\', $event)"\n    (visibleChange)="onAction(\'visibleChange\', $event)">\n    {{ args().content }}\n</bx-alert>\n',
       componentType: 'Alert',
       hasActions: true,
       source:
@@ -9878,6 +9870,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared border overrides exposed by the host surface directive. Omission preserves the component presentation.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         },
         {
           name: 'title',
@@ -10537,7 +10543,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Selected', args: { selected: true } }
       ],
       template:
-        '<bx-card\n    [title]="args().title"\n    [subtitle]="args().subtitle"\n    [headingLevel]="args().headingLevel"\n    [variant]="args().variant"\n    [glassiness]="args().glassiness"\n    [opaque]="args().opaque"\n    [surfaceEffects]="args().surfaceEffects"\n    [clickable]="args().clickable"\n    [selected]="args().selected"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [highlightColor]="args().highlightColor"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    (activated)="onAction(\'activated\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-card>\n',
+        '<bx-card\n    [borderConfig]="args().borderConfig"\n    [title]="args().title"\n    [subtitle]="args().subtitle"\n    [headingLevel]="args().headingLevel"\n    [variant]="args().variant"\n    [glassiness]="args().glassiness"\n    [opaque]="args().opaque"\n    [surfaceEffects]="args().surfaceEffects"\n    [clickable]="args().clickable"\n    [selected]="args().selected"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [highlightColor]="args().highlightColor"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    (activated)="onAction(\'activated\', $event)"\n    (selectedChange)="onAction(\'selectedChange\', $event)">\n    {{ args().content }}\n</bx-card>\n',
       componentType: 'Card',
       hasActions: true,
       source:
@@ -12047,10 +12053,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstIcon',
           binding: 'firstIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional Blocks icon; omission displays the step number.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -13633,7 +13640,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -14648,10 +14654,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondIcon',
           binding: 'secondIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional Blocks icon; omission displays the step number.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -16234,7 +16241,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -17289,6 +17295,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'retainContent',
+          binding: 'retainContent',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Keeps visited tab content mounted and hidden while inactive. Defaults to false, which recreates lazy content when revisited.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'selectedValue',
           binding: 'selectedValue',
           kind: 'model',
@@ -17506,7 +17525,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Semantic color role applied to the component presentation. Defaults to `'primary'`.",
           defaultExpression: 'DEFAULT_TAB_COLOR',
           defaultValue: 'primary',
-          options: ['info', 'primary', 'accent', 'success', 'danger', 'warn', 'grayscale'],
+          options: ['primary', 'accent', 'info', 'success', 'danger', 'warn', 'grayscale'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -18704,10 +18723,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstIcon',
           binding: 'firstIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional leading icon displayed with the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -20290,7 +20310,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -21072,10 +21091,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'firstEndIcon',
           binding: 'firstEndIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional trailing icon displayed after the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -22658,7 +22678,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -23594,7 +23613,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Semantic color role applied to the component presentation. Defaults to `'primary'`.",
           defaultExpression: 'DEFAULT_TAB_COLOR',
           defaultValue: 'primary',
-          options: ['info', 'primary', 'accent', 'success', 'danger', 'warn', 'grayscale'],
+          options: ['primary', 'accent', 'info', 'success', 'danger', 'warn', 'grayscale'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -24792,10 +24811,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondIcon',
           binding: 'secondIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional leading icon displayed with the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -26378,7 +26398,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -27160,10 +27179,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'secondEndIcon',
           binding: 'secondEndIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional trailing icon displayed after the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -28746,7 +28766,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -29522,6 +29541,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         ariaLabel: 'Project information',
         variant: 'segmented',
         dragSelection: true,
+        retainContent: false,
         selectedValue: null,
         firstLabel: 'Overview',
         firstDisabled: false,
@@ -29537,7 +29557,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Underline', args: { variant: 'underline' } }
       ],
       template:
-        '<ng-template #tabVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #tabEnd>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-tabs\n    [variant]="args().variant"\n    [ariaLabel]="args().ariaLabel"\n    [dragSelection]="args().dragSelection"\n    [selectedValue]="args().selectedValue"\n    (selectedValueChange)="onAction(\'selectedValueChange\', $event)">\n    <bx-tab\n        [label]="args().firstLabel"\n        [disabled]="args().firstDisabled"\n        [color]="args().firstColor"\n        [textColor]="args().firstTextColor"\n        [highlightColor]="args().firstHighlightColor"\n        [contentColor]="args().firstContentColor"\n        [icon]="args().firstIcon"\n        [endIcon]="args().firstEndIcon"\n        [iconTemplate]="args().useIconTemplate ? tabVisual : undefined"\n        [endIconTemplate]="args().useEndIconTemplate ? tabEnd : undefined">\n        <ng-template bxTabContent>Project overview</ng-template>\n    </bx-tab>\n    <bx-tab\n        [label]="args().secondLabel"\n        [disabled]="args().secondDisabled"\n        [color]="args().secondColor"\n        [textColor]="args().secondTextColor"\n        [highlightColor]="args().secondHighlightColor"\n        [contentColor]="args().secondContentColor"\n        [icon]="args().secondIcon"\n        [endIcon]="args().secondEndIcon">\n        <ng-template bxTabContent>Workspace settings</ng-template>\n    </bx-tab>\n</bx-tabs>\n',
+        '<ng-template #tabVisual>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #tabEnd>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-tabs\n    [variant]="args().variant"\n    [ariaLabel]="args().ariaLabel"\n    [dragSelection]="args().dragSelection"\n    [retainContent]="args().retainContent"\n    [selectedValue]="args().selectedValue"\n    (selectedValueChange)="onAction(\'selectedValueChange\', $event)">\n    <bx-tab\n        [label]="args().firstLabel"\n        [disabled]="args().firstDisabled"\n        [color]="args().firstColor"\n        [textColor]="args().firstTextColor"\n        [highlightColor]="args().firstHighlightColor"\n        [contentColor]="args().firstContentColor"\n        [icon]="args().firstIcon"\n        [endIcon]="args().firstEndIcon"\n        [iconTemplate]="args().useIconTemplate ? tabVisual : undefined"\n        [endIconTemplate]="args().useEndIconTemplate ? tabEnd : undefined">\n        <ng-template bxTabContent>Project overview</ng-template>\n    </bx-tab>\n    <bx-tab\n        [label]="args().secondLabel"\n        [disabled]="args().secondDisabled"\n        [color]="args().secondColor"\n        [textColor]="args().secondTextColor"\n        [highlightColor]="args().secondHighlightColor"\n        [contentColor]="args().secondContentColor"\n        [icon]="args().secondIcon"\n        [endIcon]="args().secondEndIcon">\n        <ng-template bxTabContent>Workspace settings</ng-template>\n    </bx-tab>\n</bx-tabs>\n',
       componentType: 'Tabs',
       hasActions: true,
       source:
@@ -29923,7 +29943,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_35
+          schema: schemas.DEMO_SCHEMA_49
         },
         {
           name: 'rightSwipeActions',
@@ -29938,7 +29958,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_35
+          schema: schemas.DEMO_SCHEMA_49
         },
         {
           name: 'swipeMenuLabel',
@@ -30006,7 +30026,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_36
+          schema: schemas.DEMO_SCHEMA_50
         },
         {
           name: 'swipeCompletion',
@@ -30146,127 +30166,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
-        },
-        {
-          name: 'swipeFullAction.enabled',
-          binding: 'swipeFullAction.enabled',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Enable activation beyond normal reveal, on pointer/touch release or when trackpad input settles. Defaults to true.',
-          defaultExpression: 'true',
-          defaultValue: true,
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'enabled'],
-          group: 'Full-swipe activation',
-          category: 'Configuration'
-        },
-        {
-          name: 'swipeFullAction.armThreshold',
-          binding: 'swipeFullAction.armThreshold',
-          kind: 'input',
-          type: 'number | undefined',
-          description: 'Fraction of additional travel where the icon begins moving toward content and the caption fades. Clamped to 0–1; defaults to 0.65.',
-          defaultExpression: '0.65',
-          defaultValue: 0.65,
-          editor: 'number',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'armThreshold'],
-          group: 'Full-swipe activation',
-          category: 'Configuration',
-          constraints: { minimum: 0, maximum: 0.95 }
-        },
-        {
-          name: 'swipeFullAction.commitThreshold',
-          binding: 'swipeFullAction.commitThreshold',
-          kind: 'input',
-          type: 'number | undefined',
-          description:
-            'Fraction of additional travel required to arm the edge command; pointer/touch activates on release, while trackpads activate immediately on crossing this threshold. Clamped above armThreshold and at most 1; defaults to 0.78 for ordinary actions and 0.94 for destructive actions.',
-          defaultExpression: '0.78',
-          defaultValue: 0.78,
-          editor: 'number',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'commitThreshold'],
-          group: 'Full-swipe activation',
-          category: 'Configuration',
-          constraints: { minimum: 0.01, maximum: 1 }
-        },
-        {
-          name: 'swipeFullAction.resistance',
-          binding: 'swipeFullAction.resistance',
-          kind: 'input',
-          type: 'number | undefined',
-          description:
-            'Initial trackpad resistance factor, clamped to 1–12. Extra resistance is reduced for stretches wider than two action columns, bounding effort on long rows. Defaults to 1.25 for ordinary actions and 8 for destructive actions. Holds through resistancePlateau, then tapers smoothly to one at resistanceEnd. The curve always starts beyond normal reveal, including for a single action. Pointer/touch movement remains one-to-one.',
-          defaultExpression: '8',
-          defaultValue: 8,
-          editor: 'number',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'resistance'],
-          group: 'Full-swipe activation',
-          category: 'Configuration',
-          constraints: { minimum: 1, maximum: 12 }
-        },
-        {
-          name: 'swipeFullAction.resistancePlateau',
-          binding: 'swipeFullAction.resistancePlateau',
-          kind: 'input',
-          type: 'number | undefined',
-          description:
-            'Fraction of the resisted travel holding the initial ratio before tapering. Defaults to 0 for ordinary actions and 0.15 for destructive actions; clamped to 0–0.35. Travel means additional distance beyond normal reveal. Trackpad-only.',
-          defaultExpression: '0.15',
-          defaultValue: 0.15,
-          editor: 'number',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'resistancePlateau'],
-          group: 'Full-swipe activation',
-          category: 'Configuration',
-          constraints: { minimum: 0, maximum: 0.35 }
-        },
-        {
-          name: 'swipeFullAction.resistanceEnd',
-          binding: 'swipeFullAction.resistanceEnd',
-          kind: 'input',
-          type: 'number | undefined',
-          description:
-            'Fraction of resisted travel where movement becomes one-to-one. Defaults to 0.4 for ordinary actions and 0.9 for destructive actions; clamped above resistancePlateau and at most 1. Trackpad-only.',
-          defaultExpression: '0.9',
-          defaultValue: 0.9,
-          editor: 'number',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'resistanceEnd'],
-          group: 'Full-swipe activation',
-          category: 'Configuration',
-          constraints: { minimum: 0.01, maximum: 1 }
-        },
-        {
-          name: 'swipeFullAction.readyLabel',
-          binding: 'swipeFullAction.readyLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: "Translated polite announcement while completing the gesture would activate the action. Defaults to 'Release to activate'.",
-          defaultExpression: '"Release to activate"',
-          defaultValue: 'Release to activate',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['swipeFullAction', 'readyLabel'],
-          group: 'Full-swipe activation',
-          category: 'Accessibility'
         },
         {
           name: 'rowLabel',
@@ -30425,13 +30324,28 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'icon',
           binding: 'icon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional leading icon displayed with the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -32014,7 +31928,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -32787,10 +32700,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'endIcon',
           binding: 'endIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional trailing icon displayed after the label. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -34373,7 +34287,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -35275,7 +35188,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Custom icon templates', args: { useIconTemplate: true, useEndIconTemplate: true } }
       ],
       template:
-        '<ng-template #startIcon>\n    <img src="blocks-app-icon.svg" width="20" height="20" alt="" />\n</ng-template>\n<ng-template #endIcon>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-menu-item\n    [icon]="args().icon"\n    [endIcon]="args().endIcon"\n    [label]="args().label"\n    [ariaLabel]="args().ariaLabel"\n    [wrapLabel]="args().wrapLabel"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [danger]="args().danger"\n    [shortcut]="args().shortcut"\n    [iconTemplate]="args().useIconTemplate ? startIcon : undefined"\n    [endIconTemplate]="args().useEndIconTemplate ? endIcon : undefined"\n    (action)="onAction(\'action\', $event)" />\n',
+        '<ng-template #startIcon>\n    <img src="blocks-app-icon.svg" width="20" height="20" alt="" />\n</ng-template>\n<ng-template #endIcon>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-menu-item\n    [borderConfig]="args().borderConfig"\n    [icon]="args().icon"\n    [endIcon]="args().endIcon"\n    [label]="args().label"\n    [ariaLabel]="args().ariaLabel"\n    [wrapLabel]="args().wrapLabel"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [danger]="args().danger"\n    [shortcut]="args().shortcut"\n    [iconTemplate]="args().useIconTemplate ? startIcon : undefined"\n    [endIconTemplate]="args().useEndIconTemplate ? endIcon : undefined"\n    (action)="onAction(\'action\', $event)" />\n',
       componentType: 'MenuItem',
       hasActions: true,
       source:
@@ -35313,12 +35226,26 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         }
       ],
       args: { content: 'Menu' },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-menu>\n    <bx-menu-item label="Duplicate" icon="copy" (action)="onAction(\'duplicate\', $event)" />\n    <bx-menu-item label="Archive" icon="archive" (action)="onAction(\'archive\', $event)" />\n</bx-menu>\n',
+        '<bx-menu [borderConfig]="args().borderConfig">\n    <bx-menu-item label="Duplicate" icon="copy" (action)="onAction(\'duplicate\', $event)" />\n    <bx-menu-item label="Archive" icon="archive" (action)="onAction(\'archive\', $event)" />\n</bx-menu>\n',
       componentType: 'Menu',
       hasActions: true,
       source:
@@ -35724,12 +35651,44 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'surfaceBorderConfig',
+          binding: 'surfaceBorderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16,
+          originalName: 'borderConfig',
+          ownerType: 'Popover',
+          group: 'Popover surface'
+        },
+        {
+          name: 'surfaceOpaque',
+          binding: 'surfaceOpaque',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Optional opaque presentation; absent follows the application appearance.',
+          defaultExpression: 'undefined',
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: true,
+          originalName: 'opaque',
+          ownerType: 'Popover',
+          group: 'Popover surface'
         }
       ],
       args: { content: 'Popover', popoverDisabled: false },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<button type="button" bx-button [bxPopover]="details" [popoverDisabled]="args().popoverDisabled" (openedChange)="onAction(\'openedChange\', $event)">\n    Project details\n</button>\n<ng-template #details>\n    <bx-popover>\n        {{ args().content }}\n    </bx-popover>\n</ng-template>\n',
+        '<button type="button" bx-button [bxPopover]="details" [popoverDisabled]="args().popoverDisabled" (openedChange)="onAction(\'openedChange\', $event)">\n    Project details\n</button>\n<ng-template #details>\n    <bx-popover [borderConfig]="args().surfaceBorderConfig" [opaque]="args().surfaceOpaque">\n        {{ args().content }}\n    </bx-popover>\n</ng-template>\n',
       componentType: 'PopoverDirective',
       hasActions: true,
       source:
@@ -36074,6 +36033,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'open',
           binding: 'open',
           kind: 'model',
@@ -36280,7 +36253,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", SidePanelLayoutMode>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", SidePanelLayoutMode>> | undefined',
           description: 'Optional minimum-width breakpoint modes resolved through WindowDimensionsService; the highest matching override wins.',
           defaultExpression: 'undefined',
           options: [],
@@ -36445,7 +36418,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [open]="args().open"\n        [glassiness]="args().glassiness"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
+        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [glassiness]="args().glassiness"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
       styles: '.panel-scene-content {\n    display: grid;\n    gap: 1rem;\n    padding: 1rem;\n}\n',
       componentType: 'SidePanel',
       hasActions: true,
@@ -36680,7 +36653,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_38
+          schema: schemas.DEMO_SCHEMA_52
         },
         {
           name: 'trackBy',
@@ -36859,6 +36832,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared border overrides exposed by the host surface directive. Omission preserves the component presentation.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'buttonType',
           binding: 'buttonType',
           kind: 'input',
@@ -36885,7 +36872,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_48
+          schema: schemas.DEMO_SCHEMA_62
         },
         {
           name: 'confirmConfig',
@@ -36900,7 +36887,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_50
+          schema: schemas.DEMO_SCHEMA_64
         },
         {
           name: 'variant',
@@ -36939,7 +36926,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Semantic color role applied to the component presentation. Defaults to `'primary'`.",
           defaultExpression: "'primary'",
           defaultValue: 'primary',
-          options: ['info', 'primary', 'accent', 'success', 'danger', 'warn', 'grayscale'],
+          options: ['primary', 'accent', 'info', 'success', 'danger', 'warn', 'grayscale'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -37154,7 +37141,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<button\n    type="button"\n    bx-button\n    [buttonType]="args().buttonType"\n    [copyConfig]="args().copyConfig"\n    [confirmConfig]="args().confirmConfig"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [class.labelled-capsule]="args().shape === \'capsule\' && args().variant !== \'icon\' && !!args().content"\n    [attr.aria-label]="args().variant === \'icon\' ? args().content : null"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
+        '<button\n    type="button"\n    bx-button\n    [borderConfig]="args().borderConfig"\n    [buttonType]="args().buttonType"\n    [copyConfig]="args().copyConfig"\n    [confirmConfig]="args().confirmConfig"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    [class.labelled-capsule]="args().shape === \'capsule\' && args().variant !== \'icon\' && !!args().content"\n    [attr.aria-label]="args().variant === \'icon\' ? args().content : null"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    @if (args().customStartIcon) {\n        <img bxIconStart src="blocks-app-icon.svg" width="20" height="20" alt="" />\n    } @else if (args().icon; as icon) {\n        <bx-icon [name]="icon" />\n    }\n    @if (args().variant !== \'icon\') {\n        {{ args().content }}\n    }\n    @if (args().customEndIcon) {\n        <span bxIconEnd aria-hidden="true">Pro</span>\n    }\n</button>\n',
       styles:
         "@use 'core/styles/helpers' as *;\n\n.labelled-capsule {\n    --bx-button-capsule-width: fit-content;\n    --bx-button-capsule-height: auto;\n    --bx-button-capsule-min-height: #{geometry(control-md)};\n\n    padding: spacing(2) spacing(4);\n}\n",
       componentType: 'Button',
@@ -37220,6 +37207,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared border overrides exposed by the host surface directive. Omission preserves the component presentation.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         },
         {
           name: 'buttonType',
@@ -37300,7 +37301,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           description: "Semantic color role applied to the component presentation. Defaults to `'primary'`.",
           defaultExpression: "'primary'",
           defaultValue: 'primary',
-          options: ['info', 'primary', 'accent', 'success', 'danger', 'warn', 'grayscale'],
+          options: ['primary', 'accent', 'info', 'success', 'danger', 'warn', 'grayscale'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -37458,7 +37459,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Ready', args: { loading: false } }
       ],
       template:
-        '<button\n    type="button"\n    bx-button\n    [buttonType]="args().buttonType"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    {{ args().content }}\n</button>\n',
+        '<button\n    type="button"\n    bx-button\n    [borderConfig]="args().borderConfig"\n    [buttonType]="args().buttonType"\n    [variant]="args().variant"\n    [shape]="args().shape"\n    [color]="args().color"\n    [outlined]="args().outlined"\n    [elevated]="args().elevated"\n    [disabled]="args().disabled"\n    [loading]="args().loading"\n    [interactive]="args().interactive"\n    [surfaceEffects]="args().surfaceEffects"\n    [glassiness]="args().glassiness"\n    (copied)="onAction(\'copied\', $event)"\n    (copyFailed)="onAction(\'copyFailed\', $event)"\n    (confirmed)="onAction(\'confirmed\', $event)"\n    (click)="onAction(\'click\', $event)">\n    {{ args().content }}\n</button>\n',
       componentType: 'Button',
       hasActions: true,
       source:
@@ -38505,6 +38506,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'type',
           binding: 'type',
           kind: 'input',
@@ -38611,7 +38626,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'InputMode | undefined',
           description: 'Native virtual-keyboard hint forwarded to the input. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          options: ['', 'search', 'text', 'none', 'email', 'tel', 'url', 'numeric', 'decimal'],
+          options: ['', 'none', 'search', 'text', 'email', 'tel', 'url', 'numeric', 'decimal'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -38636,7 +38651,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'InputAutocapitalize | undefined',
           description: 'Native capitalization override; defaults to sentences for text/textarea/search and none for structured values.',
           defaultExpression: 'undefined',
-          options: ['off', 'on', 'none', 'sentences', 'words', 'characters'],
+          options: ['none', 'off', 'on', 'sentences', 'words', 'characters'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -38971,7 +38986,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_51
+          schema: schemas.DEMO_SCHEMA_65
         },
         {
           name: 'isReadonly',
@@ -39735,7 +39750,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Disabled', args: { disabled: true } }
       ],
       template:
-        '<bx-input-field\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [autocapitalize]="args().autocapitalize"\n    [autocorrect]="args().autocorrect"\n    [enterkeyhint]="args().enterkeyhint"\n    [multiple]="args().multiple"\n    [passwordToggle]="args().passwordToggle"\n    [showPasswordLabel]="args().showPasswordLabel"\n    [hidePasswordLabel]="args().hidePasswordLabel"\n    [copyable]="args().copyable"\n    [copyLabel]="args().copyLabel"\n    [copiedLabel]="args().copiedLabel"\n    [copyErrorLabel]="args().copyErrorLabel"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (copyResult)="onAction(\'copyResult\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    @if (args().showTextAdornments) {\n        <span bxTextPrefix aria-hidden="true">#</span>\n    }\n    @if (args().showTextAdornments) {\n        <span bxTextSuffix aria-hidden="true">ID</span>\n    }\n</bx-input-field>\n',
+        '<bx-input-field\n    [borderConfig]="args().borderConfig"\n    [type]="args().type"\n    [min]="args().min"\n    [max]="args().max"\n    [minLength]="args().minLength"\n    [maxLength]="args().maxLength"\n    [step]="args().step"\n    [autocomplete]="args().autocomplete"\n    [inputmode]="args().inputmode"\n    [spellcheck]="args().spellcheck"\n    [autocapitalize]="args().autocapitalize"\n    [autocorrect]="args().autocorrect"\n    [enterkeyhint]="args().enterkeyhint"\n    [multiple]="args().multiple"\n    [passwordToggle]="args().passwordToggle"\n    [showPasswordLabel]="args().showPasswordLabel"\n    [hidePasswordLabel]="args().hidePasswordLabel"\n    [copyable]="args().copyable"\n    [copyLabel]="args().copyLabel"\n    [copiedLabel]="args().copiedLabel"\n    [copyErrorLabel]="args().copyErrorLabel"\n    [multiline]="args().multiline"\n    [rows]="args().rows"\n    [autosize]="args().autosize"\n    [minRows]="args().minRows"\n    [maxRows]="args().maxRows"\n    [decreaseLabel]="args().decreaseLabel"\n    [increaseLabel]="args().increaseLabel"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (copyResult)="onAction(\'copyResult\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    @if (args().showTextAdornments) {\n        <span bxTextPrefix aria-hidden="true">#</span>\n    }\n    @if (args().showTextAdornments) {\n        <span bxTextSuffix aria-hidden="true">ID</span>\n    }\n</bx-input-field>\n',
       componentType: 'InputField',
       hasActions: true,
       source:
@@ -39880,7 +39895,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_54
+          schema: schemas.DEMO_SCHEMA_68
         },
         {
           name: 'isReadonly',
@@ -40663,11 +40678,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'pickerIcon',
           binding: 'pickerIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2304 more ... | "zoom-out"',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2304 more ... | "zoom-out"',
           description: 'Built-in picker icon, used when pickerIconTemplate is absent.',
           defaultExpression: "'calendar'",
           defaultValue: 'calendar',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -42250,7 +42266,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -43268,11 +43283,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'presetsPlacement',
           binding: 'presetsPlacement',
           kind: 'input',
-          type: '"start" | "end" | "hidden"',
+          type: '"hidden" | "start" | "end"',
           description: "Placement of the preset sidebar in the panel. Defaults to `'start'`.",
           defaultExpression: "'start'",
           defaultValue: 'start',
-          options: ['start', 'end', 'hidden'],
+          options: ['hidden', 'start', 'end'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -44838,11 +44853,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'pickerIcon',
           binding: 'pickerIcon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2304 more ... | "zoom-out"',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2304 more ... | "zoom-out"',
           description: 'Built-in picker icon, used when pickerIconTemplate is absent.',
           defaultExpression: "'clock'",
           defaultValue: 'clock',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -46425,7 +46441,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -48687,6 +48702,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the main surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'clearLabel',
           binding: 'clearLabel',
           kind: 'input',
@@ -49605,7 +49634,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-search-input\n    [clearLabel]="args().clearLabel"\n    [autocomplete]="args().autocomplete"\n    [loadError]="args().loadError"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [retryLabel]="args().retryLabel"\n    [compact]="args().compact"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (search)="onAction(\'search\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-search-input>\n',
+        '<bx-search-input\n    [borderConfig]="args().borderConfig"\n    [clearLabel]="args().clearLabel"\n    [autocomplete]="args().autocomplete"\n    [loadError]="args().loadError"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [retryLabel]="args().retryLabel"\n    [compact]="args().compact"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    (search)="onAction(\'search\', $event)"\n    (retry)="onAction(\'retry\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)">\n    {{ args().content }}\n</bx-search-input>\n',
       componentType: 'SearchInput',
       hasActions: true,
       source:
@@ -50632,7 +50661,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_37
+          schema: schemas.DEMO_SCHEMA_51
         },
         {
           name: 'name',
@@ -50974,7 +51003,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_55
+          schema: schemas.DEMO_SCHEMA_69
         },
         {
           name: 'reset',
@@ -53713,7 +53742,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IFileUploadButton.iconStart',
           binding: 'IFileUploadButton.iconStart',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional leading icon. Overridden by projected bxIconStart content.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
@@ -53725,7 +53754,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IFileUploadButton.iconEnd',
           binding: 'IFileUploadButton.iconEnd',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional trailing icon. Overridden by projected bxIconEnd content.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
@@ -53951,6 +53980,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the main surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'selectionChange',
           binding: 'selectionChange',
           kind: 'output',
@@ -54134,7 +54177,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_72
+          schema: schemas.DEMO_SCHEMA_86
         },
         {
           name: 'compareWith',
@@ -54481,7 +54524,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_55
+          schema: schemas.DEMO_SCHEMA_69
         },
         {
           name: 'reset',
@@ -55277,7 +55320,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Loading', args: { loading: true } }
       ],
       template:
-        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-select\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-select\n    [borderConfig]="args().borderConfig"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'Select<unknown>',
       hasActions: true,
       source:
@@ -55303,6 +55346,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           category: 'Projected content'
+        },
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the main surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
         },
         {
           name: 'allSelectedTooltip',
@@ -55629,7 +55686,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_72
+          schema: schemas.DEMO_SCHEMA_86
         },
         {
           name: 'compareWith',
@@ -55977,7 +56034,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_73
+          schema: schemas.DEMO_SCHEMA_87
         },
         {
           name: 'isReadonly',
@@ -56764,7 +56821,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         { name: 'Readonly', args: { readOnly: true } }
       ],
       template:
-        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-multi-select\n    [allSelectedTooltip]="args().allSelectedTooltip"\n    [allSelectedText]="args().allSelectedText"\n    [selectedCountText]="args().selectedCountText"\n    [summaryThreshold]="args().summaryThreshold"\n    [showSelectAll]="args().showSelectAll"\n    [selectAllLabel]="args().selectAllLabel"\n    [selectionScope]="args().selectionScope"\n    [selectAll]="args().selectAll"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (selectAllIntentChange)="onAction(\'selectAllIntentChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (selectAllChange)="onAction(\'selectAllChange\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
+        '<ng-template #startVisual let-option>\n    <img src="blocks-app-icon.svg" width="16" height="16" alt="" />\n</ng-template>\n<ng-template #endVisual let-option>\n    <span aria-hidden="true">Pro</span>\n</ng-template>\n<bx-multi-select\n    [borderConfig]="args().borderConfig"\n    [allSelectedTooltip]="args().allSelectedTooltip"\n    [allSelectedText]="args().allSelectedText"\n    [selectedCountText]="args().selectedCountText"\n    [summaryThreshold]="args().summaryThreshold"\n    [showSelectAll]="args().showSelectAll"\n    [selectAllLabel]="args().selectAllLabel"\n    [selectionScope]="args().selectionScope"\n    [selectAll]="args().selectAll"\n    [clearable]="args().clearable"\n    [clearLabel]="args().clearLabel"\n    [clearTooltip]="args().clearTooltip"\n    [selectionDisplay]="args().selectionDisplay"\n    [visibleTagCount]="args().visibleTagCount"\n    [tagOverflowText]="args().tagOverflowText"\n    [options]="args().options"\n    [isSearchable]="args().isSearchable"\n    [externalFiltering]="args().externalFiltering"\n    [searchValue]="args().searchValue"\n    [searchDebounce]="args().searchDebounce"\n    [searchPlaceholder]="args().searchPlaceholder"\n    [emptyMessage]="args().emptyMessage"\n    [loadingLabel]="args().loadingLabel"\n    [loadingAriaLabel]="args().loadingAriaLabel"\n    [hasMore]="args().hasMore"\n    [loadError]="args().loadError"\n    [panelWidth]="args().panelWidth"\n    [panelClass]="args().panelClass"\n    [value]="args().value"\n    [id]="args().id"\n    [label]="args().label"\n    [placeholder]="args().placeholder"\n    [tooltip]="args().tooltip"\n    [hint]="args().hint"\n    [hintEnd]="args().hintEnd"\n    [error]="args().error"\n    [ariaLabel]="args().ariaLabel"\n    [ariaLabelledBy]="args().ariaLabelledBy"\n    [ariaDescribedBy]="args().ariaDescribedBy"\n    [dataTestId]="args().dataTestId"\n    [name]="args().name"\n    [invalid]="args().invalid"\n    [pending]="args().pending"\n    [touched]="args().touched"\n    [dirty]="args().dirty"\n    [disabled]="args().disabled"\n    [readonly]="args().readonly"\n    [readOnly]="args().readOnly"\n    [hidden]="args().hidden"\n    [required]="args().required"\n    [loading]="args().loading"\n    [submitted]="args().submitted"\n    [errorPolicy]="args().errorPolicy"\n    [errorMode]="args().errorMode"\n    [appearance]="args().appearance"\n    [glassiness]="args().glassiness"\n    [floatLabel]="args().floatLabel"\n    [hideRequiredMarker]="args().hideRequiredMarker"\n    [subscriptSizing]="args().subscriptSizing"\n    [tooltipOnTruncate]="args().tooltipOnTruncate"\n    [optionStartTemplate]="args().useOptionStartTemplate ? startVisual : undefined"\n    [optionEndTemplate]="args().useOptionEndTemplate ? endVisual : undefined"\n    (selectionChange)="onAction(\'selectionChange\', $event)"\n    (selectAllIntentChange)="onAction(\'selectAllIntentChange\', $event)"\n    (search)="onAction(\'search\', $event)"\n    (loadMore)="onAction(\'loadMore\', $event)"\n    (openedChange)="onAction(\'openedChange\', $event)"\n    (touch)="onAction(\'touch\', $event)"\n    (selectAllChange)="onAction(\'selectAllChange\', $event)"\n    (searchValueChange)="onAction(\'searchValueChange\', $event)"\n    (valueChange)="onAction(\'valueChange\', $event)" />\n',
       componentType: 'MultiSelect<unknown>',
       hasActions: true,
       source:
@@ -56816,7 +56873,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_75
+          schema: schemas.DEMO_SCHEMA_89
         },
         {
           name: 'inlineCompletion',
@@ -57135,7 +57192,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: true,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_76
+          schema: schemas.DEMO_SCHEMA_90
         },
         {
           name: 'reset',
@@ -57919,6 +57976,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'type',
           binding: 'type',
           kind: 'input',
@@ -58025,7 +58096,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'InputMode | undefined',
           description: 'Native virtual-keyboard hint forwarded to the input. Optional; omission leaves the value undefined.',
           defaultExpression: 'undefined',
-          options: ['', 'search', 'text', 'none', 'email', 'tel', 'url', 'numeric', 'decimal'],
+          options: ['', 'none', 'search', 'text', 'email', 'tel', 'url', 'numeric', 'decimal'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -58050,7 +58121,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'InputAutocapitalize | undefined',
           description: 'Native capitalization override; defaults to sentences for text/textarea/search and none for structured values.',
           defaultExpression: 'undefined',
-          options: ['off', 'on', 'none', 'sentences', 'words', 'characters'],
+          options: ['none', 'off', 'on', 'sentences', 'words', 'characters'],
           editor: 'select',
           required: false,
           nullable: false,
@@ -59107,7 +59178,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<form class="signal-form-scene">\n    <bx-input-field\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [autocapitalize]="args().autocapitalize"\n        [autocorrect]="args().autocorrect"\n        [enterkeyhint]="args().enterkeyhint"\n        [multiple]="args().multiple"\n        [passwordToggle]="args().passwordToggle"\n        [showPasswordLabel]="args().showPasswordLabel"\n        [hidePasswordLabel]="args().hidePasswordLabel"\n        [copyable]="args().copyable"\n        [copyLabel]="args().copyLabel"\n        [copiedLabel]="args().copiedLabel"\n        [copyErrorLabel]="args().copyErrorLabel"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [glassiness]="args().glassiness"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (copyResult)="onAction(\'copyResult\', $event)"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
+        '<form class="signal-form-scene">\n    <bx-input-field\n        [borderConfig]="args().borderConfig"\n        [type]="args().type"\n        [step]="args().step"\n        [autocomplete]="args().autocomplete"\n        [inputmode]="args().inputmode"\n        [spellcheck]="args().spellcheck"\n        [autocapitalize]="args().autocapitalize"\n        [autocorrect]="args().autocorrect"\n        [enterkeyhint]="args().enterkeyhint"\n        [multiple]="args().multiple"\n        [passwordToggle]="args().passwordToggle"\n        [showPasswordLabel]="args().showPasswordLabel"\n        [hidePasswordLabel]="args().hidePasswordLabel"\n        [copyable]="args().copyable"\n        [copyLabel]="args().copyLabel"\n        [copiedLabel]="args().copiedLabel"\n        [copyErrorLabel]="args().copyErrorLabel"\n        [multiline]="args().multiline"\n        [rows]="args().rows"\n        [autosize]="args().autosize"\n        [minRows]="args().minRows"\n        [maxRows]="args().maxRows"\n        [decreaseLabel]="args().decreaseLabel"\n        [increaseLabel]="args().increaseLabel"\n        [id]="args().id"\n        [label]="args().label"\n        [placeholder]="args().placeholder"\n        [tooltip]="args().tooltip"\n        [hint]="args().hint"\n        [hintEnd]="args().hintEnd"\n        [error]="args().error"\n        [ariaLabel]="args().ariaLabel"\n        [ariaLabelledBy]="args().ariaLabelledBy"\n        [ariaDescribedBy]="args().ariaDescribedBy"\n        [dataTestId]="args().dataTestId"\n        [readOnly]="args().readOnly"\n        [loading]="args().loading"\n        [submitted]="args().submitted"\n        [errorPolicy]="args().errorPolicy"\n        [errorMode]="args().errorMode"\n        [appearance]="args().appearance"\n        [glassiness]="args().glassiness"\n        [floatLabel]="args().floatLabel"\n        [hideRequiredMarker]="args().hideRequiredMarker"\n        [subscriptSizing]="args().subscriptSizing"\n        [tooltipOnTruncate]="args().tooltipOnTruncate"\n        [formField]="projectForm.project"\n        (copyResult)="onAction(\'copyResult\', $event)"\n        (touch)="onAction(\'touch\', $event)"\n        (valueChange)="onAction(\'valueChange\', $event)" />\n    <bx-input-field label="Email" type="email" [formField]="projectForm.email" />\n    <bx-input-field label="Project notes" [multiline]="true" [formField]="projectForm.notes" />\n    <bx-tag [text]="projectForm().valid() ? \'Ready to submit\' : \'Needs attention\'" />\n    <button type="button" bx-button variant="filled" [disabled]="!projectForm().valid()" (click)="onAction(\'submit\', formModel())">Save project</button>\n</form>\n',
       styles: '.signal-form-scene {\n    display: grid;\n    gap: 1rem;\n    inline-size: min(100%, 32rem);\n}\n',
       componentType: 'InputField',
       hasActions: true,
@@ -59482,11 +59553,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'divider',
           binding: 'divider',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2304 more ... | "zoom-out"',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2304 more ... | "zoom-out"',
           description: "Separator text rendered between breadcrumb items. Defaults to `'chevron-right'`.",
           defaultExpression: "'chevron-right'",
           defaultValue: 'chevron-right',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -61069,7 +61141,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -61822,7 +61893,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_79
+          schema: schemas.DEMO_SCHEMA_93
         },
         {
           name: 'breadcrumbConfig',
@@ -61838,7 +61909,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_18
+          schema: schemas.DEMO_SCHEMA_32
         },
         {
           name: 'label',
@@ -61853,85 +61924,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           nullable: false,
           optional: false,
           category: 'Accessibility'
-        },
-        {
-          name: 'breadcrumbConfig.maxVisibleItems',
-          binding: 'breadcrumbConfig.maxVisibleItems',
-          kind: 'input',
-          type: 'number | null | undefined',
-          description:
-            'Maximum visible entries, excluding overflow. Defaults to 3; finite values round down and clamp to 2. Null removes this limit; compact trails still fit their available width.',
-          defaultExpression: '3',
-          defaultValue: 3,
-          editor: 'number',
-          required: false,
-          nullable: true,
-          optional: true,
-          path: ['breadcrumbConfig', 'maxVisibleItems'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.overflowLabel',
-          binding: 'breadcrumbConfig.overflowLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Translatable accessible name of the overflow action and its menu. Defaults to Show hidden breadcrumbs.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'overflowLabel'],
-          group: 'Breadcrumb overflow',
-          category: 'Accessibility'
-        },
-        {
-          name: 'breadcrumbConfig.overflowText',
-          binding: 'breadcrumbConfig.overflowText',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description:
-            'Optional translated action text replacing the horizontal ellipsis icon. Omission retains the icon; empty text still retains the accessible name.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'overflowText'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.openOnHover',
-          binding: 'breadcrumbConfig.openOnHover',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Allow pointer hover to open hidden ancestors. Defaults to true; click, touch, and keyboard opening remain available when false.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'openOnHover'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
-        },
-        {
-          name: 'breadcrumbConfig.placement',
-          binding: 'breadcrumbConfig.placement',
-          kind: 'input',
-          type: 'BxPlacement | undefined',
-          description: 'Preferred overflow-menu placement. Defaults to bottom; shared overlay positioning flips it to fit the viewport.',
-          defaultExpression: 'See API documentation',
-          options: ['top', 'bottom', 'left', 'right'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['breadcrumbConfig', 'placement'],
-          group: 'Breadcrumb overflow',
-          category: 'Configuration'
         }
       ],
       args: { content: 'Breadcrumbs', breadcrumbConfig: { maxVisibleItems: 3 }, minimumBreadcrumbs: 2, divider: 'chevron-right', label: 'Breadcrumbs' },
@@ -62027,7 +62019,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_91
+          schema: schemas.DEMO_SCHEMA_103
         },
         {
           name: 'groups',
@@ -62041,7 +62033,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_111
+          schema: schemas.DEMO_SCHEMA_123
         },
         {
           name: 'itemTemplate',
@@ -62164,374 +62156,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
-        },
-        {
-          name: 'config.showItemIcons',
-          binding: 'config.showItemIcons',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Optional leading item icons. Defaults to false in top navigation; icon-rail side navigation keeps its own defaults.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showItemIcons'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.showSectionIcons',
-          binding: 'config.showSectionIcons',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Optional section icons in the shared panel. Defaults to false.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showSectionIcons'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.position',
-          binding: 'config.position',
-          kind: 'input',
-          type: '"inline" | "sticky" | undefined',
-          description: 'Optional positioning in the page. Defaults to sticky; inline is useful inside previews or application-owned headers.',
-          defaultExpression: '"inline"',
-          defaultValue: 'inline',
-          options: ['inline', 'sticky'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'position'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.top',
-          binding: 'config.top',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Optional sticky offset, as a CSS length. Defaults to 0px; ignored for inline presentation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'top'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.compactBreakpoint',
-          binding: 'config.compactBreakpoint',
-          kind: 'input',
-          type: '"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl" | undefined',
-          description: 'Optional responsive breakpoint from Blocks dimensions. Defaults to lg. Content overflow also selects the compact menu.',
-          defaultExpression: 'See API documentation',
-          options: ['sm', 'md', 'lg', 'xl', 'xs', '2xl', '3xl', '4xl'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'compactBreakpoint'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.compact',
-          binding: 'config.compact',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description:
-            'Optional responsive override. True forces the compact menu; false bypasses the breakpoint, but content that does not fit still uses the compact menu.',
-          defaultExpression: 'false',
-          defaultValue: false,
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'compact'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.panelWidth',
-          binding: 'config.panelWidth',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Optional panel width as a CSS length. Defaults to 24rem; constrained to the available viewport.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'panelWidth'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.panelMaxHeight',
-          binding: 'config.panelMaxHeight',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Optional panel maximum height as a CSS length. Defaults to 32rem; viewport bounds and available space take precedence.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'panelMaxHeight'],
-          group: 'Top navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.breadcrumbConfig',
-          binding: 'config.breadcrumbConfig',
-          kind: 'input',
-          type: 'any',
-          description:
-            'Optional nested-level and search-path overflow settings. Defaults to three visible entries; null maxVisibleItems displays the complete trail.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'breadcrumbConfig'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.searchable',
-          binding: 'config.searchable',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional search field. Defaults to true; searches all visible loaded descendants.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'searchable'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.itemIconColor',
-          binding: 'config.itemIconColor',
-          kind: 'input',
-          type: 'any',
-          description:
-            'Default leading item and section icon color using typed Blocks tokens or light/dark token pairs. SideNav defaults to primary; explicit icon colors take precedence. TopNav inherits text when omitted.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'itemIconColor'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.showSearchGuide',
-          binding: 'config.showSearchGuide',
-          kind: 'input',
-          type: 'any',
-          description: 'Whether the navigation search guide is shown. Optional.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'showSearchGuide'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.backLabel',
-          binding: 'config.backLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional translated back action for nested navigation. Defaults to Back.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'backLabel'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.pathLabel',
-          binding: 'config.pathLabel',
-          kind: 'input',
-          type: 'any',
-          description: "Optional accessible label for a nested item's parent path. Defaults to Navigation path.",
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'pathLabel'],
-          group: 'Top navigation',
-          category: 'Accessibility',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.ariaLabel',
-          binding: 'config.ariaLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional accessible navigation name. Defaults to Main navigation.',
-          defaultExpression: '"Project navigation"',
-          defaultValue: 'Project navigation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'ariaLabel'],
-          group: 'Top navigation',
-          category: 'Accessibility',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.searchPlaceholder',
-          binding: 'config.searchPlaceholder',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional search placeholder. Defaults to Search navigation….',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'searchPlaceholder'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.searchLabel',
-          binding: 'config.searchLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional accessible search name. Defaults to Search navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'searchLabel'],
-          group: 'Top navigation',
-          category: 'Accessibility',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.clearSearchLabel',
-          binding: 'config.clearSearchLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional accessible clear-search action. Defaults to Clear search.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'clearSearchLabel'],
-          group: 'Top navigation',
-          category: 'Accessibility',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.emptyText',
-          binding: 'config.emptyText',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional no-results message. Defaults to No matching pages.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'emptyText'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.openLabel',
-          binding: 'config.openLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional mobile open action name. Defaults to Open navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'openLabel'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.closeLabel',
-          binding: 'config.closeLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional mobile close/backdrop action name. Defaults to Close navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'closeLabel'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.submenuLabel',
-          binding: 'config.submenuLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional submenu action prefix. Defaults to Open submenu; the item label is appended.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'submenuLabel'],
-          group: 'Top navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_37
-        },
-        {
-          name: 'config.resultLabel',
-          binding: 'config.resultLabel',
-          kind: 'input',
-          type: 'any',
-          description: 'Optional search result announcement prefix. Defaults to Search result; the best matching label is appended.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: true,
-          nullable: false,
-          optional: false,
-          path: ['config', 'resultLabel'],
-          group: 'Top navigation',
-          category: 'Accessibility',
-          schema: schemas.DEMO_SCHEMA_37
         }
       ],
       args: {
@@ -62667,7 +62291,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_115
+          schema: schemas.DEMO_SCHEMA_127
         },
         {
           name: 'groups',
@@ -62681,7 +62305,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_111
+          schema: schemas.DEMO_SCHEMA_123
         },
         {
           name: 'itemTemplate',
@@ -62855,469 +62479,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
-        },
-        {
-          name: 'config.position',
-          binding: 'config.position',
-          kind: 'input',
-          type: '"fixed" | "inline" | undefined',
-          description:
-            'Fixed application rail or inline panel. Inline mobile drawers fill their positioned containing shell without locking page scroll. Defaults to fixed.',
-          defaultExpression: '"inline"',
-          defaultValue: 'inline',
-          options: ['fixed', 'inline'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'position'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.width',
-          binding: 'config.width',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Expanded width, as a CSS length. Defaults to 17rem; constrained to the viewport.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'width'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.collapsedWidth',
-          binding: 'config.collapsedWidth',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Icon rail width, as a CSS length. Defaults to 4.5rem.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'collapsedWidth'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.collapsible',
-          binding: 'config.collapsible',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Show the desktop collapse action. Defaults to true.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'collapsible'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.collapsed',
-          binding: 'config.collapsed',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Initial desktop collapse state. Defaults to false; saved state wins unless the model is bound.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'collapsed'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.autoRevealActiveItem',
-          binding: 'config.autoRevealActiveItem',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description:
-            "Reveal the active item's containing level on initialization and active-item changes, including delayed groups. Defaults to true; preserves search and desktop collapse preference.",
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'autoRevealActiveItem'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.persistenceKey',
-          binding: 'config.persistenceKey',
-          kind: 'input',
-          type: 'string | undefined',
-          description: 'Optional localStorage key. Persists panel and section states; mobile openness and search are never saved.',
-          defaultExpression: '""',
-          defaultValue: '',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'persistenceKey'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.mobileBreakpoint',
-          binding: 'config.mobileBreakpoint',
-          kind: 'input',
-          type: '"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl" | undefined',
-          description: 'Automatic mobile breakpoint from Blocks dimensions. Defaults to lg.',
-          defaultExpression: 'See API documentation',
-          options: ['sm', 'md', 'lg', 'xl', 'xs', '2xl', '3xl', '4xl'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'mobileBreakpoint'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.mobile',
-          binding: 'config.mobile',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Optional mobile override for embedded layouts and demos. Omit for automatic viewport detection.',
-          defaultExpression: 'false',
-          defaultValue: false,
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'mobile'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.showMobileTrigger',
-          binding: 'config.showMobileTrigger',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Show the built-in mobile hamburger. Defaults to true; false requires an application trigger calling open/toggle.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showMobileTrigger'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.breadcrumbConfig',
-          binding: 'config.breadcrumbConfig',
-          kind: 'input',
-          type: 'IBreadcrumbTrailConfig | undefined',
-          description:
-            'Optional nested-level and search-path overflow settings. Defaults to three visible entries; null maxVisibleItems displays the complete trail.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'breadcrumbConfig'],
-          group: 'Side navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_85
-        },
-        {
-          name: 'config.side',
-          binding: 'config.side',
-          kind: 'input',
-          type: 'NavigationSide | undefined',
-          description: 'Physical side for a vertical navigation surface. Defaults to left; horizontal navigation resolves its own content direction.',
-          defaultExpression: 'See API documentation',
-          options: ['left', 'right'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'side'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.searchable',
-          binding: 'config.searchable',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Optional search field. Defaults to true; searches all visible loaded descendants.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'searchable'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.showItemIcons',
-          binding: 'config.showItemIcons',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Show leading icons in expanded item rows. Defaults to true; compact rows always retain an icon.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showItemIcons'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.itemIconColor',
-          binding: 'config.itemIconColor',
-          kind: 'input',
-          type: 'ThemedColor | undefined',
-          description:
-            'Default leading item and section icon color using typed Blocks tokens or light/dark token pairs. SideNav defaults to primary; explicit icon colors take precedence. TopNav inherits text when omitted.',
-          defaultExpression: 'See API documentation',
-          editor: 'json',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'itemIconColor'],
-          group: 'Side navigation',
-          category: 'Configuration',
-          schema: schemas.DEMO_SCHEMA_90
-        },
-        {
-          name: 'config.showSectionIcons',
-          binding: 'config.showSectionIcons',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Show icons beside expanded section headings. Defaults to true; compact section triggers always retain an icon.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showSectionIcons'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.showSearchGuide',
-          binding: 'config.showSearchGuide',
-          kind: 'input',
-          type: 'boolean | undefined',
-          description: 'Whether the navigation search guide is shown. Optional.',
-          defaultExpression: 'See API documentation',
-          editor: 'boolean',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'showSearchGuide'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.backLabel',
-          binding: 'config.backLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional translated back action for nested navigation. Defaults to Back.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'backLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.pathLabel',
-          binding: 'config.pathLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: "Optional accessible label for a nested item's parent path. Defaults to Navigation path.",
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'pathLabel'],
-          group: 'Side navigation',
-          category: 'Accessibility'
-        },
-        {
-          name: 'config.ariaLabel',
-          binding: 'config.ariaLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional accessible navigation name. Defaults to Main navigation.',
-          defaultExpression: '"Project navigation"',
-          defaultValue: 'Project navigation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'ariaLabel'],
-          group: 'Side navigation',
-          category: 'Accessibility'
-        },
-        {
-          name: 'config.searchPlaceholder',
-          binding: 'config.searchPlaceholder',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional search placeholder. Defaults to Search navigation….',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'searchPlaceholder'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.searchLabel',
-          binding: 'config.searchLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional accessible search name. Defaults to Search navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'searchLabel'],
-          group: 'Side navigation',
-          category: 'Accessibility'
-        },
-        {
-          name: 'config.clearSearchLabel',
-          binding: 'config.clearSearchLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional accessible clear-search action. Defaults to Clear search.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'clearSearchLabel'],
-          group: 'Side navigation',
-          category: 'Accessibility'
-        },
-        {
-          name: 'config.emptyText',
-          binding: 'config.emptyText',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional no-results message. Defaults to No matching pages.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'emptyText'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.openLabel',
-          binding: 'config.openLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional mobile open action name. Defaults to Open navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'openLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.closeLabel',
-          binding: 'config.closeLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional mobile close/backdrop action name. Defaults to Close navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'closeLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.collapseLabel',
-          binding: 'config.collapseLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional collapse action name. Defaults to Collapse navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'collapseLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.expandLabel',
-          binding: 'config.expandLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional expand action name. Defaults to Expand navigation.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'expandLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.submenuLabel',
-          binding: 'config.submenuLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional submenu action prefix. Defaults to Open submenu; the item label is appended.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'submenuLabel'],
-          group: 'Side navigation',
-          category: 'Configuration'
-        },
-        {
-          name: 'config.resultLabel',
-          binding: 'config.resultLabel',
-          kind: 'input',
-          type: 'ResolvableText | undefined',
-          description: 'Optional search result announcement prefix. Defaults to Search result; the best matching label is appended.',
-          defaultExpression: 'See API documentation',
-          editor: 'text',
-          required: false,
-          nullable: false,
-          optional: true,
-          path: ['config', 'resultLabel'],
-          group: 'Side navigation',
-          category: 'Accessibility'
         }
       ],
       args: {
@@ -63350,6 +62511,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-backdrop',
       title: 'Modal backdrop',
       properties: [
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
         {
           name: 'layout',
           binding: 'layout',
@@ -63590,7 +62764,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -63598,7 +62772,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -63805,6 +62979,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -63821,7 +63007,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -64139,7 +63325,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_121
+          schema: schemas.DEMO_SCHEMA_133
         },
         {
           name: 'closeLabel',
@@ -64210,6 +63396,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-header',
       title: 'Modal header',
       properties: [
+        {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
         {
           name: 'layout',
           binding: 'layout',
@@ -64450,7 +63649,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -64458,7 +63657,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -64665,6 +63864,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -64681,7 +63892,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -64974,6 +64185,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal footer',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'layout',
           binding: 'layout',
           kind: 'input',
@@ -65213,7 +64437,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -65221,7 +64445,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -65428,6 +64652,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -65444,7 +64680,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -65737,6 +64973,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal core',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'layout',
           binding: 'layout',
           kind: 'input',
@@ -65976,7 +65225,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -65984,7 +65233,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -66191,6 +65440,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -66207,7 +65468,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -66500,6 +65761,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Centered modal',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'layout',
           binding: 'layout',
           kind: 'input',
@@ -66739,7 +66013,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -66747,7 +66021,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -66954,6 +66228,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -66970,7 +66256,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -67263,6 +66549,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Side modal',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'layout',
           binding: 'layout',
           kind: 'input',
@@ -67502,7 +66801,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -67510,7 +66809,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -67717,6 +67016,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -67733,7 +67044,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -68026,6 +67337,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Bottom drawer',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'layout',
           binding: 'layout',
           kind: 'input',
@@ -68265,7 +67589,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'breakpoints',
           binding: 'breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>>',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>>',
           description: 'Responsive layout overrides using Blocks breakpoint names.',
           defaultExpression: '{}',
           defaultValue: {},
@@ -68273,7 +67597,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_119
+          schema: schemas.DEMO_SCHEMA_131
         },
         {
           name: 'IModalConfig.open',
@@ -68480,6 +67804,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.border',
+          binding: 'IModalStyleConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border overrides; omission preserves the current surface presentation.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.layout',
           binding: 'IModalStyleConfig.layout',
           kind: 'input',
@@ -68496,7 +67832,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'IModalStyleConfig.breakpoints',
           binding: 'IModalStyleConfig.breakpoints',
           kind: 'input',
-          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "xs" | "2xl" | "3xl" | "4xl", ModalLayout>> | undefined',
+          type: 'Partial<Record<"sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "xs" | "4xl", ModalLayout>> | undefined',
           description:
             '(optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined.',
           defaultExpression: 'See API documentation',
@@ -68789,6 +68125,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Toast core',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'position',
           binding: 'position',
           kind: 'input',
@@ -68954,11 +68303,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'icon',
           binding: 'icon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | null',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | null',
           description: 'Optional icon; clear to remove it.',
           defaultExpression: '"info"',
           defaultValue: 'info',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -70541,7 +69891,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -71349,6 +70698,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'IToastConfig.border',
+          binding: 'IToastConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional shared border configuration. Omission preserves notification defaults.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IToastConfig.glassiness',
           binding: 'IToastConfig.glassiness',
           kind: 'input',
@@ -71530,6 +70891,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           editor: 'documentation',
           required: false,
           nullable: false,
+          optional: true
+        },
+        {
+          name: 'IToastPatch.border',
+          binding: 'IToastPatch.border',
+          kind: 'input',
+          type: 'IBorderConfig | null | undefined',
+          description: 'Optional shared border configuration. Patches merge members; null clears all overrides.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: true,
           optional: true
         },
         {
@@ -71843,6 +71216,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Simple toast',
       properties: [
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Shared token-based border configuration, applied when opening or patching the overlay.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'position',
           binding: 'position',
           kind: 'input',
@@ -72008,11 +71394,12 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'icon',
           binding: 'icon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | null',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | null',
           description: 'Optional icon; clear to remove it.',
           defaultExpression: '"info"',
           defaultValue: 'info',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -73595,7 +72982,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -74403,6 +73789,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'IToastConfig.border',
+          binding: 'IToastConfig.border',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional shared border configuration. Omission preserves notification defaults.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IToastConfig.glassiness',
           binding: 'IToastConfig.glassiness',
           kind: 'input',
@@ -74584,6 +73982,18 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           editor: 'documentation',
           required: false,
           nullable: false,
+          optional: true
+        },
+        {
+          name: 'IToastPatch.border',
+          binding: 'IToastPatch.border',
+          kind: 'input',
+          type: 'IBorderConfig | null | undefined',
+          description: 'Optional shared border configuration. Patches merge members; null clears all overrides.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: true,
           optional: true
         },
         {
@@ -74911,6 +74321,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'borderConfig',
+          binding: 'borderConfig',
+          kind: 'input',
+          type: 'IBorderConfig | undefined',
+          description: 'Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_16
+        },
+        {
           name: 'open',
           binding: 'open',
           kind: 'model',
@@ -75175,10 +74599,11 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           name: 'icon',
           binding: 'icon',
           kind: 'input',
-          type: '"a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | "alarm-clock-minus" | ... 2305 more ... | undefined',
+          type: '"pill" | "a-arrow-down" | "a-arrow-up" | "a-large-small" | "accessibility" | "activity-square" | "activity" | "ad" | "air-vent" | "airplay" | "alarm-check" | "alarm-clock-check" | ... 2305 more ... | undefined',
           description: 'Optional Blocks icon rendered before the heading. Optional.',
           defaultExpression: 'undefined',
           options: [
+            'pill',
             'a-arrow-down',
             'a-arrow-up',
             'a-large-small',
@@ -76761,7 +76186,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
             'pilcrow-square',
             'pilcrow',
             'pill-bottle',
-            'pill',
             'pin-off',
             'pin',
             'pipette',
@@ -77686,7 +77110,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
+        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
       componentType: 'BottomDrawer',
       hasActions: true,
       source:

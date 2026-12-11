@@ -17,7 +17,7 @@ import {
 
 import type { IModalSideModalClassesState } from '@modal/interfaces/imodal-side-modal-classes-state.interface';
 
-import { BX_I18N, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 
@@ -29,7 +29,7 @@ import { ModalCloseMode, ModalLayout } from '@modal/types/modal.types';
 
 @Component({
   selector: 'bx-modal-side',
-  imports: [BxSurfaceDirective, NgTemplateOutlet, ModalBottomSheet, NgClass, ModalBanner, Icon],
+  imports: [BxBorderDirective, BxSurfaceDirective, NgTemplateOutlet, ModalBottomSheet, NgClass, ModalBanner, Icon],
   templateUrl: './modal-side.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './modal-side.scss'

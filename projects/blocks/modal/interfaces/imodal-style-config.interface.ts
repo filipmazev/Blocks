@@ -1,3 +1,5 @@
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
 import { BreakpointKey } from '@filip.mazev/blocks/core';
 
 import { ModalLayout } from '@modal/types/modal.types';
@@ -8,6 +10,8 @@ import { IBottomSheetModalConfig } from './ibottom-sheet-modal-config.interface'
  * IModalStyleConfig
  */
 export interface IModalStyleConfig {
+  /** Optional token-based border overrides; omission preserves the current surface presentation. */
+  border?: IBorderConfig;
   /** Modal presentation layout. Optional; omission uses the shared modal layout setting. */
   layout?: ModalLayout;
   /** (optional) (optional) A map of responsive overrides. It defines specific layouts for screen widths less than or equal to specific breakpoints. Defaults to undefined. */

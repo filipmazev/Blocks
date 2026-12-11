@@ -1,9 +1,12 @@
-import type { OutputEmitterRef } from '@angular/core';
+import type { InputSignal, OutputEmitterRef } from '@angular/core';
 
 import { OverlayModule } from '@angular/cdk/overlay';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
+
+import { BxBorderDirective } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective, VisualTransition } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 import { LoadingIndicator, LoadingSpinner, Tag, TooltipDirective, TruncateDirective } from '@filip.mazev/blocks/primitives';
@@ -21,6 +24,7 @@ import { ISelectionChange } from '@forms/interfaces/iselection-change.interface'
 @Component({
   selector: 'bx-select',
   imports: [
+    BxBorderDirective,
     FieldActionDirective,
     VisualTransition,
     BxSurfaceDirective,
@@ -43,6 +47,9 @@ import { ISelectionChange } from '@forms/interfaces/iselection-change.interface'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Select<T> extends BxSelectBase<T, T> {
+  /** Optional token-based border and corner overrides for the main surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
+
   /** Emits the updated selected value and the reason for the selection change. */
   public readonly selectionChange: OutputEmitterRef<ISelectionChange<T | null>> = output<ISelectionChange<T | null>>();
 

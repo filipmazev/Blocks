@@ -19,12 +19,12 @@ export class MenuItemStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<MenuItem>,
-      'icon' | 'endIcon' | 'label' | 'ariaLabel' | 'wrapLabel' | 'tooltipOnTruncate' | 'disabled' | 'loading' | 'danger' | 'shortcut'
+      'borderConfig' | 'icon' | 'endIcon' | 'label' | 'ariaLabel' | 'wrapLabel' | 'tooltipOnTruncate' | 'disabled' | 'loading' | 'danger' | 'shortcut'
     > & { content: string; useIconTemplate: boolean; useEndIconTemplate: boolean }
   > = input.required<
     Pick<
       DemoInputs<MenuItem>,
-      'icon' | 'endIcon' | 'label' | 'ariaLabel' | 'wrapLabel' | 'tooltipOnTruncate' | 'disabled' | 'loading' | 'danger' | 'shortcut'
+      'borderConfig' | 'icon' | 'endIcon' | 'label' | 'ariaLabel' | 'wrapLabel' | 'tooltipOnTruncate' | 'disabled' | 'loading' | 'danger' | 'shortcut'
     > & { content: string; useIconTemplate: boolean; useEndIconTemplate: boolean }
   >();
 

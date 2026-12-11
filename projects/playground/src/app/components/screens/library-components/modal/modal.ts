@@ -59,6 +59,7 @@ export class Modal {
         openedCount: this.openedCount
       },
       style: {
+        border: values.borderConfig,
         layout: values.layout,
         closeDelay: values.closeDelay,
         contentWrapper: values.contentWrapper,
@@ -108,7 +109,7 @@ export class Modal {
       header: { text: values.headerText, icon: { name: 'pencil' as const } },
       disableClose: values.disableClose,
       disableCloseOnBackdropClick: values.disableCloseOnBackdropClick,
-      style: { showCloseButton: values.showCloseButton }
+      style: { showCloseButton: values.showCloseButton, border: values.borderConfig ?? null }
     };
 
     this.activeModal()?.patch(patch);

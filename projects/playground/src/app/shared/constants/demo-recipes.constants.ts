@@ -272,8 +272,9 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   },
   popover: {
     symbol: 'PopoverDirective',
+    children: { surface: { symbol: 'Popover', label: 'Popover surface' } },
     template:
-      '<button type="button" bx-button [bxPopover]="details" DEMO_BINDINGS>Project details</button><ng-template #details><bx-popover>{{ args().content }}</bx-popover></ng-template>',
+      '<button type="button" bx-button [bxPopover]="details" DEMO_BINDINGS>Project details</button><ng-template #details><bx-popover SURFACE_BINDINGS>{{ args().content }}</bx-popover></ng-template>',
     imports: { '@filip.mazev/blocks/forms': ['Button'], '@filip.mazev/blocks/primitives': ['PopoverDirective', 'Popover'] },
     exclude: ['bxPopover']
   },
@@ -575,7 +576,7 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   'modal-centered': {
     adapter: 'modal',
     args: { layout: 'center', breakpoints: {} },
-    json: ['breakpoints'],
+    json: ['breakpoints', 'borderConfig'],
     presets: [
       { name: 'Side panel', args: { layout: 'right' } },
       { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
@@ -589,6 +590,7 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   'toast-core': { use: 'simple-toast' },
   'simple-toast': {
     adapter: 'toast',
+    json: ['borderConfig'],
     constraints: { durationInMs: { minimum: 0 }, maxOpened: { minimum: 1, maximum: 10, integer: true } },
     presets: [
       { name: 'Success', args: { type: 'success', icon: 'check' } },

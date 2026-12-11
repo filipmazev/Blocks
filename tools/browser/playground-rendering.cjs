@@ -49,6 +49,7 @@ for (const width of [1440, 390, 320]) {
     await page.waitForFunction(() => document.querySelector('.bx-select-menu-container').scrollTop > 0);
     assert.equal(await scroller.evaluate((element) => element.scrollTop), before);
     await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
     assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
     await page.mouse.move(width - 4, 900);
     await page.mouse.wheel(0, 250);
@@ -74,6 +75,53 @@ for (const width of [1440, 390, 320]) {
   });
 }
 
+test('the compact radius catalog scrolls natively and returns keyboard focus to the results', async (t) => {
+  const page = await pageFor(t, 628);
+  await page.goto(origin + '/components/layout/container');
+  await page.getByRole('button', { name: 'Properties', exact: true }).click();
+
+  const properties = page.getByRole('dialog', { name: 'Properties' });
+
+  await properties.getByRole('tab', { name: 'API', exact: true }).click();
+  await properties.getByRole('button', { name: 'borderConfig', exact: true }).click();
+  await properties.getByRole('button', { name: /JSON reference: borderConfig/ }).click();
+  await properties.getByRole('link', { name: 'Browse radius tokens', exact: true }).first().click();
+
+  const dialog = page.getByRole('dialog', { name: 'Browse radius tokens' });
+  const viewport = dialog.locator('.token-scroll');
+  const action = dialog.getByRole('button', { name: 'Scroll to catalog top' });
+  const cdp = await page.context().newCDPSession(page);
+  const hasBlockingWheel = async () => {
+    const { result } = await cdp.send('Runtime.evaluate', {
+      expression: 'getEventListeners(window).wheel?.some(listener => !listener.passive) ?? false',
+      includeCommandLineAPI: true,
+      returnByValue: true
+    });
+
+    return result.value;
+  };
+
+  await dialog.locator('.token-card').first().waitFor();
+  assert.equal(await hasBlockingWheel(), false);
+  await dialog.getByRole('combobox', { name: 'Categories' }).click();
+  assert.equal(await hasBlockingWheel(), true);
+  await page.keyboard.press('Escape');
+  await page.locator('.bx-select-menu-container').waitFor({ state: 'hidden' });
+  assert.equal(await hasBlockingWheel(), false);
+
+  await viewport.hover();
+  await page.mouse.wheel(0, 1800);
+  await action.waitFor();
+  await action.press('Enter');
+  await page.waitForFunction(() => {
+    const region = document.activeElement;
+    const viewport = region?.closest('.token-scroll');
+
+    return viewport && region.classList.contains('token-results') && Math.abs(region.getBoundingClientRect().top - viewport.getBoundingClientRect().top) < 1;
+  });
+  assert.equal(await action.isVisible(), false);
+});
+
 test('icon filters resize the wide grid once and scroll independently', async (t) => {
   const page = await pageFor(t, 1699, { viewport: { width: 1699, height: 800 }, colorScheme: 'dark' });
   await page.goto(origin + '/icons');
@@ -93,6 +141,7 @@ test('icon filters resize the wide grid once and scroll independently', async (t
 
   await filters.press('Enter');
   await panel.waitFor();
+  assert.equal(await panel.getAttribute('data-bx-refraction'), 'fallback');
   await panel.evaluate((element) => Promise.allSettled(element.getAnimations().map((animation) => animation.finished)));
 
   const widths = await sizes.evaluate(({ widths, observer }) => {
@@ -108,7 +157,7 @@ test('icon filters resize the wide grid once and scroll independently', async (t
 
   await body.hover();
   await page.mouse.wheel(0, 500);
-  await page.waitForFunction(() => document.querySelector('#icon-filters-panel .panel-body').scrollTop > 0);
+  await page.waitForFunction((element) => element.scrollTop > 0, await body.elementHandle());
   assert.equal(await catalog.evaluate((element) => element.scrollTop), 0);
 
   const lastCategory = panel.getByRole('group', { name: 'Filter icons by category' }).getByRole('button').last();

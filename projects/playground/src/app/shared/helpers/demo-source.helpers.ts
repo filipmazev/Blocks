@@ -159,8 +159,8 @@ import { FileUpload, FileUploadService } from '@filip.mazev/blocks/forms';
   template: '<bx-file-upload [session]="uploads" [selection]="selection" />'
 })
 export class Example {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly fileUploadService = inject(FileUploadService);
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  private readonly fileUploadService: FileUploadService = inject(FileUploadService);
 
   public readonly selection: IFileUploadSelection = {
     multiple: ${value('multiple')},
@@ -235,8 +235,8 @@ import { SimpleToast, ToastrGlobalSettingsService, ToastrService } from '@filip.
   template: '<button type="button" bx-button variant="filled" (click)="showNotification()"><bx-icon name="bell" size="16" />Show notification</button>'
 })
 export class Example {
-  private readonly toastrService = inject(ToastrService);
-  private readonly toastrGlobalSettingsService = inject(ToastrGlobalSettingsService);
+  private readonly toastrService: ToastrService = inject(ToastrService);
+  private readonly toastrGlobalSettingsService: ToastrGlobalSettingsService = inject(ToastrGlobalSettingsService);
 
   public showNotification(): ToastRef<ISimpleToastData, undefined> {
     this.toastrGlobalSettingsService.maxOpened.set(${value('maxOpened')});
@@ -245,6 +245,7 @@ export class Example {
       position: ${value('position')},
       glassiness: ${value('glassiness')},
       glassQuality: ${value('glassQuality')},
+      border: ${value('borderConfig')},
       wrapperClass: ${value('wrapperClass')},
       durationInMs: ${value('durationInMs')},
       animate: ${value('animate')},
@@ -293,7 +294,7 @@ ${guarded ? "import { CloseConfirmation } from './close-confirmation';\n" : ''}i
   template: '<button type="button" bx-button variant="filled" (click)="openModal()"><bx-icon name="app-window" size="16" />Open modal</button>'
 })
 export class Example {
-  private readonly modalService = inject(ModalService);
+  private readonly modalService: ModalService = inject(ModalService);
 
   public openModal(): ModalRef<string, undefined> {
     return this.modalService.open<string, undefined>(ConfirmationContent, {
@@ -305,6 +306,7 @@ export class Example {
       header: { text: ${value('headerText')}, icon: { name: 'info', color: 'text-info', bgColor: 'auto' } },
       data: ${value('title')},
       style: {
+        border: ${value('borderConfig')},
         layout: ${value('layout')},
         closeDelay: ${value('closeDelay')},
         contentWrapper: ${value('contentWrapper')},

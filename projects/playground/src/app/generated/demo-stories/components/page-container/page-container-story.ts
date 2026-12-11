@@ -19,6 +19,7 @@ export class PageContainerStory {
   public readonly args: InputSignal<
     Pick<
       DemoInputs<PageContainer>,
+      | 'borderConfig'
       | 'size'
       | 'sectionTitle'
       | 'pageTitle'
@@ -33,6 +34,7 @@ export class PageContainerStory {
   > = input.required<
     Pick<
       DemoInputs<PageContainer>,
+      | 'borderConfig'
       | 'size'
       | 'sectionTitle'
       | 'pageTitle'

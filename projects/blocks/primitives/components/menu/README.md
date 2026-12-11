@@ -97,3 +97,15 @@ Shared swipe rows move their existing rounded content hover material intact whil
 handlers keep the stretched capsule visible for loading and retry; successful commands can collapse or dismiss the row. See the
 [shared Swipe actions lifecycle](../../../forms/directives/swipe-actions/README.md#asynchronous-lifecycle) and the Archive/Delete examples for application-owned
 removal after the exit.
+
+## Token-based borders
+
+Use `borderConfig` to customize the painted surface with the shared `IBorderConfig` contract from `@filip.mazev/blocks/core`:
+
+```html
+<bx-menu [borderConfig]="{ visible: true, width: '2', style: 'solid', radius: 'lg', sides: 'all' }" />
+```
+
+Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
+`sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
+default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.

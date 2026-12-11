@@ -2,10 +2,11 @@ import type { InputSignal, InputSignalWithTransform, ModelSignal, OutputEmitterR
 
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, output } from '@angular/core';
 
+import type { IBorderConfig } from '@filip.mazev/blocks/core';
 import type { IChipSettingsState } from '@primitives/interfaces/ichip-settings-state.interface';
 import type { ITagPalette } from '@primitives/interfaces/itag-palette.interface';
 
-import { BX_I18N, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
+import { BX_I18N, BxBorderDirective, ResolvableText, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 
@@ -15,7 +16,7 @@ import { BX_CHIP_DEFAULTS } from '@primitives/tokens/chip-defaults.token';
 
 @Component({
   selector: 'bx-chip',
-  imports: [Icon, BxSurfaceDirective],
+  imports: [BxBorderDirective, Icon, BxSurfaceDirective],
   templateUrl: './chip.html',
   styleUrl: './chip.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +53,8 @@ export class Chip {
   /** Whether edits are blocked while preserving focus and enabled presentation; combines readonly and readOnly inputs. */
   public readonly isReadonly: Signal<boolean> = computed(() => this.readonly() || this.readOnly());
 
+  /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
+  public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
   /** Visible or accessible label for the component; translation-key values resolve through BX_I18N. Required input. */
   public readonly label: InputSignal<ResolvableText> = input.required<ResolvableText>();
   /** Chip appearance and action defaults merged with explicit instance inputs. */

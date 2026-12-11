@@ -4,6 +4,7 @@
             #toastSwipeTarget
             bxSurface
             class="toast-wrapper"
+            [bxBorder]="config().border"
             [bxSurfaceGlassiness]="config().hasDefaultBackground === false ? 'off' : (config().glassiness ?? 'auto')"
             [bxSurfaceQuality]="config().glassQuality ?? 'enhanced'"
             [ngClass]="wrapperClasses()"

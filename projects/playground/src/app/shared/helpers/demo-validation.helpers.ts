@@ -44,6 +44,8 @@ export function validateDemoValue(value: unknown, schema: DemoValueSchema, path:
     case 'array': {
       if (!Array.isArray(value)) return `${path} must be an array.`;
 
+      if (schema.unique && new Set(value).size !== value.length) return `${path} must not contain duplicate values.`;
+
       return value.map((item, index) => validateDemoValue(item, schema.item, `${path}[${index}]`)).find(Boolean);
     }
 

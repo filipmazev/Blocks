@@ -15,6 +15,7 @@
             cdkOverlayOrigin
             bxSurface
             class="bx-select-trigger"
+            [bxBorder]="borderConfig()"
             [bxSurfaceGlassiness]="resolvedGlassiness()"
             [attr.aria-haspopup]="hasOptionActions() ? 'grid' : 'listbox'"
             [bxTooltip]="resolvedTooltipOnTruncate() ? (selectionDisplay() === 'tags' ? selectedOptionLabel() : truncatedSelectionTooltip()) : ''"

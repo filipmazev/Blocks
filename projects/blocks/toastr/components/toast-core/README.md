@@ -73,3 +73,10 @@ The playground’s toast page can show all four semantic intents.
 ## Playground
 
 Open `/components/toast-core` for a working example and its current value or action result.
+
+## Token-based borders
+
+Toast configuration accepts `border: IBorderConfig` from `@filip.mazev/blocks/core`, including token-based width, style, color, radius and any subset of
+physical edges through `sides`. For example, `{ visible: true, width: '2', sides: ['left', 'bottom'] }`. Omitted sides select all edges for a visible border.
+`ToastRef.patch({ border: { width: '3' } })` merges members; `border: null` clears overrides. This applies to queued and mounted notifications. The Toast
+Playground exposes the same configuration and includes it in copied code.

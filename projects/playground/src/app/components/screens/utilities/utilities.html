@@ -50,6 +50,28 @@
             <a bx-button variant="tonal" routerLink="/components/menu-item">Explore nested menu actions</a>
         </section>
 
+        <section class="playground-content-section" aria-labelledby="utility-border-heading">
+            <h2 id="utility-border-heading">Token-based borders</h2>
+            <p>Apply shared border tokens to native content. Select a preset to inspect its unique edges and live configuration.</p>
+            <bx-stack direction="horizontal" [gap]="2">
+                <button bx-button type="button" variant="tonal" (click)="borderDemo.set({ visible: true, width: '2', style: 'solid', radius: 'lg' })">
+                    All edges
+                </button>
+                <button
+                    bx-button
+                    type="button"
+                    variant="tonal"
+                    (click)="borderDemo.set({ visible: true, width: '3', style: 'dashed', radius: 'md', sides: ['left', 'bottom'] })">
+                    Left and bottom
+                </button>
+                <button bx-button type="button" variant="tonal" (click)="borderDemo.set({ visible: false })">Hide border</button>
+                <button bx-button type="button" variant="tonal" (click)="borderDemo.set(undefined)">Reset</button>
+            </bx-stack>
+            <div class="border-demo" [bxBorder]="borderDemo()">The same border configuration works on Blocks surfaces and native content.</div>
+            <pre><code>{{ borderDemo() | json }}</code></pre>
+            <a bx-button type="button" variant="tonal" routerLink="/components/side-panel">Explore component border controls</a>
+        </section>
+
         <section class="utility-documentation" aria-label="Utilities guide and coverage">
             <app-readme path="projects/playground/src/app/components/screens/utilities/README.md" />
         </section>

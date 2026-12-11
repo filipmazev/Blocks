@@ -63,8 +63,8 @@ commits through the native checkbox, and cancellation restores the committed pos
 manipulation with the resting thumb size. Touch still supports vertical scrolling and pinch zoom. Set `--bx-toggle-magnification` (default `1.18`) to adjust the
 track enlargement. `--bx-toggle-refraction-strength` defaults to `0.58`, and `--bx-toggle-refraction-dispersion` defaults to `0`.
 
-Browsers that support backdrop blur use the same frosted thumb and soft neutral rim in either state when SVG refraction is unavailable. The thumb's position and
-the track's accent color show the checked state.
+The resting thumb paints directly with the track. The lifted thumb uses a frosted lens with a soft neutral rim when the browser supports backdrop blur and SVG
+refraction is unavailable. The thumb's position and the track's accent color show the checked state.
 
 ## Playground
 

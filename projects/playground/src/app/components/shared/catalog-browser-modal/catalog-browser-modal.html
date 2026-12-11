@@ -1,0 +1,20 @@
+<div class="catalog-viewport">
+    @if (browser.hasValue()) {
+        <div class="catalog-content">
+            <ng-container *ngComponentOutlet="browser.value(); inputs: browserInputs()" />
+        </div>
+    } @else if (browser.error()) {
+        <div class="catalog-state">
+            <p role="alert">The catalog could not be loaded.</p>
+            <button bx-button type="button" variant="tonal" (click)="browser.reload()">Retry loading catalog</button>
+        </div>
+    } @else {
+        <div class="catalog-state">
+            <bx-loading-spinner label="Loading catalog" />
+        </div>
+    }
+</div>
+
+<div *appModalFooter class="catalog-actions">
+    <button bx-button type="button" variant="tonal" (click)="close()">Close catalog</button>
+</div>

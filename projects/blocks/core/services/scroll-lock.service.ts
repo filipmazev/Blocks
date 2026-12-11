@@ -43,7 +43,7 @@ export class ScrollLockService implements OnDestroy {
 
   private bodyStyles: ReadonlyMap<string, IScrollLockStyleSnapshot> | null = null;
   private webkitOffset: IScrollLockOffset | null = null;
-  private listenersAttached: boolean = false;
+  private interceptingInput: boolean = false;
 
   /** Release all remaining service-owned locks, listeners, and WebKit body styles during teardown. */
   public ngOnDestroy(): void {
@@ -72,6 +72,7 @@ export class ScrollLockService implements OnDestroy {
     else this.releaseOriginOffsets();
 
     this.captureOriginOffsets(config.origin);
+    this.syncInputListeners();
   }
 
   /**
@@ -85,6 +86,7 @@ export class ScrollLockService implements OnDestroy {
 
     if (this.activeLocks.size > 0) {
       this.releaseOriginOffsets();
+      this.syncInputListeners();
 
       return;
     }
@@ -128,7 +130,7 @@ export class ScrollLockService implements OnDestroy {
 
     for (const container of this.scrollContainers) this.lockedOffsets.set(container, this.currentOffset(container));
 
-    this.attachListeners();
+    this.document.defaultView?.addEventListener('scroll', this.boundHandleScroll, { capture: true, passive: true });
   }
 
   private captureOriginOffsets(origin: Element | undefined): void {
@@ -160,32 +162,30 @@ export class ScrollLockService implements OnDestroy {
   }
 
   private releaseLock(): void {
-    this.detachListeners();
+    this.syncInputListeners();
+    this.document.defaultView?.removeEventListener('scroll', this.boundHandleScroll, true);
     this.releaseWebkitLock();
     this.lockedOffsets.clear();
     this._isScrollDisabled.set(false);
   }
 
-  private attachListeners(): void {
-    if (this.listenersAttached) return;
-
+  private syncInputListeners(): void {
     const win = this.document.defaultView;
+    const config = this.getActiveConfig() ?? this.getLatestConfig();
+    const contained = config?.containedOverlay && win?.CSS?.supports('overscroll-behavior', 'contain');
+    const intercept = !!config && (!contained || config.handleExtremeOverflow === true);
 
-    if (!win) return;
+    if (!win || this.interceptingInput === intercept) return;
 
-    this.document.addEventListener('touchmove', this.boundHandleTouchMove, { passive: false });
-    win.addEventListener('wheel', this.boundHandleWheel, { passive: false });
-    win.addEventListener('scroll', this.boundHandleScroll, { capture: true, passive: true });
-    this.listenersAttached = true;
-  }
+    this.interceptingInput = intercept;
 
-  private detachListeners(): void {
-    if (!this.listenersAttached) return;
-
-    this.document.removeEventListener('touchmove', this.boundHandleTouchMove);
-    this.document.defaultView?.removeEventListener('wheel', this.boundHandleWheel);
-    this.document.defaultView?.removeEventListener('scroll', this.boundHandleScroll, true);
-    this.listenersAttached = false;
+    if (intercept) {
+      this.document.addEventListener('touchmove', this.boundHandleTouchMove, { passive: false });
+      win.addEventListener('wheel', this.boundHandleWheel, { passive: false });
+    } else {
+      this.document.removeEventListener('touchmove', this.boundHandleTouchMove);
+      win.removeEventListener('wheel', this.boundHandleWheel);
+    }
   }
 
   private handleWheel(event: WheelEvent): void {
