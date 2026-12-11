@@ -17,6 +17,22 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Backdrop-covered modals and bottom drawers let the browser scroll their contents directly. Background scroll positions stay locked. Custom full-viewport
+  overlays that contain scroll chaining on their surface and backdrop can opt in with `IScrollLockConfig.containedOverlay`.
+
+- Bottom drawers ease into view with a softer start and no entrance overshoot.
+
+- The SlideToggle thumb paints directly with the rail at rest and reveals its prepared lens when pressed or dragged.
+
+- `--bx-glass-environment-sampling: none` lets dense collections skip ambient backdrop sampling while keeping their tinted material and interaction lighting.
+
+- Centered, side, and bottom-sheet modals, side panels, and standalone bottom drawers share a tinted frosted shell when glass is enabled. Set
+  `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported. Controls can still opt into local refraction.
+- Push side panels reserve their final width in one layout update. Their surface slides independently of the adjacent content.
+
+- Glass surfaces support `--bx-refraction-treatment: frost` for a tinted blur without SVG displacement, and `local` for controls that need to refract nearby
+  content within another glass surface.
+
 - Scrolling inside a modal refreshes its own lighting receivers and owned popups, avoiding repeated sampling of the frozen page behind the dialog.
 
 - Optical preparation now looks ahead inside nested scroll containers where the browser supports intersection scroll margins. Glass can reach the visible edge
