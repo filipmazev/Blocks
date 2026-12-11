@@ -2,7 +2,28 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Shared border configuration
+
+- Added generated border-width and border-style token scales alongside the existing radius scale, with `BorderWidthKey`, `BorderStyleKey` and `RadiusKey`
+  constraining the shared `IBorderConfig` API. Arbitrary CSS strings are not accepted.
+- Added `borderConfig` to Buttons, InputField, SearchInput, Select/MultiSelect, Container/PageContainer, SidePanel, BottomDrawer, Alert, Card, Chip, Tag, Menu,
+  MenuItem and Popover. Native elements support the same contract through `BxBorderDirective` and `[bxBorder]`.
+- Border configurations accept any physical edge combination through `sides`, defaulting to all four edges for a visible border. Duplicate edges are rejected by
+  the typed tuple contract and Playground validation.
+- Toasts accept the shared configuration through `border`, including queued and mounted patches.
+- Modal supports the same configuration through `style.border`, including live merged patches and `null` to restore defaults across responsive presentations.
+  Omitted properties retain component defaults; explicit color overrides replace semantic border colors. Focus outlines remain independent.
+- The unpublished SidePanel styling prototype is replaced by `borderConfig`; use `{ radius: 'lg', visible: true }` for a rounded, outlined panel.
+
 ## Effects performance
+
+- Scrolling inside a modal refreshes its own lighting receivers and owned popups, avoiding repeated sampling of the frozen page behind the dialog.
+
+- Optical preparation now looks ahead inside nested scroll containers where the browser supports intersection scroll margins. Glass can reach the visible edge
+  with its refraction ready, including controls inside scrolling panels.
+- Optical map generation yields between surfaces when several lenses initialize together. Material changes refresh affected surfaces and their descendants.
+  Surfaces that attach together inside an overlay share a geometry refresh.
+- Tabs accept an opt-in `retainContent` input. Lazy panels still mount on first selection, and visited panels preserve their state when hidden.
 
 - Fixed the held Slider and RangeSlider lenses so the first hold can initialize live backdrop refraction. The held glass bends more visibly and retains a subtle
   contour. The CSS magnifier keeps the selection’s pill ends rounded.
@@ -770,3 +791,7 @@ Consumers reading `Icon.name()` or `IIconData.name` must now allow `undefined` f
   `--bx-file-upload-row-radius`, `--bx-file-upload-failed-border`, and `--bx-file-upload-light-opacity` (default `0.4`). Retry actions do not make the Upload
   action reappear. Retrying known-progress files starts at 0% without an intermediate indeterminate animation; explicitly reported unknown progress remains
   supported.
+
+## Nested drawer dismissal
+
+- Bottom drawers isolated by a nested modal no longer consume Escape intended for that modal; dismissing the child preserves the parent drawer.
