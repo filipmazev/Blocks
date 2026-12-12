@@ -15,7 +15,22 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   Omitted properties retain component defaults; explicit color overrides replace semantic border colors. Focus outlines remain independent.
 - The unpublished SidePanel styling prototype is replaced by `borderConfig`; use `{ radius: 'lg', visible: true }` for a rounded, outlined panel.
 
+## Scrollbars
+
+- Select menus use native scrollbars with the theme's thumb and track colors. Overflowing swipe-action lanes expose their native scrollbar. Visibility follows
+  the browser and operating system in both controls.
+
 ## Effects performance
+
+- Centered modals bound the dimming shadow to the viewport. Scrolling receivers resolve lighting boundaries only when comparing light sources.
+- Lighting skips paint-order probes for receivers isolated behind a modal when the browser exposes their effective inert state.
+- Service-created modal backdrops omit the viewport-sized blur filter when using their default zero blur. Custom blur and reduced-transparency settings still
+  apply.
+- Stepper builds magnified marker and connector artwork together after measuring the source, reducing layout work during selection changes.
+- Slider and Range Slider skip redundant label and tick updates. Thumb position and native input events still update immediately.
+- Replacing content inside a backdrop-covered modal avoids resampling the inert page when the change stays within that task.
+- Virtual Collection reuses retained row contexts and observes newly mounted rows. Measurements include trailing padding when appending items.
+- Icon reuses previously loaded Lucide definitions on remount. Icons with animation turned off render their SVG directly.
 
 - Backdrop-covered modals and bottom drawers let the browser scroll their contents directly. Background scroll positions stay locked. Custom full-viewport
   overlays that contain scroll chaining on their surface and backdrop can opt in with `IScrollLockConfig.containedOverlay`.
@@ -87,6 +102,14 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   any parent overlay lock. Custom popup owners can pass the trigger through `IScrollLockConfig.origin`; existing calls retain their behavior.
 
 ## Shared opaque and glass materials
+
+- Centered, side and bottom-sheet modals, standalone bottom drawers and side panels share side-navigation's diffuse environmental lighting and material backing.
+  Existing background/text overrides, shapes, borders and nested modal opacity floors remain supported.
+- Modals and bottom drawers now default to opaque backgrounds, matching SidePanel. Set `style.glassiness: 'auto'` for Modal or `glassiness="auto"` for
+  BottomDrawer/SidePanel to request glass; `'on'` requests glass outside the automatic browser policy and `'off'` restores opaque presentation. Application
+  glass settings and accessibility preferences remain authoritative.
+- Modal supports `style.glassiness` in live patches and `ModalGlobalSettingsService.update({ glassiness: 'auto' })` for newly opened dialogs. Responsive sheets
+  retain the configured material. Migration: applications relying on the previous automatic glass default must explicitly opt in with `'auto'`.
 
 - Tags and interactive chips now use the shared automatic glass renderer, softly tinted tonal backings, restrained semantic borders, directional rim highlights
   and environmental light blending. Editable chips use semantic interaction lighting with tinted spill for non-neutral colors. Selection uses a check mark,
