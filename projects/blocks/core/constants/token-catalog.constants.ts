@@ -7717,12 +7717,25 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0', '1'],
     fallbacks: ['1'],
-    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', ':host', ':host([data-bx-material=glass])', ':where([data-bx-surface])'],
+    selectors: [
+      '.bx-drawer',
+      '.bx-nav-panel',
+      '.bx-top-nav-bar',
+      '.panel-surface',
+      ':host',
+      ':host([data-bx-material=glass])',
+      ':where([data-bx-surface])',
+      '[data-bx-surface]'
+    ],
     sources: [
       'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
-      'projects/blocks/primitives/components/card/card.scss'
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/card/card.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
   {
@@ -8013,6 +8026,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host([data-variant=cards].is-readonly) .is-current .step-body',
       ':host([data-variant=segments]) .is-complete .marker',
       ':host([data-variant=segments]) .is-current .marker',
+      '[data-bx-surface]',
       'button.step-body:hover:not(:disabled, [aria-disabled=true]) .marker'
     ],
     sources: [
@@ -8268,13 +8282,16 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['0', '1'],
     fallbacks: [],
-    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    selectors: ['.bx-drawer', '.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])', '[data-bx-surface]'],
     sources: [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/effects/runtime/classes/ambient-sampler.ts',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -8288,12 +8305,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['1', 'var(--bx-panel-environment-gain, 4)'],
     fallbacks: [],
-    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    selectors: ['.bx-drawer', '.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])', '[data-bx-surface]'],
     sources: [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -8320,12 +8340,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['1', 'var(--bx-panel-environment-spread, 1.5)'],
     fallbacks: [],
-    selectors: ['.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])'],
+    selectors: ['.bx-drawer', '.bx-nav-panel', '.bx-top-nav-bar', '.panel-surface', ':where([data-bx-surface])', '[data-bx-surface]'],
     sources: [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -8482,7 +8505,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
-      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
@@ -8515,7 +8537,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['calc(0.85 * var(--bx-glass-material-position))'],
     fallbacks: ['0.442'],
     selectors: ['.bx-btn', '[data-bx-surface]'],
-    sources: ['projects/blocks/effects/effects.scss']
+    sources: [
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/side-panel/side-panel.scss'
+    ]
   },
   {
     name: '--bx-glass-min-opacity',
@@ -8531,15 +8560,15 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '1',
       'calc(0.65 + var(--bx-toggle-preview, var(--bx-toggle-selected)) * 0.35)',
       'max(var(--bx-dropdown-min-opacity, 0), var(--bx-refraction-min-opacity))',
-      'max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0))',
+      'max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), 0)',
+      'max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), var(--bx-modal-material-opacity, 0))',
       'var(--bx-alert-min-opacity, 0)',
       'var(--bx-chip-fill-opacity, 1)',
       'var(--bx-chip-min-opacity, 0)',
       'var(--bx-dropdown-min-opacity, 0)',
-      'var(--bx-panel-material-opacity, 0)',
       'var(--bx-progress-fill-opacity, 1)',
       'var(--bx-progress-track-opacity, 0)',
-      'var(--bx-side-nav-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1))',
+      'var(--bx-side-nav-material-opacity, max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), 0))',
       'var(--bx-tag-fill-opacity, 1)',
       'var(--bx-tag-min-opacity, 0)',
       'var(--bx-toast-min-opacity, 0)',
@@ -10981,8 +11010,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['4'],
     selectors: [],
     sources: [
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -10998,8 +11030,11 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     fallbacks: ['1.5'],
     selectors: [],
     sources: [
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
   },
@@ -11025,11 +11060,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0'],
+    fallbacks: [
+      'clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)'
+    ],
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/modal/components/views/side/modal-side.scss',
+      'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -11982,6 +12020,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [
       '.bx-autocomplete-panel',
       '.bx-date-panel-content[data-bx-surface]',
+      '.bx-drawer',
       '.bx-menu-wrapper',
       '.bx-popover-surface',
       '.bx-select-panel[data-bx-surface]',
@@ -12005,6 +12044,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
@@ -13065,7 +13105,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1)'],
+    fallbacks: [
+      'max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), 0)'
+    ],
     selectors: [],
     sources: ['projects/blocks/navigation/components/side-nav/side-nav.scss']
   },
