@@ -109,8 +109,8 @@ Use supported configuration and slots to customize the dialog. Applications do n
 | `contentClasses`, `contentStyles` | Optional content presentation overrides.                                                       |
 | `afterClose`                      | Optional observable callback contract. Prefer `afterClosed()` for application result handling. |
 
-Instance options override `ModalGlobalSettingsService` defaults. Its `update()` currently applies `animate`, `hasBackdrop`, and `disableCloseOnBackdropClick`;
-other exposed default signals can be configured directly before opening.
+Instance options override `ModalGlobalSettingsService` defaults. Its `update()` currently applies `closeLabel`, `glassiness`, `animate`, `hasBackdrop`, and
+`disableCloseOnBackdropClick`; other exposed default signals can be configured directly before opening.
 
 ### Live configuration patching
 
@@ -143,6 +143,7 @@ focus on retained elements, and the entrance animation remain intact.
 | `header: null`                                                                      | Remove the configured heading and icon; custom header slots remain mounted.                                          |
 | `disableClose`                                                                      | Prevent user dismissal through Escape, close actions, backdrop, and swipe. Programmatic `close()` remains available. |
 | `disableCloseOnBackdropClick`, `disableCloseOnNavigation`, `closeGuardOnlyOnCancel` | Update the existing dismissal policies.                                                                              |
+| `style.glassiness`                                                                  | Change the existing surface between opaque (`'off'`) and glass (`'auto'` or `'on'`).                                 |
 | `style.showCloseButton`                                                             | Toggle the close action, subject to `disableClose`.                                                                  |
 | `style.wrapperClasses`, `style.wrapperStyles`                                       | Replace presentation overrides; null clears the override.                                                            |
 | `contentClasses`, `contentStyles`                                                   | Replace classes or inline styles on the content wrapper; null clears them.                                           |
@@ -184,8 +185,8 @@ continues to own its guarded service lifecycle, modal semantics, nested stacking
 ## Appearance and customization
 
 `IModalStyleConfig` supports `layout: 'center' | 'left' | 'right' | 'bottom-sheet'`, responsive `breakpoints`, `animate` (true), `hasBackdrop` (true),
-`showCloseButton` (true), `closeDelay` (175 ms), `contentWrapper` (true), `overrideFullHeight` (false), and optional `wrapperClasses`/`wrapperStyles`.
-`mobileConfig` accepts `downSwipeLimit` (3) and optional `customHeight` for bottom sheets.
+`glassiness` (`'off'`, opaque), `showCloseButton` (true), `closeDelay` (175 ms), `contentWrapper` (true), `overrideFullHeight` (false), and optional
+`wrapperClasses`/`wrapperStyles`. `mobileConfig` accepts `downSwipeLimit` (3) and optional `customHeight` for bottom sheets.
 
 Breakpoints use a max-width strategy: sort overrides from smallest to largest and apply the first matching threshold. Above all thresholds, use `layout`. Keys
 match the [core breakpoint tokens](../core/README.md): `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl`.
@@ -193,17 +194,33 @@ match the [core breakpoint tokens](../core/README.md): `xs`, `sm`, `md`, `lg`, `
 The dialog inherits palette, semantic tokens, and appearance from `ThemingService`. See the
 [appearance guide](../../playground/src/app/components/screens/appearance/README.md) for application-wide configuration.
 
-All modal layouts share the declarative SidePanel's translucent surface material and semantic background tokens. `--bx-modal-bg` and `--bx-modal-text` remain
-modal-specific overrides, falling back to `--bx-panel-bg` / `--bx-panel-text` and then `--bx-bg-surface` / `--bx-text-primary`. Root dialogs use the shared
-panel readability backing: 45 opacity points above the global material, with a 52% minimum and about 90.6% opacity at the 50% slider default.
-`--bx-panel-material-opacity` overrides this floor; nesting can require a stronger backing. Left/right modal panels have four square corners; centered dialogs
-and bottom sheets retain their shapes. Centered frames and bottom sheets use the shared `continuous-corners()` enhancement on top of their `radius(lg)` / `3xl`
-corners, including the dimming cutout, which follows the painted contour. Set `--bx-corner-smoothing` on a frame to change its argument; square panels are
-unaffected because smoothing never applies to a zero radius.
+All modal layouts, BottomDrawer and SidePanel share side-navigation's surface material, diffuse environmental lighting and semantic background tokens.
+`--bx-modal-bg` and `--bx-modal-text` remain modal-specific overrides, falling back to `--bx-panel-bg` / `--bx-panel-text` and then `--bx-bg-surface` /
+`--bx-text-primary`. Root dialogs use the shared panel readability backing when glass is enabled: 45 opacity points above the global material, with a 52%
+minimum and about 90.6% opacity at the 50% slider default. `--bx-panel-material-opacity` overrides this floor; nesting can require a stronger backing.
+Left/right modal panels have four square corners; centered dialogs and bottom sheets retain their shapes. Centered frames and bottom sheets use the shared
+`continuous-corners()` enhancement on top of their `radius(lg)` / `3xl` corners, including the dimming cutout, which follows the painted contour. Set
+`--bx-corner-smoothing` on a frame to change its argument; square panels are unaffected because smoothing never applies to a zero radius.
 
 The first dialog paints dimming outside its surface, while the shared backdrop retains blur and pointer dismissal. This prevents the root surface from blending
 with its own black scrim. Its centered animation keeps the dimming cutout aligned with the zooming frame; the oversized dimming shadow continues to cover the
 viewport.
+
+### Opaque and glass backgrounds
+
+Modals default to opaque, including responsive bottom sheets. Set `style.glassiness: 'auto'` for tinted frosted glass, or `'on'` to request glass outside the
+shared automatic browser policy. Global glass settings, reduced transparency and contrast preferences remain authoritative. To restore opaque presentation, use
+`'off'`. Existing applications that relied on automatic glass should explicitly set `'auto'`.
+
+```ts
+const ref = this.modalService.open(SettingsDialog, { style: { glassiness: 'auto' } });
+ref.patch({ style: { glassiness: 'off' } });
+this.modalGlobalSettingsService.update({ glassiness: 'auto' });
+```
+
+Instance configuration overrides shared defaults for newly opened dialogs. Live patches change the existing surface without replacing content and carry through
+responsive layout changes. `--bx-panel-environment-gain` (4) and `--bx-panel-environment-spread` (1.5) tune the same diffuse reception as side-navigation. Set
+`--bx-panel-refraction-treatment: auto` to request full-shell refraction for a glass surface.
 
 ### Nested dialogs
 

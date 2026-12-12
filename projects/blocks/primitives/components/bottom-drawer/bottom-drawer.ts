@@ -25,6 +25,7 @@ import {
 } from '@angular/core';
 
 import type { IBorderConfig } from '@filip.mazev/blocks/core';
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 
 import {
   BX_I18N,
@@ -98,6 +99,8 @@ export class BottomDrawer {
     this.isEntering() || this.isClosing() || !this.open() ? '100%' : `${Math.max(0, this.offset())}px`
   );
 
+  /** Surface material defaults to opaque ('off'); 'auto' or 'on' requests glass subject to application and accessibility preferences. */
+  public readonly glassiness: InputSignal<GlassinessMode> = input<GlassinessMode>('off');
   /** Optional token-based border and corner overrides for the rendered surface. Omission preserves component defaults. */
   public readonly borderConfig: InputSignal<IBorderConfig | undefined> = input<IBorderConfig | undefined>(undefined);
 

@@ -1,4 +1,5 @@
 import type { IBorderConfig } from '@filip.mazev/blocks/core';
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 
 import { BreakpointKey } from '@filip.mazev/blocks/core';
 
@@ -7,6 +8,8 @@ import { IModalStyleConfig } from '@modal/interfaces/imodal-style-config.interfa
 import { ModalLayout } from '@modal/types/modal.types';
 
 export class ModalStyleConfig implements IModalStyleConfig {
+  /** Surface material; defaults to 'off' (opaque). Glass modes respect application and accessibility settings. */
+  public glassiness: GlassinessMode;
   public layout: ModalLayout;
   public breakpoints?: Partial<Record<BreakpointKey, ModalLayout>>;
   public animate: boolean;
@@ -22,6 +25,7 @@ export class ModalStyleConfig implements IModalStyleConfig {
   public border?: IBorderConfig;
 
   constructor(config?: IModalStyleConfig) {
+    this.glassiness = config?.glassiness ?? 'off';
     this.layout = config?.layout ?? 'center';
     this.breakpoints = config?.breakpoints;
 

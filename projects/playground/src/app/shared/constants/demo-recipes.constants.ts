@@ -578,6 +578,7 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
     args: { layout: 'center', breakpoints: {} },
     json: ['breakpoints', 'borderConfig'],
     presets: [
+      { name: 'Glassy', args: { glassiness: 'auto' } },
       { name: 'Side panel', args: { layout: 'right' } },
       { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
       { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },

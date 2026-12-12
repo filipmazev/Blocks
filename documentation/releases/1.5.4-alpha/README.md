@@ -88,6 +88,14 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Shared opaque and glass materials
 
+- Centered, side and bottom-sheet modals, standalone bottom drawers and side panels share side-navigation's diffuse environmental lighting and material backing.
+  Existing background/text overrides, shapes, borders and nested modal opacity floors remain supported.
+- Modals and bottom drawers now default to opaque backgrounds, matching SidePanel. Set `style.glassiness: 'auto'` for Modal or `glassiness="auto"` for
+  BottomDrawer/SidePanel to request glass; `'on'` requests glass outside the automatic browser policy and `'off'` restores opaque presentation. Application
+  glass settings and accessibility preferences remain authoritative.
+- Modal supports `style.glassiness` in live patches and `ModalGlobalSettingsService.update({ glassiness: 'auto' })` for newly opened dialogs. Responsive sheets
+  retain the configured material. Migration: applications relying on the previous automatic glass default must explicitly opt in with `'auto'`.
+
 - Tags and interactive chips now use the shared automatic glass renderer, softly tinted tonal backings, restrained semantic borders, directional rim highlights
   and environmental light blending. Editable chips use semantic interaction lighting with tinted spill for non-neutral colors. Selection uses a check mark,
   stronger border and backing without a doubled inset stroke; remove actions blend into the chip material at rest. Filled variants retain opaque semantic

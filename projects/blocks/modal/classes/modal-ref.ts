@@ -94,6 +94,7 @@ export class ModalRef<D = unknown, R = unknown, C extends IModal<D, R> = IModal<
           contentStyles: patch.contentStyles === undefined ? current.contentStyles : (patch.contentStyles ?? ''),
           style: {
             ...current.style,
+            glassiness: patch.style?.glassiness ?? current.style.glassiness,
             border:
               patch.style?.border === undefined
                 ? current.style.border

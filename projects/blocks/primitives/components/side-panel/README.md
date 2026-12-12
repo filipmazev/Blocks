@@ -99,6 +99,7 @@ size. This reference also sets the shrink-prevention floor and relative minimum;
 | Input/model             | Default                      | Purpose                                                                                                         |
 | ----------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `open` / `openChange`   | `false`                      | Parent-controlled model and user dismissal updates                                                              |
+| `glassiness`            | `'off'`                      | Opaque by default; `'auto'` or `'on'` requests glass subject to application and accessibility preferences       |
 | `panelId`               | Generated unique ID          | Stable surface ID for `aria-controls`                                                                           |
 | `placement`             | `'right'`                    | Physical `'left'` or `'right'` edge                                                                             |
 | `headerIcon`            | `undefined`                  | Decorative `IIconData` beside projected heading; defaults to 24px and supports semantic color/background/stroke |
@@ -136,9 +137,9 @@ refraction or add a full-size blur pass. `--bx-panel-environment-gain` defaults 
 `--bx-panel-environment-spread` defaults to `1.5` (clamped to `0.5–3`) to control how far sampled light spreads inward. Foregrounds keep their semantic colors;
 forced colors and high contrast suppress decorative reception. Explicit lighting scopes and modal boundaries remain isolated.
 
-The panel shares surface material, square corners, frame, header/footer, banner, and close-control presentation with Modal Side. Its `bxSurface` material
-follows the existing `ThemingService`, lighting, transparency, contrast, and theme inheritance helpers. Existing modal lifecycle and presentation APIs remain
-available.
+The panel shares side-navigation's surface material and diffuse environmental lighting, plus square corners, frame, header/footer, banner, and close-control
+presentation with Modal Side. Its `bxSurface` material follows the existing `ThemingService`, lighting, transparency, contrast, and theme inheritance helpers.
+Existing modal lifecycle and presentation APIs remain available.
 
 The heading row uses the same banner presentation as Modal Side: aligned icon/text, shared title typography, divider spacing, and the compact 32px close button.
 Set `headerIcon` to an `IIconData` value for the leading icon; `name`, optional `size` (24px), `color`, `bgColor`, and `strokeWidth` match modal banner icons.

@@ -42,6 +42,7 @@ Set `[embedded]="true"` when an owning overlay already owns the backdrop, focus 
 | `open`                                                 | `boolean`                                  | `false`   | Two-way open state.                                                                                       |
 | `offset`                                               | `number`                                   | `0`       | Two-way downward drag displacement in CSS pixels, for hosts coordinating dismissal motion.                |
 | `modal`                                                | `boolean`                                  | `true`    | Creates a modal overlay with backdrop, focus trap, scroll lock and Escape handling.                       |
+| `glassiness`                                           | `GlassinessMode`                           | `'off'`   | Opaque by default; `'auto'` or `'on'` requests glass subject to application and accessibility settings.   |
 | `embedded`                                             | `boolean`                                  | `false`   | Renders the surface in the owner's DOM with no competing overlay responsibilities.                        |
 | `dismissible`                                          | `boolean`                                  | `true`    | Allows user-initiated dismissal.                                                                          |
 | `autoClose`                                            | `boolean`                                  | `true`    | Whether a successful close request also closes the drawer. Set false when the owner guards and closes it. |
@@ -75,7 +76,7 @@ Slots: default content renders in the scrollable body; `[bxDrawerHeader]` adds h
 
 The drawer uses the shared panel surface material (`panel-surface` mixin), semantic background, text, border and shadow tokens, and the Blocks lighting engine
 through `bxSurface`. Standalone modal drawers dim only outside their contour and default to no page-wide blur, matching service-created modals. The footer
-shares the glass backing; set `--bx-drawer-footer-background` for an explicit fill. `--bx-modal-backdrop-blur` remains available for opt-in page blur. CSS
+shares the selected backing; set `--bx-drawer-footer-background` for an explicit fill. `--bx-modal-backdrop-blur` remains available for opt-in page blur. CSS
 variables:
 
 - `--bx-drawer-width`: surface width, default `min(100%, 34rem)`.
@@ -83,9 +84,13 @@ variables:
 - `--bx-drawer-body-padding`: body padding.
 - `--bx-drawer-footer-background`, `--bx-drawer-footer-border-color`, `--bx-drawer-handle-color`: footer and handle material.
 
-The drawer shell defaults to tinted frosted glass. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported. Reduced
-transparency and forced colors fall back to the opaque surface. The exit and entrance transitions collapse to zero duration under reduced motion, and the drag
-return uses the shared effects spring rather than a separate physics implementation.
+The drawer shell defaults to opaque and shares side-navigation's diffuse environmental lighting. Set `glassiness="auto"` for tinted frosted glass, or
+`glassiness="on"` to request glass outside the shared automatic browser policy. Use `glassiness="off"` to restore opaque presentation, including while open.
+Applications that relied on the previous automatic glass default should explicitly set `glassiness="auto"`. Tune diffuse reception through
+`--bx-panel-environment-gain` (4) and `--bx-panel-environment-spread` (1.5). The glass readability floor uses `--bx-panel-material-opacity`, falling back to 45
+opacity points above the global material with a 52% minimum. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported.
+Reduced transparency and forced colors fall back to the opaque surface. The exit and entrance transitions collapse to zero duration under reduced motion, and
+the drag return uses the shared effects spring rather than a separate physics implementation.
 
 The drawer resolves its border from the local neutral theme token rather than inheriting a focused trigger's material edge. Explicit `panelStyle` overrides
 remain available.

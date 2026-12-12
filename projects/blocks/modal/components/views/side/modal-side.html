@@ -1,8 +1,8 @@
 @if (!isBottomSheetModalActive()) {
     <div
         bxSurface
-        bxSurfaceGlassiness="auto"
         data-bx-light-scope
+        [bxSurfaceGlassiness]="config()?.style?.glassiness ?? 'off'"
         [bxBorder]="config()?.style?.border ?? undefined"
         [ngClass]="modalClasses()"
         [id]="id() ?? ''"

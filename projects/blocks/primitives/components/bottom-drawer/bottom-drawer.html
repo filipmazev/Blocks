@@ -2,9 +2,9 @@
     <div
         #surface
         bxSurface
-        bxSurfaceGlassiness="auto"
         data-bx-light-scope
         class="bx-drawer"
+        [bxSurfaceGlassiness]="glassiness()"
         [bxBorder]="borderConfig()"
         [ngClass]="[sizeClass(), panelClass()]"
         [id]="surfaceId()"

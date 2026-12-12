@@ -3,6 +3,7 @@ import type { WritableSignal } from '@angular/core';
 import { Injectable, signal } from '@angular/core';
 
 import type { ResolvableText } from '@filip.mazev/blocks/core';
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IModalGlobalSettings } from '@modal/interfaces/imodal-global-settings.interface';
 
 import { ModalLayout } from '@modal/types/modal.types';
@@ -11,6 +12,8 @@ import { ModalLayout } from '@modal/types/modal.types';
   providedIn: 'root'
 })
 export class ModalGlobalSettingsService {
+  /** Default surface material for newly opened dialogs; initially 'off' (opaque). Accessibility and application glass settings take precedence. */
+  public readonly glassiness: WritableSignal<GlassinessMode> = signal<GlassinessMode>('off');
   /** Default translatable accessible close-action name for newly opened dialogs. Initially 'Close dialog'. */
   public readonly closeLabel: WritableSignal<ResolvableText> = signal<ResolvableText>('Close dialog');
   /** Modal presentation layout used when an instance does not provide an override. Initially `'center'`. */
@@ -56,6 +59,8 @@ export class ModalGlobalSettingsService {
    * retain their current values.
    */
   public update(settings: Partial<IModalGlobalSettings>): void {
+    if (settings.glassiness !== undefined) this.glassiness.set(settings.glassiness);
+
     if (settings.closeLabel !== undefined) this.closeLabel.set(settings.closeLabel);
 
     if (settings.animate !== undefined) this.animate.set(settings.animate);

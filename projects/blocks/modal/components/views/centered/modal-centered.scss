@@ -70,7 +70,6 @@
     @include continuous-corners(geometry(smoothing-surface, true));
 
     color: var(--bx-modal-text, var(--bx-text-primary));
-    backdrop-filter: blur(12px);
     border: var(--bx-border-width, 1px) var(--bx-border-style, solid) transparent;
     background-color: var(--bx-modal-bg, var(--bx-bg-surface));
 }

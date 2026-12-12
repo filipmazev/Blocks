@@ -60,11 +60,10 @@ bx-navigation-level {
 }
 
 .bx-nav-panel {
-    @include panel-environment;
+    @include panel-material;
 
-    --bx-glass-contour-material: 0;
     --bx-glass-radius: 0;
-    --bx-glass-min-opacity: var(--bx-side-nav-material-opacity, clamp(0.52, var(--bx-glass-material-opacity, 0.4561) + 0.45, 1));
+    --bx-glass-min-opacity: var(--bx-side-nav-material-opacity, #{panel-material-opacity()});
 
     position: fixed;
     inset-block: 0;

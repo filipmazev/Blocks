@@ -1,11 +1,27 @@
 @use 'geometry' as *;
 @use 'mixins' as *;
 
+@function panel-material-opacity($minimum: 0) {
+    $strength: var(--bx-glass-material-strength, 0.442);
+
+    /* IMPORTANT: Derive the backing from strength because the glass renderer raises material opacity separately; adding its tint would erase transparency. */
+    $backing: clamp(0.52, 0.51 + 1.02 * $strength - 0.28 * $strength * $strength, 1);
+
+    @return max(var(--bx-panel-material-opacity, $backing), $minimum);
+}
+
 @mixin panel-environment {
     --bx-glass-edge: transparent;
     --bx-glass-environment-diffuse: 1;
     --bx-glass-environment-gain: var(--bx-panel-environment-gain, 4);
     --bx-glass-environment-spread: var(--bx-panel-environment-spread, 1.5);
+}
+
+@mixin panel-material {
+    @include panel-environment;
+
+    --bx-glass-contour-material: 0;
+    --bx-glass-min-opacity: #{panel-material-opacity()};
 }
 
 @mixin panel-frame {
@@ -21,10 +37,11 @@
     $background: var(--bx-panel-bg, var(--bx-modal-bg, var(--bx-bg-surface))),
     $text: var(--bx-panel-text, var(--bx-modal-text, var(--bx-text-primary)))
 ) {
+    @include panel-material;
+
     --bx-glass-surface: #{$background};
     --bx-glass-text: #{$text};
     --bx-glass-shadow: #{shadow(modal)};
-    --bx-glass-min-opacity: var(--bx-panel-material-opacity, 0);
     --bx-glass-rim-opacity: 1;
     --bx-refraction-treatment: var(--bx-panel-refraction-treatment, frost);
 
@@ -46,7 +63,7 @@
         $text: var(--bx-modal-text, var(--bx-panel-text, var(--bx-text-primary)))
     );
 
-    --bx-glass-min-opacity: max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0));
+    --bx-glass-min-opacity: #{panel-material-opacity(var(--bx-modal-material-opacity, 0))};
     --bx-refraction-min-opacity: var(--bx-modal-material-opacity, 0);
 
     @if $dimming {

@@ -1,8 +1,11 @@
 import type { ResolvableText } from '@filip.mazev/blocks/core';
+import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { ModalLayout } from '@modal/types/modal.types';
 
 /** Shared modal defaults accepted by ModalGlobalSettingsService.update(). All update properties are optional through Partial. */
 export interface IModalGlobalSettings {
+  /** Default surface material for newly opened dialogs; initially 'off' (opaque). Glass modes respect application and accessibility settings. */
+  glassiness: GlassinessMode;
   /** Accessible close-action text; defaults to 'Close dialog'. Accepts plain strings and translation keys. */
   closeLabel: ResolvableText;
   /** Default presentation; initially center. */

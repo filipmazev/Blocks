@@ -62512,6 +62512,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal backdrop',
       properties: [
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -62979,6 +62993,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -63259,6 +63286,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -63281,6 +63309,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -63397,6 +63426,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal header',
       properties: [
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -63864,6 +63907,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -64144,6 +64200,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -64166,6 +64223,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -64185,6 +64243,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal footer',
       properties: [
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -64652,6 +64724,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -64932,6 +65017,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -64954,6 +65040,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -64973,6 +65060,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal core',
       properties: [
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -65440,6 +65541,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -65720,6 +65834,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -65742,6 +65857,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -65761,6 +65877,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Centered modal',
       properties: [
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -66228,6 +66358,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -66508,6 +66651,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -66530,6 +66674,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -66548,6 +66693,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-side',
       title: 'Side modal',
       properties: [
+        {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
         {
           name: 'borderConfig',
           binding: 'borderConfig',
@@ -67016,6 +67175,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -67296,6 +67468,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'right',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -67318,6 +67491,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -67336,6 +67510,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-bottom-sheet',
       title: 'Bottom drawer',
       properties: [
+        {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: 'Surface material; opaque by default. Can be patched while open.',
+          defaultExpression: '"off"',
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: true,
+          nullable: false,
+          optional: false
+        },
         {
           name: 'borderConfig',
           binding: 'borderConfig',
@@ -67804,6 +67992,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'IModalStyleConfig.glassiness',
+          binding: 'IModalStyleConfig.glassiness',
+          kind: 'input',
+          type: 'GlassinessMode | undefined',
+          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
+          defaultExpression: 'See API documentation',
+          options: ['auto', 'off', 'on'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
           name: 'IModalStyleConfig.border',
           binding: 'IModalStyleConfig.border',
           kind: 'input',
@@ -68084,6 +68285,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
+        glassiness: 'off',
         layout: 'bottom-sheet',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -68106,6 +68308,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
+        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
         { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
@@ -74321,6 +74524,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
+          name: 'glassiness',
+          binding: 'glassiness',
+          kind: 'input',
+          type: 'GlassinessMode',
+          description: "Surface material defaults to opaque ('off'); 'auto' or 'on' requests glass subject to application and accessibility preferences.",
+          defaultExpression: "'off'",
+          defaultValue: 'off',
+          options: ['auto', 'off', 'on'],
+          editor: 'select',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -77089,6 +77306,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         modal: true,
         open: false,
         title: 'Project details',
+        glassiness: 'off',
         animationDuration: 280,
         dismissible: true,
         autoClose: true,
@@ -77110,7 +77328,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
+        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [glassiness]="args().glassiness"\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
       componentType: 'BottomDrawer',
       hasActions: true,
       source:

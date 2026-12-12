@@ -306,6 +306,7 @@ export class Example {
       header: { text: ${value('headerText')}, icon: { name: 'info', color: 'text-info', bgColor: 'auto' } },
       data: ${value('title')},
       style: {
+        glassiness: ${value('glassiness')},
         border: ${value('borderConfig')},
         layout: ${value('layout')},
         closeDelay: ${value('closeDelay')},

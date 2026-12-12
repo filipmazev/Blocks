@@ -5,14 +5,10 @@
 }
 
 .bx-drawer {
-    @include panel-surface(
-        $background: var(--bx-modal-bg, var(--bx-panel-bg, var(--bx-bg-surface))),
-        $text: var(--bx-modal-text, var(--bx-panel-text, var(--bx-text-primary)))
-    );
+    @include modal-surface($dimming: false);
 
     --bx-glass-edge: var(--bx-border-default);
     --bx-glass-shadow: #{shadow(modal)}, 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
-    --bx-glass-min-opacity: max(var(--bx-panel-material-opacity, 0), var(--bx-modal-material-opacity, 0));
 
     position: relative;
     display: flex;
