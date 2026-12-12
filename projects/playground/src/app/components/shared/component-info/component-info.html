@@ -4,7 +4,7 @@
             <ng-template bxTabContent><app-readme [path]="readmePath()" /></ng-template>
         </bx-tab>
         <bx-tab label="Code Examples" value="code" icon="braces" color="accent">
-            <ng-template bxTabContent><app-code [files]="codeFiles()" /></ng-template>
+            <ng-template bxTabContent><app-code [files]="resolvedFiles()" /></ng-template>
         </bx-tab>
     </bx-tabs>
 </div>

@@ -450,6 +450,11 @@ export class AmbientSampler {
 
     if (receiverStyle.getPropertyValue('--bx-glass-environment-sampling').trim() === 'none') return [];
 
+    const visibleX = Math.max(1, Math.min(this.view.innerWidth - 1, bounds.left + bounds.width / 2));
+    const visibleY = Math.max(1, Math.min(this.view.innerHeight - 1, bounds.top + bounds.height / 2));
+
+    if (!visibility.exposed(entry.element, visibleX, visibleY, bounds)) return [];
+
     const diffuse = receiverStyle.getPropertyValue('--bx-glass-environment-diffuse').trim() === '1';
     const opaqueDiffuse = diffuse && entry.element.getAttribute('data-bx-material') === 'opaque';
     const insetX = Math.min(3, bounds.width * 0.1);
@@ -485,11 +490,6 @@ export class AmbientSampler {
             { x: bounds.left - gap, y: bounds.top + bounds.height / 2, side: 'outside' as const, edge: 3 }
           ])
         ];
-    const visibleX = Math.max(1, Math.min(this.view.innerWidth - 1, bounds.left + bounds.width / 2));
-    const visibleY = Math.max(1, Math.min(this.view.innerHeight - 1, bounds.top + bounds.height / 2));
-
-    if (!visibility.exposed(entry.element, visibleX, visibleY, bounds)) return [];
-
     const targetBoundaries = new Set([visibility.ambientBoundary(entry.element), visibility.ambientBoundary(entry.element, false)]);
 
     if (opaqueDiffuse) {

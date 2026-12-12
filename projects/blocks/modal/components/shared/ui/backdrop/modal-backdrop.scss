@@ -1,5 +1,7 @@
 @use '../../../../../core/styles/helpers' as *;
 
+$configured-blur: blur(var(--bx-modal-backdrop-blur, var(--bx-modal-backdrop-default-blur, 8px)));
+
 :host {
     display: contents;
 }
@@ -21,7 +23,7 @@
     transform-style: preserve-3d;
     transform-origin: center;
     background: var(--bx-modal-backdrop-fill, var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%)));
-    backdrop-filter: blur(var(--bx-modal-backdrop-blur, var(--bx-modal-backdrop-default-blur, 8px)));
+    backdrop-filter: $configured-blur;
 
     &.backdrop-fade-in {
         opacity: 1;
@@ -31,6 +33,14 @@
     &.backdrop-fade-out {
         opacity: 0;
         transition: opacity 175ms linear;
+    }
+}
+
+@supports (backdrop-filter: if(style(--bx-modal-backdrop-blur): none)) {
+    .modal-backdrop {
+        /* IMPORTANT: With a zero default and no override the filter computes to 'none'. Resolve both tokens on the backdrop for local theme overrides. */
+        /* stylelint-disable-next-line length-zero-no-unit -- The style condition compares the custom property's exact token value. */
+        backdrop-filter: if(style(--bx-modal-backdrop-default-blur: 0px): blur(var(--bx-modal-backdrop-blur)); else: $configured-blur);
     }
 }
 

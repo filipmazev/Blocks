@@ -81,13 +81,8 @@
     align-items: stretch;
     block-size: 100%;
     overflow: auto hidden;
-    scrollbar-width: none;
     overscroll-behavior-inline: contain;
     scroll-padding-inline: var(--bx-swipe-overflow-fade, #{spacing(3)});
-
-    &::-webkit-scrollbar {
-        display: none;
-    }
 }
 
 .bx-swipe-action {

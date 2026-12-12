@@ -275,7 +275,7 @@
 
     .preview-reader {
         pointer-events: none;
-        scrollbar-width: none;
+        overflow: hidden;
     }
 
     .article-heading h2 {

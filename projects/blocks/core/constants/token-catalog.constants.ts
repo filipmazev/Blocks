@@ -12421,10 +12421,8 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'global',
       'projects/blocks/forms/components/button/button.scss',
       'projects/blocks/forms/components/date-preset-list/date-preset-list.scss',
-      'projects/blocks/forms/components/multi-select/multi-select.scss',
       'projects/blocks/forms/components/radio-button/radio-button.scss',
       'projects/blocks/forms/components/range-slider/range-slider.scss',
-      'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/slide-toggle/slide-toggle.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
@@ -12525,7 +12523,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['rgb(7.1529411765%, 22.5882352941%, 36.5176470588%)'],
     fallbacks: [],
     selectors: ['.blocks-catalog-theme'],
-    sources: ['global', 'projects/blocks/forms/components/multi-select/multi-select.scss', 'projects/blocks/forms/components/select/select.scss']
+    sources: ['global']
   },
   {
     name: '--bx-search-feedback-gap',

@@ -9,7 +9,6 @@ import { Icon } from '@filip.mazev/blocks/icons';
 import { DropdownDirective, Menu, MenuItem } from '@filip.mazev/blocks/primitives';
 
 import { CodeHighlightDirective } from '@playground/directives/code-highlight/code-highlight.directive';
-import { CODE_SNIPPETS } from '@playground/generated/documentation';
 import { DemoSourceFormatterService } from '@playground/services/demo-source-formatter.service';
 
 @Component({
@@ -85,7 +84,7 @@ export class Code {
   //#region Helpers
 
   private sourceContent(file: ICodeFile): string {
-    return file.content ?? CODE_SNIPPETS[file.path.replace(/^\/+/, '')] ?? `This snippet is unavailable: ${file.title}`;
+    return file.content ?? `This snippet is unavailable: ${file.title}`;
   }
 
   //#endregion

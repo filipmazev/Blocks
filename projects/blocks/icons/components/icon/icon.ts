@@ -32,6 +32,9 @@ export class Icon {
   private readonly domSanitizer = inject(DomSanitizer);
   private readonly themingService = inject(ThemingService);
 
+  // Retain only references to successfully imported, bundled modules. Failed loads remain retryable.
+  private static readonly definitions: Map<IconName, IIconDefinition> = new Map();
+
   private readonly icon: WritableSignal<IIconDefinition | undefined> = signal<IIconDefinition | undefined>(undefined);
 
   private readonly loadError: WritableSignal<unknown> = signal<unknown>(null);
@@ -162,8 +165,18 @@ export class Icon {
         return;
       }
 
+      const cached = Icon.definitions.get(name);
+
+      if (cached) {
+        this.icon.set(cached);
+
+        return;
+      }
+
       loadIcon(name)
         .then((resolved) => {
+          if (resolved?.svgContent) Icon.definitions.set(name, resolved);
+
           if (currentId !== requestId) return;
 
           this.handleLoadSuccess(resolved, name);

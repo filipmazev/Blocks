@@ -1,5 +1,7 @@
 # Browser regression scenarios
 
+See the [production performance audit and benchmark](performance/README.md) for the catalog, modal, motion and software rendering comparisons.
+
 `lighting.cjs` bundles the current framework-independent runtime in memory, serves a temporary local fixture and runs native browser regressions with Node's
 test runner. It covers spatial colors, proximity, ambient/semantic layering, checked-control emission, label hover, disabled controls, canvas caching, mutation
 coalescing, source removal, overlay boundaries, teardown, reduced motion, failed readbacks, image positioning and shadow-root media. Scrolling checks cover

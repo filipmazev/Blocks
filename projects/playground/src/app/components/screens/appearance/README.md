@@ -145,8 +145,9 @@ the second tone on buttons and tabs; `text-accent` follows it on icons. Document
 warning, danger and information retain their status meanings across palettes.
 
 Canvas backgrounds stay neutral white or black, leaving application background styling to the consuming app. Cards, toolbars, navigation and default controls
-use neutral white/black/gray surfaces. Explicit primary and accent actions retain their palette roles. Scrollbars use a solid primary shade. The playground's
-material sample places both tones behind a shared glass surface. Cyberpunk retains yellow actions and blue-slate supporting controls over neutral surfaces.
+use neutral white/black/gray surfaces. Explicit primary and accent actions retain their palette roles. Native scrollbars use the theme's thumb and track colors
+where the browser supports them. Their visibility follows the browser and operating system, including inside modal catalogs. The playground's material sample
+places both tones behind a shared glass surface. Cyberpunk retains yellow actions and blue-slate supporting controls over neutral surfaces.
 
 Cobalt / Azure uses exact dark-mode action colors `#57aeff` (primary) and `#78b0de` (accent). Its light-mode anchors are `#2678c2` and `#407ba8`; the shared
 contrast resolver selects readable action foregrounds and supporting text. Azure / Ember retains its distinct blue and burnt-orange pairing; Brick Rose / Cyan

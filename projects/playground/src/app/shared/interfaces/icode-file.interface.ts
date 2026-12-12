@@ -4,6 +4,6 @@ export interface ICodeFile {
   title: string;
   path: string;
   language: CodeLanguage;
-  /** Optional live code; omission loads the generated snippet at path. */
+  /** Live source code. ComponentInfo resolves an omitted value from the generated snippet at this path. */
   content?: string;
 }

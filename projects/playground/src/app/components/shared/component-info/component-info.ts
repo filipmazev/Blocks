@@ -1,11 +1,12 @@
-import type { InputSignal } from '@angular/core';
+import type { InputSignal, Signal } from '@angular/core';
 
-import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input } from '@angular/core';
 
 import { Tab, TabContentDirective, Tabs } from '@filip.mazev/blocks/primitives';
 
 import { Code } from '@playground/components/shared/code/code';
 import { Readme } from '@playground/components/shared/readme/readme';
+import { CODE_SNIPPETS } from '@playground/generated/documentation';
 import { ICodeFile } from '@playground/interfaces/icode-file.interface';
 
 @Component({
@@ -17,6 +18,11 @@ import { ICodeFile } from '@playground/interfaces/icode-file.interface';
 })
 export class ComponentInfo {
   private readonly nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  // Only documentation views resolve bundled examples. Studio and workbench previews supply live code.
+  protected readonly resolvedFiles: Signal<ICodeFile[]> = computed(() =>
+    this.codeFiles().map((file) => (file.content !== undefined ? file : { ...file, content: CODE_SNIPPETS[file.path.replace(/^\/+/, '')] }))
+  );
 
   public readonly matchHeight: InputSignal<HTMLElement | undefined> = input<HTMLElement>();
   public readonly codeFiles: InputSignal<ICodeFile[]> = input.required<ICodeFile[]>();

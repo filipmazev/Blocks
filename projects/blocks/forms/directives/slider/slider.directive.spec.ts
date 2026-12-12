@@ -35,6 +35,31 @@ describe('SliderDirective motion', () => {
     window.dispatchEvent(new PointerEvent('pointerup'));
   });
 
+  it('leaves a settled label untouched across renders and reflects programmatic native changes', async () => {
+    const label = root.querySelector<HTMLElement>('.bx-slider-value-label');
+
+    if (!label) throw new Error('Missing slider label.');
+
+    const writes = jasmine.createSpy('label writes');
+    const observer = new MutationObserver(writes);
+
+    observer.observe(label, { attributes: true, childList: true });
+
+    try {
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      expect(writes).not.toHaveBeenCalled();
+      expect(observer.takeRecords().length).toBe(0);
+      input.value = '67';
+      fixture.changeDetectorRef.markForCheck();
+      await fixture.whenStable();
+      expect(label.textContent).toBe('67');
+      expect(label.hidden).toBeTrue();
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   it('clears pressure and stretch when reduced motion changes during a drag', async () => {
     input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, button: 0 }));
     TestBed.inject(BxA11yService).setReducedMotion(true);

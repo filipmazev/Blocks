@@ -193,7 +193,7 @@ export class VirtualCollection<T> {
     const top = this.target.scrollTop + this.metrics.prefix(Math.floor(item / this.rowColumns)) - offset;
 
     this.target.scrollTo({ top: Math.max(0, top), behavior: this.bxA11yService.isReducedMotion() ? 'instant' : behavior });
-    this.updateWindow(true);
+    this.updateWindow('rebuild');
   }
 
   /**
@@ -304,7 +304,13 @@ export class VirtualCollection<T> {
     );
     this.restoreAnchor(anchor);
     this.rebuilding = false;
-    this.updateWindow(true);
+    this.updateWindow('rebuild');
+
+    // Clearing estimates must also remeasure retained rows whose physical size did not change.
+    if (!this.heights.size && this.observedRows.size) {
+      this.rowResize?.disconnect();
+      this.observedRows.clear();
+    }
 
     if (this.pendingIndex !== undefined && this.mounted && this.data.length) {
       const index = this.pendingIndex;
@@ -376,7 +382,7 @@ export class VirtualCollection<T> {
     this.updateWindow();
   }
 
-  private updateWindow(force: boolean = false): void {
+  private updateWindow(reason: 'scroll' | 'rebuild' | 'measure' = 'scroll'): void {
     if (this.destroyRef.destroyed) return;
 
     const offset = this.viewportOffset() + this.pendingScrollDelta;
@@ -387,28 +393,53 @@ export class VirtualCollection<T> {
     const startRow = outside || !this.metrics.length ? 0 : this.metrics.indexAt(Math.max(0, offset - overscan));
     const endRow = outside || !this.metrics.length ? 0 : Math.min(this.metrics.length, this.metrics.indexAt(Math.max(0, offset + height + overscan)) + 1);
     const active = this.nativeElement.ownerDocument.activeElement;
-    const focusedEntry = [...this.observedRows].find(([element]) => element.contains(active));
+
     const pendingIndex = this.pendingFocus ? this.keys.indexOf(this.pendingFocus.key) : -1;
-    const pinned = pendingIndex >= 0 ? Math.floor(pendingIndex / this.rowColumns) : (focusedEntry?.[1] ?? -1);
+
+    let pinned = pendingIndex >= 0 ? Math.floor(pendingIndex / this.rowColumns) : -1;
+
+    if (pinned < 0 && active && this.nativeElement.contains(active)) {
+      for (const [element, index] of this.observedRows) {
+        if (element.contains(active)) {
+          pinned = index;
+
+          break;
+        }
+      }
+    }
+
     const range: IVirtualRange = { start: startRow * this.rowColumns, end: Math.min(this.data.length, endRow * this.rowColumns), columns: this.rowColumns };
     const previous = this.state().range;
 
-    if (!force && range.start === previous.start && range.end === previous.end && range.columns === previous.columns && pinned === this.lastPinned) return;
+    if (reason === 'scroll' && range.start === previous.start && range.end === previous.end && range.columns === previous.columns && pinned === this.lastPinned)
+      return;
 
     this.lastPinned = pinned;
 
-    const indices = Array.from({ length: Math.max(0, endRow - startRow) }, (_, index) => index + startRow);
+    // Reuse only this data generation's mounted rows. An independently pinned row can lie on either side.
+    const previousRows = reason === 'rebuild' ? [] : this.state().rows;
+    const rows: IVirtualRow<T>[] = [];
 
-    if (pinned >= 0 && pinned < this.metrics.length && !indices.includes(pinned)) indices.push(pinned);
-
-    indices.sort((left, right) => left - right);
-
+    let cursor = 0;
     let previousEnd = 0;
 
-    const rows: IVirtualRow<T>[] = indices.map((index) => {
-      const top = this.metrics.prefix(index);
+    const append = (index: number): void => {
+      const before = Math.max(0, this.metrics.prefix(index) - previousEnd);
       const startIndex = index * this.rowColumns;
-      const row: IVirtualRow<T> = {
+
+      previousEnd = this.metrics.prefix(index + 1);
+
+      while (cursor < previousRows.length && previousRows[cursor].index < index) cursor++;
+
+      const existing = previousRows[cursor];
+
+      if (existing?.index === index) {
+        rows.push(existing.before === before ? existing : { ...existing, before });
+
+        return;
+      }
+
+      rows.push({
         key: this.keys[startIndex],
         index,
         startIndex,
@@ -417,15 +448,31 @@ export class VirtualCollection<T> {
 
           return { key: this.keys[itemIndex], context: { $implicit: item, index: itemIndex, count: this.data.length } };
         }),
-        before: Math.max(0, top - previousEnd)
-      };
+        before
+      });
+    };
 
-      previousEnd = this.metrics.prefix(index + 1);
+    if (pinned >= 0 && pinned < startRow) append(pinned);
 
-      return row;
-    });
+    for (let index = startRow; index < endRow; index++) append(index);
 
-    this.ngZone.run(() => this.state.set({ range, rows, bottom: Math.max(0, this.metrics.total - previousEnd) }));
+    if (pinned >= endRow && pinned < this.metrics.length) append(pinned);
+
+    const bottom = Math.max(0, this.metrics.total - previousEnd);
+
+    // A measured change inside a contiguous window already participates in normal flow.
+    if (
+      reason === 'measure' &&
+      this.pendingScrollTop === undefined &&
+      previous.start === range.start &&
+      previous.end === range.end &&
+      bottom === this.state().bottom &&
+      rows.length === previousRows.length &&
+      rows.every((row, index) => row === previousRows[index])
+    )
+      return;
+
+    this.ngZone.run(() => this.state.set({ range, rows, bottom }));
   }
 
   private observeRows(elements: readonly ElementRef<HTMLElement>[]): void {
@@ -449,8 +496,9 @@ export class VirtualCollection<T> {
 
         if (!Number.isInteger(index)) continue;
 
+        if (!this.observedRows.has(element)) this.rowResize.observe(element, { box: 'border-box' });
+
         this.observedRows.set(element, index);
-        this.rowResize.observe(element);
       }
     });
   }
@@ -505,7 +553,7 @@ export class VirtualCollection<T> {
 
     if (changed) {
       this.restoreAnchor(anchor);
-      this.updateWindow(true);
+      this.updateWindow('measure');
     }
   }
 

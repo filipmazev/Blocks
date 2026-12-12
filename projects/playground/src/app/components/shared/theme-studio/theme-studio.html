@@ -228,9 +228,17 @@
                 </button>
             </div>
             <app-code class="export-code" maxHeight="24rem" [files]="exportFiles()" />
-            <bx-collapsible title="Studio guide" [contentTemplate]="guideContent"
-                ><ng-template #guideContent><app-readme path="projects/playground/src/app/components/shared/theme-studio/README.md" /></ng-template
-            ></bx-collapsible>
+            <bx-collapsible title="Studio guide" [contentTemplate]="guideContent">
+                <ng-template #guideContent>
+                    @defer (on immediate) {
+                        <app-readme path="projects/playground/src/app/components/shared/theme-studio/README.md" />
+                    } @loading (after 150ms) {
+                        <p role="status">Loading Studio guide…</p>
+                    } @error {
+                        <p role="alert">The Studio guide could not load. Reload the page to try again.</p>
+                    }
+                </ng-template>
+            </bx-collapsible>
         </ng-template>
     </bx-tab>
 </bx-tabs>

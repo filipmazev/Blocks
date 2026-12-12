@@ -245,7 +245,15 @@ export class SceneRuntime {
         const changed = new Set<IEntry>();
         const materialRoots = new Set<HTMLElement>();
 
-        let visualChanged = false;
+        // Only localize content replacement in a single backdrop-covered task. Keep full
+        // invalidation for standalone style changes, task mount/removal and mixed batches.
+        let task: Element | null | undefined;
+        let contentChanged = false;
+
+        const markVisualChange = (target: Node): void => {
+          if (task === undefined) task = target.parentElement?.closest('bx-modal.has-backdrop[data-bx-modal-task]') ?? null;
+          else if (task && (task === target || !task.contains(target))) task = null;
+        };
 
         const themeChanged = records.some(
           (record) => record.target === this.doc.documentElement && (record.attributeName === 'class' || record.attributeName === 'data-theme')
@@ -256,7 +264,8 @@ export class SceneRuntime {
             if (record.target.nodeType === 1 && this.isLightingDecoration(record.target)) continue;
 
             if ([...record.addedNodes, ...record.removedNodes].some((node) => !this.isLightingDecoration(node))) {
-              visualChanged = true;
+              contentChanged = true;
+              markVisualChange(record.target);
               this.ambient.sourcesChanged(record);
             }
 
@@ -286,9 +295,10 @@ export class SceneRuntime {
             )
           ) {
             if (!this.isLightingDecoration(target)) {
-              visualChanged = true;
+              markVisualChange(record.target);
 
-              if (/^(src|srcset|width|height)$/.test(record.attributeName ?? '')) this.ambient.assetChanged(target);
+              if (/^(src|srcset|width|height)$/.test(record.attributeName ?? '') && /^(IMG|VIDEO|CANVAS)$/.test(target.tagName))
+                this.ambient.assetChanged(target);
             }
 
             continue;
@@ -310,14 +320,22 @@ export class SceneRuntime {
           }
         }
 
-        if (visualChanged) {
-          for (const entry of this.entries.values()) {
+        if (task !== undefined) {
+          const boundary = task;
+          const affected =
+            contentChanged && boundary
+              ? [...this.entries.values()].filter(
+                  ({ element }) => boundary.contains(element) || !element.closest('[inert]') || boundary.contains(lightingOrigin(element))
+                )
+              : undefined;
+
+          for (const entry of affected ?? this.entries.values()) {
             entry.bounds = undefined;
             entry.geometryDirty = true;
             entry.lastLighting = undefined;
           }
 
-          this.ambient.invalidate();
+          this.ambient.invalidate(affected);
         }
 
         if (themeChanged) this.sync();
@@ -333,7 +351,7 @@ export class SceneRuntime {
           if (affected.length) this.syncEntries(affected);
         }
 
-        if (!changed.size && !visualChanged) return;
+        if (!changed.size && task === undefined) return;
 
         for (const entry of changed) this.updateSelected(entry);
 
@@ -856,19 +874,18 @@ export class SceneRuntime {
           const data = nearest ? sceneData.get(nearest) : undefined;
           const sceneRoot = nearest?.root ?? entry.element;
 
-          const boundary = visibility.boundary(entry.element);
-          const inheritedBoundary = visibility.boundary(origin);
+          // Boundary resolution reads ancestor styles. Only resolve it for sources that actually enter the projection.
           const candidates = (data?.lights ?? []).filter((light) => {
             const sourceBoundary = visibility.boundary(light.source ?? sceneRoot);
 
-            return sourceBoundary === boundary || sourceBoundary === inheritedBoundary;
+            return sourceBoundary === visibility.boundary(entry.element) || sourceBoundary === visibility.boundary(origin);
           });
           const lights = this.selectSceneLights(entry, candidates, visibility);
 
           for (const { emitter, light, container } of activeLights) {
             if (Math.hypot(this.surfaceGap(bounds, light.bounds), light.z) >= light.radius) continue;
 
-            const target = visibility.boundary(emitter.element) === boundary ? entry.element : origin;
+            const target = visibility.boundary(emitter.element) === visibility.boundary(entry.element) ? entry.element : origin;
 
             if (
               (!container || entry.element === container) &&
@@ -885,7 +902,7 @@ export class SceneRuntime {
           const reflections = (data?.reflections ?? []).filter((reflection) => {
             const sourceBoundary = visibility.boundary(reflection.source);
 
-            return sourceBoundary === boundary || sourceBoundary === inheritedBoundary;
+            return sourceBoundary === visibility.boundary(entry.element) || sourceBoundary === visibility.boundary(origin);
           });
           const lighting = this.project(entry, lights, reflections, visibility);
 

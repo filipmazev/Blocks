@@ -62,6 +62,12 @@ describe('Stepper', () => {
     const root: HTMLElement = fixture.nativeElement;
     const lens = root.querySelector<HTMLElement>('.step-selection.is-lens');
     const vectors = lens?.querySelector<HTMLElement>('.step-vector-lens');
+
+    // The vector overlay is synchronous. The displacement maps must decode before the backdrop filter is installed.
+    for (let frame = 0; frame < 60 && !lens?.querySelector('[data-bx-optics-ready]'); frame++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    }
+
     const backdropZoom = lens?.querySelector('[result="magnified-x"]')?.getAttribute('scale');
 
     expect(Number(backdropZoom)).toBeGreaterThan(0);

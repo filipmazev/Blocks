@@ -158,7 +158,14 @@ describe('Tabs pilot interaction', () => {
 
     expect(selection?.style.width).toBe(`${selected?.offsetWidth}px`);
     expect(selection?.style.transform).toContain(`translate3d(${selected?.offsetLeft}px`);
-    expect(selection?.style.transform).toContain('scale(1, 1)');
+    expect(selection?.style.height).toBe(`${selected?.offsetHeight}px`);
+    expect(selection?.style.getPropertyValue('--bx-tab-lens-opacity')).toBe('0');
+    expect(selection?.hasAttribute('data-bx-tab-lens-active')).toBeFalse();
+
+    const matrix = new DOMMatrix(selection?.style.transform);
+
+    expect(matrix.a).toBe(1);
+    expect(matrix.d).toBe(1);
   });
 
   it('returns focus to the new trigger when programmatic selection replaces a focused panel', async () => {

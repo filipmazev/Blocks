@@ -33,7 +33,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   const backings = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
   const vectors = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
   const rimVectors = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
-  const node = <K extends keyof SVGElementTagNameMap>(parent: SVGElement, name: K, attrs: Readonly<Record<string, string>>): SVGElementTagNameMap[K] => {
+  const node = <K extends keyof SVGElementTagNameMap>(parent: DocumentFragment, name: K, attrs: Readonly<Record<string, string>>): SVGElementTagNameMap[K] => {
     const element = doc.createElementNS('http://www.w3.org/2000/svg', name);
 
     for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
@@ -76,6 +76,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   container.append(backingSvg, rimClip, centerClip);
   lens.append(container);
 
+  let nextIconId = 0;
   let geometry: readonly number[] | null = null;
   let sourceX = 0;
   let sourceY = 0;
@@ -139,6 +140,10 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
   const refresh = (): void => {
     if (destroyed) return;
 
+    // A synchronous refresh already includes all pending content and appearance mutations.
+    content.takeRecords();
+    appearance.takeRecords();
+
     const origin = track.getBoundingClientRect();
     const layoutWidth = parseFloat(view.getComputedStyle(track).width);
     const scale = origin.width > 0 && layoutWidth > 0 ? origin.width / layoutWidth : 1;
@@ -150,10 +155,11 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
     sourceY = (listBounds.y - origin.y) / scale;
     nativeMarkers.length = 0;
     markerBounds.length = 0;
-    backings.replaceChildren();
-    vectors.replaceChildren();
-    rimVectors.replaceChildren();
 
+    // Stage all three SVG layers off-document. Inserting individual shapes between
+    // marker measurements would force layout for every connector and glyph.
+    const nextBackings = doc.createDocumentFragment();
+    const nextVectors = doc.createDocumentFragment();
     const elements = [...source.querySelectorAll<HTMLElement>('.step-connector, .step-connector-fill, .marker-content')];
 
     if (source.matches('.marker-content')) elements.unshift(source);
@@ -167,7 +173,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
       const height = bounds.height / scale;
 
       if (element.matches('.step-connector, .step-connector-fill')) {
-        node(vectors, 'rect', { x: String(x), y: String(y), width: String(width), height: String(height), fill: style.backgroundColor });
+        node(nextVectors, 'rect', { x: String(x), y: String(y), width: String(width), height: String(height), fill: style.backgroundColor });
 
         continue;
       }
@@ -199,7 +205,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
       const ink = traveling && !disabled ? markerStyle?.getPropertyValue('--step-lens-ink').trim() : undefined;
 
       if (traveling && markerStyle && !disabled) {
-        node(backings, 'rect', {
+        node(nextBackings, 'rect', {
           x: String(markerBox.x),
           y: String(markerBox.y),
           width: String(markerBox.width),
@@ -231,13 +237,13 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
 
         if (visual instanceof view.SVGSVGElement) {
           if (!visual.id) {
-            const id = `${prefix}-icon-${ownedIds.size}`;
+            const id = `${prefix}-icon-${nextIconId++}`;
 
             ownedIds.set(visual, id);
             visual.id = id;
           }
 
-          const use = node(vectors, 'use', {
+          const use = node(nextVectors, 'use', {
             href: `#${visual.id}`,
             x: String((visualBounds.x - origin.x) / scale),
             y: String((visualBounds.y - origin.y) / scale),
@@ -248,7 +254,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
 
           use.style.color = ink || visualStyle.color;
         } else {
-          const text = node(vectors, 'text', {
+          const text = node(nextVectors, 'text', {
             x: String((visualBounds.x + visualBounds.width / 2 - origin.x) / scale),
             y: String((visualBounds.y + visualBounds.height / 2 - origin.y) / scale),
             'text-anchor': 'middle',
@@ -264,7 +270,17 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
       }
     }
 
-    rimVectors.append(...Array.from(vectors.children, (visual) => visual.cloneNode(true)));
+    for (const [icon, id] of ownedIds) {
+      if (source.contains(icon)) continue;
+
+      if (icon.id === id) icon.removeAttribute('id');
+
+      ownedIds.delete(icon);
+    }
+
+    backings.replaceChildren(nextBackings);
+    rimVectors.replaceChildren(nextVectors.cloneNode(true));
+    vectors.replaceChildren(nextVectors);
     paint();
   };
 
@@ -290,8 +306,7 @@ export function createStepperMagnifier(source: HTMLElement, lens: HTMLElement): 
     appearance.observe(ancestor, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
   }
 
-  refresh();
-
+  // The owning stepper refreshes after positioning its connectors and before the first paint.
   return {
     source,
     lens,

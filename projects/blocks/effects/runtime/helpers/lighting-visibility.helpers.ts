@@ -49,6 +49,7 @@ export function lightingVisibility(doc: Document, view: Window) {
   const hitStacks = new Map<string, Element[]>();
   const topHits = new Map<string, Element | null>();
   const exposure = new Map<HTMLElement, boolean>();
+  const isolatedReceivers = new Map<HTMLElement, boolean>();
   const clippingBounds = new Map<Element, DOMRect>();
   const style = (element: Element) => {
     let value = styles.get(element);
@@ -207,8 +208,26 @@ export function lightingVisibility(doc: Document, view: Window) {
     return result;
   };
 
+  const isIsolated = (element: HTMLElement): boolean => {
+    const cached = isolatedReceivers.get(element);
+
+    if (cached !== undefined) return cached;
+
+    // Use the browser's effective inertness. Native modal dialogs can escape an inert ancestor,
+    // and passive tooltips intentionally project through their triggering surface.
+    const isolated =
+      style(element).getPropertyValue('interactivity') === 'inert' &&
+      !!element.closest('[inert][aria-hidden="true"]') &&
+      !element.closest('bx-tooltip, [role="tooltip"]') &&
+      !element.querySelector('dialog[open]');
+
+    isolatedReceivers.set(element, isolated);
+
+    return isolated;
+  };
+
   const pointExposed = (element: HTMLElement, x: number, y: number, bounds: DOMRect, rounded = true): boolean => {
-    if (!element.isConnected || bounds.width <= 0 || bounds.height <= 0) return false;
+    if (!element.isConnected || bounds.width <= 0 || bounds.height <= 0 || isIsolated(element)) return false;
 
     // Stay inside rounded corners: their bounding-box corners are not painted pixels.
     const css = style(element);
@@ -255,6 +274,8 @@ export function lightingVisibility(doc: Document, view: Window) {
     const cached = exposure.get(element);
 
     if (cached !== undefined) return cached;
+
+    if (isIsolated(element)) return false;
 
     if (pointExposed(element, x, y, bounds)) {
       exposure.set(element, true);

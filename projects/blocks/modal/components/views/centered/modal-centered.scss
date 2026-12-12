@@ -8,6 +8,9 @@
     align-items: center;
     width: 100%;
     height: 100%;
+
+    /* IMPORTANT: Clip the dimming shadow at the fixed viewport before the browser sizes the overlapping scroll layers. */
+    overflow: clip;
     pointer-events: none;
 }
 

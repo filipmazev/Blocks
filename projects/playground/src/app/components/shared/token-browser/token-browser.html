@@ -101,7 +101,13 @@
                                         [attr.aria-label]="'Tokens in ' + group.label"
                                         [items]="visibleEntries().get(group.id) ?? []"
                                         [trackBy]="entryKey"
-                                        [config]="group.entries[0].kind === 'color' ? colorVirtualConfig : tokenVirtualConfig"
+                                        [config]="
+                                            group.entries[0].kind === 'color'
+                                                ? colorVirtualConfig()
+                                                : group.entries[0].kind === 'utility'
+                                                  ? utilityVirtualConfig
+                                                  : tokenVirtualConfig
+                                        "
                                         [scrollContainer]="tokenScroll">
                                         <ng-template let-entry [bxVirtualItem]="tokenRows">
                                             <ng-container [ngTemplateOutlet]="tokenCard" [ngTemplateOutletContext]="{ $implicit: entry }" />

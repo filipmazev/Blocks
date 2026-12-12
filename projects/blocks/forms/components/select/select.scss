@@ -181,23 +181,7 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
     padding: var(--bx-select-panel-padding, #{spacing(1)});
-
-    &::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: var(--bx-scroll-bg);
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--bx-scroll-thumb);
-        border-radius: radius(pill);
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-        background: var(--bx-scroll-thumb-hover);
-    }
+    scrollbar-color: var(--bx-scroll-thumb) var(--bx-scroll-bg);
 }
 
 .bx-select-option {

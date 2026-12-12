@@ -97,7 +97,10 @@ export class SliderDirective {
         ([pressure, stretch]) => {
           const reduced = this.bxA11yService.isReducedMotion();
 
-          optic.hidden = pressure < 0.01;
+          const hidden = pressure < 0.01;
+
+          if (optic.hidden !== hidden) optic.hidden = hidden;
+
           paintMotionStyles(thumb, {
             '--bx-slider-pressure': String(reduced ? 0 : pressure),
             '--bx-slider-stretch': String(reduced ? 0 : Math.max(0, stretch))
@@ -175,9 +178,13 @@ export class SliderDirective {
       const place = () => {
         this.trackWidth = input.offsetWidth;
         this.thumbWidth = thumb.offsetWidth;
-        shell.style.setProperty('--bx-slider-center-y', `${input.offsetTop + input.offsetHeight / 2}px`);
-        shell.style.setProperty('--bx-slider-track-start', `${input.offsetLeft}px`);
-        shell.style.setProperty('--bx-slider-track-width', `${input.offsetWidth}px`);
+
+        const center = input.offsetTop + input.offsetHeight / 2;
+        const start = input.offsetLeft;
+
+        shell.style.setProperty('--bx-slider-center-y', `${center}px`);
+        shell.style.setProperty('--bx-slider-track-start', `${start}px`);
+        shell.style.setProperty('--bx-slider-track-width', `${this.trackWidth}px`);
         refreshGlassLighting(thumb);
         this.sync();
       };
@@ -270,13 +277,17 @@ export class SliderDirective {
         const distance = (Math.abs(neighbor - input.valueAsNumber) / (max - min)) * (this.trackWidth - this.thumbWidth);
         const limit = String(Math.max(0, Math.min(0.45, (distance * 2) / this.thumbWidth - 2)));
 
-        if (this.shell.style.getPropertyValue('--bx-slider-neighbor-limit') !== limit) this.shell.style.setProperty('--bx-slider-neighbor-limit', limit);
+        if (this.shell.style.getPropertyValue('--bx-slider-neighbor-limit') !== limit) paintMotionStyles(this.shell, { '--bx-slider-neighbor-limit': limit });
       }
     }
 
     if (this.valueLabel) {
-      this.valueLabel.hidden = !this.discrete();
-      this.valueLabel.textContent = this.displayWith()(input.valueAsNumber);
+      const hidden = !this.discrete();
+      const label = this.displayWith()(input.valueAsNumber);
+
+      if (this.valueLabel.hidden !== hidden) this.valueLabel.hidden = hidden;
+
+      if (this.valueLabel.textContent !== label) this.valueLabel.textContent = label;
     }
 
     if (this.tickList) {
@@ -304,19 +315,22 @@ export class SliderDirective {
         }
       }
 
-      if (this.showTickMarks()) input.setAttribute('list', this.tickList.id);
-      else if (input.getAttribute('list') === this.tickList.id) input.removeAttribute('list');
+      const list = input.getAttribute('list');
+
+      if (this.showTickMarks()) {
+        if (list !== this.tickList.id) input.setAttribute('list', this.tickList.id);
+      } else if (list === this.tickList.id) input.removeAttribute('list');
     }
 
     const value = `${Number.isFinite(progress) ? progress : 0}%`;
 
-    if (input.style.getPropertyValue('--bx-slider-progress') !== value) input.style.setProperty('--bx-slider-progress', value);
+    if (input.style.getPropertyValue('--bx-slider-progress') !== value) paintMotionStyles(input, { '--bx-slider-progress': value });
 
     if (this.shell) {
       const position = String((Number.isFinite(progress) ? progress : 0) / 100);
 
       if (this.shell.style.getPropertyValue('--bx-slider-position') !== position) {
-        this.shell.style.setProperty('--bx-slider-position', position);
+        paintMotionStyles(this.shell, { '--bx-slider-position': position });
 
         if (this.thumb) refreshGlassLighting(this.thumb);
       }

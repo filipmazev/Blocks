@@ -29,7 +29,7 @@ import type { ITokenCatalogGroup } from '@playground/components/screens/token-ca
 import type { TokenCatalogCategory, TokenCopyFormat } from '@playground/components/screens/token-catalog/types/token-catalog.types';
 import type { ITokenBrowserFilters } from '@playground/interfaces/itoken-browser-filters.interface';
 
-import { BxA11yService, CSS_TOKEN_CATALOG, THEME_CSS_VARIABLES, ThemingService, uuidv4 } from '@filip.mazev/blocks/core';
+import { BxA11yService, CSS_TOKEN_CATALOG, THEME_CSS_VARIABLES, ThemingService, uuidv4, WindowDimensionsService } from '@filip.mazev/blocks/core';
 import { Button, MultiSelect, SearchInput, SlideToggle } from '@filip.mazev/blocks/forms';
 import {
   Accordion,
@@ -96,6 +96,7 @@ import { ThemeStudioService } from '@playground/services/theme-studio.service';
 })
 export class TokenBrowser {
   private readonly bxA11yService = inject(BxA11yService);
+  private readonly isXsMobile = inject(WindowDimensionsService).isXsMobile;
   private readonly themeStudioService = inject(ThemeStudioService);
   private readonly clipboard = inject(Clipboard);
   private readonly tokenCatalogPreferencesService = inject(TokenCatalogPreferencesService);
@@ -131,7 +132,15 @@ export class TokenBrowser {
   protected readonly copyHelpId: string = `token-copy-help-${uuidv4()}`;
   protected readonly entryKey: VirtualTrackBy<ITokenCatalogEntry> = (entry) => entry.id;
   protected readonly directGroupLimit: number = 16;
-  protected readonly colorVirtualConfig: IVirtualCollectionConfig = { layout: 'grid', minColumnWidth: '10rem', estimatedRowHeight: 288, overscan: 240 };
+
+  protected readonly colorVirtualConfig: Signal<IVirtualCollectionConfig> = computed(() => ({
+    layout: 'grid',
+    minColumnWidth: '10rem',
+    estimatedRowHeight: this.isXsMobile() ? 125 : 145,
+    overscan: 240
+  }));
+
+  protected readonly utilityVirtualConfig: IVirtualCollectionConfig = { layout: 'grid', minColumnWidth: '15rem', estimatedRowHeight: 116, overscan: 240 };
   protected readonly tokenVirtualConfig: IVirtualCollectionConfig = { layout: 'grid', minColumnWidth: '15rem', estimatedRowHeight: 576, overscan: 240 };
   protected readonly copyFormats: typeof TOKEN_COPY_FORMATS = TOKEN_COPY_FORMATS;
   protected readonly variableCount: number = CSS_TOKEN_CATALOG.length;

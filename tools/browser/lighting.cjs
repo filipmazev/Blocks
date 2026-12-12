@@ -8,7 +8,10 @@ const { chromium, webkit } = require(process.env.BLOCKS_PLAYWRIGHT_PATH || 'play
 let browser, server, origin;
 before(async () => {
   const bundle = await build({
-    entryPoints: ['projects/blocks/effects/runtime/index.ts'],
+    stdin: {
+      contents: "export * from './index'; export { lightingVisibility } from './helpers/lighting-visibility.helpers';",
+      resolveDir: 'projects/blocks/effects/runtime'
+    },
     bundle: true,
     format: 'esm',
     write: false
@@ -1522,4 +1525,78 @@ test('glass prepares refraction before entering a nested scrollport', async (t) 
   assert.ok(await scrollport.evaluate((element) => element.firstElementChild.getBoundingClientRect().top > element.getBoundingClientRect().bottom));
   await scrollport.evaluate((element) => (element.scrollTop = 520));
   assert.match(await pane.evaluate((element) => getComputedStyle(element).backdropFilter), /url\(/);
+});
+
+test('modal isolation skips background paint probes and allows a native dialog inside the isolated branch', async (t) => {
+  const page = await pageFor(t);
+  if (!(await page.evaluate(() => CSS.supports('interactivity', 'inert')))) return t.skip('Requires the effective CSS inert state.');
+  const result = await page.evaluate(() => {
+    const parent = document.createElement('section');
+    document.body.append(parent);
+    parent.append(receiver);
+    parent.inert = true;
+    parent.setAttribute('aria-hidden', 'true');
+    const sample = (element) => {
+      const bounds = element.getBoundingClientRect();
+      return runtime.lightingVisibility(document, window).exposed(element, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, bounds);
+    };
+    const before = metrics.topHits + metrics.hits;
+    const isolated = sample(receiver);
+    const hits = metrics.topHits + metrics.hits - before;
+    const dialog = document.createElement('dialog');
+    const button = document.createElement('button');
+
+    button.textContent = 'Native task';
+    dialog.append(button);
+    parent.append(dialog);
+    dialog.showModal();
+    const active = sample(button);
+    dialog.close();
+    parent.inert = false;
+    parent.removeAttribute('aria-hidden');
+    return { isolated, hits, active, restored: sample(receiver) };
+  });
+  assert.deepEqual(result, { isolated: false, hits: 0, active: true, restored: true });
+});
+
+test('replacing modal content resamples the task while a mixed page edit still refreshes the background', async (t) => {
+  const page = await pageFor(t);
+
+  await page.evaluate(() => {
+    const task = document.createElement('bx-modal');
+
+    task.className = 'has-backdrop';
+    task.dataset.bxModalTask = 'catalog';
+    task.innerHTML = '<section><div id="local" style="width:80px;height:80px"></div><div id="rows"></div></section>';
+    receiver.inert = true;
+    document.body.append(task);
+    const local = task.querySelector('#local');
+    const countMeasurements = (element, key) => {
+      const measure = element.getBoundingClientRect.bind(element);
+
+      element.getBoundingClientRect = () => {
+        metrics[key]++;
+        return measure();
+      };
+    };
+
+    metrics.local = metrics.background = 0;
+    countMeasurements(receiver, 'background');
+    countMeasurements(local, 'local');
+    handles.push({ destroy: runtime.observeGlassLighting(local, () => {}) });
+  });
+  await page.waitForFunction(() => metrics.local > 0 && metrics.background > 0);
+  await page.waitForTimeout(250);
+  await page.evaluate(() => {
+    metrics.background = metrics.local = 0;
+    document.querySelector('#rows').replaceChildren(document.createElement('span'));
+  });
+  await page.waitForFunction(() => metrics.local > 0);
+  await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(() => metrics.background), 0);
+  await page.evaluate(() => {
+    document.querySelector('#rows').replaceChildren(document.createElement('span'));
+    document.querySelector('#left').style.backgroundColor = 'orange';
+  });
+  await page.waitForFunction(() => metrics.background > 0);
 });
