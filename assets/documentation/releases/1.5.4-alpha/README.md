@@ -2,6 +2,33 @@
 
 Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has not been published; these notes may change before release.
 
+## Modal and panel presentation
+
+- Side modals now compose the standalone SidePanel in embedded mode, sharing surface rendering, slots, layout and edge motion while the modal host retains task
+  semantics, focus isolation, stacking, scroll locking and close guards.
+- BottomDrawer and modal sheets share bidirectional grabber dragging, fractional detents, configurable distance/velocity thresholds and keyboard/tap height
+  cycling. Slow drags collapse one step. Accelerating downward flings can dismiss from any height. The projected dismissal distance below the lowest detent
+  defaults to 18% of its height, clamped to 24–96px and at most half its height. Cancellation rolls back. Native body scrolling retains ownership.
+- Side modals paint the configured backdrop again. Opaque centered dialogs keep viewport dimming separate from the animated frame.
+- Centered dialogs clip their content once inside the border to prevent flashes when reopening forms with glass controls. The outer shadow remains visible.
+- Drawer previews and exact spring settling use frame-batched surface painting outside Angular; displacement models remain available for existing consumers.
+  Settling no longer runs through a competing CSS transition. Reduced motion snaps settling, and visual viewport resizing constrains resting heights.
+- Embedded drawers retain their surface until the exit spring carries it entirely off screen. All modal layouts wait for their owned exit animations before
+  teardown. Shared drawer entrance/exit defaults now use 175ms, matching the modal lifecycle. Drawers omit the bottom border and lighting rim, including
+  explicit border overrides.
+- Sheet `style.mobileConfig` adds `size`, `detents`, `initialDetent`, `minDetent`, `expandable` and `gestureConfig`; existing `customHeight` is resolved as CSS
+  pixels and `downSwipeLimit` maps to its reciprocal dismissal fraction. Omitted sizing follows the standalone content height instead of a 60dvh minimum; set
+  `initialDetent` or `--bx-drawer-min-height` to request a taller initial sheet.
+- Centered and side modals share a neutral edge, opaque fill and diffuse lighting. Short drawers adapt default entrance/exit timing down to 110ms. Grabber
+  activation preserves close behavior; grabber arrow/Home/End keys resize without dragging, and `handleAction='resize'` makes activation cycle heights. The top
+  drawer rim uses the existing dynamic lighting renderer, while opaque panels share navigation's diffuse environmental lighting policy.
+
+### Full-height drawer defaults
+
+`BottomDrawer.maxHeight` defaults to an empty automatic value: full-size drawers use 100dvh, while other presets retain the effective 92dvh cap. Existing
+nonempty maximum heights still constrain every size. Modal full-size sheets share this behavior. The grabber remains the single resize affordance;
+ArrowUp/ArrowDown/Home/End resize it without dragging, and `handleAction='resize'` enables activation-based detent cycling.
+
 ## Shared border configuration
 
 - Added generated border-width and border-style token scales alongside the existing radius scale, with `BorderWidthKey`, `BorderStyleKey` and `RadiusKey`
@@ -22,6 +49,12 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Effects performance
 
+- Light paths use a frontmost-hit fast path for their own source/receiver and stop at that painted layer. Background layers behind the receiver no longer
+  incorrectly attenuate its light; unrelated foreground occluders retain their transmission checks.
+- New lighting contributions fade from their known zero-opacity state without forcing an initial computed-style read. Interrupted fades retain their rendered
+  opacity.
+- Modal teardown waits only for owned surface/backdrop transitions and the drawer exit, so application-owned content animations cannot retain a closing task.
+
 - Centered modals bound the dimming shadow to the viewport. Scrolling receivers resolve lighting boundaries only when comparing light sources.
 - Lighting skips paint-order probes for receivers isolated behind a modal when the browser exposes their effective inert state.
 - Service-created modal backdrops omit the viewport-sized blur filter when using their default zero blur. Custom blur and reduced-transparency settings still
@@ -41,8 +74,6 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 - `--bx-glass-environment-sampling: none` lets dense collections skip ambient backdrop sampling while keeping their tinted material and interaction lighting.
 
-- Centered, side, and bottom-sheet modals, side panels, and standalone bottom drawers share a tinted frosted shell when glass is enabled. Set
-  `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported. Controls can still opt into local refraction.
 - Push side panels reserve their final width in one layout update. Their surface slides independently of the adjacent content.
 
 - Glass surfaces support `--bx-refraction-treatment: frost` for a tinted blur without SVG displacement, and `local` for controls that need to refract nearby
@@ -103,13 +134,12 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 
 ## Shared opaque and glass materials
 
-- Centered, side and bottom-sheet modals, standalone bottom drawers and side panels share side-navigation's diffuse environmental lighting and material backing.
-  Existing background/text overrides, shapes, borders and nested modal opacity floors remain supported.
-- Modals and bottom drawers now default to opaque backgrounds, matching SidePanel. Set `style.glassiness: 'auto'` for Modal or `glassiness="auto"` for
-  BottomDrawer/SidePanel to request glass; `'on'` requests glass outside the automatic browser policy and `'off'` restores opaque presentation. Application
-  glass settings and accessibility preferences remain authoritative.
-- Modal supports `style.glassiness` in live patches and `ModalGlobalSettingsService.update({ glassiness: 'auto' })` for newly opened dialogs. Responsive sheets
-  retain the configured material. Migration: applications relying on the previous automatic glass default must explicitly opt in with `'auto'`.
+- Modal shells, side panels and bottom drawers stay opaque regardless of the application glass policy. Nested controls retain their own material.
+- Migration: remove `glassiness` from drawer and panel inputs, modal styles, patches and global settings. Remove `nestedOpacityFloors` settings. All dialog
+  depths use the same opaque material. Existing color and border tokens still apply.
+- Compact centered dialogs (up to 640px wide and 360px tall) use the button sheen on their borders. Larger centered dialogs keep a neutral edge.
+- Small and medium drawers have a light-responsive top rim. Large and full drawers have no outer border or rim. Auto-sized and expanded drawers also drop the
+  border above 68% of the available viewport.
 
 - Tags and interactive chips now use the shared automatic glass renderer, softly tinted tonal backings, restrained semantic borders, directional rim highlights
   and environmental light blending. Editable chips use semantic interaction lighting with tinted spill for non-neutral colors. Selection uses a check mark,
@@ -162,7 +192,7 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
 - Slider thumbs remove the dark resting border and held-lens base rim while retaining directional lighting, focus indicators and forced-color visibility.
 - Alert/banner surfaces now use shared refractive glass by default, with a `glassiness` input for opaque presentation and accessibility fallbacks.
 - Tabs remove a redundant blur layer so their header uses the shared optical material.
-- Standalone bottom drawers match modal glass: dimming stays outside the surface, page blur defaults to zero, and footers share the material unless overridden.
+- Standalone bottom drawers match modal sheets: dimming stays outside the surface, page blur defaults to zero, and footers share the material unless overridden.
 - Refractive surfaces keep semantic borders above optical sampling, preventing distorted hover contours on tinted buttons and other rounded controls.
 - Refraction and sampled Fresnel reflections now share one backdrop capture. This removes the separate masked reflection layer, periodic repaint toggles and
   screen-space overhang measurement that destabilized overlapping and rotated glass. Masks fade within their displacement region; replacement maps decode before
@@ -171,10 +201,9 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   and 89% at maximum. Filled actions preserve their opaque semantic base and paired foreground contrast, with sampled reflections composed over it. Resting
   switch thumbs retain their opaque backing independently of their clear press lens. Explicit opacity overrides remain supported. The per-channel
   dispersion-scale difference is capped at four CSS pixels to restrain rainbowing.
-- Centered modals fade their content independently of the glass, avoiding a new backdrop boundary during opening. Service-created modal backdrops no longer
-  pre-blur the page by default; `--bx-modal-backdrop-blur` remains available. Large surfaces scale their minimum optical depth with 8% of the shorter dimension,
-  bounded between 16px and 64px; an explicit `--bx-refraction-min-depth` overrides that automatic minimum. Displacement is independently capped at 96px. Side
-  modals and bottom drawers use the same optical renderer, preserving each physical corner radius, including square corners.
+- Service-created modal backdrops no longer pre-blur the page by default; `--bx-modal-backdrop-blur` remains available. Large surfaces scale their minimum
+  optical depth with 8% of the shorter dimension, bounded between 16px and 64px; an explicit `--bx-refraction-min-depth` overrides that automatic minimum.
+  Displacement is independently capped at 96px.
 - InputField, SearchInput, PhoneInput, Autocomplete, Select, MultiSelect, DatePicker and TimePicker expose `glassiness` for their field/trigger surface.
   Defaults stay opaque. Set an instance to `'auto'`/`'on'`, or use `FormSettingsService.update({ glassiness: 'auto' })`; instance values take precedence and
   mounted controls update live. Popup materials remain independent.
@@ -183,13 +212,12 @@ Draft for the next Alpha publication of `@filip.mazev/blocks`. This version has 
   surface-specific depth overrides remain authoritative. The shared renderer prevents a second host blur from flattening the refraction.
 
 - Shared surfaces now default to an opaque semantic backing. Content cards, form-field and select triggers, navigation bars and side panels no longer expose the
-  page through ordinary blur. Floating menus and picker panels retain their glass opt-in; buttons, tab headers, modal surfaces and drawers now opt into the
-  existing refraction renderer by default. Text buttons keep their unpainted treatment. Filled actions tint the complete glass material with their semantic
-  intent.
+  page through ordinary blur. Floating menus and picker panels retain their glass opt-in; buttons and tab headers now opt into the existing refraction renderer
+  by default. Text buttons keep their unpainted treatment. Filled actions tint the complete glass material with their semantic intent.
 - Refraction nesting now distinguishes opaque content from optical parents and respects top-layer popup boundaries. A dropdown inside a field or opaque panel
   can refract its backdrop; ordinary nested glass still avoids redundant passes. Accessibility and browser capability fallbacks remain authoritative.
-- Added `glassiness` to Card and SidePanel, defaulting to `'off'`. Set it to `'auto'` for the shared glass renderer or `'on'` to explicitly request supported
-  refraction outside the automatic browser policy. Existing `bxSurfaceGlassiness` and runtime `glassiness` overrides remain available.
+- Added `glassiness` to Card, defaulting to `'off'`. Set it to `'auto'` for the shared glass renderer or `'on'` to explicitly request supported refraction
+  outside the automatic browser policy. Existing `bxSurfaceGlassiness` and runtime `glassiness` overrides remain available.
 - Toasts use the shared legibility backing, customizable through `--bx-toast-min-opacity`, while retaining semantic foregrounds and reduced-transparency
   behavior.
 - Migration: custom `bxSurface` and `mountSurface()` usages that relied on implicit translucency should explicitly set `bxSurfaceGlassiness="auto"` or

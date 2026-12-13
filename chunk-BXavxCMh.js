@@ -1,7 +1,0 @@
-import{t as un}from"./chunk-BAoLzB8K.js";import"./chunk-9erprD_2.js";import{t as E}from"./chunk-BHyOuyNc.js";import"./chunk-BTOzzwMx.js";import"./main-NKEGTPP3.js";import"./chunk-BkU5imhC.js";import"./chunk-B4MvN8ZS.js";import{I as gt,T as bt}from"./chunk-Ry_gwk2q.js";import{Po as xo,Qo as zo,Ti as h,_ as B,d as $r,ki as hr,nt as Ho,t as $$}from"./chunk-Bf0vmRqn.js";var f=class a{activatedRoute=h(bt);router=h(gt);routeParams=$$(this.activatedRoute.queryParamMap,{initialValue:this.activatedRoute.snapshot.queryParamMap});filters=B(()=>E(this.routeParams()));updateFilters(e){this.router.navigate([],{relativeTo:this.activatedRoute,queryParams:{q:e.search||null,category:e.categories?.length?e.categories:null,themeOnly:e.themeOnly===void 0?null:String(e.themeOnly)},queryParamsHandling:`merge`,replaceUrl:!0,preserveFragment:!0})}static ɵfac=function(t){return new(t||a)};static ɵcmp=Ho({type:a,selectors:[[`app-token-catalog`]],decls:1,vars:1,consts:[[3,`filtersChange`,`filters`]],template:function(t,n){t&1&&(hr(0,`app-token-browser`,0),xo(`filtersChange`,function(k){return n.updateFilters(k)}),$r()),t&2&&zo(`filters`,n.filters())},dependencies:[un],styles:[`
-[_nghost-%COMP%] {
-  display: block;
-  block-size: 100%;
-  min-inline-size: 0;
-  min-block-size: 0;
-}`]})};export{f as TokenCatalog};
