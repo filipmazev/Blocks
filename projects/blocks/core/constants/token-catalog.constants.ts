@@ -6819,7 +6819,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['transparent'],
+    fallbacks: ['var(--bx-glass-opaque-surface, var(--bx-bg-surface))'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
@@ -7755,6 +7755,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-drawer.is-tall',
       '.bx-nav-panel',
       '.bx-top-nav-bar',
+      '.centered-modal-frame.is-compact > [data-bx-surface]',
       '.panel-surface',
       ':host',
       ':host([data-bx-material=glass])',
@@ -8801,7 +8802,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-toggle-thumb-surface, var(--bx-text-secondary))',
       'var(--step-state-background, var(--bx-bg-surface))'
     ],
-    fallbacks: ['var(--bx-glass-surface, var(--bx-bg-surface))'],
+    fallbacks: ['var(--bx-bg-surface)', 'var(--bx-glass-surface, var(--bx-bg-surface))'],
     selectors: [
       '.bx-btn-hold-lens',
       '.bx-date-panel-content.is-drawer',
@@ -8832,6 +8833,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/progress-bar/progress-bar.scss',
       'projects/blocks/primitives/components/tabs/tabs.scss'
     ]
