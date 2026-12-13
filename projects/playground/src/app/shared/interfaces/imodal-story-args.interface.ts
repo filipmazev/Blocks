@@ -1,14 +1,13 @@
 import type { BreakpointKey, IBorderConfig } from '@filip.mazev/blocks/core';
-import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
-import type { ModalLayout } from '@filip.mazev/blocks/modal';
+import type { IBottomSheetModalConfig, ModalLayout } from '@filip.mazev/blocks/modal';
 
 export interface IModalStoryArgs {
-  /** Surface material; opaque by default. Can be patched while open. */
-  glassiness: GlassinessMode;
   /** Shared token-based border configuration, applied when opening or patching the overlay. */
   borderConfig?: IBorderConfig;
   /** Initial modal layout. Layout changes apply to the next opening. */
   layout: ModalLayout;
+  /** Sheet size, fractional detents and gesture settings, shared with the standalone drawer. */
+  mobileConfig?: IBottomSheetModalConfig;
   /** Accessible close action text. */
   closeLabel: string;
   /** Whether route navigation may close the dialog. */

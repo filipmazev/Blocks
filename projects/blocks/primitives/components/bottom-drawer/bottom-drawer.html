@@ -4,15 +4,13 @@
         bxSurface
         data-bx-light-scope
         class="bx-drawer"
-        [bxSurfaceGlassiness]="glassiness()"
+        data-bx-material="opaque"
         [bxBorder]="borderConfig()"
         [ngClass]="[sizeClass(), panelClass()]"
         [id]="surfaceId()"
-        [style.--bx-drawer-max-height]="maxHeight()"
-        [style.--bx-drawer-duration.ms]="animationDuration()"
+        [style.--bx-drawer-max-height]="resolvedMaxHeight()"
+        [style.--bx-drawer-duration.ms]="duration()"
         [style]="panelStyle()"
-        [style.--bx-drawer-offset]="surfaceOffset()"
-        [class.is-dragging]="isDragging()"
         [class.is-entering]="isEntering()"
         [class.is-closing]="isClosing()"
         [class.is-embedded]="embedded()"
@@ -29,7 +27,14 @@
         [cdkTrapFocusAutoCapture]="false">
         @if (showHandle()) {
             <div #handleZone class="bx-drawer-handle-zone">
-                <button type="button" class="bx-drawer-handle" [disabled]="!isDismissible()" [attr.aria-label]="resolvedCloseLabel()" (click)="onHandleClick()">
+                <button
+                    type="button"
+                    class="bx-drawer-handle"
+                    [disabled]="busy() || disabled() || (!expandable() && !isDismissible())"
+                    [attr.aria-label]="resolvedHandleLabel()"
+                    [attr.aria-keyshortcuts]="expandable() ? 'ArrowUp ArrowDown Home End' : null"
+                    (click)="onHandleClick($event)"
+                    (keydown)="onHandleKeydown($event)">
                     <span class="bx-drawer-handle-bar" aria-hidden="true"></span>
                 </button>
             </div>
@@ -78,6 +83,6 @@
     </div>
 </ng-template>
 
-@if (embedded() && open()) {
+@if (embedded() && rendered()) {
     <ng-container [ngTemplateOutlet]="surfaceTemplate" />
 }

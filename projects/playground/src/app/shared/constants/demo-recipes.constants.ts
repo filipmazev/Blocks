@@ -558,6 +558,15 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
       '<div class="drawer-scene"><button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button><bx-bottom-drawer DEMO_BINDINGS>{{ args().content }}</bx-bottom-drawer></div>',
     imports: { '@filip.mazev/blocks/forms': ['Button'], '@filip.mazev/blocks/icons': ['Icon'] },
     exclude: ['offset'],
+    json: ['detents', 'gestureConfig'],
+    presets: [
+      { name: 'Medium to full', args: { size: 'md', detents: [0.5, 1], initialDetent: 0.5 } },
+      { name: 'Small', args: { size: 'sm' } },
+      { name: 'Large', args: { size: 'lg' } },
+      { name: 'Full height', args: { size: 'full', detents: [1] } },
+      { name: 'Fixed height', args: { expandable: false } },
+      { name: 'Non-dismissible', args: { dismissible: false, detents: [0.5, 1], initialDetent: 0.5 } }
+    ],
     args: { embedded: false, modal: true, open: false, title: 'Project details', content: 'Workspace settings' }
   },
   'file-upload': {
@@ -576,11 +585,11 @@ export const DEMO_RECIPES: Readonly<Record<string, IDemoRecipe>> = {
   'modal-centered': {
     adapter: 'modal',
     args: { layout: 'center', breakpoints: {} },
-    json: ['breakpoints', 'borderConfig'],
+    json: ['breakpoints', 'borderConfig', 'mobileConfig'],
     presets: [
-      { name: 'Glassy', args: { glassiness: 'auto' } },
       { name: 'Side panel', args: { layout: 'right' } },
-      { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+      { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+      { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
       { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
       { name: 'Headerless', args: { headerText: '' } },
       { name: 'Without guard', args: { hasConfirmCloseGuard: false } }

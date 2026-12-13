@@ -306,9 +306,9 @@ export class Example {
       header: { text: ${value('headerText')}, icon: { name: 'info', color: 'text-info', bgColor: 'auto' } },
       data: ${value('title')},
       style: {
-        glassiness: ${value('glassiness')},
         border: ${value('borderConfig')},
         layout: ${value('layout')},
+        mobileConfig: ${value('mobileConfig')},
         closeDelay: ${value('closeDelay')},
         contentWrapper: ${value('contentWrapper')},
         wrapperStyles: ${value('wrapperStyles')},
@@ -320,7 +320,7 @@ export class Example {
         breakpoints: ${value('breakpoints')}
       },
       disableClose: ${value('disableClose')},
-      disableCloseOnBackdropClick: ${value('disableCloseOnBackdropClick')}${guarded ? ",\n      closeGuard: new ModalConfirmCloseGuard<string, undefined>(CloseConfirmation, {\n        data: 'Are you sure you want to close the modal?',\n        header: { text: 'Unsaved changes' },\n        style: { showCloseButton: false }\n      })" : ''}
+      disableCloseOnBackdropClick: ${value('disableCloseOnBackdropClick')}${guarded ? ",\n      closeGuard: new ModalConfirmCloseGuard<string, undefined>(CloseConfirmation, {\n        data: 'Closing this dialog will discard your unsaved changes.',\n        header: { text: 'Discard changes?' },\n        style: { showCloseButton: false }\n      })" : ''}
     });
   }
 }
@@ -358,8 +358,8 @@ export class ${name} extends Modal<string, undefined> {
       language: 'html',
       content: `<p>{{ data }}</p>
 <ng-container *appModalFooter>
-    <button type="button" bx-button variant="filled" (click)="confirm()"><bx-icon name="check" size="16" />Confirm</button>
     <button type="button" bx-button variant="tonal" (click)="close()"><bx-icon name="x" size="16" />Cancel</button>
+    <button type="button" bx-button variant="filled" ${file === 'close-confirmation' ? 'color="danger"' : ''} (click)="confirm()">${file === 'close-confirmation' ? 'Discard changes' : 'Confirm'}</button>
 </ng-container>
 `
     });

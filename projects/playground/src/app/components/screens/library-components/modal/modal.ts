@@ -59,9 +59,9 @@ export class Modal {
         openedCount: this.openedCount
       },
       style: {
-        glassiness: values.glassiness,
         border: values.borderConfig,
         layout: values.layout,
+        mobileConfig: values.mobileConfig,
         closeDelay: values.closeDelay,
         contentWrapper: values.contentWrapper,
         wrapperStyles: values.wrapperStyles,
@@ -76,8 +76,8 @@ export class Modal {
       disableCloseOnBackdropClick: values.disableCloseOnBackdropClick,
       closeGuard: values.hasConfirmCloseGuard
         ? new ModalConfirmCloseGuard<string, undefined>(ConfirmClose, {
-            data: 'Are you sure you want to close the modal?',
-            header: { text: 'Unsaved changes' },
+            data: 'Closing this dialog will discard your unsaved changes.',
+            header: { text: 'Discard changes?' },
             style: { showCloseButton: false }
           })
         : undefined
@@ -110,7 +110,7 @@ export class Modal {
       header: { text: values.headerText, icon: { name: 'pencil' as const } },
       disableClose: values.disableClose,
       disableCloseOnBackdropClick: values.disableCloseOnBackdropClick,
-      style: { glassiness: values.glassiness, showCloseButton: values.showCloseButton, border: values.borderConfig ?? null }
+      style: { showCloseButton: values.showCloseButton, border: values.borderConfig ?? null }
     };
 
     this.activeModal()?.patch(patch);

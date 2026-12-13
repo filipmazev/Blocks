@@ -28,23 +28,8 @@ shared spinner, preserving the normal icon for restoration and respecting reduce
 Title/icon alignment, wrapping, divider spacing, and the compact close action use shared panel-banner Sass presentation. Declarative SidePanel headings reuse
 the same styling and expose a matching `headerIcon: IIconData` contract.
 
-Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass surfaces inherit the application configuration from `ThemingService`; adjusting
-translucency updates existing components and overlays. Content-only parts share their containing surface instead of adding another backdrop filter.
-
-```ts
-import { inject } from '@angular/core';
-import { ThemingService } from '@filip.mazev/blocks/core';
-
-private readonly themingService = inject(ThemingService);
-
-// Application-wide, including open overlays.
-this.themingService.setAppearance({ translucency: 0.5 });
-// Opaque presentation retains the same layout and component API.
-this.themingService.setAppearance({ reducedTransparency: true });
-```
-
-`BxA11yService` controls reduced motion; reduced transparency and forced colors receive opaque presentation. Glass is decorative and does not replace labels,
-focus states, or semantic control states.
+The library keeps the dialog surface opaque and uses semantic colors and diffuse lighting. Glass controls inside it retain their own appearance. `BxA11yService`
+controls reduced motion. High contrast and forced colors take precedence over decorative effects.
 
 ## Behavior and accessibility
 

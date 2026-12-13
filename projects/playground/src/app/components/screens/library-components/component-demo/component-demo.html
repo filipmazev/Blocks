@@ -6,7 +6,7 @@
         <div class="navigation-actions"><ng-container [ngTemplateOutlet]="actions" /></div>
         <bx-tabs class="component-sections" ariaLabel="Component documentation and examples" retainContent [(selectedValue)]="section">
             <bx-tab label="Playground" value="playground" icon="flask-conical" color="primary" textColor="text-brand"
-                ><ng-template bxTabContent><app-demo-workbench [storyId]="entry().id" /></ng-template
+                ><ng-template bxTabContent><app-demo-workbench [storyId]="entry().id" [active]="section() === 'playground'" /></ng-template
             ></bx-tab>
             <bx-tab label="Examples" value="examples" icon="layers" color="accent" textColor="text-accent"
                 ><ng-template bxTabContent>

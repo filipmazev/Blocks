@@ -1,7 +1,9 @@
 import type { InputSignal, OutputEmitterRef, Signal, WritableSignal } from '@angular/core';
 
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal, TemplateRef, viewChild } from '@angular/core';
+
+import type { IBottomDrawerGestureConfig } from '@filip.mazev/blocks/primitives';
 
 import { BottomDrawer } from '@filip.mazev/blocks/primitives';
 
@@ -23,12 +25,27 @@ import { ModalCloseMode } from '@modal/types/modal.types';
   styleUrl: './modal-bottom-sheet.scss'
 })
 export class ModalBottomSheet<D = unknown, R = unknown> {
+  private readonly drawer: Signal<BottomDrawer | undefined> = viewChild(BottomDrawer);
+
   protected readonly isSheetOpen: Signal<boolean> = computed(() => this.isOpen() && !this.isSwipingVerticallyFinished());
   protected readonly isDismissible: Signal<boolean> = computed(() => this.config()?.disableClose !== true);
-  protected readonly resolvedMaxHeight: Signal<string> = computed(() => String(this.config()?.style?.mobileConfig?.customHeight ?? '') || '98dvh');
+  protected readonly resolvedMaxHeight: Signal<string> = computed(() => {
+    const height = this.config()?.style?.mobileConfig?.customHeight;
+
+    return height !== undefined && Number.isFinite(height)
+      ? `${Math.max(0, height)}px`
+      : this.config()?.style?.mobileConfig?.size === 'full'
+        ? '100dvh'
+        : '92dvh';
+  });
+  protected readonly resolvedGestureConfig: Signal<IBottomDrawerGestureConfig> = computed(() => {
+    const mobile = this.config()?.style?.mobileConfig;
+    const limit = mobile?.downSwipeLimit;
+
+    return { ...(limit !== undefined && limit > 0 ? { dismissalThreshold: 1 / limit } : {}), ...mobile?.gestureConfig };
+  });
   protected readonly sheetStyles: Signal<string> = computed(
-    () =>
-      `--bx-drawer-width: 100%; --bx-drawer-min-height: 60dvh; --bx-drawer-body-padding: 0; --bx-drawer-footer-border-color: transparent; ${this.config()?.style?.wrapperStyles ?? ''}`
+    () => `--bx-drawer-body-padding: 0; --bx-drawer-footer-border-color: transparent; ${this.config()?.style?.wrapperStyles ?? ''}`
   );
 
   /** Current vertical dismissal displacement in CSS pixels, shared with the reusable drawer's drag gesture. Initially `0`. */
@@ -59,6 +76,11 @@ export class ModalBottomSheet<D = unknown, R = unknown> {
   /** Emits a requested modal close mode; the lifecycle host performs guarded dismissal. */
   // eslint-disable-next-line @angular-eslint/no-output-native -- Preserve the public modal close event name.
   public readonly close: OutputEmitterRef<ModalCloseMode | undefined> = output<ModalCloseMode | undefined>();
+
+  /** Wait for the shared drawer to move entirely below the viewport before the owning modal removes its content. */
+  public whenClosed(): Promise<void> {
+    return this.drawer()?.whenClosed() ?? Promise.resolve();
+  }
 
   protected onCloseRequest(): void {
     if (this.isDismissible()) this.close.emit('cancel');

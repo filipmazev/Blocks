@@ -1,8 +1,8 @@
 <section class="drawer-demo" aria-labelledby="drawer-demo-title">
     <h3 id="drawer-demo-title">Standalone reusable drawer</h3>
     <p>
-        Drag the handle down, tap it, press Escape, or use the backdrop. The body keeps native scrolling while the sticky footer stays reachable. Enable the
-        busy state to see dismissal guards and pending feedback.
+        Drag up to expand. Drag down slowly to collapse or fling down to dismiss. Press Escape during a drag to cancel it. Try Full height to scroll through a
+        virtualized list with a sticky footer.
     </p>
 
     <div class="drawer-actions">
@@ -13,13 +13,12 @@
     </div>
 
     <p class="drawer-status" role="status" aria-live="polite">{{ status() }}</p>
-    <a routerLink="/components/modal">Review the Modal bottom-drawer regression demo</a>
+    <a routerLink="/components/modal-bottom-sheet">Review the Modal bottom-drawer regression demo</a>
 
     <bx-bottom-drawer
         title="Filter results"
         subtitle="The reusable surface used by Modal and by mobile date pickers."
         icon="sliders-horizontal"
-        maxHeight="88dvh"
         [size]="size()"
         [busy]="busy()"
         [dismissible]="dismissible()"
@@ -28,8 +27,16 @@
         (closeCancelled)="onCancelled($event)">
         <div class="drawer-content">
             <p>Content scrolls independently of the handle and footer.</p>
-            @for (item of items; track item) {
-                <div class="drawer-row">Row {{ item }} — semantic surface material, focusable content and safe-area padding.</div>
+            @if (size() === 'full') {
+                <bx-virtual-collection #collection aria-label="Filter results" [items]="virtualItems" [trackBy]="itemKey" [measurementRevision]="open()">
+                    <ng-template let-item [bxVirtualItem]="collection">
+                        <div class="drawer-row">Result {{ item }} of {{ virtualItems.length }}</div>
+                    </ng-template>
+                </bx-virtual-collection>
+            } @else {
+                @for (item of items; track item) {
+                    <div class="drawer-row">Result {{ item }} of {{ items.length }}</div>
+                }
             }
         </div>
 

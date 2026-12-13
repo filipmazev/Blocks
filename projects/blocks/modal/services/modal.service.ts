@@ -337,7 +337,6 @@ export class ModalService implements IModalService {
     const requestedAnimation = config?.style?.animate ?? this.modalGlobalSettingsService.animate();
 
     const resolvedStyle = {
-      glassiness: config?.style?.glassiness ?? this.modalGlobalSettingsService.glassiness(),
       border: config?.style?.border,
       layout: config?.style?.layout ?? this.modalGlobalSettingsService.layout(),
       animate: requestedAnimation,

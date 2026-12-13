@@ -332,8 +332,15 @@ export function lightingVisibility(doc: Document, view: Window) {
   };
 
   const pathTransmission = (source: HTMLElement, receiver: HTMLElement, x: number, y: number): number => {
+    const related = (element: Element): boolean =>
+      source.contains(element) || element.contains(source) || receiver.contains(element) || element.contains(receiver);
+    const front = topElementAt(x, y);
+
+    if (front && related(front)) return 1;
+
     for (const element of elementsAt(x, y)) {
-      if (source.contains(element) || element.contains(source) || receiver.contains(element) || element.contains(receiver)) continue;
+      // Paint behind the first source/receiver layer cannot occlude the light arriving at that layer.
+      if (related(element)) return 1;
 
       const css = style(element);
       const opacity = Number(css.opacity);

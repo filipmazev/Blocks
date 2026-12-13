@@ -95,6 +95,7 @@ export const ROUTES: Routes = [
           },
           { label: 'Layout', breadcrumb: 'Layout', icon: { name: 'layout-dashboard' }, section: 'Primitives', menu: true, order: 0 }
         ),
+        { path: 'modal', pathMatch: 'full', redirectTo: 'modal-centered' },
         ...componentRoutes.filter((route) => !COMPONENT_EXAMPLES.some((entry) => entry.layout && entry.id === route.path)),
         ...COMPONENT_EXAMPLES.filter((entry) => entry.layout).map((entry) => ({ path: entry.id, pathMatch: 'full' as const, redirectTo: `layout/${entry.id}` }))
       ]

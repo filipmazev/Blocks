@@ -1,7 +1,7 @@
 @if (story(); as current) {
     <section class="workbench" aria-label="Interactive component workbench">
         <bx-side-panel-layout class="inspector-layout">
-            @if (!compact()) {
+            @if (active() && !compact()) {
                 <bx-side-panel
                     panelId="demo-properties"
                     ariaLabel="Component properties"
@@ -16,7 +16,7 @@
                     [resizeMaxWidth]="720"
                     [resizeInitialWidth]="layoutDefaults.panelWidth"
                     [autoFocus]="false"
-                    [(open)]="propertiesOpen"
+                    [(open)]="panelOpen"
                     [(width)]="panelWidth">
                     <h2 bxSidePanelHeader>Properties</h2>
                     <ng-container [ngTemplateOutlet]="inspector" />
@@ -99,14 +99,14 @@
                 </div>
             </div>
         </bx-side-panel-layout>
-        @if (phone()) {
+        @if (active() && phone()) {
             <bx-bottom-drawer
                 title="Properties"
                 icon="sliders-horizontal"
                 closeLabel="Close properties"
                 surfaceId="demo-properties-drawer"
                 maxHeight="92dvh"
-                [(open)]="propertiesOpen">
+                [(open)]="overlayOpen">
                 <div class="drawer-inspector">
                     @if (inspectorLimit() > 0) {
                         <ng-container [ngTemplateOutlet]="inspector" />
@@ -232,8 +232,8 @@
                     aria-label="Properties"
                     bxTooltip="Properties"
                     [attr.aria-controls]="phone() ? 'demo-properties-drawer' : medium() ? null : 'demo-properties'"
-                    [attr.aria-expanded]="propertiesOpen()"
-                    (click)="propertiesOpen.set(!propertiesOpen())">
+                    [attr.aria-expanded]="compact() ? overlayOpen() : panelOpen()"
+                    (click)="toggleProperties()">
                     <bx-icon name="sliders-horizontal" size="18" />
                 </button>
             </div>

@@ -148,7 +148,7 @@ export class DemoModal extends Modal<IDemoModalData, IDemoModalResult> {
       data: {
         ...this.data,
         title: 'Nested dialog',
-        body: 'The first nested dialog uses at least 90% material opacity. Open another to see a fully opaque surface. Closing returns to the unchanged parent.'
+        body: 'Each dialog has its own backdrop. Close this dialog to return to your unchanged draft.'
       },
       header: { text: 'Nested dialog', icon: { name: 'layers', color: 'accent', bgColor: 'auto' } },
       style: { layout: 'center', hasBackdrop: true, animate: this.modal.config().style.animate ?? true }

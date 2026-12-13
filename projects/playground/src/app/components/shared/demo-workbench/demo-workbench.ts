@@ -9,6 +9,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   outputBinding,
   signal,
   untracked,
@@ -109,8 +110,13 @@ export class DemoWorkbench {
   protected readonly loadError: WritableSignal<string> = signal('');
 
   protected readonly loading: WritableSignal<boolean> = signal(true);
+  protected readonly panelOpen: WritableSignal<boolean> = signal(true);
 
-  protected readonly propertiesOpen: WritableSignal<boolean> = signal(!this.windowDimensionsService.isBelow('xl'));
+  protected readonly overlayOpen: WritableSignal<boolean> = linkedSignal({
+    source: () => (this.active() && this.compact() ? (this.phone() ? 'drawer' : 'modal') : null),
+    computation: () => false
+  });
+
   protected readonly inspectorLimit: WritableSignal<number> = signal(Infinity);
 
   protected readonly panelWidth: WritableSignal<number | string> = this.demoLayoutService.panelWidth;
@@ -152,6 +158,7 @@ export class DemoWorkbench {
   });
 
   public readonly storyId: InputSignal<string> = input.required<string>();
+  public readonly active: InputSignal<boolean> = input(true);
 
   public readonly actionsTemplate: Signal<TemplateRef<unknown> | undefined> = viewChild<TemplateRef<unknown>>('workbenchActions');
 
@@ -165,7 +172,7 @@ export class DemoWorkbench {
     effect((onCleanup) => {
       const medium = this.medium();
       const compact = this.compact();
-      const open = this.propertiesOpen();
+      const open = this.active() && this.overlayOpen();
       const inspector = this.inspector();
 
       untracked(() => {
@@ -205,7 +212,7 @@ export class DemoWorkbench {
             if (this.inspectorModal !== modal) return;
 
             this.inspectorModal = undefined;
-            this.propertiesOpen.set(false);
+            this.overlayOpen.set(false);
           });
         } else if ((!medium || !open) && this.inspectorModal) {
           const modal = this.inspectorModal;
@@ -238,6 +245,12 @@ export class DemoWorkbench {
       this.revision++;
       clearTimeout(this.loadingTimer);
     });
+  }
+
+  protected toggleProperties(): void {
+    const open = this.compact() ? this.overlayOpen : this.panelOpen;
+
+    open.update((value) => !value);
   }
 
   protected setSearch(value: string | number | null): void {

@@ -36061,16 +36061,53 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
-          name: 'glassiness',
-          binding: 'glassiness',
+          name: 'embedded',
+          binding: 'embedded',
           kind: 'input',
-          type: 'GlassinessMode',
-          description:
-            "Surface material defaults to opaque ('off'); 'auto' or 'on' opts into the shared refraction renderer, subject to accessibility preferences.",
-          defaultExpression: "'off'",
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
+          type: 'boolean',
+          description: 'Render in the owning overlay without reparenting, focus changes or independent Escape handling. Defaults to false.',
+          defaultExpression: 'false',
+          defaultValue: false,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'autoClose',
+          binding: 'autoClose',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether close actions update open automatically. Defaults to true; false delegates guarded dismissal to the owner.',
+          defaultExpression: 'true',
+          defaultValue: true,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'panelClass',
+          binding: 'panelClass',
+          kind: 'input',
+          type: 'string',
+          description: 'Optional consumer class on the shared presentation surface. Defaults to an empty string.',
+          defaultExpression: "''",
+          defaultValue: '',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'panelStyle',
+          binding: 'panelStyle',
+          kind: 'input',
+          type: 'string',
+          description: 'Optional consumer CSS declarations on the shared surface. Defaults to an empty string.',
+          defaultExpression: "''",
+          defaultValue: '',
+          editor: 'text',
           required: false,
           nullable: false,
           optional: false
@@ -36393,6 +36430,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'closeRequest',
+          binding: 'closeRequest',
+          kind: 'output',
+          type: 'OutputEmitterRef<undefined>',
+          description: 'Emits a close request from the shared close action or configured backdrop/Escape handling.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -36401,7 +36451,10 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         ariaLabel: 'Project details',
         layoutMode: 'push',
         width: 280,
-        glassiness: 'off',
+        embedded: false,
+        autoClose: true,
+        panelClass: '',
+        panelStyle: '',
         placement: 'right',
         resizable: false,
         resizeDisableShrink: true,
@@ -36418,7 +36471,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [{ name: 'Default', args: {} }],
       template:
-        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [glassiness]="args().glassiness"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
+        '<bx-side-panel-layout style="block-size: 26rem">\n    <bx-side-panel\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [embedded]="args().embedded"\n        [autoClose]="args().autoClose"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [placement]="args().placement"\n        [width]="args().width"\n        [resizable]="args().resizable"\n        [resizeMinWidth]="args().resizeMinWidth"\n        [resizeMaxWidth]="args().resizeMaxWidth"\n        [resizeInitialWidth]="args().resizeInitialWidth"\n        [resizeDisableShrink]="args().resizeDisableShrink"\n        [resizeLabel]="args().resizeLabel"\n        [resizeIdleDelay]="args().resizeIdleDelay"\n        [layoutMode]="args().layoutMode"\n        [backdrop]="args().backdrop"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [closeOnEscape]="args().closeOnEscape"\n        [showCloseButton]="args().showCloseButton"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [labelledBy]="args().labelledBy"\n        [autoFocus]="args().autoFocus"\n        [restoreFocus]="args().restoreFocus"\n        [animationDuration]="args().animationDuration"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (widthChange)="onAction(\'widthChange\', $event)">\n        {{ args().content }}\n    </bx-side-panel>\n    <div class="panel-scene-content">\n        <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-right-open" />Open panel</button>\n        <p>Project content remains available beside the panel.</p>\n    </div>\n</bx-side-panel-layout>\n',
       styles: '.panel-scene-content {\n    display: grid;\n    gap: 1rem;\n    padding: 1rem;\n}\n',
       componentType: 'SidePanel',
       hasActions: true,
@@ -62512,20 +62565,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal backdrop',
       properties: [
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -62551,6 +62590,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
         },
         {
           name: 'closeLabel',
@@ -62786,7 +62838,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -62987,19 +63039,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -63265,7 +63304,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -63277,7 +63316,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -63286,7 +63411,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -63309,9 +63433,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -63354,7 +63478,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: true,
-          schema: schemas.DEMO_SCHEMA_133
+          schema: schemas.DEMO_SCHEMA_144
         },
         {
           name: 'closeLabel',
@@ -63426,20 +63550,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal header',
       properties: [
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -63465,6 +63575,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
         },
         {
           name: 'closeLabel',
@@ -63700,7 +63823,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -63901,19 +64024,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -64179,7 +64289,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -64191,7 +64301,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -64200,7 +64396,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -64223,9 +64418,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -64243,20 +64438,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal footer',
       properties: [
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -64282,6 +64463,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
         },
         {
           name: 'closeLabel',
@@ -64517,7 +64711,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -64718,19 +64912,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -64996,7 +65177,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -65008,7 +65189,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -65017,7 +65284,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -65040,9 +65306,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -65060,20 +65326,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Modal core',
       properties: [
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -65099,6 +65351,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
         },
         {
           name: 'closeLabel',
@@ -65334,7 +65599,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -65535,19 +65800,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -65813,7 +66065,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -65825,7 +66077,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -65834,7 +66172,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -65857,9 +66194,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -65877,20 +66214,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       title: 'Centered modal',
       properties: [
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -65916,6 +66239,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
         },
         {
           name: 'closeLabel',
@@ -66151,7 +66487,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -66352,19 +66688,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -66630,7 +66953,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -66642,7 +66965,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -66651,7 +67060,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'center',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -66674,9 +67082,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -66693,20 +67101,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-side',
       title: 'Side modal',
       properties: [
-        {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
         {
           name: 'borderConfig',
           binding: 'borderConfig',
@@ -66735,6 +67129,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
+        },
+        {
           name: 'closeLabel',
           binding: 'closeLabel',
           kind: 'input',
@@ -66968,7 +67375,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -67169,19 +67576,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -67447,7 +67841,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -67459,7 +67853,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -67468,7 +67948,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'right',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -67491,9 +67970,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -67510,20 +67989,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       id: 'modal-bottom-sheet',
       title: 'Bottom drawer',
       properties: [
-        {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: 'Surface material; opaque by default. Can be patched while open.',
-          defaultExpression: '"off"',
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: true,
-          nullable: false,
-          optional: false
-        },
         {
           name: 'borderConfig',
           binding: 'borderConfig',
@@ -67552,6 +68017,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: false
         },
         {
+          name: 'mobileConfig',
+          binding: 'mobileConfig',
+          kind: 'input',
+          type: 'IBottomSheetModalConfig | undefined',
+          description: 'Sheet size, fractional detents and gesture settings, shared with the standalone drawer.',
+          defaultExpression: 'See API documentation',
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: true,
+          schema: schemas.DEMO_SCHEMA_138
+        },
+        {
           name: 'closeLabel',
           binding: 'closeLabel',
           kind: 'input',
@@ -67785,7 +68263,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: true,
           nullable: false,
           optional: false,
-          schema: schemas.DEMO_SCHEMA_131
+          schema: schemas.DEMO_SCHEMA_142
         },
         {
           name: 'IModalConfig.open',
@@ -67986,19 +68464,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           type: 'string | undefined',
           description: 'Optional space-separated IDs of task descriptions. No description is added by default.',
           defaultExpression: 'See API documentation',
-          editor: 'documentation',
-          required: false,
-          nullable: false,
-          optional: true
-        },
-        {
-          name: 'IModalStyleConfig.glassiness',
-          binding: 'IModalStyleConfig.glassiness',
-          kind: 'input',
-          type: 'GlassinessMode | undefined',
-          description: "Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings.",
-          defaultExpression: 'See API documentation',
-          options: ['auto', 'off', 'on'],
           editor: 'documentation',
           required: false,
           nullable: false,
@@ -68264,7 +68729,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           kind: 'input',
           type: 'number | undefined',
           description:
-            '(optional) The limit for down swipe to close the modal (1/N of modal height needs to be reached to trigger close), will default to MODAL_DOWN_SWIPE_LIMIT = 3',
+            'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -68276,7 +68741,93 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'IBottomSheetModalConfig.customHeight',
           kind: 'input',
           type: 'number | undefined',
-          description: '(optional) Custom height for the bottom sheet modal',
+          description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.size',
+          binding: 'IBottomSheetModalConfig.size',
+          kind: 'input',
+          type: 'BottomDrawerSize | undefined',
+          description: 'Initial size preset; defaults to auto for content-dependent height.',
+          defaultExpression: 'See API documentation',
+          options: ['sm', 'md', 'lg', 'full', 'auto'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.detents',
+          binding: 'IBottomSheetModalConfig.detents',
+          kind: 'input',
+          type: 'readonly number[] | undefined',
+          description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.initialDetent',
+          binding: 'IBottomSheetModalConfig.initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.minDetent',
+          binding: 'IBottomSheetModalConfig.minDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Minimum resting fraction of available height. Defaults to zero.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.expandable',
+          binding: 'IBottomSheetModalConfig.expandable',
+          kind: 'input',
+          type: 'boolean | undefined',
+          description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.',
+          defaultExpression: 'See API documentation',
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.handleAction',
+          binding: 'IBottomSheetModalConfig.handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction | undefined',
+          description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.',
+          defaultExpression: 'See API documentation',
+          options: ['close', 'resize'],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'IBottomSheetModalConfig.gestureConfig',
+          binding: 'IBottomSheetModalConfig.gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig | undefined',
+          description: 'Optional gesture thresholds using the standalone drawer defaults.',
           defaultExpression: 'See API documentation',
           editor: 'documentation',
           required: false,
@@ -68285,7 +68836,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         }
       ],
       args: {
-        glassiness: 'off',
         layout: 'bottom-sheet',
         closeLabel: 'Close dialog',
         disableCloseOnNavigation: false,
@@ -68308,9 +68858,9 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
       },
       presets: [
         { name: 'Default', args: {} },
-        { name: 'Glassy', args: { glassiness: 'auto' } },
         { name: 'Side panel', args: { layout: 'right' } },
-        { name: 'Bottom sheet', args: { layout: 'bottom-sheet' } },
+        { name: 'Bottom sheet', args: { layout: 'bottom-sheet', mobileConfig: { detents: [0.5, 1], initialDetent: 0.5 } } },
+        { name: 'Fixed sheet', args: { layout: 'bottom-sheet', mobileConfig: { expandable: false, size: 'md' } } },
         { name: 'Responsive', args: { breakpoints: { sm: 'bottom-sheet', xl: 'center' } } },
         { name: 'Headerless', args: { headerText: '' } },
         { name: 'Without guard', args: { hasConfirmCloseGuard: false } }
@@ -74524,20 +75074,6 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           category: 'Projected content'
         },
         {
-          name: 'glassiness',
-          binding: 'glassiness',
-          kind: 'input',
-          type: 'GlassinessMode',
-          description: "Surface material defaults to opaque ('off'); 'auto' or 'on' requests glass subject to application and accessibility preferences.",
-          defaultExpression: "'off'",
-          defaultValue: 'off',
-          options: ['auto', 'off', 'on'],
-          editor: 'select',
-          required: false,
-          nullable: false,
-          optional: false
-        },
-        {
           name: 'borderConfig',
           binding: 'borderConfig',
           kind: 'input',
@@ -74583,9 +75119,10 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'animationDuration',
           kind: 'input',
           type: 'number',
-          description: 'Duration of entrance, exit and spring-settling transitions in milliseconds. Defaults to the reusable drawer transition length.',
+          description:
+            'Maximum default entrance/exit duration in milliseconds, initially 175. Short drawers adapt down to 110ms; nondefault values are honored. Detents use the shared spring.',
           defaultExpression: 'BOTTOM_DRAWER_TRANSITION_DURATION',
-          defaultValue: 280,
+          defaultValue: 175,
           editor: 'number',
           required: false,
           nullable: false,
@@ -74688,7 +75225,8 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'swipeToDismiss',
           kind: 'input',
           type: 'boolean',
-          description: 'Whether dragging the handle downwards can dismiss the drawer. Defaults to `true`.',
+          description:
+            'Whether a downward fling from any detent or dragging below the lowest detent can dismiss the drawer. Defaults to true; resizing is controlled separately.',
           defaultExpression: 'true',
           defaultValue: true,
           editor: 'boolean',
@@ -74766,7 +75304,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'size',
           kind: 'input',
           type: 'BottomDrawerSize',
-          description: "Maximum height preset controlling the drawer's available viewport portion. Defaults to `'auto'`.",
+          description: 'Initial content-height cap before resolving detents. Defaults to auto; expandable drawers can subsequently reach maxHeight.',
           defaultExpression: "'auto'",
           defaultValue: 'auto',
           options: ['sm', 'md', 'lg', 'full', 'auto'],
@@ -74780,10 +75318,107 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           binding: 'maxHeight',
           kind: 'input',
           type: 'string',
-          description: "CSS maximum height applied to the surface, including safe viewport units. Defaults to `'92dvh'`.",
-          defaultExpression: "'92dvh'",
-          defaultValue: '92dvh',
+          description: 'CSS maximum height. Defaults to an empty automatic value: 92dvh normally, 100dvh for full size. Nonempty values cap every preset.',
+          defaultExpression: "''",
+          defaultValue: '',
           editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'detents',
+          binding: 'detents',
+          kind: 'input',
+          type: 'readonly number[]',
+          description: 'Resting heights as fractions of available height, in (0, 1]. Defaults to the measured initial height and maximum when expandable.',
+          defaultExpression: '[]',
+          defaultValue: [],
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: false,
+          schema: schemas.DEMO_SCHEMA_130
+        },
+        {
+          name: 'initialDetent',
+          binding: 'initialDetent',
+          kind: 'input',
+          type: 'number | undefined',
+          description: 'Initial resting fraction of available height. Omission preserves the content/preset height; clamped to configured detents.',
+          defaultExpression: 'undefined',
+          editor: 'number',
+          required: false,
+          nullable: false,
+          optional: true
+        },
+        {
+          name: 'minDetent',
+          binding: 'minDetent',
+          kind: 'input',
+          type: 'number',
+          description: 'Minimum resting fraction of available height, default 0. Does not prevent an allowed dismissal.',
+          defaultExpression: '0',
+          defaultValue: 0,
+          editor: 'number',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'expandable',
+          binding: 'expandable',
+          kind: 'input',
+          type: 'boolean',
+          description: 'Whether upward dragging and handle activation can expand the drawer. Defaults to true; false preserves a fixed initial height.',
+          defaultExpression: 'true',
+          defaultValue: true,
+          editor: 'boolean',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
+          name: 'gestureConfig',
+          binding: 'gestureConfig',
+          kind: 'input',
+          type: 'IBottomDrawerGestureConfig',
+          description: 'Optional drag, collapse, expansion and dismissal thresholds. Omitted properties use shared defaults.',
+          defaultExpression: '{}',
+          defaultValue: {},
+          options: [],
+          editor: 'json',
+          required: false,
+          nullable: false,
+          optional: false,
+          schema: schemas.DEMO_SCHEMA_135
+        },
+        {
+          name: 'resizeLabel',
+          binding: 'resizeLabel',
+          kind: 'input',
+          type: 'ResolvableText',
+          description: 'Translated accessible name for the resizable handle. Defaults to Resize drawer; activation cycles through resting heights.',
+          defaultExpression: "'Resize drawer'",
+          defaultValue: 'Resize drawer',
+          editor: 'text',
+          required: false,
+          nullable: false,
+          optional: false,
+          category: 'Accessibility'
+        },
+        {
+          name: 'handleAction',
+          binding: 'handleAction',
+          kind: 'input',
+          type: 'BottomDrawerHandleAction',
+          description:
+            'Grabber activation behavior, default close for compatibility. Resize cycles detents. Nondismissible expandable grabbers cycle heights in either mode.',
+          defaultExpression: "'close'",
+          defaultValue: 'close',
+          options: ['close', 'resize'],
+          editor: 'select',
           required: false,
           nullable: false,
           optional: false
@@ -77235,6 +77870,19 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           optional: true
         },
         {
+          name: 'detentChange',
+          binding: 'detentChange',
+          kind: 'output',
+          type: 'OutputEmitterRef<number>',
+          description: 'Emits the committed resting height in CSS pixels after pointer or keyboard resizing, never during preview or cancellation.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
+        },
+        {
           name: 'closeRequest',
           binding: 'closeRequest',
           kind: 'output',
@@ -77298,6 +77946,20 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
           required: false,
           nullable: false,
           optional: false
+        },
+        {
+          name: 'whenClosed',
+          binding: 'whenClosed',
+          kind: 'method',
+          type: '() => Promise<void>',
+          description:
+            'Wait until the surface is completely outside the viewport; resolves on interrupted reopening or destruction too. Open drawers resolve immediately.',
+          defaultExpression: 'undefined',
+          options: [],
+          editor: 'documentation',
+          required: false,
+          nullable: false,
+          optional: false
         }
       ],
       args: {
@@ -77306,8 +77968,7 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         modal: true,
         open: false,
         title: 'Project details',
-        glassiness: 'off',
-        animationDuration: 280,
+        animationDuration: 175,
         dismissible: true,
         autoClose: true,
         closeOnBackdrop: true,
@@ -77320,15 +77981,29 @@ export const DEMO_STORIES: Readonly<Record<string, IDemoStory>> = {
         busy: false,
         disabled: false,
         size: 'auto',
-        maxHeight: '92dvh',
+        maxHeight: '',
+        detents: [],
+        minDetent: 0,
+        expandable: true,
+        gestureConfig: {},
+        resizeLabel: 'Resize drawer',
+        handleAction: 'close',
         closeLabel: 'Close',
         panelClass: '',
         panelStyle: '',
         surfaceId: ''
       },
-      presets: [{ name: 'Default', args: {} }],
+      presets: [
+        { name: 'Default', args: {} },
+        { name: 'Medium to full', args: { size: 'md', detents: [0.5, 1], initialDetent: 0.5 } },
+        { name: 'Small', args: { size: 'sm' } },
+        { name: 'Large', args: { size: 'lg' } },
+        { name: 'Full height', args: { size: 'full', detents: [1] } },
+        { name: 'Fixed height', args: { expandable: false } },
+        { name: 'Non-dismissible', args: { dismissible: false, detents: [0.5, 1], initialDetent: 0.5 } }
+      ],
       template:
-        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [glassiness]="args().glassiness"\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
+        '<div class="drawer-scene">\n    <button type="button" bx-button variant="tonal" (click)="onAction(\'openChange\', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>\n    <bx-bottom-drawer\n        [borderConfig]="args().borderConfig"\n        [open]="args().open"\n        [animationDuration]="args().animationDuration"\n        [modal]="args().modal"\n        [embedded]="args().embedded"\n        [dismissible]="args().dismissible"\n        [autoClose]="args().autoClose"\n        [closeOnBackdrop]="args().closeOnBackdrop"\n        [showBackdrop]="args().showBackdrop"\n        [showHandle]="args().showHandle"\n        [swipeToDismiss]="args().swipeToDismiss"\n        [showCloseButton]="args().showCloseButton"\n        [stickyFooter]="args().stickyFooter"\n        [autoFocus]="args().autoFocus"\n        [busy]="args().busy"\n        [disabled]="args().disabled"\n        [size]="args().size"\n        [maxHeight]="args().maxHeight"\n        [detents]="args().detents"\n        [initialDetent]="args().initialDetent"\n        [minDetent]="args().minDetent"\n        [expandable]="args().expandable"\n        [gestureConfig]="args().gestureConfig"\n        [resizeLabel]="args().resizeLabel"\n        [handleAction]="args().handleAction"\n        [title]="args().title"\n        [subtitle]="args().subtitle"\n        [icon]="args().icon"\n        [ariaLabel]="args().ariaLabel"\n        [closeLabel]="args().closeLabel"\n        [headerVisible]="args().headerVisible"\n        [panelClass]="args().panelClass"\n        [panelStyle]="args().panelStyle"\n        [surfaceId]="args().surfaceId"\n        (detentChange)="onAction(\'detentChange\', $event)"\n        (closeRequest)="onAction(\'closeRequest\', $event)"\n        (closed)="onAction(\'closed\', $event)"\n        (closeCancelled)="onAction(\'closeCancelled\', $event)"\n        (openChange)="onAction(\'openChange\', $event)"\n        (offsetChange)="onAction(\'offsetChange\', $event)">\n        {{ args().content }}\n    </bx-bottom-drawer>\n</div>\n',
       componentType: 'BottomDrawer',
       hasActions: true,
       source:

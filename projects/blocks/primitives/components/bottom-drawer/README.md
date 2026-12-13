@@ -35,33 +35,63 @@ Set `[embedded]="true"` when an owning overlay already owns the backdrop, focus 
 </bx-bottom-drawer>
 ```
 
+## Resizing and detents
+
+```html
+<bx-bottom-drawer
+    [(open)]="drawerOpen"
+    title="Filters"
+    [detents]="[0.5, 1]"
+    [initialDetent]="0.5"
+    handleAction="resize"
+    [gestureConfig]="{ expansionThreshold: 0.3, collapseThreshold: 0.3, dismissalVelocity: 720 }">
+    <p>Drag the grabber in either direction, or activate it to cycle between heights.</p>
+</bx-bottom-drawer>
+```
+
+Detents are fractions of the available height, constrained by `maxHeight` and the visual viewport. `initialDetent` selects the nearest configured height.
+Without explicit detents, the content/preset height and maximum become the resting heights. `minDetent` defaults to zero; `expandable=false` fixes the initial
+height. `detentChange` reports committed heights in CSS pixels. Expansion does not scale content. A full-size drawer cannot exceed the visual viewport. The
+bottom edge has no border or lighting rim, including with explicit border settings.
+
+`gestureConfig` accepts optional `activationDistance` (4px), `axisRatio` (1.2), `expansionThreshold` and `collapseThreshold` (0.3 of the next detent gap),
+`dismissalThreshold` (18% of the lowest height, clamped to 24–96px and at most half the height by default), `dismissalVelocity` (720px/s downward), and
+`expansionVelocity` (480px/s in either resize direction). Release uses recent signed velocity with bounded projection; a stationary pause removes momentum and
+reversal changes intent immediately. A slow downward drag normally collapses one step. A downward fling from any height or a drag projected far enough below the
+lowest detent requests guarded dismissal. Recent acceleration can boost the fling estimate by up to 35%. Explicit distance fractions override the default
+bounds. Cancel, lost capture, Escape, blur and viewport changes roll back without emitting dismissal. Rejected dismissal springs back. Reduced motion snaps
+settling.
+
+The grabber preserves click, Enter and Space dismissal by default. ArrowUp/ArrowDown/Home/End resize the drawer without dragging. Set `handleAction="resize"` to
+make grabber activation cycle heights instead; the separate header close action remains available. Scrolling and trackpad input inside the body stay native.
+Drag ownership is confined to the grabber so nested scroll regions, virtual collections, sliders and form controls do not compete with resizing.
+
 ## API
 
-| Input                                                  | Type                                       | Default   | Description                                                                                               |
-| ------------------------------------------------------ | ------------------------------------------ | --------- | --------------------------------------------------------------------------------------------------------- |
-| `open`                                                 | `boolean`                                  | `false`   | Two-way open state.                                                                                       |
-| `offset`                                               | `number`                                   | `0`       | Two-way downward drag displacement in CSS pixels, for hosts coordinating dismissal motion.                |
-| `modal`                                                | `boolean`                                  | `true`    | Creates a modal overlay with backdrop, focus trap, scroll lock and Escape handling.                       |
-| `glassiness`                                           | `GlassinessMode`                           | `'off'`   | Opaque by default; `'auto'` or `'on'` requests glass subject to application and accessibility settings.   |
-| `embedded`                                             | `boolean`                                  | `false`   | Renders the surface in the owner's DOM with no competing overlay responsibilities.                        |
-| `dismissible`                                          | `boolean`                                  | `true`    | Allows user-initiated dismissal.                                                                          |
-| `autoClose`                                            | `boolean`                                  | `true`    | Whether a successful close request also closes the drawer. Set false when the owner guards and closes it. |
-| `closeOnBackdrop`                                      | `boolean`                                  | `true`    | Backdrop click requests dismissal.                                                                        |
-| `showBackdrop`                                         | `boolean`                                  | `true`    | Renders the modal backdrop.                                                                               |
-| `showHandle`                                           | `boolean`                                  | `true`    | Renders the touch drag handle.                                                                            |
-| `swipeToDismiss`                                       | `boolean`                                  | `true`    | Downward handle drags can dismiss the drawer.                                                             |
-| `showCloseButton`                                      | `boolean`                                  | `true`    | Renders the header close action.                                                                          |
-| `stickyFooter`                                         | `boolean`                                  | `true`    | Keeps the footer visible while the body scrolls.                                                          |
-| `autoFocus`                                            | `boolean`                                  | `true`    | Moves focus into a modal drawer on open.                                                                  |
-| `busy`                                                 | `boolean`                                  | `false`   | Shows a busy indicator, sets `aria-busy` and blocks dismissal.                                            |
-| `disabled`                                             | `boolean`                                  | `false`   | Disables drawer interactions while content stays readable.                                                |
-| `size`                                                 | `'auto' \| 'sm' \| 'md' \| 'lg' \| 'full'` | `'auto'`  | Maximum-height preset.                                                                                    |
-| `maxHeight`                                            | `string`                                   | `'92dvh'` | CSS maximum height for the surface.                                                                       |
-| `animationDuration`                                    | `number`                                   | `280`     | Entrance, exit and drag-settling duration in milliseconds.                                                |
-| `title`, `subtitle`, `icon`, `ariaLabel`, `closeLabel` | `ResolvableText` / `IconName`              | –         | Header content and accessible names; text supports `BX_I18N` translation keys.                            |
-| `headerVisible`                                        | `boolean \| undefined`                     | derived   | Forces the header row on or off.                                                                          |
-| `panelClass`, `panelStyle`, `surfaceId`                | `string`                                   | `''`      | Consumer styling and DOM identity for the surface.                                                        |
-| `closeGuard`                                           | `() => boolean \| Promise<boolean>`        | –         | Optional asynchronous guard consulted before a dismissal.                                                 |
+| Input                                                  | Type                                       | Default  | Description                                                                                               |
+| ------------------------------------------------------ | ------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------- |
+| `open`                                                 | `boolean`                                  | `false`  | Two-way open state.                                                                                       |
+| `offset`                                               | `number`                                   | `0`      | Two-way downward drag displacement in CSS pixels, for hosts coordinating dismissal motion.                |
+| `modal`                                                | `boolean`                                  | `true`   | Creates a modal overlay with backdrop, focus trap, scroll lock and Escape handling.                       |
+| `embedded`                                             | `boolean`                                  | `false`  | Renders the surface in the owner's DOM with no competing overlay responsibilities.                        |
+| `dismissible`                                          | `boolean`                                  | `true`   | Allows user-initiated dismissal.                                                                          |
+| `autoClose`                                            | `boolean`                                  | `true`   | Whether a successful close request also closes the drawer. Set false when the owner guards and closes it. |
+| `closeOnBackdrop`                                      | `boolean`                                  | `true`   | Backdrop click requests dismissal.                                                                        |
+| `showBackdrop`                                         | `boolean`                                  | `true`   | Renders the modal backdrop.                                                                               |
+| `showHandle`                                           | `boolean`                                  | `true`   | Renders the touch drag handle.                                                                            |
+| `swipeToDismiss`                                       | `boolean`                                  | `true`   | Downward handle drags can dismiss the drawer.                                                             |
+| `showCloseButton`                                      | `boolean`                                  | `true`   | Renders the header close action.                                                                          |
+| `stickyFooter`                                         | `boolean`                                  | `true`   | Keeps the footer visible while the body scrolls.                                                          |
+| `autoFocus`                                            | `boolean`                                  | `true`   | Moves focus into a modal drawer on open.                                                                  |
+| `busy`                                                 | `boolean`                                  | `false`  | Shows a busy indicator, sets `aria-busy` and blocks dismissal.                                            |
+| `disabled`                                             | `boolean`                                  | `false`  | Disables drawer interactions while content stays readable.                                                |
+| `size`                                                 | `'auto' \| 'sm' \| 'md' \| 'lg' \| 'full'` | `'auto'` | Initial content-height cap. Expandable drawers can reach maxHeight.                                       |
+| `maxHeight`                                            | `string`                                   | `''`     | Automatic 92dvh cap, or 100dvh for full size; nonempty CSS lengths cap every preset.                      |
+| `animationDuration`                                    | `number`                                   | `175`    | Default maximum entrance/exit duration; short drawers adapt down to 110ms. Nondefault values are honored. |
+| `title`, `subtitle`, `icon`, `ariaLabel`, `closeLabel` | `ResolvableText` / `IconName`              | –        | Header content and accessible names; text supports `BX_I18N` translation keys.                            |
+| `headerVisible`                                        | `boolean \| undefined`                     | derived  | Forces the header row on or off.                                                                          |
+| `panelClass`, `panelStyle`, `surfaceId`                | `string`                                   | `''`     | Consumer styling and DOM identity for the surface.                                                        |
+| `closeGuard`                                           | `() => boolean \| Promise<boolean>`        | –        | Optional asynchronous guard consulted before a dismissal.                                                 |
 
 | Output           | Payload                                                                 | Description                                             |
 | ---------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -84,26 +114,25 @@ variables:
 - `--bx-drawer-body-padding`: body padding.
 - `--bx-drawer-footer-background`, `--bx-drawer-footer-border-color`, `--bx-drawer-handle-color`: footer and handle material.
 
-The drawer shell defaults to opaque and shares side-navigation's diffuse environmental lighting. Set `glassiness="auto"` for tinted frosted glass, or
-`glassiness="on"` to request glass outside the shared automatic browser policy. Use `glassiness="off"` to restore opaque presentation, including while open.
-Applications that relied on the previous automatic glass default should explicitly set `glassiness="auto"`. Tune diffuse reception through
-`--bx-panel-environment-gain` (4) and `--bx-panel-environment-spread` (1.5). The glass readability floor uses `--bx-panel-material-opacity`, falling back to 45
-opacity points above the global material with a 52% minimum. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction where supported.
-Reduced transparency and forced colors fall back to the opaque surface. The exit and entrance transitions collapse to zero duration under reduced motion, and
-the drag return uses the shared effects spring rather than a separate physics implementation.
+The drawer stays opaque. Small and medium drawers use the shared light-responsive top rim. Large and full drawers suppress borders and rim lighting, including
+explicit borders. Auto-sized and expanded drawers suppress the rim and border above 68% of the available viewport. The bottom edge is always open. Controls
+inside the drawer retain their own materials.
+
+The exit and entrance transitions collapse to zero duration under reduced motion, and the drag return uses the shared effects spring rather than a separate
+physics implementation.
 
 The drawer resolves its border from the local neutral theme token rather than inheriting a focused trigger's material edge. Explicit `panelStyle` overrides
 remain available.
 
 ## Behavior and accessibility
 
-An embedded drawer removes its surface when `open` becomes false. Reopening resets the previous closing and drag displacement state, so swipe dismissal cannot
-leave a translated surface in its containing scroll area. Pointer cancellation rolls back without closing.
+An embedded drawer retains its surface through the exit transition when `open` becomes false. Reopening resets the previous closing and drag displacement state,
+so swipe dismissal cannot leave a translated surface in its containing scroll area. Pointer cancellation rolls back without closing.
 
 - Modal drawers render as `role="dialog"` with `aria-modal="true"`, an accessible name from `title` or `ariaLabel`, a CDK focus trap, focus restoration and a
   shared scroll lock.
-- The drag handle is a native button with an accessible name; tapping it requests dismissal and pointer dragging tracks recent velocity, cancels on Escape,
-  pointer cancellation, window blur or resize, and settles with the shared spring.
+- The drag handle is a native button with an accessible name; tapping it requests dismissal by default, or cycles resting heights with `handleAction="resize"`
+  and pointer dragging tracks recent velocity, cancels on Escape, pointer cancellation, window blur or resize, and settles with the shared spring.
 - The body scrolls independently of the handle, so calendar grids, wheel columns and preset lists keep native scrolling.
 - `busy` blocks dismissal and announces activity; `disabled` keeps content readable while preventing handle and close actions.
 - Safe-area insets are applied to the surface, and the maximum height uses `dvh` units so mobile browser chrome and the soft keyboard stay usable.
@@ -111,7 +140,7 @@ leave a translated surface in its containing scroll area. Pointer cancellation r
 
 ## Playground
 
-See the Bottom drawer demo at `/components/bottom-drawer` and the Modal bottom-sheet regression demo at `/components/modal`.
+See the [Bottom drawer demo](README.md) and [Modal bottom-sheet regression demo](../../../modal/components/views/bottom-sheet/README.md).
 
 The header accepts projected `bxIconStart` artwork in place of its icon. Heading, busy and close behavior remain owned by the drawer. See the
 [custom icon slot guide](../../directives/icon-content/README.md).
@@ -129,3 +158,15 @@ Widths and line styles come from the generated border token scales; radii use th
 default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.
 
 A drawer isolated by a nested modal ignores Escape until it becomes active again, so dismissing the child preserves the parent drawer and its state.
+
+The grabber hit area uses a grab cursor, its clickable bar uses a pointer cursor, and holding it uses grabbing. Entrance uses the shared surface curve without
+overshoot. All close paths use the same velocity-aware exit spring. `whenClosed()` resolves only after the surface clears the viewport; owners should wait
+before removal. Grabber ArrowUp/ArrowDown/Home/End shortcuts resize without dragging; `handleAction="resize"` enables tap/click cycling. Short drawers shorten
+default motion instead of crawling through a full-height timing profile.
+
+The top rim uses the existing surface renderer and dynamic light contributions. `--bx-drawer-rim-strength` defaults to 1; zero suppresses its base sheen. The
+bottom rim remains absent. Opaque panels share the navigation/bar diffuse-lighting policy: `--bx-panel-environment-gain`, `--bx-panel-environment-spread`,
+`--bx-glass-environment-sampling` and `--bx-glass-decoration-opacity` retain their existing sampling and lighting visibility overrides.
+
+`size="full"` fills the available visual viewport. `maxHeight` now defaults to an empty automatic value so the full preset can use 100dvh; other presets retain
+the effective 92dvh cap. Explicit nonempty values, including 92dvh, remain authoritative. Nondismissible expandable grabbers cycle detents when activated.

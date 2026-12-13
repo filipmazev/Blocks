@@ -31,23 +31,8 @@ this.modalService.open(DialogContent, {
 
 ## Appearance
 
-Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass surfaces inherit the application configuration from `ThemingService`; adjusting
-translucency updates existing components and overlays. Content-only parts share their containing surface instead of adding another backdrop filter.
-
-```ts
-import { inject } from '@angular/core';
-import { ThemingService } from '@filip.mazev/blocks/core';
-
-private readonly themingService = inject(ThemingService);
-
-// Application-wide, including open overlays.
-this.themingService.setAppearance({ translucency: 0.5 });
-// Opaque presentation retains the same layout and component API.
-this.themingService.setAppearance({ reducedTransparency: true });
-```
-
-`BxA11yService` controls reduced motion; reduced transparency and forced colors receive opaque presentation. Glass is decorative and does not replace labels,
-focus states, or semantic control states.
+The library keeps the dialog surface opaque and uses semantic colors and diffuse lighting. Glass controls inside it retain their own appearance. `BxA11yService`
+controls reduced motion. High contrast and forced colors take precedence over decorative effects.
 
 ## Behavior and accessibility
 
@@ -57,3 +42,10 @@ data and `ModalRef`; call `modal.close(mode, result)` to return a result. Do not
 ## Playground
 
 Open `/components/modal-bottom-sheet` for a working example and its current value or action result.
+
+## Shared drawer behavior
+
+The shared `BottomDrawer` owns bidirectional handle dragging, fractional detents, velocity-aware settling and cancellation. Configure these through
+`style.mobileConfig`: `size`, `detents`, `initialDetent`, `minDetent`, `expandable` and `gestureConfig`. See the
+[drawer guide](../../../../primitives/components/bottom-drawer/README.md) for defaults and keyboard alternatives. `customHeight` is a maximum in CSS pixels;
+`downSwipeLimit` remains a reciprocal dismissal fraction. Modal guards remain authoritative. The drawer retains its surface through the exit transition.

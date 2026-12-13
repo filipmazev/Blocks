@@ -1,14 +1,17 @@
-<div #layer class="panel-layer" [class.is-open]="open()" [style.--bx-panel-duration.ms]="duration()">
+<div #layer class="panel-layer" [class.is-open]="open()" [class.is-embedded]="embedded()" [style.--bx-panel-duration.ms]="duration()">
     @if (backdrop()) {
         <div class="panel-backdrop" aria-hidden="true" (click)="onBackdrop()"></div>
     }
-    <aside
+    <section
         #surface
         bxSurface
-        class="panel-surface"
+        data-bx-light-scope
         tabindex="-1"
+        data-bx-material="opaque"
+        [class]="'panel-surface ' + panelClass()"
+        [style]="panelStyle()"
+        [attr.role]="embedded() ? null : 'complementary'"
         [bxBorder]="borderConfig()"
-        [bxSurfaceGlassiness]="glassiness()"
         [id]="panelId()"
         [bxSurfaceInteractive]="false"
         [class.panel-left]="placement() === 'left'"
@@ -16,7 +19,7 @@
         [style.inline-size]="resolvedWidth()"
         [attr.inert]="open() ? null : ''"
         [attr.aria-hidden]="open() ? null : 'true'"
-        [attr.aria-label]="labelledBy() ? null : accessibleName()"
+        [attr.aria-label]="embedded() || labelledBy() ? null : accessibleName()"
         [attr.aria-labelledby]="labelledBy()">
         <div class="panel-banner" [hidden]="!banner()"><ng-content select="[bxSidePanelBanner]" /></div>
         <div class="panel-header" [hidden]="!header() && !headerIcon() && !showCloseButton()">
@@ -41,7 +44,7 @@
         </div>
         <div class="panel-body"><ng-content /></div>
         <div class="panel-footer" [hidden]="!footer()"><ng-content select="[bxSidePanelFooter]" /></div>
-    </aside>
+    </section>
     @if (resizable()) {
         <div
             bxResizeHandle

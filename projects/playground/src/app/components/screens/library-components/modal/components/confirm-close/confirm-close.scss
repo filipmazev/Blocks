@@ -1,10 +1,15 @@
+@use 'core/styles/helpers' as *;
+
+p {
+    margin: 0;
+    max-inline-size: 36ch;
+    color: var(--bx-text-secondary);
+}
+
 .button-container {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 1rem;
-
-    & button {
-        cursor: pointer;
-    }
+    gap: spacing(3);
+    inline-size: 100%;
 }

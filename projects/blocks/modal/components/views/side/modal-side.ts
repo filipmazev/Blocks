@@ -1,25 +1,11 @@
-import type { InputSignal, OutputEmitterRef, Signal, WritableSignal } from '@angular/core';
+import type { InputSignal, OutputEmitterRef, Signal } from '@angular/core';
 
-import { NgClass, NgTemplateOutlet } from '@angular/common';
-import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  output,
-  signal,
-  TemplateRef,
-  viewChildren
-} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, output, TemplateRef, viewChildren } from '@angular/core';
 
 import type { IModalSideModalClassesState } from '@modal/interfaces/imodal-side-modal-classes-state.interface';
 
-import { BX_I18N, BxBorderDirective, resolveText } from '@filip.mazev/blocks/core';
-import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
-import { Icon } from '@filip.mazev/blocks/icons';
+import { SidePanel, SidePanelBannerDirective, SidePanelFooterDirective, SidePanelHeaderDirective } from '@filip.mazev/blocks/primitives';
 
 import { ModalConfig } from '@modal/classes/modal-config';
 import { ModalBanner } from '@modal/components/shared/ui/banner/modal-banner';
@@ -29,17 +15,13 @@ import { ModalCloseMode, ModalLayout } from '@modal/types/modal.types';
 
 @Component({
   selector: 'bx-modal-side',
-  imports: [BxBorderDirective, BxSurfaceDirective, NgTemplateOutlet, ModalBottomSheet, NgClass, ModalBanner, Icon],
+  imports: [SidePanel, SidePanelBannerDirective, SidePanelHeaderDirective, SidePanelFooterDirective, NgTemplateOutlet, ModalBottomSheet, ModalBanner],
   templateUrl: './modal-side.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './modal-side.scss'
 })
 export class ModalSide<D = unknown, R = unknown> implements IModalView<D, R> {
-  private readonly i18n = inject(BX_I18N, { optional: true });
-
-  protected readonly resolvedCloseLabel: Signal<string> = computed(() => resolveText(this.config()?.closeLabel ?? 'Close dialog', this.i18n));
-
-  protected readonly renderOpenClass: WritableSignal<boolean> = signal(false);
+  protected readonly surfaceStyles: Signal<string> = computed(() => `--bx-panel-max-width: 85dvw; ${this.config()?.style?.wrapperStyles ?? ''}`);
 
   /** Resolved CSS classes for the modal layout, wrapper, and animation state. */
   public readonly modalClasses: Signal<IModalSideModalClassesState> = computed(() => {
@@ -47,7 +29,7 @@ export class ModalSide<D = unknown, R = unknown> implements IModalView<D, R> {
     const positionRight = this.layout() === 'right';
     const shouldAnimate = this.isAnimated();
 
-    const isRenderedOpen = this.renderOpenClass();
+    const isRenderedOpen = this.isOpen();
 
     return {
       'side-modal-content-wrapper': true,
@@ -92,29 +74,4 @@ export class ModalSide<D = unknown, R = unknown> implements IModalView<D, R> {
 
   /** Bottom-sheet child view currently rendered by the responsive modal presentation, if present. */
   public readonly bottomSheet: Signal<readonly ModalBottomSheet<unknown, unknown>[]> = viewChildren(ModalBottomSheet);
-
-  constructor() {
-    const nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    let previouslyOpen = false;
-
-    afterRenderEffect((onCleanup) => {
-      const open = this.isOpen();
-      const animated = this.isAnimated();
-      const view = nativeElement.ownerDocument.defaultView;
-
-      const entering = open && !previouslyOpen;
-
-      previouslyOpen = open;
-      this.renderOpenClass.set(open && (!animated || !entering));
-
-      if (!open || !animated || !entering || !view) return;
-
-      let frame = view.requestAnimationFrame(() => {
-        frame = view.requestAnimationFrame(() => this.renderOpenClass.set(true));
-      });
-
-      onCleanup(() => view.cancelAnimationFrame(frame));
-    });
-  }
 }

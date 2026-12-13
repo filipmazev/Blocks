@@ -4,9 +4,9 @@ Framework independent glass surfaces, spatial lighting and overlay transitions. 
 point imports no Angular code; it is bundled inside Blocks alongside the Angular adapter and application-wide theme controls.
 
 Surfaces use an opaque semantic backing by default. Opt into the shared refraction material with `bxSurfaceGlassiness="auto"` on `bxSurface`, or
-`{ glassiness: 'auto' }` with `mountSurface()`. Card and SidePanel expose `glassiness="auto"` for selected floating/showcase surfaces; both default to `'off'`.
-Buttons default to `'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain
-authoritative. Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
+`{ glassiness: 'auto' }` with `mountSurface()`. Card exposes `glassiness="auto"` for selected showcase surfaces and defaults to `'off'`. Buttons default to
+`'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain authoritative.
+Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
 
 ## Install and use
 

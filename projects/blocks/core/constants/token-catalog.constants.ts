@@ -591,7 +591,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
@@ -832,7 +831,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
@@ -995,7 +993,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
@@ -1070,7 +1067,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -1162,7 +1158,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
@@ -1395,7 +1390,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
@@ -6592,7 +6586,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
@@ -6787,6 +6780,24 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     ]
   },
   {
+    name: '--bx-drawer-dismiss-progress',
+    reference: 'var(--bx-drawer-dismiss-progress)',
+    category: 'components',
+    group: 'Component \u00B7 drawer',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['0'],
+    selectors: [],
+    sources: [
+      'projects/blocks/modal/components/modal-core/modal-core.ts',
+      'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.ts'
+    ]
+  },
+  {
     name: '--bx-drawer-duration',
     reference: 'var(--bx-drawer-duration)',
     category: 'components',
@@ -6795,7 +6806,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['280ms'],
+    fallbacks: ['175ms'],
     selectors: [],
     sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
@@ -6878,10 +6889,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: ['0'],
     selectors: [],
-    sources: [
-      'projects/blocks/modal/components/views/bottom-sheet/modal-bottom-sheet.ts',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
-    ]
+    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
   {
     name: '--bx-drawer-offset',
@@ -6891,10 +6899,36 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
+    defaults: ['100%'],
+    fallbacks: ['0'],
+    selectors: ['.bx-drawer.is-entering'],
+    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss', 'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.ts']
+  },
+  {
+    name: '--bx-drawer-rim-strength',
+    reference: 'var(--bx-drawer-rim-strength)',
+    category: 'components',
+    group: 'Component \u00B7 drawer',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['1'],
+    selectors: [],
+    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
+  },
+  {
+    name: '--bx-drawer-viewport-inset',
+    reference: 'var(--bx-drawer-viewport-inset)',
+    category: 'components',
+    group: 'Component \u00B7 drawer',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
     defaults: [],
     fallbacks: ['0'],
     selectors: [],
-    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
+    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss', 'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.ts']
   },
   {
     name: '--bx-drawer-width',
@@ -6907,10 +6941,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['100%'],
     fallbacks: ['min(100%, 34rem)'],
     selectors: ['.bx-drawer'],
-    sources: [
-      'projects/blocks/modal/components/views/bottom-sheet/modal-bottom-sheet.ts',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
-    ]
+    sources: ['projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
   {
     name: '--bx-dropdown-min-opacity',
@@ -7676,10 +7707,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['0.5'],
+    defaults: ['0', '0.5', 'initial'],
     fallbacks: ['0.16'],
-    selectors: ['.blocks-catalog-theme'],
-    sources: ['global', 'projects/blocks/effects/effects.scss']
+    selectors: ['.blocks-catalog-theme', '.bx-drawer', '.bx-drawer > *'],
+    sources: ['global', 'projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
   {
     name: '--bx-glass-contour-color',
@@ -7715,10 +7746,13 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0', '1'],
+    defaults: ['0', '1', 'var(--bx-drawer-rim-strength, 1)'],
     fallbacks: ['1'],
     selectors: [
       '.bx-drawer',
+      '.bx-drawer.is-size-full',
+      '.bx-drawer.is-size-lg',
+      '.bx-drawer.is-tall',
       '.bx-nav-panel',
       '.bx-top-nav-bar',
       '.panel-surface',
@@ -7730,7 +7764,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -7759,10 +7792,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'theme',
     themeEditable: false,
-    defaults: ['0.1'],
+    defaults: ['0', '0.1', 'initial'],
     fallbacks: ['0'],
-    selectors: ['.blocks-catalog-theme'],
-    sources: ['global', 'projects/blocks/effects/effects.scss']
+    selectors: ['.blocks-catalog-theme', '.bx-drawer', '.bx-drawer > *'],
+    sources: ['global', 'projects/blocks/effects/effects.scss', 'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
   {
     name: '--bx-glass-contour-top-opacity',
@@ -7864,6 +7897,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'color-mix(\n      in srgb,\n      var(--bx-toggle-thumb-edge, color-mix(in srgb, var(--bx-text-primary) 18%, transparent)) calc((1 - var(--bx-toggle-lift)) * 100%),\n      transparent\n  )',
       'color-mix(in srgb, var(--btn-theme-tonal-text) 28%, var(--btn-theme-border))',
       'color-mix(in srgb, var(--bx-border-default) 35%, transparent)',
+      'color-mix(in srgb, var(--bx-border-default) 80%, var(--bx-glass-surface))',
       'color-mix(in srgb, var(--bx-glass-text) 55%, var(--bx-border-default))',
       'color-mix(in srgb, var(--bx-text-danger) 40%, var(--bx-border-default))',
       'color-mix(in srgb, var(--bx-text-primary) 18%, transparent)',
@@ -8046,7 +8080,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
@@ -8288,7 +8321,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/effects/runtime/classes/ambient-sampler.ts',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -8310,7 +8342,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -8345,7 +8376,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -8540,7 +8570,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
@@ -8561,7 +8590,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'calc(0.65 + var(--bx-toggle-preview, var(--bx-toggle-selected)) * 0.35)',
       'max(var(--bx-dropdown-min-opacity, 0), var(--bx-refraction-min-opacity))',
       'max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), 0)',
-      'max(var(--bx-panel-material-opacity, clamp(0.52, 0.51 + 1.02 * var(--bx-glass-material-strength, 0.442) - 0.28 * var(--bx-glass-material-strength, 0.442) * var(--bx-glass-material-strength, 0.442), 1)), var(--bx-modal-material-opacity, 0))',
       'var(--bx-alert-min-opacity, 0)',
       'var(--bx-chip-fill-opacity, 1)',
       'var(--bx-chip-min-opacity, 0)',
@@ -8657,7 +8685,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
@@ -8933,6 +8960,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -9011,10 +9039,14 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     kind: 'value',
     scope: 'local',
     themeEditable: false,
-    defaults: ['0', '1'],
+    defaults: ['0', '1', 'initial'],
     fallbacks: ['0.5'],
     selectors: [
       '.bx-drawer',
+      '.bx-drawer > *',
+      '.bx-drawer.is-size-full',
+      '.bx-drawer.is-size-lg',
+      '.bx-drawer.is-tall',
       '.bx-wheel-band',
       '.marker',
       '.panel-surface',
@@ -9028,7 +9060,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/effects/effects.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
@@ -9055,6 +9086,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'calc(0.55 + 0.45 * var(--bx-tab-lens-opacity, 0))',
       'calc(var(--bx-toggle-lift) * 0.6)',
       'calc(var(--step-rim-interaction, 0.8) * var(--step-rim-semantic, 1))',
+      'initial',
       'var(--bx-alert-rim-opacity, 0.8)',
       'var(--bx-button-hold-lens-opacity, 0)',
       'var(--bx-chip-rim-opacity, 1)',
@@ -9070,6 +9102,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-chip',
       '.bx-collapsible-trigger',
       '.bx-date-panel-content.is-drawer',
+      '.bx-drawer > *',
+      '.bx-drawer.is-size-full',
+      '.bx-drawer.is-size-lg',
+      '.bx-drawer.is-tall',
       '.bx-menu-item-btn',
       '.bx-progress-buffer',
       '.bx-progress-track',
@@ -9108,6 +9144,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/chip/chip.scss',
       'projects/blocks/primitives/components/collapsible/collapsible.scss',
@@ -9147,7 +9184,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-shadow-lg, 0 12px 20px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1))',
       'var(--bx-shadow-md, 0 4px 8px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.12))',
       'var(--bx-shadow-modal, 0 8px 20px rgba(0, 0, 0, 0.12))',
-      'var(--bx-shadow-modal, 0 8px 20px rgba(0, 0, 0, 0.12)), 0 0 0 100vmax var(--bx-modal-dimming-background, transparent)',
+      'var(--bx-shadow-modal, 0 8px 20px rgba(0, 0, 0, 0.12)),\n      0 0 0 100vmax color-mix(in srgb, var(--bx-modal-dimming-background, transparent) calc((1 - var(--bx-drawer-dismiss-progress, 0)) * 100%), transparent)',
       'var(--bx-shadow-sm)',
       'var(--bx-shadow-sm, 0 2px 4px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1))',
       'var(--bx-shadow-toast, 0 4px 12px rgba(0, 0, 0, 0.15))',
@@ -9277,7 +9314,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -9350,7 +9386,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-file-upload-row-background, color-mix(in srgb, var(--bx-bg-neutral) 98%, var(--bx-text-danger)))',
       'var(--bx-file-upload-row-background, var(--bx-bg-neutral))',
       'var(--bx-modal-bg, var(--bx-panel-bg, var(--bx-bg-surface)))',
-      'var(--bx-panel-bg, var(--bx-modal-bg, var(--bx-bg-surface)))',
       'var(--bx-popover-background, var(--bx-bg-surface))',
       'var(--bx-progress-resolved-color)',
       'var(--bx-progress-track, var(--bx-bg-element))',
@@ -9502,7 +9537,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -9542,7 +9576,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'var(--bx-chip-color, var(--bx-chip-role-text))',
       'var(--bx-modal-text, var(--bx-panel-text, var(--bx-text-primary)))',
       'var(--bx-on-accent)',
-      'var(--bx-panel-text, var(--bx-modal-text, var(--bx-text-primary)))',
       'var(--bx-popover-color, var(--bx-text-primary))',
       'var(--bx-tab-selected-text, var(--bx-text-brand))',
       'var(--bx-tag-color, var(--bx-tag-role-on-fill))',
@@ -9642,7 +9675,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -10076,11 +10108,19 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     themeEditable: false,
     defaults: ['transparent', 'var(--bx-modal-backdrop-tone)'],
     fallbacks: ['rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0.6)', 'var(--bx-modal-backdrop-background, rgba(0, 0, 0, 0.32))'],
-    selectors: [':host', ':host(.has-backdrop)', ':host(.has-backdrop.is-nested)', ':host-context([data-bx-reduced-transparency=true])'],
+    selectors: [
+      '.modal-overlay > bx-modal-backdrop',
+      ':host',
+      ':host(.has-backdrop)',
+      ':host(.has-backdrop.is-nested)',
+      ':host(.has-backdrop.is-side)',
+      ':host-context([data-bx-reduced-transparency=true])'
+    ],
     sources: [
       'global',
       'projects/blocks/modal/components/modal-core/modal-core.scss',
-      'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss'
+      'projects/blocks/modal/components/shared/ui/backdrop/modal-backdrop.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss'
     ]
   },
   {
@@ -10107,7 +10147,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: ['rgb(0 0 0 / 60%)', 'var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%))', 'var(--bx-modal-backdrop-background, rgb(0 0 0 / 50%))'],
     fallbacks: [],
     selectors: [':host', ':host-context([data-bx-reduced-transparency=true])'],
-    sources: ['projects/blocks/modal/components/modal-core/modal-core.scss']
+    sources: ['projects/blocks/modal/components/modal-core/modal-core.scss', 'projects/blocks/modal/components/views/centered/modal-centered.scss']
   },
   {
     name: '--bx-modal-backdrop-z-index',
@@ -10135,7 +10175,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -10155,32 +10194,23 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       ':host',
       ':host(.has-backdrop)',
       ':host(.has-backdrop.is-nested)',
+      ':host(.has-backdrop.is-side)',
       ':host-context([data-bx-reduced-transparency=true])'
     ],
-    sources: [
-      'projects/blocks/modal/components/modal-core/modal-core.scss',
-      'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
-    ]
+    sources: ['projects/blocks/modal/components/modal-core/modal-core.scss', 'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss']
   },
   {
-    name: '--bx-modal-material-opacity',
-    reference: 'var(--bx-modal-material-opacity)',
+    name: '--bx-modal-duration',
+    reference: 'var(--bx-modal-duration)',
     category: 'components',
     group: 'Component \u00B7 modal',
     kind: 'value',
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['0'],
+    fallbacks: ['175ms'],
     selectors: [],
-    sources: [
-      'projects/blocks/modal/components/modal-core/modal-core.ts',
-      'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
-    ]
+    sources: ['projects/blocks/modal/components/views/centered/modal-centered.scss']
   },
   {
     name: '--bx-modal-side-height',
@@ -10191,9 +10221,9 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['100dvh', '100vh'],
+    fallbacks: ['100dvh'],
     selectors: [],
-    sources: ['projects/blocks/modal/components/views/side/modal-side.scss']
+    sources: ['projects/blocks/primitives/components/side-panel/side-panel.scss']
   },
   {
     name: '--bx-modal-text',
@@ -10209,7 +10239,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -10959,11 +10988,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-bg-surface)', 'var(--bx-modal-bg, var(--bx-bg-surface))'],
+    fallbacks: ['var(--bx-bg-surface)'],
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -10979,11 +11007,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     defaults: [],
     fallbacks: ['2rem'],
     selectors: [],
-    sources: [
-      'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
-      'projects/blocks/primitives/components/side-panel/side-panel.scss'
-    ]
+    sources: ['projects/blocks/modal/components/shared/ui/banner/modal-banner.scss', 'projects/blocks/primitives/components/side-panel/side-panel.scss']
   },
   {
     name: '--bx-panel-duration',
@@ -11011,7 +11035,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -11031,7 +11054,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/top-nav/top-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
@@ -11066,11 +11088,23 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
+  },
+  {
+    name: '--bx-panel-max-width',
+    reference: 'var(--bx-panel-max-width)',
+    category: 'components',
+    group: 'Component \u00B7 panel',
+    kind: 'value',
+    scope: 'local',
+    themeEditable: false,
+    defaults: [],
+    fallbacks: ['100%'],
+    selectors: [],
+    sources: ['projects/blocks/modal/components/views/side/modal-side.ts', 'projects/blocks/primitives/components/side-panel/side-panel.scss']
   },
   {
     name: '--bx-panel-padding',
@@ -11098,7 +11132,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -11138,11 +11171,10 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: ['var(--bx-modal-text, var(--bx-text-primary))', 'var(--bx-text-primary)'],
+    fallbacks: ['var(--bx-text-primary)'],
     selectors: [],
     sources: [
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -12012,7 +12044,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '0',
       'calc(1 - clamp(0, var(--bx-slider-pressure, 0), 1) * 0.94)',
       'var(--bx-dropdown-refraction-opacity, 0)',
-      'var(--bx-modal-material-opacity, 0)',
       'var(--bx-toast-min-opacity, 0)',
       'var(--bx-wheel-band-opacity, 0.12)'
     ],
@@ -12020,7 +12051,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     selectors: [
       '.bx-autocomplete-panel',
       '.bx-date-panel-content[data-bx-surface]',
-      '.bx-drawer',
       '.bx-menu-wrapper',
       '.bx-popover-surface',
       '.bx-select-panel[data-bx-surface]',
@@ -12029,8 +12059,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       '.bx-wheel-band',
       '.marker-lens',
       '.step-selection.is-lens',
-      '.toast-wrapper[data-bx-surface]',
-      '[data-bx-surface]'
+      '.toast-wrapper[data-bx-surface]'
     ],
     sources: [
       'global',
@@ -12041,10 +12070,7 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
       'projects/blocks/forms/components/time-wheel/time-wheel.scss',
-      'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
-      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/menu/menu.scss',
       'projects/blocks/primitives/components/popover/popover.scss',
       'projects/blocks/toastr/components/toast-core/toast-core.scss'
@@ -12229,7 +12255,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'projects/blocks/effects/runtime/helpers/surface.helpers.ts',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -12463,7 +12488,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/icons/components/icon/icon.scss',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/alert/alert.scss',
       'projects/blocks/primitives/components/breadcrumb-trail/breadcrumb-trail.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss',
@@ -12769,7 +12793,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     sources: [
       'global',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss',
       'projects/blocks/primitives/components/side-panel/side-panel.scss'
     ]
@@ -13883,7 +13906,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/bottom-sheet/modal-bottom-sheet.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
@@ -13935,7 +13957,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/components/select/select.scss',
       'projects/blocks/forms/components/swipe-action-panel/swipe-action-panel.scss',
       'projects/blocks/forms/components/time-picker/time-picker.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
@@ -13980,7 +14001,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/bottom-sheet/modal-bottom-sheet.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',
       'projects/blocks/navigation/components/stepper/stepper.scss',
@@ -14479,12 +14499,17 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     category: 'components',
     group: 'Component \u00B7 surface',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
-    defaults: [],
-    fallbacks: [],
-    selectors: [],
-    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+    defaults: ['0px', 'initial'],
+    fallbacks: ['var(--bx-border-width, 1px)'],
+    selectors: ['.bx-drawer', '.bx-drawer > *'],
+    sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss',
+      'projects/blocks/primitives/components/bottom-drawer/bottom-drawer.scss'
+    ]
   },
   {
     name: '--bx-surface-border-left-width',
@@ -14492,12 +14517,16 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     category: 'components',
     group: 'Component \u00B7 surface',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: [],
+    fallbacks: ['var(--bx-border-width, 1px)'],
     selectors: [],
-    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+    sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss'
+    ]
   },
   {
     name: '--bx-surface-border-right-width',
@@ -14505,12 +14534,16 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     category: 'components',
     group: 'Component \u00B7 surface',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: [],
+    fallbacks: ['var(--bx-border-width, 1px)'],
     selectors: [],
-    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+    sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss'
+    ]
   },
   {
     name: '--bx-surface-border-top-width',
@@ -14518,12 +14551,16 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
     category: 'components',
     group: 'Component \u00B7 surface',
     kind: 'value',
-    scope: 'runtime',
+    scope: 'local',
     themeEditable: false,
     defaults: [],
-    fallbacks: [],
+    fallbacks: ['var(--bx-border-width, 1px)'],
     selectors: [],
-    sources: ['projects/blocks/core/directives/border/border.directive.ts']
+    sources: [
+      'projects/blocks/core/directives/border/border.directive.ts',
+      'projects/blocks/effects/effects.scss',
+      'projects/blocks/modal/components/views/centered/modal-centered.scss'
+    ]
   },
   {
     name: '--bx-surface-border-width',
@@ -15600,7 +15637,6 @@ export const CSS_TOKEN_CATALOG: readonly ICssToken[] = [
       'projects/blocks/forms/constants/swipe-actions.constants.ts',
       'projects/blocks/modal/components/shared/ui/banner/modal-banner.scss',
       'projects/blocks/modal/components/views/centered/modal-centered.scss',
-      'projects/blocks/modal/components/views/side/modal-side.scss',
       'projects/blocks/navigation/components/shared/navigation-item/navigation-item.scss',
       'projects/blocks/navigation/components/shared/navigation-level/navigation-level.scss',
       'projects/blocks/navigation/components/side-nav/side-nav.scss',

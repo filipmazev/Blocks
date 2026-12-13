@@ -26,7 +26,7 @@ $configured-blur: blur(var(--bx-modal-backdrop-blur, var(--bx-modal-backdrop-def
     backdrop-filter: $configured-blur;
 
     &.backdrop-fade-in {
-        opacity: 1;
+        opacity: calc(1 - var(--bx-drawer-dismiss-progress, 0));
         transition: opacity 175ms linear;
     }
 

@@ -1,7 +1,6 @@
 <bx-bottom-drawer
     ariaLabel=""
     [borderConfig]="config()?.style?.border ?? undefined"
-    [glassiness]="config()?.style?.glassiness ?? 'off'"
     [embedded]="true"
     [modal]="false"
     [autoClose]="false"
@@ -14,6 +13,13 @@
     [headerVisible]="false"
     [stickyFooter]="true"
     [maxHeight]="resolvedMaxHeight()"
+    [size]="config()?.style?.mobileConfig?.size ?? 'auto'"
+    [detents]="config()?.style?.mobileConfig?.detents ?? []"
+    [initialDetent]="config()?.style?.mobileConfig?.initialDetent"
+    [minDetent]="config()?.style?.mobileConfig?.minDetent ?? 0"
+    [expandable]="config()?.style?.mobileConfig?.expandable ?? true"
+    [handleAction]="config()?.style?.mobileConfig?.handleAction ?? 'close'"
+    [gestureConfig]="resolvedGestureConfig()"
     [animationDuration]="isAnimated() ? animationDuration() : 0"
     [surfaceId]="id() ?? ''"
     [panelClass]="config()?.style?.wrapperClasses ?? ''"
@@ -23,7 +29,12 @@
     <div class="bottom-sheet-modal-inner-content-container">
         <div class="bottom-sheet-modal-top-group">
             @if (hasBanner()) {
-                <bx-modal-banner [header]="config()?.header" [titleId]="(id() ?? '') + '-title'" [showCloseButton]="false"></bx-modal-banner>
+                <bx-modal-banner
+                    [header]="config()?.header"
+                    [titleId]="(id() ?? '') + '-title'"
+                    [closeLabel]="config()?.closeLabel ?? 'Close dialog'"
+                    [showCloseButton]="config()?.disableClose !== true && config()?.style?.showCloseButton !== false"
+                    (close)="close.emit('cancel')"></bx-modal-banner>
             }
 
             @if (headerTemplate()) {

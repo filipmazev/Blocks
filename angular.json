@@ -161,7 +161,10 @@
                             "forms/components/autocomplete/**/*.spec.ts",
                             "forms/directives/slider/**/*.spec.ts",
                             "primitives/components/menu/**/*.spec.ts",
-                            "primitives/components/collapsible/**/*.spec.ts"
+                            "primitives/components/collapsible/**/*.spec.ts",
+                            "primitives/helpers/bottom-drawer.helpers.spec.ts",
+                            "primitives/components/bottom-drawer/**/*.spec.ts",
+                            "primitives/components/side-panel/**/*.spec.ts"
                         ]
                     }
                 }

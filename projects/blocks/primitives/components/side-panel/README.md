@@ -4,9 +4,8 @@
 bounds, optional scoped backdrops, and projected header, footer, banner, and body content. It uses no modal service, focus trap, inert page content, or scroll
 lock.
 
-Side panels default to an opaque semantic backing. Set `glassiness="auto"` for a tinted frosted panel. Set `--bx-panel-refraction-treatment: auto` to request
-full-shell refraction, with `glassiness="on"` available to request optics outside the automatic browser policy. Application glass quality and accessibility
-preferences remain authoritative. Push panels reserve their width in one layout update while the surface slides.
+Side panels use an opaque semantic surface with the same diffuse lighting and neutral edge as centered dialogs. Push panels reserve their width in one layout
+update while the surface slides.
 
 ## Import
 
@@ -99,7 +98,6 @@ size. This reference also sets the shrink-prevention floor and relative minimum;
 | Input/model             | Default                      | Purpose                                                                                                         |
 | ----------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `open` / `openChange`   | `false`                      | Parent-controlled model and user dismissal updates                                                              |
-| `glassiness`            | `'off'`                      | Opaque by default; `'auto'` or `'on'` requests glass subject to application and accessibility preferences       |
 | `panelId`               | Generated unique ID          | Stable surface ID for `aria-controls`                                                                           |
 | `placement`             | `'right'`                    | Physical `'left'` or `'right'` edge                                                                             |
 | `headerIcon`            | `undefined`                  | Decorative `IIconData` beside projected heading; defaults to 24px and supports semantic color/background/stroke |
@@ -148,16 +146,15 @@ zero and use `font: inherit` to retain the shared banner typography. The separat
 
 Set these variables on the component or a theme scope:
 
-| Variable                      | Default                                                                     |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `--bx-panel-bg`               | `--bx-modal-bg`, then `--bx-bg-surface`                                     |
-| `--bx-panel-text`             | `--bx-modal-text`, then `--bx-text-primary`                                 |
-| `--bx-panel-material-opacity` | Global material + 45 opacity points; minimum 52%, default about 90.6%       |
-| `--bx-panel-padding`          | Shared spacing 4                                                            |
-| `--bx-panel-gap`              | Shared spacing 4                                                            |
-| `--bx-panel-z-index`          | Shared fixed layer, below modal overlays                                    |
-| `--bx-panel-resize-gutter`    | Shared spacing 6; space between the panel and adjacent content for the grip |
-| `--bx-panel-backdrop`         | Shared backdrop fallback                                                    |
+| Variable                   | Default                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `--bx-panel-bg`            | `--bx-modal-bg`, then `--bx-bg-surface`                                     |
+| `--bx-panel-text`          | `--bx-modal-text`, then `--bx-text-primary`                                 |
+| `--bx-panel-padding`       | Shared spacing 4                                                            |
+| `--bx-panel-gap`           | Shared spacing 4                                                            |
+| `--bx-panel-z-index`       | Shared fixed layer, below modal overlays                                    |
+| `--bx-panel-resize-gutter` | Shared spacing 6; space between the panel and adjacent content for the grip |
+| `--bx-panel-backdrop`      | Shared backdrop fallback                                                    |
 
 Projected content remains under the consumer's control. Use semantic tokens and Blocks controls; long content can wrap, and the panel shrinks to narrow bounds.
 
@@ -210,3 +207,13 @@ Use `borderConfig` to customize the painted surface with the shared `IBorderConf
 Widths and line styles come from the generated border token scales; radii use the existing radius scale. Color accepts semantic and palette color tokens. Use
 `sides: ['left', 'bottom']` or any other subset for selected edges; omission selects all edges when visible is true. Omitted members preserve this component's
 default presentation. See the [shared border API](../../../core/README.md#token-based-borders) for precedence, live updates and plain HTML usage.
+
+## Embedded presentation
+
+`embedded=true` lets an owning overlay reuse the same panel surface, header/body/footer layout and edge transition in place. The owner retains focus, modal
+semantics, scroll locking and dismissal policy. Set `autoClose=false` and handle `closeRequest` to perform asynchronous guarded dismissal. `panelClass` and
+`panelStyle` customize the rendered surface. Service-created side modals use this presentation; nonmodal overlay and push panels keep their existing layout and
+focus behavior.
+
+`--bx-panel-max-width` defaults to 100% of the containing region. Embedded side modals retain their 85dvw default cap; explicit wrapper styles can override it.
+An empty `width` removes the inline size binding, allowing a CSS width from `panelStyle` or an application class.

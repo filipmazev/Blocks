@@ -5,17 +5,15 @@
         }
         <div class="modal-overlay-wrapper">
             <div
+                #frame
                 class="centered-modal-frame"
+                [class.is-compact]="compact()"
+                [style.--bx-modal-duration.ms]="isAnimated() ? animationDuration() : 0"
                 [style.border-radius]="frameRadius()"
                 [style.corner-shape]="config()?.style?.border?.radius === 'none' || config()?.style?.border?.radius === 'pill' ? 'round' : null"
                 [class.centered-modal-animate-in]="modalClasses()['centered-modal-animate-in']"
                 [class.centered-modal-animate-out]="modalClasses()['centered-modal-animate-out']">
-                <div
-                    bxSurface
-                    data-bx-light-scope
-                    [bxSurfaceGlassiness]="config()?.style?.glassiness ?? 'off'"
-                    [bxBorder]="config()?.style?.border ?? undefined"
-                    [ngClass]="modalClasses()">
+                <div bxSurface data-bx-light-scope data-bx-material="opaque" [bxBorder]="config()?.style?.border ?? undefined" [ngClass]="modalClasses()">
                     <div
                         [class]="'centered-modal-inner-content-container ' + (config()?.style?.wrapperClasses ?? '')"
                         [style]="config()?.style?.wrapperStyles ?? ''">

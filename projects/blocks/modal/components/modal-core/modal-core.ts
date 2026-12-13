@@ -38,6 +38,8 @@ import {
   uuidv4,
   WindowDimensionsService
 } from '@filip.mazev/blocks/core';
+import { paintMotionStyles } from '@filip.mazev/blocks/effects/runtime';
+import { BX_BOTTOM_DRAWER_MOTION } from '@filip.mazev/blocks/primitives';
 
 import { ModalConfig } from '@modal/classes/modal-config';
 import { ModalRef } from '@modal/classes/modal-ref';
@@ -49,7 +51,6 @@ import { IModal } from '@modal/interfaces/imodal.interface';
 import { IModalCloseResult } from '@modal/interfaces/imodal-close-result.interface';
 import { IModalComponent } from '@modal/interfaces/imodal-component.interface';
 import { ModalService } from '@modal/services/modal.service';
-import { ModalGlobalSettingsService } from '@modal/services/modal-global-settings.service';
 import { ModalCloseMode, ModalLayout } from '@modal/types/modal.types';
 
 import * as animConst from '@modal/constants/modal-animation.constants';
@@ -57,6 +58,17 @@ import * as animConst from '@modal/constants/modal-animation.constants';
 @Component({
   selector: 'bx-modal',
   hostDirectives: [CdkTrapFocus],
+  providers: [
+    {
+      provide: BX_BOTTOM_DRAWER_MOTION,
+      useFactory: () => {
+        const nativeElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+        return (offset: number, height: number): void =>
+          paintMotionStyles(nativeElement, { '--bx-drawer-dismiss-progress': `${Math.min(1, offset / height)}` });
+      }
+    }
+  ],
   imports: [NgClass, ModalCentered, ModalSide, ModalBackdrop],
   host: {
     role: 'dialog',
@@ -67,8 +79,8 @@ import * as animConst from '@modal/constants/modal-animation.constants';
     '[attr.aria-labelledby]': 'dialogLabelledBy()',
     '[attr.aria-describedby]': 'config().ariaDescribedBy || null',
     '[class.has-backdrop]': 'config().style.hasBackdrop',
-    '[class.is-nested]': 'nestingDepth() > 0',
-    '[style.--bx-modal-material-opacity]': 'materialOpacity()'
+    '[class.is-side]': 'isSide() && !isBottomSheetModalActive()',
+    '[class.is-nested]': 'nestingDepth() > 0'
   },
   templateUrl: './modal-core.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -79,7 +91,6 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly cdkTrapFocus = inject(CdkTrapFocus, { self: true });
   private readonly modalService = inject(ModalService);
-  private readonly modalGlobalSettingsService = inject(ModalGlobalSettingsService);
   private readonly scrollLockService = inject(ScrollLockService);
   private readonly windowDimensionsService = inject(WindowDimensionsService);
   private readonly destroyRef = inject(DestroyRef);
@@ -113,17 +124,6 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     return !!(hasText || header?.icon || header?.loading || (!config.disableClose && config.style.showCloseButton !== false && !this.headerTemplate()));
   });
   protected readonly hasDefaultContentWrapperClass: Signal<boolean> = computed(() => this.config().style.contentWrapper !== false);
-  protected readonly materialOpacity: Signal<number> = computed(() => {
-    const depth = this.nestingDepth();
-    const floors = this.modalGlobalSettingsService.nestedOpacityFloors();
-
-    if (depth <= 0 || floors.length === 0) return 0.52;
-
-    const requested = floors[Math.min(depth - 1, floors.length - 1)];
-    const fallback = depth === 1 ? 0.9 : 1;
-
-    return Number.isFinite(requested) ? Math.max(0.52, Math.min(1, requested)) : fallback;
-  });
 
   protected readonly modalContainer: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef>('modalContainer');
   protected readonly contentTemplate: Signal<TemplateRef<HTMLElement> | undefined> = viewChild<TemplateRef<HTMLElement>>('contentTemplate');
@@ -147,7 +147,7 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
   /** Whether the resolved modal layout uses a left or right side panel. Initially `false`. */
   public readonly isSide: WritableSignal<boolean> = signal<boolean>(false);
 
-  /** Zero-based mounted dialog depth assigned by ModalService. Nested depth raises only this dialog's material-opacity floor. Initially zero. */
+  /** Zero-based mounted dialog depth assigned by ModalService. Nested dialogs have independent backdrops. Initially zero. */
   public readonly nestingDepth: WritableSignal<number> = signal(0);
 
   /** Whether decorative motion is enabled after applying shared reduced-motion preferences. */
@@ -234,6 +234,19 @@ export class ModalCore<D, R, C extends IModal<D, R> = IModal<D, R>> implements I
     this.scrollLockService.enableScroll(this.scrollLockId);
     this.closeFunction = undefined;
     this.backdropClickSubject.complete();
+  }
+
+  /** Wait for the active presentation's own exit motion, excluding animations belonging to application content. */
+  public whenPresentationClosed(): Promise<void> {
+    if (!this.document.defaultView) return Promise.resolve();
+
+    const sheet = this.getBottomSheetModal();
+    const layers = this.elementRef.nativeElement.querySelectorAll(animConst.MODAL_PRESENTATION_LAYERS_SELECTOR);
+    const animations = Array.from(layers)
+      .flatMap((layer) => layer.getAnimations())
+      .filter((animation) => 'transitionProperty' in animation && (animation.transitionProperty === 'opacity' || animation.transitionProperty === 'transform'));
+
+    return Promise.all([sheet?.whenClosed() ?? Promise.resolve(), Promise.allSettled(animations.map((animation) => animation.finished))]).then(() => undefined);
   }
 
   /**

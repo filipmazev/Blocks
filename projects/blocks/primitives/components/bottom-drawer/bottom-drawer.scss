@@ -8,9 +8,17 @@
     @include modal-surface($dimming: false);
 
     --bx-glass-edge: var(--bx-border-default);
-    --bx-glass-shadow: #{shadow(modal)}, 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
+    --bx-glass-shadow:
+        #{shadow(modal)},
+        0 0 0 100vmax color-mix(in srgb, var(--bx-modal-dimming-background, transparent) calc((1 - var(--bx-drawer-dismiss-progress, 0)) * 100%), transparent);
+    --bx-glass-contour-material: var(--bx-drawer-rim-strength, 1);
+    --bx-glass-contour-side-opacity: 0;
+    --bx-glass-contour-bottom-opacity: 0;
+    --bx-surface-border-bottom-width: 0px !important;
 
+    border-block-end-width: 0 !important;
     position: relative;
+    inset-block-end: var(--bx-drawer-viewport-inset, 0);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -21,14 +29,25 @@
     margin-inline: auto;
     border-radius: radius(3xl) radius(3xl) 0 0;
     box-shadow: var(--bx-glass-shadow);
-    overflow: hidden;
     outline: none;
     transform: translateY(var(--bx-drawer-offset, 0));
     transform-origin: bottom center;
-    transition: transform var(--bx-drawer-duration, 280ms) #{motion-easing(soft)};
+    transition: transform var(--bx-drawer-duration, 175ms) #{motion-easing(smooth)};
     padding-block-end: env(safe-area-inset-bottom, 0);
     isolation: isolate;
     pointer-events: auto;
+
+    /* IMPORTANT: Clip scrolling content on the inner viewport so the rim can paint over the outer border in WebKit. */
+    overflow: visible;
+
+    /* IMPORTANT: Drawer edge suppression must not cascade into buttons or fields inside the sheet. */
+    > * {
+        --bx-glass-rim-visibility: initial;
+        --bx-glass-rim-opacity: initial;
+        --bx-glass-contour-bottom-opacity: initial;
+        --bx-glass-contour-side-opacity: initial;
+        --bx-surface-border-bottom-width: initial;
+    }
 
     &.has-backdrop,
     &.is-embedded {
@@ -39,39 +58,44 @@
         --bx-modal-dimming-background: var(--bx-modal-backdrop-background, rgb(0 0 0 / 32%));
     }
 
-    &.is-dragging {
+    &.is-dragging,
+    &.is-settling:not(.is-closing, .is-entering),
+    &.is-exiting {
         transition: none;
-        cursor: grabbing;
     }
 
-    &.is-closing {
-        transition: transform var(--bx-drawer-duration, 280ms) #{motion-easing(snappy)};
+    &.is-entering {
+        --bx-drawer-offset: 100%;
     }
 
-    &.is-size-sm {
+    &.is-size-sm:not(.is-measuring, .has-resting-height) {
         max-block-size: min(42dvh, var(--bx-drawer-max-height-limit, 28rem));
     }
 
-    &.is-size-md {
+    &.is-size-md:not(.is-measuring, .has-resting-height) {
         max-block-size: min(68dvh, var(--bx-drawer-max-height-limit, 44rem));
     }
 
-    &.is-size-lg {
+    &.is-size-lg:not(.is-measuring, .has-resting-height) {
         max-block-size: min(88dvh, var(--bx-drawer-max-height-limit, 56rem));
+    }
+
+    &.is-size-lg,
+    &.is-size-full,
+    &.is-tall {
+        --bx-glass-contour-material: 0;
+        --bx-glass-rim-visibility: 0;
+        --bx-glass-rim-opacity: 0;
+
+        border-width: 0 !important;
     }
 
     &.is-size-full {
         block-size: 100dvh;
-        max-block-size: 100dvh;
+        padding-block-start: env(safe-area-inset-top, 0);
+        max-block-size: min(100dvh, var(--bx-drawer-max-height, 92dvh));
         border-radius: 0;
-    }
-
-    &.is-embedded {
-        inline-size: 100%;
-        max-inline-size: none;
-        margin: 0;
-        box-shadow: 0 0 0 100vmax var(--bx-modal-dimming-background, transparent);
-        border: 0;
+        corner-shape: round;
     }
 
     &.is-disabled {
@@ -87,7 +111,7 @@
     align-items: center;
     flex-shrink: 0;
     block-size: spacing(6);
-    touch-action: none;
+    touch-action: pinch-zoom;
     user-select: none;
     cursor: grab;
 
@@ -106,7 +130,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    cursor: inherit;
+    cursor: grab;
 
     &:disabled {
         cursor: default;
@@ -123,6 +147,7 @@
     inline-size: 3.5rem;
     block-size: 0.33rem;
     border-radius: radius(pill);
+    cursor: pointer;
     background-color: var(--bx-drawer-handle-color, var(--bx-border-default));
     opacity: 0.6;
 }
@@ -225,7 +250,7 @@
     flex-shrink: 0;
     padding: spacing(4) spacing(5);
     border-block-start: var(--bx-border-width, 1px) var(--bx-border-style, solid) var(--bx-drawer-footer-border-color, var(--bx-border-subtle));
-    background: var(--bx-drawer-footer-background, transparent);
+    background: var(--bx-drawer-footer-background, var(--bx-glass-opaque-surface, var(--bx-bg-surface)));
 
     &:empty {
         display: none;
@@ -246,7 +271,7 @@
     }
 
     .bx-drawer.is-size-full {
-        max-block-size: 100dvh;
+        max-block-size: min(100dvh, var(--bx-drawer-max-height, 92dvh));
     }
 }
 
@@ -264,4 +289,15 @@
 :host-context([data-bx-reduced-transparency='true']) .bx-drawer {
     background: var(--bx-bg-surface);
     backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bx-drawer {
+        transition-duration: 0s;
+    }
+}
+
+.bx-drawer-handle:active,
+.bx-drawer-handle:active .bx-drawer-handle-bar {
+    cursor: grabbing;
 }

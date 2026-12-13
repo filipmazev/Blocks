@@ -94,7 +94,6 @@ export class ModalRef<D = unknown, R = unknown, C extends IModal<D, R> = IModal<
           contentStyles: patch.contentStyles === undefined ? current.contentStyles : (patch.contentStyles ?? ''),
           style: {
             ...current.style,
-            glassiness: patch.style?.glassiness ?? current.style.glassiness,
             border:
               patch.style?.border === undefined
                 ? current.style.border
@@ -196,16 +195,11 @@ export class ModalRef<D = unknown, R = unknown, C extends IModal<D, R> = IModal<
     const duration = this.containerRef?.instance.isAnimated() ? this.containerRef.instance.animationDuration : 0;
     const container = this.containerRef;
 
-    if (duration && container?.instance.effectiveLayout() === 'center') {
+    if (duration && container) {
       this.closeRender = afterNextRender(
         {
           read: () => {
-            const element: HTMLElement = container.location.nativeElement;
-            const layers = element.querySelectorAll('.centered-modal-frame, .centered-modal-content-wrapper, .modal-backdrop');
-            const animations = Array.from(layers).flatMap((layer) => layer.getAnimations());
-
-            // Wait for rendered exit motion, including the dimming pseudo-element, without waiting on application content animations.
-            void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => this.finishClose(result));
+            void container.instance.whenPresentationClosed().then(() => this.finishClose(result));
           }
         },
         { injector: container.injector }

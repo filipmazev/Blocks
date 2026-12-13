@@ -38,29 +38,10 @@ this.modalService.open(DialogContent, {
 dim scrim. Owners can set these variables to contain or stack the backdrop without reaching into its DOM. Reduced-transparency and forced-color fallbacks take
 precedence over the ordinary background override.
 
-ModalService uses this same backdrop for centered, side, and bottom-sheet dialogs. In that composition the backdrop supplies dismissal, while the root surface
-paints dimming outside its own border to avoid a gray tint. Service-created dialogs default to no full-page blur, preserving detail for the glass surface to
-refract; `--bx-modal-backdrop-blur` explicitly opts into blur. Nested dialogs use independent filled backdrops with their own dismissal; older backdrop/material
-layers stay intact. Nested material becomes at least 90% opaque at the first nested level and fully opaque at deeper levels by default. Standalone backdrops and
-mobile navigation retain their existing filled-scrim presentation.
+Service-created dialogs use independent backdrops with no page blur by default. `--bx-modal-backdrop-blur` controls the backdrop only.
 
-Appearance uses Blocks semantic colors, spacing, radius and motion tokens. Glass surfaces inherit the application configuration from `ThemingService`; adjusting
-translucency updates existing components and overlays. Content-only parts share their containing surface instead of adding another backdrop filter.
-
-```ts
-import { inject } from '@angular/core';
-import { ThemingService } from '@filip.mazev/blocks/core';
-
-private readonly themingService = inject(ThemingService);
-
-// Application-wide, including open overlays.
-this.themingService.setAppearance({ translucency: 0.5 });
-// Opaque presentation retains the same layout and component API.
-this.themingService.setAppearance({ reducedTransparency: true });
-```
-
-`BxA11yService` controls reduced motion; reduced transparency and forced colors receive opaque presentation. Glass is decorative and does not replace labels,
-focus states, or semantic control states.
+The library keeps the dialog surface opaque and uses semantic colors and diffuse lighting. Glass controls inside it retain their own appearance. `BxA11yService`
+controls reduced motion. High contrast and forced colors take precedence over decorative effects.
 
 ## Behavior and accessibility
 

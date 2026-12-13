@@ -109,7 +109,7 @@ Use supported configuration and slots to customize the dialog. Applications do n
 | `contentClasses`, `contentStyles` | Optional content presentation overrides.                                                       |
 | `afterClose`                      | Optional observable callback contract. Prefer `afterClosed()` for application result handling. |
 
-Instance options override `ModalGlobalSettingsService` defaults. Its `update()` currently applies `closeLabel`, `glassiness`, `animate`, `hasBackdrop`, and
+Instance options override `ModalGlobalSettingsService` defaults. Its `update()` currently applies `closeLabel`, `animate`, `hasBackdrop`, and
 `disableCloseOnBackdropClick`; other exposed default signals can be configured directly before opening.
 
 ### Live configuration patching
@@ -143,7 +143,6 @@ focus on retained elements, and the entrance animation remain intact.
 | `header: null`                                                                      | Remove the configured heading and icon; custom header slots remain mounted.                                          |
 | `disableClose`                                                                      | Prevent user dismissal through Escape, close actions, backdrop, and swipe. Programmatic `close()` remains available. |
 | `disableCloseOnBackdropClick`, `disableCloseOnNavigation`, `closeGuardOnlyOnCancel` | Update the existing dismissal policies.                                                                              |
-| `style.glassiness`                                                                  | Change the existing surface between opaque (`'off'`) and glass (`'auto'` or `'on'`).                                 |
 | `style.showCloseButton`                                                             | Toggle the close action, subject to `disableClose`.                                                                  |
 | `style.wrapperClasses`, `style.wrapperStyles`                                       | Replace presentation overrides; null clears the override.                                                            |
 | `contentClasses`, `contentStyles`                                                   | Replace classes or inline styles on the content wrapper; null clears them.                                           |
@@ -185,8 +184,8 @@ continues to own its guarded service lifecycle, modal semantics, nested stacking
 ## Appearance and customization
 
 `IModalStyleConfig` supports `layout: 'center' | 'left' | 'right' | 'bottom-sheet'`, responsive `breakpoints`, `animate` (true), `hasBackdrop` (true),
-`glassiness` (`'off'`, opaque), `showCloseButton` (true), `closeDelay` (175 ms), `contentWrapper` (true), `overrideFullHeight` (false), and optional
-`wrapperClasses`/`wrapperStyles`. `mobileConfig` accepts `downSwipeLimit` (3) and optional `customHeight` for bottom sheets.
+`showCloseButton` (true), `closeDelay` (175 ms), `contentWrapper` (true), `overrideFullHeight` (false), and optional `wrapperClasses`/`wrapperStyles`.
+`mobileConfig` accepts an optional legacy `downSwipeLimit` and optional `customHeight` for bottom sheets.
 
 Breakpoints use a max-width strategy: sort overrides from smallest to largest and apply the first matching threshold. Above all thresholds, use `layout`. Keys
 match the [core breakpoint tokens](../core/README.md): `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, and `4xl`.
@@ -196,61 +195,24 @@ The dialog inherits palette, semantic tokens, and appearance from `ThemingServic
 
 All modal layouts, BottomDrawer and SidePanel share side-navigation's surface material, diffuse environmental lighting and semantic background tokens.
 `--bx-modal-bg` and `--bx-modal-text` remain modal-specific overrides, falling back to `--bx-panel-bg` / `--bx-panel-text` and then `--bx-bg-surface` /
-`--bx-text-primary`. Root dialogs use the shared panel readability backing when glass is enabled: 45 opacity points above the global material, with a 52%
-minimum and about 90.6% opacity at the 50% slider default. `--bx-panel-material-opacity` overrides this floor; nesting can require a stronger backing.
-Left/right modal panels have four square corners; centered dialogs and bottom sheets retain their shapes. Centered frames and bottom sheets use the shared
+`--bx-text-primary`. Every layout uses the same opaque backing, including nested dialogs. Controls inside the dialog retain their own materials. Left/right
+modal panels have four square corners; centered dialogs and bottom sheets retain their shapes. Centered frames and bottom sheets use the shared
 `continuous-corners()` enhancement on top of their `radius(lg)` / `3xl` corners, including the dimming cutout, which follows the painted contour. Set
 `--bx-corner-smoothing` on a frame to change its argument; square panels are unaffected because smoothing never applies to a zero radius.
 
-The first dialog paints dimming outside its surface, while the shared backdrop retains blur and pointer dismissal. This prevents the root surface from blending
-with its own black scrim. Its centered animation keeps the dimming cutout aligned with the zooming frame; the oversized dimming shadow continues to cover the
-viewport.
-
-### Opaque and glass backgrounds
-
-Modals default to opaque, including responsive bottom sheets. Set `style.glassiness: 'auto'` for tinted frosted glass, or `'on'` to request glass outside the
-shared automatic browser policy. Global glass settings, reduced transparency and contrast preferences remain authoritative. To restore opaque presentation, use
-`'off'`. Existing applications that relied on automatic glass should explicitly set `'auto'`.
-
-```ts
-const ref = this.modalService.open(SettingsDialog, { style: { glassiness: 'auto' } });
-ref.patch({ style: { glassiness: 'off' } });
-this.modalGlobalSettingsService.update({ glassiness: 'auto' });
-```
-
-Instance configuration overrides shared defaults for newly opened dialogs. Live patches change the existing surface without replacing content and carry through
-responsive layout changes. `--bx-panel-environment-gain` (4) and `--bx-panel-environment-spread` (1.5) tune the same diffuse reception as side-navigation. Set
-`--bx-panel-refraction-treatment: auto` to request full-shell refraction for a glass surface.
+Centered and side dialogs share a neutral edge, semantic fill and diffuse lighting. The surface stays opaque even when application glass effects are enabled.
+Small and medium sheets use a light-responsive top edge. Large and full-height sheets are borderless.
 
 ### Nested dialogs
 
-Each nested dialog restores an independent fixed backdrop and dims the parent normally. Opening or closing a child never changes the parent's material or turns
-its backdrop off. The first nested dialog requests at least 0.9 material opacity, in addition to the shared readability floor; the next nested dialog and deeper
-levels use 1. More opaque application or accessibility settings still take precedence. This policy applies to centered, side, and bottom-sheet layouts,
-including responsive layout changes and close guards. Depth follows the mounted modal stack and updates when an intervening dialog is removed; a dialog remains
-mounted through its close animation.
-
-Customize the floors through the shared settings service. Index zero is the first nested dialog; the last entry repeats for deeper levels. An empty array
-retains ordinary material at every depth. Values clamp to 0.52–1; nonfinite entries use the defaults for their depth. Replace the array when updating it;
-mounted modals respond reactively.
-
-```typescript
-import { inject } from '@angular/core';
-import { ModalGlobalSettingsService } from '@filip.mazev/blocks/modal';
-
-private readonly modalGlobalSettingsService = inject(ModalGlobalSettingsService);
-
-// First nested dialog: at least 90% opaque; further nesting: fully opaque.
-this.modalGlobalSettingsService.nestedOpacityFloors.set([0.9, 1]);
-```
-
-`hasBackdrop: false` keeps that dialog's backdrop off. Reduced-transparency and forced-color modes retain the opaque fallback.
+Each dialog has its own backdrop and dismissal policy. Opening a child preserves the parent surface and its draft. Set `hasBackdrop: false` to omit that
+dialog's backdrop. Focus returns to the parent on dismissal.
 
 ## Behavior and accessibility
 
 Centered entrance and exit retain the centered zoom and content fade. Transform and opacity animate directly on their owning layers, without propagating an
-animated custom property through filtered descendants. Starting styles apply before the first paint, and the dimming cutout follows the frame. On close,
-content, dimming and the blur backdrop fade together over 175ms; teardown waits for the rendered transitions to finish rather than using a timer started before
+animated custom property through filtered descendants. Starting styles apply before the first paint, and the backdrop dims independently. On close, content,
+dimming and the blur backdrop fade together over 175ms; teardown waits for the rendered transitions to finish rather than using a timer started before
 rendering. Closing during entrance continues from the current visual state. Reduced motion removes the transitions.
 
 Modal hosts use the Angular CDK focus trap across the banner, custom header, scrolling content and footer. Opening captures keyboard focus; closing restores the
@@ -269,11 +231,7 @@ custom actions, descriptions, errors, and form controls. Keep actions reachable 
 
 ### Motion and material response
 
-Centered, side, and bottom-sheet modals use tinted frosted glass on the shell. Set `--bx-panel-refraction-treatment: auto` to request full-shell refraction.
-Controls that need to bend nearby content can opt into local refraction through `--bx-refraction-treatment: local` while respecting the current rendering and
-accessibility settings.
-
-Centered dialogs combine opacity with a restrained 0.975–1 material scale instead of growing content from zero. Their existing viewport dimming layer remains
+Centered dialogs combine opacity with a restrained 0.99–1 material scale instead of growing content from zero. Their existing viewport dimming layer remains
 independent. Side dialogs and bottom sheets use the shared smooth curve for large surfaces; side entrance frames are cancelled on close or destruction.
 Bottom-sheet handles support mouse, pen and touch dragging with direct tracking. Release uses recent velocity and a bounded projected destination, so a short
 flick can request dismissal without traversing the whole threshold. A pause removes momentum. Cancellation, lost capture, Escape during a gesture, blur and
@@ -307,12 +265,12 @@ including mounted overlays when `version` changes; plain strings work without an
 
 ## Playground
 
-The live dialog includes **Open nested dialog**, which can be used recursively to compare the root, 90% nested, and fully opaque deeper surfaces. Closing a
-child returns to its parent. The confirm-close guard exercises the same independent backdrop and depth policy.
+The live dialog includes **Open nested dialog**, which can be used recursively to check independent backdrops and focus restoration. Closing a child returns to
+its parent. The confirm-close guard exercises the same independent backdrop and depth policy.
 
-Open `/modal` for initial configuration, live heading/icon/dismissal controls inside the dialog, and a three-step save wizard. Visit `/components/modal-core`
-for the lifecycle host, or the centered, side, bottom-sheet, header, footer, and backdrop entries in the component catalog. The examples demonstrate typed
-results and guarded dismissal.
+Open the [Modal playground](components/views/centered/README.md) for initial configuration, live heading/icon/dismissal controls inside the dialog, and a
+three-step save wizard. Visit `/components/modal-core` for the lifecycle host, or the centered, side, bottom-sheet, header, footer, and backdrop entries in the
+component catalog. The examples demonstrate typed results and guarded dismissal.
 
 The `/modal` dialog includes an editable draft note, live presentation controls, and a review/save flow. Patches retain that note and the wizard step. The page
 also exposes an action to patch heading and dismissal settings on its last open reference.
@@ -331,3 +289,27 @@ Set `style.border` to the shared `IBorderConfig` from `@filip.mazev/blocks/core`
 styles the visible centered, side or bottom-sheet surface. `ref.patch({ style: { border: { width: '3' } } })` merges changed members into the open modal;
 `border: null` restores defaults. See the [shared border API](../core/README.md#token-based-borders) for generated token types, visibility and semantic color
 precedence.
+
+## Shared sheet and side-panel presentation
+
+Bottom sheets compose `BottomDrawer`; side modals compose `SidePanel` in embedded mode. The modal host owns the single named dialog boundary, focus isolation,
+stack, backdrop, scroll lock and guarded close lifecycle. Standalone side panels retain their nonmodal overlay/push behavior.
+
+Configure sheet sizing through `style.mobileConfig`, for example:
+
+```ts
+style: {
+  layout: 'bottom-sheet',
+  mobileConfig: { size: 'md', detents: [0.5, 1], initialDetent: 0.5, expandable: true }
+}
+```
+
+`gestureConfig`, `minDetent` and `expandable` have the same defaults and behavior as the [BottomDrawer](../primitives/components/bottom-drawer/README.md).
+`customHeight` remains a maximum in CSS pixels. The legacy `downSwipeLimit` maps to a reciprocal dismissal fraction; explicit `gestureConfig` members take
+precedence. Omitted sheet sizing now follows the standalone content-dependent default instead of imposing a 60dvh minimum. Set `initialDetent` or a CSS
+`--bx-drawer-min-height` override when a minimum resting presentation is required.
+
+All presentation exits finish before modal teardown. Bottom sheets wait for the shared drawer's off-screen completion; centered and side views wait only for
+owned presentation animations. Centered dialogs up to the shared `sm` width and `xs` height use the button rim. Larger dialogs keep a neutral edge. Existing
+`style.border` visibility, edge, color, width and radius overrides remain authoritative. The centered surface fades and scales as one layer. Sheet grabber
+activation defaults to close; `style.mobileConfig.handleAction='resize'` opts into cycling detents instead.

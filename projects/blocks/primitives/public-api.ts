@@ -102,3 +102,6 @@ export * from '@primitives/helpers/calendar-grid.helpers';
 export type { ICalendarRetryContext } from '@primitives/interfaces/icalendar-retry-context.interface';
 
 export * from '@primitives/directives/icon-content/icon-content.directive';
+
+export * from '@primitives/interfaces/ibottom-drawer-gesture-config.interface';
+export * from '@primitives/tokens/bottom-drawer-motion.token';

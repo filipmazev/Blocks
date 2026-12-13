@@ -171,9 +171,8 @@ supported.
 ### Glassiness and translucency
 
 The **Translucency** slider controls tint and blur. Its default stays at 50%, with a lighter backing of about 45.6% classic tint and 8.7px blur. The clear
-minimum and maximum of about 72.5% classic tint remain unchanged; active refraction adds the stronger readability floor below. Navigation, side panels and
-modals add 45 opacity points to the global material, reaching about 90.6% at the default; a 52% minimum protects readability at low settings. Use **Reduce
-transparency** for opaque surfaces.
+minimum and maximum of about 72.5% classic tint remain unchanged; active refraction adds the stronger readability floor below. Modal shells, side panels and
+bottom drawers stay opaque at every setting. Use **Reduce transparency** for opaque surfaces.
 
 **Glassiness** is a per-element enhancement on supported browsers. Ordinary field and content surfaces stay opaque. Select individual controls:
 

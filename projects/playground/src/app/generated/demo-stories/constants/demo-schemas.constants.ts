@@ -4000,20 +4000,88 @@ export const DEMO_SCHEMA_127: DemoValueSchema = {
     }
   }
 };
-export const DEMO_SCHEMA_128: DemoValueSchema = { kind: 'literal', value: 'center' };
-export const DEMO_SCHEMA_129: DemoValueSchema = { kind: 'literal', value: 'bottom-sheet' };
-export const DEMO_SCHEMA_130: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_29, DEMO_SCHEMA_30, DEMO_SCHEMA_128, DEMO_SCHEMA_129] };
-export const DEMO_SCHEMA_131: DemoValueSchema = {
+export const DEMO_SCHEMA_128: DemoValueSchema = { kind: 'enum', values: ['sm', 'md', 'lg', 'full', 'auto'] };
+export const DEMO_SCHEMA_129: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_128, DEMO_SCHEMA_0] };
+export const DEMO_SCHEMA_130: DemoValueSchema = { kind: 'array', item: DEMO_SCHEMA_24 };
+export const DEMO_SCHEMA_131: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_130] };
+export const DEMO_SCHEMA_132: DemoValueSchema = { kind: 'literal', value: 'close' };
+export const DEMO_SCHEMA_133: DemoValueSchema = { kind: 'literal', value: 'resize' };
+export const DEMO_SCHEMA_134: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_132, DEMO_SCHEMA_133] };
+export const DEMO_SCHEMA_135: DemoValueSchema = {
   kind: 'object',
   properties: {
-    sm: DEMO_SCHEMA_130,
-    md: DEMO_SCHEMA_130,
-    lg: DEMO_SCHEMA_130,
-    xl: DEMO_SCHEMA_130,
-    '2xl': DEMO_SCHEMA_130,
-    '3xl': DEMO_SCHEMA_130,
-    xs: DEMO_SCHEMA_130,
-    '4xl': DEMO_SCHEMA_130
+    activationDistance: DEMO_SCHEMA_42,
+    axisRatio: DEMO_SCHEMA_42,
+    expansionThreshold: DEMO_SCHEMA_42,
+    collapseThreshold: DEMO_SCHEMA_42,
+    dismissalThreshold: DEMO_SCHEMA_42,
+    dismissalVelocity: DEMO_SCHEMA_42,
+    expansionVelocity: DEMO_SCHEMA_42
+  },
+  required: [],
+  fields: {
+    activationDistance: { type: 'number', description: 'Movement in CSS pixels before claiming a handle drag. Defaults to 4.' },
+    axisRatio: { type: 'number', description: 'Vertical/horizontal movement ratio needed to claim the gesture. Defaults to 1.2.' },
+    expansionThreshold: { type: 'number', description: 'Fraction of the distance to the next higher detent needed to expand. Defaults to 0.3.' },
+    collapseThreshold: { type: 'number', description: 'Fraction of the distance to the next lower detent needed to collapse. Defaults to 0.3.' },
+    dismissalThreshold: {
+      type: 'number',
+      description:
+        'Fraction of the lowest detent height needed to dismiss. Defaults to 18% clamped to 24–96px and at most half the height. Explicit fractions override these bounds.'
+    },
+    dismissalVelocity: { type: 'number', description: 'Projected downward fling speed in CSS pixels/second for dismissal from any detent. Defaults to 720.' },
+    expansionVelocity: { type: 'number', description: 'Minimum release speed in CSS pixels/second for changing detents. Defaults to 480.' }
+  }
+};
+export const DEMO_SCHEMA_136: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_135] };
+export const DEMO_SCHEMA_137: DemoValueSchema = {
+  kind: 'object',
+  properties: {
+    downSwipeLimit: DEMO_SCHEMA_42,
+    customHeight: DEMO_SCHEMA_42,
+    size: DEMO_SCHEMA_129,
+    detents: DEMO_SCHEMA_131,
+    initialDetent: DEMO_SCHEMA_42,
+    minDetent: DEMO_SCHEMA_42,
+    expandable: DEMO_SCHEMA_6,
+    handleAction: DEMO_SCHEMA_134,
+    gestureConfig: DEMO_SCHEMA_136
+  },
+  required: [],
+  fields: {
+    downSwipeLimit: {
+      type: 'number',
+      description:
+        'Reciprocal of the lowest resting height required to dismiss. Defaults to the shared drawer threshold when omitted; gestureConfig takes precedence.'
+    },
+    customHeight: { type: 'number', description: 'Maximum sheet height in CSS pixels. Omission uses 92dvh, or 100dvh for full size.' },
+    size: { type: 'BottomDrawerSize', description: 'Initial size preset; defaults to auto for content-dependent height.' },
+    detents: { type: 'readonly number[]', description: 'Resting fractions of available height in (0, 1]. Omission uses the initial height and maximum.' },
+    initialDetent: { type: 'number', description: 'Initial resting fraction of available height. Omission preserves the content/preset height.' },
+    minDetent: { type: 'number', description: 'Minimum resting fraction of available height. Defaults to zero.' },
+    expandable: { type: 'boolean', description: 'Enable expansion and grabber cycling; defaults to true. False keeps the initial height fixed.' },
+    handleAction: {
+      type: 'BottomDrawerHandleAction',
+      description: 'Grabber activation behavior, default close; resize cycles resting heights. Dragging works in either mode.'
+    },
+    gestureConfig: { type: 'IBottomDrawerGestureConfig', description: 'Optional gesture thresholds using the standalone drawer defaults.' }
+  }
+};
+export const DEMO_SCHEMA_138: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_137] };
+export const DEMO_SCHEMA_139: DemoValueSchema = { kind: 'literal', value: 'center' };
+export const DEMO_SCHEMA_140: DemoValueSchema = { kind: 'literal', value: 'bottom-sheet' };
+export const DEMO_SCHEMA_141: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_29, DEMO_SCHEMA_30, DEMO_SCHEMA_139, DEMO_SCHEMA_140] };
+export const DEMO_SCHEMA_142: DemoValueSchema = {
+  kind: 'object',
+  properties: {
+    sm: DEMO_SCHEMA_141,
+    md: DEMO_SCHEMA_141,
+    lg: DEMO_SCHEMA_141,
+    xl: DEMO_SCHEMA_141,
+    '2xl': DEMO_SCHEMA_141,
+    '3xl': DEMO_SCHEMA_141,
+    xs: DEMO_SCHEMA_141,
+    '4xl': DEMO_SCHEMA_141
   },
   required: [],
   fields: {
@@ -4027,7 +4095,7 @@ export const DEMO_SCHEMA_131: DemoValueSchema = {
     '4xl': { type: 'ModalLayout | undefined', description: '' }
   }
 };
-export const DEMO_SCHEMA_132: DemoValueSchema = {
+export const DEMO_SCHEMA_143: DemoValueSchema = {
   kind: 'object',
   properties: { text: DEMO_SCHEMA_19, icon: DEMO_SCHEMA_107, loading: DEMO_SCHEMA_6, loadingLabel: DEMO_SCHEMA_26 },
   required: ['text'],
@@ -4047,4 +4115,4 @@ export const DEMO_SCHEMA_132: DemoValueSchema = {
     }
   }
 };
-export const DEMO_SCHEMA_133: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_132] };
+export const DEMO_SCHEMA_144: DemoValueSchema = { kind: 'union', choices: [DEMO_SCHEMA_0, DEMO_SCHEMA_143] };

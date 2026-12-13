@@ -156,8 +156,8 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
     layers.delete(key);
   };
 
-  const fadeLayer = (key: string, layer: SurfaceLayer, visible: boolean) => {
-    const opacity = view.getComputedStyle(layer.edge).opacity;
+  const fadeLayer = (key: string, layer: SurfaceLayer, visible: boolean, initialOpacity?: string) => {
+    const opacity = initialOpacity ?? view.getComputedStyle(layer.edge).opacity;
 
     layer.animations.forEach((animation) => animation.cancel());
     layer.leaving = !visible;
@@ -239,7 +239,7 @@ export function mountSurface(element: HTMLElement, initial: ISurfaceOptions = {}
       layer.glow.style.backgroundImage = `radial-gradient(${bodyShape} at ${at}, ${bodyColor}, transparent)`;
     }
 
-    if (fresh || layer.leaving) fadeLayer(value.key, layer, true);
+    if (fresh || layer.leaving) fadeLayer(value.key, layer, true, fresh ? '0' : undefined);
 
     if (layers.size > 8)
       for (const [key, old] of layers) {

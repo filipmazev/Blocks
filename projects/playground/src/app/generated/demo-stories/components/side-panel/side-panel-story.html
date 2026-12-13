@@ -2,7 +2,10 @@
     <bx-side-panel
         [borderConfig]="args().borderConfig"
         [open]="args().open"
-        [glassiness]="args().glassiness"
+        [embedded]="args().embedded"
+        [autoClose]="args().autoClose"
+        [panelClass]="args().panelClass"
+        [panelStyle]="args().panelStyle"
         [placement]="args().placement"
         [width]="args().width"
         [resizable]="args().resizable"
@@ -23,6 +26,7 @@
         [autoFocus]="args().autoFocus"
         [restoreFocus]="args().restoreFocus"
         [animationDuration]="args().animationDuration"
+        (closeRequest)="onAction('closeRequest', $event)"
         (openChange)="onAction('openChange', $event)"
         (widthChange)="onAction('widthChange', $event)">
         {{ args().content }}

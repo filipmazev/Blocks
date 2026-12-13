@@ -1,7 +1,6 @@
 <div class="drawer-scene">
     <button type="button" bx-button variant="tonal" (click)="onAction('openChange', true)"><bx-icon name="panel-bottom-open" />Open drawer</button>
     <bx-bottom-drawer
-        [glassiness]="args().glassiness"
         [borderConfig]="args().borderConfig"
         [open]="args().open"
         [animationDuration]="args().animationDuration"
@@ -20,6 +19,13 @@
         [disabled]="args().disabled"
         [size]="args().size"
         [maxHeight]="args().maxHeight"
+        [detents]="args().detents"
+        [initialDetent]="args().initialDetent"
+        [minDetent]="args().minDetent"
+        [expandable]="args().expandable"
+        [gestureConfig]="args().gestureConfig"
+        [resizeLabel]="args().resizeLabel"
+        [handleAction]="args().handleAction"
         [title]="args().title"
         [subtitle]="args().subtitle"
         [icon]="args().icon"
@@ -29,6 +35,7 @@
         [panelClass]="args().panelClass"
         [panelStyle]="args().panelStyle"
         [surfaceId]="args().surfaceId"
+        (detentChange)="onAction('detentChange', $event)"
         (closeRequest)="onAction('closeRequest', $event)"
         (closed)="onAction('closed', $event)"
         (closeCancelled)="onAction('closeCancelled', $event)"

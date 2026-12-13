@@ -35,12 +35,12 @@
 
 .panel-surface {
     @include panel-frame;
-    @include panel-surface;
+    @include modal-surface($dimming: false);
     @include panel-square-corners;
 
     position: absolute;
     inset-block: 0;
-    max-inline-size: 100%;
+    max-inline-size: var(--bx-panel-max-width, 100%);
     padding: var(--bx-panel-padding, #{spacing(4)});
     gap: var(--bx-panel-gap, #{spacing(4)});
     transition: transform var(--bx-panel-duration, 175ms) #{motion-easing(smooth)};
@@ -162,4 +162,26 @@
         background: Canvas;
         color: CanvasText;
     }
+}
+
+.panel-layer.is-embedded {
+    z-index: #{z(modal) + 1};
+    block-size: var(--bx-modal-side-height, 100dvh);
+    inset-block-end: auto;
+}
+
+@starting-style {
+    .is-open > .panel-surface.panel-left {
+        transform: translateX(-100%);
+    }
+
+    .is-open > .panel-surface.panel-right {
+        transform: translateX(100%);
+    }
+}
+
+.panel-layer.is-embedded .panel-banner {
+    display: block;
+    padding: 0;
+    border: 0;
 }

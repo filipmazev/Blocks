@@ -1,4 +1,4 @@
-import type { InputSignal, ModelSignal, Signal, WritableSignal } from '@angular/core';
+import type { InputSignal, ModelSignal, OutputEmitterRef, Signal, WritableSignal } from '@angular/core';
 
 import {
   afterNextRender,
@@ -14,12 +14,12 @@ import {
   input,
   model,
   NgZone,
+  output,
   signal,
   viewChild
 } from '@angular/core';
 
 import type { IBorderConfig } from '@filip.mazev/blocks/core';
-import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 import type { IIconData } from '@filip.mazev/blocks/icons';
 import type { IBxOverlayContext } from '@primitives/interfaces/ibx-overlay-context.interface';
 import type { IResizeHandleEvent } from '@primitives/interfaces/iresize-handle-event.interface';
@@ -135,8 +135,14 @@ export class SidePanel {
   /** Open state, initially false. Two-way binding also receives Escape, close-control, and configured backdrop dismissal. Content stays mounted. */
   public readonly open: ModelSignal<boolean> = model(false);
 
-  /** Surface material defaults to opaque ('off'); 'auto' or 'on' opts into the shared refraction renderer, subject to accessibility preferences. */
-  public readonly glassiness: InputSignal<GlassinessMode> = input<GlassinessMode>('off');
+  /** Render in the owning overlay without reparenting, focus changes or independent Escape handling. Defaults to false. */
+  public readonly embedded: InputSignal<boolean> = input(false);
+  /** Whether close actions update open automatically. Defaults to true; false delegates guarded dismissal to the owner. */
+  public readonly autoClose: InputSignal<boolean> = input(true);
+  /** Optional consumer class on the shared presentation surface. Defaults to an empty string. */
+  public readonly panelClass: InputSignal<string> = input('');
+  /** Optional consumer CSS declarations on the shared surface. Defaults to an empty string. */
+  public readonly panelStyle: InputSignal<string> = input('');
   /** Stable surface ID for aria-controls integration. Defaults to an automatically generated unique identifier. */
   public readonly panelId: InputSignal<string> = input(`bx-side-panel-${uuidv4()}`);
   /** Physical entrance edge. Defaults to right; changes update an already-mounted panel. */
@@ -194,6 +200,9 @@ export class SidePanel {
   /** Entrance and exit duration in milliseconds. Defaults to 175; mounted reduced-motion preferences override this with zero. */
   public readonly animationDuration: InputSignal<number> = input(175);
 
+  /** Emits a close request from the shared close action or configured backdrop/Escape handling. */
+  public readonly closeRequest: OutputEmitterRef<undefined> = output<undefined>();
+
   private originalGestureWidth: number | string | undefined;
   private disconnectWidth: (() => void) | undefined;
   private mounted: boolean = false;
@@ -249,7 +258,8 @@ export class SidePanel {
       this.disconnectKeyboard?.();
       this.disconnectTheme?.();
       this.disconnectLighting?.();
-      this.layer()?.nativeElement.remove();
+
+      if (!this.embedded()) this.layer()?.nativeElement.remove();
     });
   }
 
@@ -264,11 +274,13 @@ export class SidePanel {
   }
 
   protected dismiss(): void {
-    this.open.set(false);
+    this.closeRequest.emit(undefined);
+
+    if (this.autoClose()) this.open.set(false);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || !this.closeOnEscape() || !this.open()) return;
+    if (this.embedded() || event.key !== 'Escape' || event.defaultPrevented || !this.closeOnEscape() || !this.open()) return;
 
     const target = event.target;
 
@@ -289,6 +301,8 @@ export class SidePanel {
 
   private syncOpen(): void {
     const open = this.open();
+
+    if (this.embedded()) return;
 
     if (this.wasOpen === open) return;
 
@@ -347,6 +361,8 @@ export class SidePanel {
   private updateHosting(): void {
     const layer = this.layer()?.nativeElement;
     const local = this.local();
+
+    if (this.embedded()) return;
 
     if (!layer) return;
 
@@ -414,7 +430,7 @@ export class SidePanel {
   }
 
   private measureBounds(): void {
-    if (this.local() || !this.open()) return;
+    if (this.embedded() || this.local() || !this.open()) return;
 
     const win = this.nativeElement.ownerDocument.defaultView;
     const layer = this.layer()?.nativeElement;

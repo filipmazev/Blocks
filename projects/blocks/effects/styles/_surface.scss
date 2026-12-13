@@ -281,7 +281,10 @@
     border-radius: inherit;
     corner-shape: inherit;
     pointer-events: none;
-    padding: var(--bx-border-width, 1px);
+
+    /* IMPORTANT: Metadata names physical border edges, so the rim must preserve those edges in RTL and vertical writing modes. */
+    padding: var(--bx-surface-border-top-width, var(--bx-border-width, 1px)) var(--bx-surface-border-right-width, var(--bx-border-width, 1px))
+        var(--bx-surface-border-bottom-width, var(--bx-border-width, 1px)) var(--bx-surface-border-left-width, var(--bx-border-width, 1px));
     box-sizing: border-box;
     display: none;
     background:

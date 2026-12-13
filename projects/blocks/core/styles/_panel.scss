@@ -63,8 +63,7 @@
         $text: var(--bx-modal-text, var(--bx-panel-text, var(--bx-text-primary)))
     );
 
-    --bx-glass-min-opacity: #{panel-material-opacity(var(--bx-modal-material-opacity, 0))};
-    --bx-refraction-min-opacity: var(--bx-modal-material-opacity, 0);
+    --bx-glass-edge: color-mix(in srgb, var(--bx-border-default) 80%, var(--bx-glass-surface));
 
     @if $dimming {
         /* IMPORTANT: An outer shadow dims only outside the translucent surface, leaving its sampled background free of scrim tint. */

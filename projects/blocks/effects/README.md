@@ -4,9 +4,9 @@ Blocks components use glass through the existing theme system. The `BxSurfaceDir
 paths retain their native rendering; decorative lighting and blur sit behind content.
 
 Surfaces use an opaque semantic backing by default. Opt into the shared refraction material with `bxSurfaceGlassiness="auto"` on `bxSurface`, or
-`{ glassiness: 'auto' }` with `mountSurface()`. Card and SidePanel expose `glassiness="auto"` for selected floating/showcase surfaces; both default to `'off'`.
-Buttons default to `'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain
-authoritative. Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
+`{ glassiness: 'auto' }` with `mountSurface()`. Card exposes `glassiness="auto"` for selected showcase surfaces and defaults to `'off'`. Buttons default to
+`'auto'`; `glassiness="off"` restores an opaque action. Application glass quality, reduced transparency, contrast and browser support remain authoritative.
+Opaque parents allow child controls to refract local content; nested glass avoids redundant optical passes unless explicitly requested.
 
 ## Global configuration
 
@@ -82,9 +82,9 @@ Translucency controls the shared glass tint and blur from 0 to 1, with a default
 Opted-in glass defaults to `0.72 + 0.2m` tint: 72% at the clearest setting, about 80.8% at the midpoint, and 89% at maximum. The tint preserves legibility,
 including on colored surfaces. Reduced transparency supplies fully opaque presentation.
 
-Navigation and SidePanel surfaces are opaque by default. Card and SidePanel expose `glassiness` for explicit optical presentation. Modal surfaces, drawers,
-buttons, tab headers and dropdown panels use the shared refraction renderer. Field and select triggers default to opaque backgrounds and can opt into glass;
-their floating popups remain independent. Component-specific opacity properties remain available as explicit overrides, including `--bx-toast-min-opacity`.
+Navigation, side panels, modal shells and bottom drawers are opaque. Inside these surfaces, buttons, tab headers and dropdown panels use the shared refraction
+renderer. Field and select triggers default to opaque backgrounds and can opt into glass; their floating popups remain independent. Component-specific opacity
+properties remain available as explicit overrides, including `--bx-toast-min-opacity`.
 
 TimeWheel, held slider thumbs and the traveling circular Stepper selection use bounded local glass lenses. They reuse the shared renderer and honor global
 baseline, Off and accessibility preferences.

@@ -1,11 +1,23 @@
-import type { InputSignal, OutputEmitterRef, Signal } from '@angular/core';
+import type { ElementRef, InputSignal, OutputEmitterRef, Signal, WritableSignal } from '@angular/core';
 
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, TemplateRef, viewChildren } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  TemplateRef,
+  viewChild,
+  viewChildren
+} from '@angular/core';
 
 import type { IModalCenteredModalClassesState } from '@modal/interfaces/imodal-centered-modal-classes-state.interface';
 
-import { BX_I18N, BxBorderDirective, RADIUS_VALUES, resolveText } from '@filip.mazev/blocks/core';
+import { BREAKPOINTS, BX_I18N, BxBorderDirective, RADIUS_VALUES, resolveText } from '@filip.mazev/blocks/core';
 import { BxSurfaceDirective } from '@filip.mazev/blocks/effects';
 import { Icon } from '@filip.mazev/blocks/icons';
 
@@ -26,6 +38,12 @@ import { ModalCloseMode } from '@modal/types/modal.types';
 export class ModalCentered<D = unknown, R = unknown> implements IModalView<D, R> {
   private readonly i18n = inject(BX_I18N, { optional: true });
 
+  private readonly renderedOpen: WritableSignal<boolean> = signal(false);
+
+  private readonly frame: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('frame');
+
+  protected readonly compact: WritableSignal<boolean> = signal(false);
+
   protected readonly frameRadius: Signal<string | null> = computed(() => {
     const radius = this.config()?.style?.border?.radius;
 
@@ -39,8 +57,8 @@ export class ModalCentered<D = unknown, R = unknown> implements IModalView<D, R>
       'centered-modal-content-wrapper': true,
       'centered-modal-default-style': this.hasDefaultContentWrapperClass() || this.hasBanner(),
 
-      'centered-modal-animate-in': this.isAnimated() && this.isOpen(),
-      'centered-modal-animate-out': this.isAnimated() && !this.isOpen()
+      'centered-modal-animate-in': this.isAnimated() && this.isOpen() && this.renderedOpen(),
+      'centered-modal-animate-out': this.isAnimated() && (!this.isOpen() || !this.renderedOpen())
     };
   });
 
@@ -76,4 +94,35 @@ export class ModalCentered<D = unknown, R = unknown> implements IModalView<D, R>
 
   /** Bottom-sheet child view currently rendered by the responsive modal presentation, if present. */
   public readonly bottomSheet: Signal<readonly ModalBottomSheet<unknown, unknown>[]> = viewChildren(ModalBottomSheet);
+
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const frame = this.frame()?.nativeElement;
+      const view = frame?.ownerDocument.defaultView;
+
+      if (!frame || !view?.ResizeObserver) return;
+
+      // Use the untransformed dialog box so the entrance scale cannot switch the rim on and off.
+      const observer = new view.ResizeObserver(([entry]) => {
+        if (!entry || this.frame()?.nativeElement !== frame) return;
+
+        this.compact.set(entry.contentRect.width <= BREAKPOINTS.sm && entry.contentRect.height <= BREAKPOINTS.xs);
+      });
+
+      observer.observe(frame);
+      onCleanup(() => observer.disconnect());
+    });
+    afterRenderEffect({
+      earlyRead: () => {
+        const frame = this.frame()?.nativeElement;
+        const open = this.isOpen() && !this.isBottomSheetModalActive() && !!frame;
+
+        // Establish the closed style after content construction, before starting the native transition clock.
+        if (open && this.isAnimated() && !this.renderedOpen()) frame?.ownerDocument.defaultView?.getComputedStyle(frame).getPropertyValue('transform');
+
+        return open;
+      },
+      write: (open) => this.renderedOpen.set(open())
+    });
+  }
 }

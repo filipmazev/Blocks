@@ -1,7 +1,6 @@
 import type { IModalStoryArgs } from '@playground/interfaces/imodal-story-args.interface';
 
 export const MODAL_STORY_DEFAULTS: IModalStoryArgs = {
-  glassiness: 'off',
   layout: 'center',
   closeLabel: 'Close dialog',
   disableCloseOnNavigation: false,

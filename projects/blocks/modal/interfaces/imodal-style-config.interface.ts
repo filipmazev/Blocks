@@ -1,5 +1,4 @@
 import type { IBorderConfig } from '@filip.mazev/blocks/core';
-import type { GlassinessMode } from '@filip.mazev/blocks/effects/runtime';
 
 import { BreakpointKey } from '@filip.mazev/blocks/core';
 
@@ -11,8 +10,6 @@ import { IBottomSheetModalConfig } from './ibottom-sheet-modal-config.interface'
  * IModalStyleConfig
  */
 export interface IModalStyleConfig {
-  /** Surface material: 'off' (opaque) by default; 'auto' or 'on' requests glass subject to application and accessibility settings. */
-  glassiness?: GlassinessMode;
   /** Optional token-based border overrides; omission preserves the current surface presentation. */
   border?: IBorderConfig;
   /** Modal presentation layout. Optional; omission uses the shared modal layout setting. */

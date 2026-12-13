@@ -23,7 +23,10 @@ export class SidePanelStory {
       DemoInputs<SidePanel>,
       | 'borderConfig'
       | 'open'
-      | 'glassiness'
+      | 'embedded'
+      | 'autoClose'
+      | 'panelClass'
+      | 'panelStyle'
       | 'placement'
       | 'width'
       | 'resizable'
@@ -50,7 +53,10 @@ export class SidePanelStory {
       DemoInputs<SidePanel>,
       | 'borderConfig'
       | 'open'
-      | 'glassiness'
+      | 'embedded'
+      | 'autoClose'
+      | 'panelClass'
+      | 'panelStyle'
       | 'placement'
       | 'width'
       | 'resizable'
